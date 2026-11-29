@@ -5,9 +5,10 @@
  */
 import type * as vscode from 'vscode'
 
-/** The documents that carry the pipeline marker: `.woodpecker.yaml`/`.yml` and `.gitlab-ci.yml` files. */
+/** The documents that carry the pipeline marker: `.woodpecker.yaml`/`.yml`, `.woodpecker/warp.yaml` and `.gitlab-ci.yml` files. */
 export const MARKER_SELECTOR: vscode.DocumentSelector = [
   { pattern: '**/.woodpecker.{yaml,yml}' },
+  { pattern: '**/.woodpecker/warp.yaml' },
   { pattern: '**/.gitlab-ci.yml' }
 ]
 

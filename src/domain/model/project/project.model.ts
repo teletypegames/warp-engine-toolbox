@@ -9,7 +9,7 @@ import type { MetadataFormat } from '../host/platform-description.model'
 import type { Platform } from '../host/platform.model'
 
 /** The CI files that mark a folder as a WarpEngine project, in the order they are looked for. */
-export const MARKER_FILES: readonly string[] = ['.woodpecker.yaml', '.woodpecker.yml', '.gitlab-ci.yml']
+export const MARKER_FILES: readonly string[] = ['.woodpecker.yaml', '.woodpecker.yml', '.woodpecker/warp.yaml', '.gitlab-ci.yml']
 
 /** What a {@link Project} is built from, as the project service reads it from a folder. */
 export interface ProjectInit {

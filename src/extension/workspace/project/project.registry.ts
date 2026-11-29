@@ -9,7 +9,7 @@ import type { Project } from '../../../domain/model/project/project.model'
 import type { ProjectService } from '../../../domain/service/project/project.service'
 import { Dialogs } from '../../ui/shared/dialogs'
 
-const WATCHED = '**/{.woodpecker.yaml,.woodpecker.yml,.gitlab-ci.yml,metadata.json,*.lua}'
+const WATCHED = '**/{.woodpecker.yaml,.woodpecker.yml,.woodpecker/warp.yaml,.gitlab-ci.yml,metadata.json,*.lua}'
 const DEBOUNCE_MS = 300
 
 /**
