@@ -31,7 +31,7 @@ documented:
   `{@link Name.member}` for cross-references, `@example` with a fenced block
   when an example helps. Do not repeat the TypeScript type in words.
 - A link to a name declared in another module is qualified with the module:
-  `{@link domain/model/message.model!DomainError}` (a bare `{@link DomainError}`
+  `{@link domain/model/shared/message.model!DomainError}` (a bare `{@link DomainError}`
   does not resolve there, even when the file imports it).
 - Members of an inline object type are documented too: write the type over
   several lines with a comment above each member.

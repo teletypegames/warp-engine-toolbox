@@ -5,10 +5,10 @@
  */
 
 import * as vscode from 'vscode'
-import { RemoteStates, type RemoteState } from '../../domain/model/remote-state.model'
-import type { HostInfoService } from '../../domain/service/host-info.service'
-import { GitWatcher } from '../workspace/git.watcher'
-import type { HostWatcher } from '../workspace/host.watcher'
+import { RemoteStates, type RemoteState } from '../../domain/model/release/remote-state.model'
+import type { HostInfoService } from '../../domain/service/host/host-info.service'
+import { GitWatcher } from '../workspace/project/git.watcher'
+import type { HostWatcher } from '../workspace/host/host.watcher'
 import type { Controllers } from './container'
 import type { Disposer } from './disposer'
 import type { Views } from './views.factory'

@@ -4,18 +4,18 @@
  * @packageDocumentation
  */
 
-import type { Platform } from '../../domain/model/platform.model'
-import type { Host } from '../../domain/model/host.model'
-import type { ServerService } from '../../domain/service/server.service'
-import type { LocalCiService } from '../../domain/service/local-ci.service'
-import type { ScaffoldService } from '../../domain/service/scaffold.service'
-import type { SignInService } from '../../domain/service/sign-in.service'
-import type { SyncService } from '../../domain/service/sync.service'
-import type { WarpEngineAuthProvider } from '../auth/warp-engine.auth-provider'
-import type { MetadataSchemaProvider } from '../language/metadata-schema.provider'
-import type { PublishDiagnostics } from '../view/diagnostics/publish.diagnostics'
+import type { Platform } from '../../domain/model/host/platform.model'
+import type { Host } from '../../domain/model/host/host.model'
+import type { ServerService } from '../../domain/service/local/server.service'
+import type { LocalCiService } from '../../domain/service/local/local-ci.service'
+import type { ScaffoldService } from '../../domain/service/project/scaffold.service'
+import type { SignInService } from '../../domain/service/host/sign-in.service'
+import type { SyncService } from '../../domain/service/local/sync.service'
+import type { WarpEngineAuthProvider } from '../auth/host/warp-engine.auth-provider'
+import type { MetadataSchemaProvider } from '../language/project/metadata-schema.provider'
+import type { PublishDiagnostics } from '../view/release/publish.diagnostics'
 import type { PlayPanel } from '../view/play/play.panel'
-import type { ProjectRegistry } from '../workspace/project.registry'
+import type { ProjectRegistry } from '../workspace/project/project.registry'
 
 /** The objects of a running toolbox that `activate` returns for the integration tests. */
 export interface ToolboxApi {
@@ -42,7 +42,7 @@ export interface ToolboxApi {
     /**
      * Returns the current host.
      *
-     * @throws {@link "domain/model/message.model".DomainError} When no host is set.
+     * @throws {@link "domain/model/shared/message.model".DomainError} When no host is set.
      */
     require(): Host
     /** Returns the current host, or `null` when none is set. */

@@ -3,12 +3,51 @@ import tseslint from 'typescript-eslint'
 
 const DOMAIN_FORBIDDEN = ['vscode', 'node:*', '**/infrastructure/**', '**/extension/**']
 
-function layer(files, patterns, ignores = []) {
-  return {
-    files: [files],
-    ignores,
-    rules: { 'no-restricted-imports': ['error', { patterns: patterns.map((group) => ({ group: [group], message: 'This import crosses a layer boundary: see STRUCTURE.md.' })) }] }
-  }
+const LAYER_MESSAGE = 'This import crosses a layer boundary: see STRUCTURE.md.'
+const MODULE_MESSAGE = 'This import crosses a module boundary: see STRUCTURE.md, "Modules".'
+
+// The modules and the ones each may import: STRUCTURE.md, "Modules". The app level (bootstrap, command, the app
+// folders) may import every module; no module imports the app level, paint or ci.
+const MODULES = {
+  shared: [],
+  host: ['shared'],
+  project: ['shared', 'host'],
+  release: ['shared', 'host', 'project'],
+  catalog: ['shared', 'host', 'project', 'release', 'play'],
+  local: ['shared', 'host', 'project', 'release'],
+  play: ['shared', 'host', 'project'],
+  paint: ['shared', 'host', 'project'],
+  ci: ['shared', 'host', 'project']
+}
+const APP = ['app', 'bootstrap', 'command']
+
+// The layers: the folder of each, a module folder inside it, and what it may not import.
+const LAYERS = [
+  { folder: 'src/domain/model', patterns: [...DOMAIN_FORBIDDEN, '**/repository/**', '**/service/**'] },
+  { folder: 'src/domain/repository', patterns: [...DOMAIN_FORBIDDEN, '**/service/**'] },
+  { folder: 'src/domain/service', patterns: DOMAIN_FORBIDDEN },
+  { folder: 'src/infrastructure/*', patterns: ['**/extension/**', '**/domain/service/**', 'vscode'], ignores: ['src/infrastructure/vscode/**'] },
+  { folder: 'src/infrastructure/vscode', patterns: ['**/extension/**', '**/domain/service/**'] },
+  { folder: 'src/extension/*', patterns: ['**/infrastructure/**'], ignores: ['src/extension/bootstrap/**', 'src/extension/command/**'] }
+]
+
+function restrict(files, groups, ignores = []) {
+  return { files, ignores, rules: { 'no-restricted-imports': ['error', { patterns: groups }] } }
+}
+
+function groups(patterns, message) {
+  return patterns.map((group) => ({ group: [group], message }))
+}
+
+function forbiddenModules(module) {
+  return [...Object.keys(MODULES).filter((other) => other !== module && !MODULES[module].includes(other)), ...APP]
+}
+
+function layers() {
+  return LAYERS.flatMap(({ folder, patterns, ignores = [] }) => [
+    restrict([`${folder}/**`], groups(patterns, LAYER_MESSAGE), ignores),
+    ...Object.keys(MODULES).map((module) => restrict([`${folder}/${module}/**`], [...groups(patterns, LAYER_MESSAGE), ...groups(forbiddenModules(module).map((other) => `**/${other}/**`), MODULE_MESSAGE)], ignores))
+  ])
 }
 
 export default tseslint.config(
@@ -64,13 +103,10 @@ export default tseslint.config(
     }
   },
 
-  // The layers: STRUCTURE.md. Each block states the whole list for its folder.
-  layer('src/domain/model/**', [...DOMAIN_FORBIDDEN, '../repository/*', '../service/*']),
-  layer('src/domain/repository/**', [...DOMAIN_FORBIDDEN, '../service/*']),
-  layer('src/domain/service/**', DOMAIN_FORBIDDEN),
-  layer('src/infrastructure/**', ['**/extension/**', '**/domain/service/**', 'vscode'], ['src/infrastructure/vscode/**']),
-  layer('src/infrastructure/vscode/**', ['**/extension/**', '**/domain/service/**']),
-  layer('src/extension/**', ['**/infrastructure/**'], ['src/extension/bootstrap/container.ts']),
+  // The layers and the modules inside them: STRUCTURE.md. Each block states the whole list for its folder, so a
+  // module block repeats its layer's patterns next to the modules it may not import.
+  ...layers(),
+  restrict(['src/extension/bootstrap/**', 'src/extension/command/**'], groups(['**/infrastructure/**'], LAYER_MESSAGE), ['src/extension/bootstrap/container.ts']),
   {
     files: ['test/**/*.ts'],
     rules: { '@typescript-eslint/no-floating-promises': 'off', 'max-lines-per-function': 'off', 'max-lines': 'off' }

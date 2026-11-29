@@ -1,5 +1,5 @@
-import type { PlatformDescription } from '../../src/domain/model/platform-description.model'
-import { Platform } from '../../src/domain/model/platform.model'
+import type { PlatformDescription } from '../../src/domain/model/host/platform-description.model'
+import { Platform } from '../../src/domain/model/host/platform.model'
 
 export const C64_DESCRIPTION: PlatformDescription = {
   name: 'c64',

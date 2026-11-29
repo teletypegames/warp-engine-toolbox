@@ -7,19 +7,19 @@
 import * as vscode from 'vscode'
 import { commandTable } from '../command/command.table'
 import { CommandRegistry } from '../command/command.registry'
-import { TASK_TYPE } from '../language/make.task-provider'
-import { MarkerCompletionProvider } from '../language/marker.completion-provider'
-import { MarkerHoverProvider } from '../language/marker.hover-provider'
-import { MarkerLensProvider } from '../language/marker.lens-provider'
-import { MARKER_SELECTOR } from '../language/marker.selector'
-import { Dialogs } from '../ui/dialogs'
-import { METADATA_VIEW, MetadataEditor } from '../view/metadata/metadata.editor'
-import { PipelineStatusBar } from '../view/status/pipeline.status-bar'
-import type { TreeNode } from '../view/tree/tree.node'
-import type { TreeProvider } from '../view/tree/tree.provider'
-import { ViewOpener } from '../view/tree/view.opener'
-import { HostWatcher } from '../workspace/host.watcher'
-import { LateInstallHint } from '../workspace/late-install.hint'
+import { TASK_TYPE } from '../language/project/make.task-provider'
+import { MarkerCompletionProvider } from '../language/project/marker.completion-provider'
+import { MarkerHoverProvider } from '../language/project/marker.hover-provider'
+import { MarkerLensProvider } from '../language/project/marker.lens-provider'
+import { MARKER_SELECTOR } from '../language/project/marker.selector'
+import { Dialogs } from '../ui/shared/dialogs'
+import { METADATA_VIEW, MetadataEditor } from '../view/project/metadata.editor'
+import { PipelineStatusBar } from '../view/release/pipeline.status-bar'
+import type { TreeNode } from '../view/shared/tree.node'
+import type { TreeProvider } from '../view/shared/tree.provider'
+import { ViewOpener } from '../view/app/view.opener'
+import { HostWatcher } from '../workspace/host/host.watcher'
+import { LateInstallHint } from '../workspace/host/late-install.hint'
 import { createServices, type Controllers, type Services } from './container'
 import { createControllers } from './controllers.factory'
 import type { Disposer } from './disposer'
@@ -35,7 +35,7 @@ let stopDevContainers: () => Promise<void> = async (): Promise<void> => Promise.
  *
  * Creates the services, the workspace state, the views and the controllers; registers the tree views
  * (`warpengine.project`, `warpengine.catalog`, `warpengine.servers`, `warpengine.health`, `warpengine.sync`) with the
- * {@link extension/view/tree/view.opener!ViewOpener} that opens the collapsed ones when due, the metadata editor,
+ * {@link extension/view/app/view.opener!ViewOpener} that opens the collapsed ones when due, the metadata editor,
  * the Makefile task provider, the marker completion, hover and lens, the MCP server definition, the pipeline
  * status bar, the commands and the event wiring, all as subscriptions of the context. Then reads the projects,
  * looks for a local engine, sets the `warpengine.signedIn` and `warpengine.inDevContainer` context keys and, at the first start after the install, opens

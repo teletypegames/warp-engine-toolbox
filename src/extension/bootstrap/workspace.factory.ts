@@ -4,12 +4,12 @@
  * @packageDocumentation
  */
 
-import { WarpEngineAuthProvider } from '../auth/warp-engine.auth-provider'
-import { HostController } from '../controller/host.controller'
+import { WarpEngineAuthProvider } from '../auth/host/warp-engine.auth-provider'
+import { HostController } from '../controller/host/host.controller'
 import type * as vscode from 'vscode'
-import { KnownProjectsStore } from '../workspace/known-projects.store'
-import { ProjectRegistry } from '../workspace/project.registry'
-import { RemoteStateStore } from '../workspace/remote-state.store'
+import { KnownProjectsStore } from '../workspace/project/known-projects.store'
+import { ProjectRegistry } from '../workspace/project/project.registry'
+import { RemoteStateStore } from '../workspace/release/remote-state.store'
 import type { Services } from './container'
 
 /** The living state of the window, built by {@link "extension/bootstrap/workspace.factory".createWorkspace}. */

@@ -5,16 +5,16 @@
  */
 
 import * as vscode from 'vscode'
-import { FilePath } from '../../../domain/model/path.model'
-import type { Project } from '../../../domain/model/project.model'
-import type { PreviewRepository } from '../../../domain/repository/preview.repository'
-import type { HostService } from '../../../domain/service/host.service'
-import type { MakeService } from '../../../domain/service/make.service'
-import type { PlayPlan, PlayService } from '../../../domain/service/play.service'
-import type { MakeTaskProvider } from '../../language/make.task-provider'
-import { Dialogs } from '../../ui/dialogs'
-import { t } from '../../ui/l10n'
-import type { ProjectRegistry } from '../../workspace/project.registry'
+import { FilePath } from '../../../domain/model/shared/path.model'
+import type { Project } from '../../../domain/model/project/project.model'
+import type { PreviewRepository } from '../../../domain/repository/play/preview.repository'
+import type { HostService } from '../../../domain/service/host/host.service'
+import type { MakeService } from '../../../domain/service/project/make.service'
+import type { PlayPlan, PlayService } from '../../../domain/service/play/play.service'
+import type { MakeTaskProvider } from '../../language/project/make.task-provider'
+import { Dialogs } from '../../ui/shared/dialogs'
+import { t } from '../../ui/shared/l10n'
+import type { ProjectRegistry } from '../../workspace/project/project.registry'
 import type { PlayRendererLoader } from './play.assets'
 import type { PlayPageRenderer } from './play-page.renderer'
 
@@ -68,7 +68,7 @@ export class PlayPanel implements vscode.Disposable {
    *
    * With a web runtime binding, the host's runtime page is shown and the build is handed to it; otherwise the web build itself. The toolbar replays or opens the page in the browser. A failed build or a missing payload is shown as an error.
    *
-   * @throws {@link "domain/model/message.model".DomainError} When there is no current project or no host.
+   * @throws {@link "domain/model/shared/message.model".DomainError} When there is no current project or no host.
    */
   public async play(): Promise<void> {
     const prepared: Prepared | null = await this.prepare()

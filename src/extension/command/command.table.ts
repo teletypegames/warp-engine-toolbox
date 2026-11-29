@@ -5,8 +5,8 @@
  */
 import type * as vscode from 'vscode'
 import type { Controllers } from '../bootstrap/container'
-import { Project } from '../../domain/model/project.model'
-import type { TreeNode } from '../view/tree/tree.node'
+import { Project } from '../../domain/model/project/project.model'
+import type { TreeNode } from '../view/shared/tree.node'
 import type { CommandHandler } from './command.registry'
 
 /** One command: its id, as contributed in `package.json`, and the handler that runs it. */

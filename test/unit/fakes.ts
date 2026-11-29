@@ -1,6 +1,6 @@
-import type { Commit } from '../../src/domain/model/commit.model'
-import type { FileQuery, FileSystemRepository } from '../../src/domain/repository/file-system.repository'
-import type { CloneRequest, MergeOutcome, SourceControl, SourceControlFactory } from '../../src/domain/repository/source-control.repository'
+import type { Commit } from '../../src/domain/model/project/commit.model'
+import type { FileQuery, FileSystemRepository } from '../../src/domain/repository/project/file-system.repository'
+import type { CloneRequest, MergeOutcome, SourceControl, SourceControlFactory } from '../../src/domain/repository/project/source-control.repository'
 
 export class MemoryFiles implements FileSystemRepository {
   public readonly files: Map<string, string> = new Map<string, string>()

@@ -5,7 +5,7 @@
  */
 
 import * as vscode from 'vscode'
-import { t } from '../../ui/l10n'
+import { t } from '../../ui/shared/l10n'
 import { PlayPageRenderer, type PlayAssets } from './play-page.renderer'
 
 const FILES: Readonly<Record<keyof PlayAssets, string>> = {
