@@ -1,7 +1,9 @@
 # Structure
 
-The toolbox is a domain core with adapters around it. Dependencies point one way only,
-and ESLint (`no-restricted-imports` per folder) refuses an import that goes the wrong way.
+The toolbox is a domain core with adapters around it, cut two ways: into **layers** (what kind of
+code it is) and, inside every layer, into the same **modules** (what part of the toolbox it serves).
+Dependencies point one way only along both cuts, and ESLint (`no-restricted-imports` per folder)
+refuses an import that goes the wrong way.
 
 ```mermaid
 flowchart LR
@@ -32,6 +34,65 @@ flowchart LR
   bootstrap -. wires .-> infrastructure
   infrastructure -. implements .-> repository
 ```
+
+## Modules
+
+Every layer folder holds one folder per module, the same modules everywhere:
+`src/domain/{model,repository,service}/<module>/`, `src/infrastructure/<technology>/<module>/`
+(the technology folders `http`, `git`, `process`, `template`, `preview`, `vscode` stay),
+`src/extension/{auth,controller,language,ui,view,workspace}/<module>/`. A layer folder has only the
+module folders it needs. There are no barrel files (`index.ts`): imports name the file.
+
+| Module | Serves | Holds (by layer) |
+|---|---|---|
+| `shared` | What every module builds on. | model: `message` (`DomainError`, `Remedy`, `msg`), `host-error`, `path`, `typed-confirmation`, `dev-container` (where a command runs); repository: `shell`; infrastructure: the HTTP client base (`warp-engine.http-client`, `warp-engine.error`, `loopback`), `process.runner`, the shell; extension: `ui/shared` (dialogs, l10n, `remedy.dialog`), `controller/shared/refresher.ts` (what a flow calls to refresh everything), `view/shared` (`webview.html`, `tree.node`, `tree.provider`), `workspace/shared/toolbox.state`. |
+| `host` | The WarpEngine host and its API. | model: hosts, sign-in, platforms (`platform`, `platform-description`, `lua-header`), the local engine, and the data the host API speaks (`catalog`: softwares and releases, `fork`, `version`, `metadata` values, `asset-kind`, `image`, `pipeline`, `publish-check`, `sync`, `local-ci`); repository: discovery, sign-in, session, token, hosts, platform cache, local engine, `warp-engine.gateway` and every API port it hands out (build, catalog, public catalog, image, pipeline, sync, local provider); services host, host-info, connection, sign-in, platform, local-engine; infrastructure: every HTTP repository and the HTTP gateway, the VS Code settings, secrets, memento, authentication and local-engine repositories; extension: the auth provider, controllers host and sign-in, `host.watcher`, `late-install.hint`, the platform formatter. |
+| `project` | A game project in the workspace. | model: project, metadata document, marker, makefile, tasks document, New Game (`project-plan`, `project-files`, `placeholders`, `game-answers`), git (`git-remote`, `git-failure`, `commit`); repository: dev container, file system, source control, template; services project, scaffold, dev-container, make; infrastructure: git, the dev container CLI, the template archive, the workspace file system; extension: the whole `language/`, the metadata editor, `project.registry`, `known-projects.store`, `git.watcher`, the folder-open dialog. |
+| `release` | Releasing a project and following its pipeline. | model: changelog, asset checklist, remote state; services release, connect, publish-check, pipeline, remote-state; extension: controllers release and connect, the pipeline status bar, the publish diagnostics, the report view, `remote-state.store`. |
+| `catalog` | The softwares on the host, and what starts from one. | model: fork name; services catalog, clone, fork, upstream, image; extension: controllers catalog, clone, fork, upstream, image, link, new-game; the Catalog tree view, the fork and release nodes, the fork and game-answers dialogs. |
+| `local` | The local engine's machine: containers, local CI, sync, repair. | model: server, repair; repository: container runtime; services local-ci, server, sync, repair; infrastructure: the Docker container runtime; extension: controllers local-engine, local-ci, servers, sync, reset, repair; the Servers and Sync tree views, the host-machine dialog. |
+| `play` | Playing a release in the editor. | repository: preview; service play; infrastructure: the preview server; extension: the Play panel. |
+| `paint` | WarpEngine Paint. | Empty for now: its folders appear with its first file (the webview source goes to `src/webview/paint/`). |
+| `ci` | The CI settings form (the Woodpecker marker options). | Empty for now: its folders appear with its first file. |
+
+Above the modules sits the **app**, which wires them together: `extension/bootstrap/`,
+`extension/command/`, and the `app` folders that gather from several modules — `domain/model/app`
+and `domain/service/app` (Health), `extension/controller/app` (`refresh.controller`,
+`project.controller`), `extension/view/app` (the Dashboard, the Health and Project tree views,
+`view.opener`). No module imports the app; a flow that refreshes everything gets a
+`Refresher` (`controller/shared/refresher.ts`), which `RefreshController` implements.
+
+```mermaid
+flowchart BT
+  host --> shared
+  project --> host
+  release --> project
+  catalog --> release
+  catalog --> play
+  local --> release
+  play --> project
+  paint --> project
+  ci --> project
+  app["app (bootstrap, command, app/)"] --> catalog
+  app --> local
+```
+
+An arrow means "may import"; it carries over (`release` may import `project`, `host` and `shared`).
+Spelled out:
+
+| Module | May import |
+|---|---|
+| `shared` | — |
+| `host` | `shared` |
+| `project` | `shared`, `host` |
+| `release` | `shared`, `host`, `project` |
+| `catalog` | `shared`, `host`, `project`, `release`, `play` |
+| `local` | `shared`, `host`, `project`, `release` |
+| `play` | `shared`, `host`, `project` |
+| `paint`, `ci` | `shared`, `host`, `project` |
+| app | every module |
+
+No module imports `paint` or `ci`.
 
 ## Layers
 
@@ -92,7 +153,7 @@ except `bootstrap/container.ts`.
   `CatalogRepository` (interface), `HttpCatalogRepository`, `ProjectTreeView`. An
   implementation is named `<Technology><Port>`: `HttpDiscoveryRepository`,
   `VsCodeLocalEngineRepository`, `DockerContainerRuntime`.
-- Tests mirror the source: `test/unit/domain/model/version.model.test.ts`.
+- Tests mirror the source: `test/unit/domain/model/host/version.model.test.ts`.
 - Webview assets are real files in `media/webview/` (`metadata-form.js`,
   `metadata-form.css`, `play-toolbar.js`, `play.css`), never strings in TypeScript.
 
@@ -103,7 +164,8 @@ complexity 8, 4 parameters (more travel as one input object).
 
 ## A request, end to end: Release…
 
-1. `command/command.table.ts` maps `warpengine.release` to `ReleaseController.run()`.
+1. `command/command.table.ts` maps `warpengine.release` to `ReleaseController.run()`
+   (`controller/release/release.controller.ts`).
 2. `ReleaseController` takes the current project from `ProjectRegistry` and asks
    `ReleaseService.readiness()`: a repository with a remote, a clean working copy, a
    version the toolbox can write. It shows what is missing, or offers to commit first.
@@ -119,15 +181,15 @@ complexity 8, 4 parameters (more travel as one input object).
 
 ## Adding things
 
-- **A command**: a controller method (or a new `<flow>.controller.ts`), a row in
+- **A command**: a controller method (or a new `<module>/<flow>.controller.ts`), a row in
   `command.table.ts`, the contribution in `package.json` with `%key%` titles, the texts
   in `package.nls*.json`.
-- **A host endpoint**: the method on the port in `domain/repository/`, its HTTP
-  implementation in `infrastructure/http/`, then use it from a service.
-- **A tree node**: in the matching `view/tree/*.tree-view.ts`; it reads services or the
+- **A host endpoint**: the method on the port in `domain/repository/host/`, its HTTP
+  implementation in `infrastructure/http/host/`, then use it from a service.
+- **A tree node**: in the matching `view/<module>/*.tree-view.ts`; it reads services or the
   stores, never the HTTP client.
-- **A fix for a failure**: a `Remedy` value in `message.model.ts`, its command and label in
-  `ui/remedy.dialog.ts`; then throw `new DomainError(msg(…), 'theRemedy')`, or set it on a
+- **A fix for a failure**: a `Remedy` value in `model/shared/message.model.ts`, its command and label in
+  `ui/shared/remedy.dialog.ts`; then throw `new DomainError(msg(…), 'theRemedy')`, or set it on a
   Health check.
 - **A Dashboard part**: the data in `DashboardCollector`, a card in `DashboardRenderer`
   (escape every text, buttons as `data-command`), its style in `media/webview/dashboard.css`.
