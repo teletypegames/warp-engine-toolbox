@@ -51,6 +51,14 @@ export interface MarkerOptionDescription {
   readonly values: readonly string[]
   /** What the key changes, in the host's words. */
   readonly description: string
+  /** The key's caption in a form, such as `Toolchain`; missing from an older host, which leaves the key itself. */
+  readonly label?: string
+  /** The part of the pipeline the key belongs to (`build`, `check` or `release`); missing from an older host. */
+  readonly group?: string
+  /** A regular expression (Ruby source, `\A…\z` anchors) every name of a key that takes names must match. */
+  readonly pattern?: string
+  /** The most names a key that takes a list of names may hold. */
+  readonly list?: number
 }
 
 /** A variant of a platform (such as `cli` or `gui`), picked by an `app:` line in the marker. */

@@ -34,6 +34,16 @@ export interface PlayPreviewRequest {
   readonly category: string | null
 }
 
+/** What {@link BuildRepository.markerProblems} sends to the host: a CI marker as the pipeline would read it. */
+export interface MarkerCheckRequest {
+  /** The marker's `platform:`. */
+  readonly platform: string
+  /** The marker's `name:`, or `null` when it has none. */
+  readonly name: string | null
+  /** Every other key of the marker and its value. */
+  readonly options: Readonly<Record<string, string>>
+}
+
 /**
  * Port to the public build API of a WarpEngine host: platforms, categories, schemas, the CI
  * configuration preview, the publish check and the player pages. Needs no admin token.
@@ -69,6 +79,13 @@ export interface BuildRepository {
    * @returns The pipeline configuration as YAML text.
    */
   pipelinePreview(platform: string, name: string | null): Promise<string>
+  /**
+   * Asks the host whether it serves a pipeline for a CI marker: what it refuses in the marker's keys and values.
+   *
+   * @param request - The marker's platform, name and options.
+   * @returns The host's problems, such as `outline: "true" is not a value it takes`; empty when it takes the marker.
+   */
+  markerProblems(request: MarkerCheckRequest): Promise<string[]>
   /**
    * Asks the host what it would refuse if the project were published now.
    *

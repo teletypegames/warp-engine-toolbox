@@ -9,6 +9,14 @@ import { Loopback } from './loopback'
 const TIMEOUT_MS = 30_000
 const ADMIN = '/api/admin/v2'
 
+/** A response as {@link WarpEngineHttpClient.answer} gives it. */
+export interface HttpAnswer {
+  /** The HTTP status. */
+  readonly status: number
+  /** The response body. */
+  readonly text: string
+}
+
 /**
  * A `fetch` wrapper for one WarpEngine host: JSON in and out, an optional bearer
  * token, a 30-second timeout, and the `{ data: … }` envelope of the admin API
@@ -65,6 +73,20 @@ export class WarpEngineHttpClient {
    */
   public async text(method: string, path: string): Promise<string> {
     return (await this.request(method, path)).text()
+  }
+
+  /**
+   * Sends a request without a body and returns the status and the body, also for the error statuses the caller expects.
+   *
+   * @param path - The path on the host, with its query string.
+   * @param accepted - The non-2xx statuses that are an answer rather than a failure, such as `422`.
+   * @returns The status and the response body.
+   * @throws {@link infrastructure/http/shared/warp-engine.error!WarpEngineError} when the host cannot be reached or answers with another error status.
+   */
+  public async answer(path: string, accepted: readonly number[]): Promise<HttpAnswer> {
+    const response: Response = await this.send(`${this.baseUrl}${path}`, this.init('GET', undefined))
+    if (!response.ok && !accepted.includes(response.status)) throw await WarpEngineError.from(response)
+    return { status: response.status, text: await response.text() }
   }
 
   /**

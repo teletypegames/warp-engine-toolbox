@@ -8,11 +8,12 @@ import type { Category } from '../../../domain/model/host/catalog.model'
 import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import type { PlatformDescription } from '../../../domain/model/host/platform-description.model'
 import type { PublishCheck } from '../../../domain/model/host/publish-check.model'
-import type { BuildRepository, PlayPreviewRequest, PublishCheckRequest } from '../../../domain/repository/host/build.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { BuildRepository, MarkerCheckRequest, PlayPreviewRequest, PublishCheckRequest } from '../../../domain/repository/host/build.repository'
+import type { HttpAnswer, WarpEngineHttpClient } from '../shared/warp-engine.http-client'
 import { Loopback } from '../shared/loopback'
 
 const PAGE_TIMEOUT_MS = 30_000
+const UNPROCESSABLE = 422
 
 /**
  * The build side of a host over HTTP: platforms, vocabulary, metadata schemas, the
@@ -72,6 +73,21 @@ export class HttpBuildRepository implements BuildRepository {
   }
 
   /**
+   * Asks the host for the pipeline of a marker (`GET /build/config?platform=…&name=…&options[key]=value…`): a 200 takes
+   * the marker, a 422 lists its `problems` (or its `error` when it lists none).
+   *
+   * @param request - The marker's platform, name and options.
+   * @returns The problems; empty when the host takes the marker.
+   */
+  public async markerProblems(request: MarkerCheckRequest): Promise<string[]> {
+    const query: URLSearchParams = new URLSearchParams({ platform: request.platform })
+    if (request.name) query.set('name', request.name)
+    for (const [key, value] of Object.entries(request.options)) query.set(`options[${key}]`, value)
+    const answer: HttpAnswer = await this.client.answer(`/build/config?${query.toString()}`, [UNPROCESSABLE])
+    return answer.status === UNPROCESSABLE ? HttpBuildRepository.problems(answer.text) : []
+  }
+
+  /**
    * Asks the host whether it would accept a release (`POST /build/check`).
    *
    * @param request - The platform, the metadata and the version, if any.
@@ -121,5 +137,15 @@ export class HttpBuildRepository implements BuildRepository {
    */
   public playUrl(name: string, version: string): string {
     return `${this.client.baseUrl}/play/${encodeURIComponent(name)}/${encodeURIComponent(version)}`
+  }
+
+  private static problems(text: string): string[] {
+    try {
+      const body: { problems?: unknown, error?: unknown } = JSON.parse(text) as { problems?: unknown, error?: unknown }
+      if (Array.isArray(body.problems) && body.problems.length > 0) return body.problems.map(String)
+      return [typeof body.error === 'string' ? body.error : text]
+    } catch {
+      return [text]
+    }
   }
 }
