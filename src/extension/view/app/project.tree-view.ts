@@ -41,7 +41,7 @@ export interface ProjectTreeDependencies {
 }
 
 /**
- * The content of the project view (`warpengine.project`): the platform (with its docs), the name and version, the metadata, Play and Check publish; on the host Sign in, Connect or Set up local CI, Release…, the pipeline and its runs, this branch's build, the releases and the admin page.
+ * The content of the project view (`warpengine.project`): the platform (with its docs), the name and version, the metadata, Play, Check publish and CI Settings…; on the host Sign in, Connect or Set up local CI, Release…, the pipeline and its runs, this branch's build, the releases and the admin page.
  */
 export class ProjectTreeView implements TreeView {
   private readonly hosts: HostService
@@ -101,7 +101,8 @@ export class ProjectTreeView implements TreeView {
     if (project.metadataPath) nodes.push(this.metadataNode(project.metadataPath))
     nodes.push(
       new TreeNode(t('Play'), { description: project.platform?.web.length ? t('in the web runtime') : t('the web build'), icon: 'play', command: { title: t('Play'), command: 'warpengine.play' } }),
-      new TreeNode(t('Check publish'), { icon: 'checklist', command: { title: t('Check'), command: 'warpengine.checkPublish' } })
+      new TreeNode(t('Check publish'), { icon: 'checklist', command: { title: t('Check'), command: 'warpengine.checkPublish' } }),
+      new TreeNode(t('CI Settings…'), { description: vscode.workspace.asRelativePath(project.markerPath), icon: 'settings-gear', command: { title: t('CI Settings…'), command: 'warpengine.ciSettings' } })
     )
     return nodes
   }

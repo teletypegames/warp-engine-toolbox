@@ -15,6 +15,7 @@
   "command.buildLikeCi": "Fordítás úgy, mint a CI (Docker)",
   "command.checkPublish": "Publikálás ellenőrzése",
   "command.release": "Kiadás…",
+  "command.ciSettings": "CI-beállítások…",
   "command.editMetadata": "Metaadatok szerkesztése",
   "command.refresh": "Frissítés",
   "command.openUrl": "Megnyitás böngészőben",

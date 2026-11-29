@@ -9,6 +9,8 @@ import { MakeTaskProvider } from '../language/project/make.task-provider'
 import { McpProvider } from '../language/project/mcp.provider'
 import { MetadataSchemaProvider } from '../language/project/metadata-schema.provider'
 import { PublishDiagnostics } from '../view/release/publish.diagnostics'
+import { CiDiagnostics } from '../view/ci/ci.diagnostics'
+import { CiSettingsPanel } from '../view/ci/ci-settings.panel'
 import { PlayRendererLoader } from '../view/play/play.assets'
 import { PlayPanel } from '../view/play/play.panel'
 import { ReportView } from '../view/release/report.view'
@@ -49,6 +51,10 @@ export interface Views {
   readonly reports: ReportView
   /** The host's Admin API as an MCP server definition. */
   readonly mcp: McpProvider
+  /** The CI settings form's tab. */
+  readonly ciSettings: CiSettingsPanel
+  /** The problems of the CI marker on the marker file. */
+  readonly ciDiagnostics: CiDiagnostics
 }
 
 /**
@@ -76,6 +82,7 @@ export function createViews(context: vscode.ExtensionContext, services: Services
     schemas: new MetadataSchemaProvider(services.hosts, services.connection, projects),
     diagnostics: new PublishDiagnostics(services.hosts, projects, services.publishCheck),
     reports: new ReportView(),
+    ciSettings: new CiSettingsPanel(context.extensionUri), ciDiagnostics: new CiDiagnostics(),
     mcp: new McpProvider(services.hosts, services.connection),
     player: new PlayPanel({
       hosts: services.hosts, projects, play: services.play, make: services.make, tasks,

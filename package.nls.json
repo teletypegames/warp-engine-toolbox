@@ -15,6 +15,7 @@
   "command.buildLikeCi": "Build Like CI (Docker)",
   "command.checkPublish": "Check Publish",
   "command.release": "Release…",
+  "command.ciSettings": "CI Settings…",
   "command.editMetadata": "Edit Metadata",
   "command.refresh": "Refresh",
   "command.openUrl": "Open in Browser",

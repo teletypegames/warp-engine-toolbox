@@ -1,4 +1,4 @@
-import type { PlatformDescription } from '../../src/domain/model/host/platform-description.model'
+import type { MarkerOptionDescription, PlatformDescription } from '../../src/domain/model/host/platform-description.model'
 import { Platform } from '../../src/domain/model/host/platform.model'
 
 export const C64_DESCRIPTION: PlatformDescription = {
@@ -38,3 +38,16 @@ export const ELECTRON_DESCRIPTION: PlatformDescription = {
 export const C64: Platform = new Platform(C64_DESCRIPTION)
 export const ELECTRON: Platform = new Platform(ELECTRON_DESCRIPTION)
 export const TIC80: Platform = new Platform(TIC80_DESCRIPTION)
+
+export const C64_OPTIONS: MarkerOptionDescription[] = [
+  { name: 'release', label: 'Release', group: 'release', values: ['push', 'tag'], description: 'tag (default) or push' },
+  { name: 'disable', label: 'Turned off', group: 'release', values: ['docs', 'win_x64', 'web'], description: 'The kinds the software turns off' },
+  { name: 'build', label: 'Toolchain', group: 'build', values: ['acme', 'oscar64', 'cc65'], description: 'acme (default)' },
+  { name: 'outline', label: 'Outliner', group: 'build', values: ['on'], description: 'oscar64: on adds -Oo' },
+  { name: 'test', label: 'Tests', group: 'check', values: ['host', 'all'], description: 'host: the unit tests' }
+]
+
+export const DOS_OPTIONS: MarkerOptionDescription[] = [
+  { name: 'disable', label: 'Turned off', group: 'release', values: ['win_x86', 'docs', 'web'], description: 'The kinds the software turns off' },
+  { name: 'programs', label: 'Programs', group: 'build', values: [], description: 'the executables to build', pattern: '\\A[A-Z0-9_]{1,8}\\z', list: 4 }
+]

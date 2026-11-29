@@ -9,6 +9,7 @@ import type { PreviewRepository } from '../../domain/repository/play/preview.rep
 import type { FileSystemRepository } from '../../domain/repository/project/file-system.repository'
 import type { SourceControlFactory } from '../../domain/repository/project/source-control.repository'
 import { CatalogService } from '../../domain/service/catalog/catalog.service'
+import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { CloneService } from '../../domain/service/catalog/clone.service'
 import { ConnectService } from '../../domain/service/release/connect.service'
 import { ConnectionService } from '../../domain/service/host/connection.service'
@@ -50,6 +51,7 @@ import { SecretSessionRepository } from '../../infrastructure/vscode/host/sessio
 import { AuthenticationTokenRepository } from '../../infrastructure/vscode/host/token.authentication-repository'
 import { AUTH_PROVIDER_ID } from '../auth/host/warp-engine.auth-provider'
 import type { CatalogController } from '../controller/catalog/catalog.controller'
+import type { CiSettingsController } from '../controller/ci/ci-settings.controller'
 import type { CloneController } from '../controller/catalog/clone.controller'
 import type { ConnectController } from '../controller/release/connect.controller'
 import type { ForkController } from '../controller/catalog/fork.controller'
@@ -125,6 +127,8 @@ export interface Services {
   readonly fork: ForkService
   /** Pulling a fork's upstream. */
   readonly upstream: UpstreamService
+  /** The CI settings form of a project's marker. */
+  readonly ciSettings: CiSettingsService
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
@@ -167,6 +171,8 @@ export interface Controllers {
   readonly fork: ForkController
   /** Pull from Upstream. */
   readonly upstream: UpstreamController
+  /** CI Settings…. */
+  readonly ciSettings: CiSettingsController
 }
 
 interface Infrastructure {
@@ -200,6 +206,7 @@ export function createServices(context: vscode.ExtensionContext): Services {
   return {
     hosts, localEngine, connection, platforms, projects, ...project, ...remote, ...forks,
     images: new ImageService(connection), sync, localCi, servers, hostInfo, devContainers,
+    ciSettings: new CiSettingsService(infrastructure.files, platforms, connection),
     repair: new RepairService({ hosts, discovery: new HttpDiscoveryRepository(), local: new VsCodeLocalEngineRepository(), runtime, inside: () => devContainers.inside() }),
     health: new HealthService({ hosts, hostInfo, connection, local: localEngine, servers, publishCheck: project.publishCheck, files: infrastructure.files })
   }

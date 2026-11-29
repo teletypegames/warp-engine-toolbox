@@ -23,7 +23,7 @@ export function commandTable(controllers: Controllers): CommandRow[] {
   return [...projectCommands(controllers), ...accountCommands(controllers), ...catalogCommands(controllers), ...syncCommands(controllers)]
 }
 
-function projectCommands({ newGame, connect, project, release, clone, fork, upstream }: Controllers): CommandRow[] {
+function projectCommands({ newGame, connect, project, release, clone, fork, upstream, ciSettings }: Controllers): CommandRow[] {
   return [
     ['warpengine.cloneSoftware', async (node?: TreeNode): Promise<void> => { await clone.clone(node) }],
     ['warpengine.forkSoftware', async (node?: TreeNode): Promise<void> => { await fork.fork(node) }],
@@ -39,6 +39,7 @@ function projectCommands({ newGame, connect, project, release, clone, fork, upst
     ['warpengine.buildLikeCi', async (): Promise<void> => { await project.buildLikeCi() }],
     ['warpengine.checkPublish', async (): Promise<void> => { await project.checkPublish() }],
     ['warpengine.release', async (): Promise<void> => { await release.run() }],
+    ['warpengine.ciSettings', async (): Promise<void> => { await ciSettings.open() }],
     ['warpengine.editMetadata', async (uri?: vscode.Uri): Promise<void> => { await project.editMetadata(uri) }],
     ['warpengine.openPlatformDocs', async (node?: TreeNode): Promise<void> => { await project.openPlatformDocs(node) }]
   ]

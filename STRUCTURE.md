@@ -53,7 +53,7 @@ module folders it needs. There are no barrel files (`index.ts`): imports name th
 | `local` | The local engine's machine: containers, local CI, sync, repair. | model: server, repair; repository: container runtime; services local-ci, server, sync, repair; infrastructure: the Docker container runtime; extension: controllers local-engine, local-ci, servers, sync, reset, repair; the Servers and Sync tree views, the host-machine dialog. |
 | `play` | Playing a release in the editor. | repository: preview; service play; infrastructure: the preview server; extension: the Play panel. |
 | `paint` | WarpEngine Paint. | Empty for now: its folders appear with its first file (the webview source goes to `src/webview/paint/`). |
-| `ci` | The CI settings form (the Woodpecker marker options). | Empty for now: its folders appear with its first file. |
+| `ci` | The CI settings form (the Woodpecker marker options). | model: `ci-field` (a marker key as a form field, its kinds and checks, the host's problems), `ci-form` (the sections and values), `marker-text` (writing values into the marker, comments and order kept); service `ci-settings` (reads the marker, builds the form from the host's platform description, saves, asks the host through `BuildRepository.markerProblems`); extension: controller `ci-settings`, the CI settings panel and page (`media/webview/ci-settings.{js,css}`), the marker diagnostics. |
 
 Above the modules sits the **app**, which wires them together: `extension/bootstrap/`,
 `extension/command/`, and the `app` folders that gather from several modules — `domain/model/app`
@@ -155,7 +155,7 @@ except `bootstrap/container.ts`.
   `VsCodeLocalEngineRepository`, `DockerContainerRuntime`.
 - Tests mirror the source: `test/unit/domain/model/host/version.model.test.ts`.
 - Webview assets are real files in `media/webview/` (`metadata-form.js`,
-  `metadata-form.css`, `play-toolbar.js`, `play.css`), never strings in TypeScript.
+  `metadata-form.css`, `ci-settings.js`, `ci-settings.css`, `play-toolbar.js`, `play.css`), never strings in TypeScript.
 
 ## Size
 

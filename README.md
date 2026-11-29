@@ -24,6 +24,7 @@ so set `warpengine.url` first. Without one, there is nothing for it to do.
 | **Connect** | One step on the host: repository on the host's git server, CI for it, a CI token in its secret and a draft catalog entry. The working copy gets the remote and is pushed: the first build starts. |
 | **Metadata** | `metadata.json` is validated against the host's schema for the platform (or edited in a form), and on every save the host says what a publish would refuse. TIC-80 headers are read the same way. |
 | **Pipeline marker** | Completion and hover in `.woodpecker.yaml`: the platforms, and the keys and values the platform takes (`release`, `app`, `build`…, as the host describes them); a lens that shows the full pipeline the host serves. |
+| **CI Settings…** | A form for the options of the pipeline marker (`.woodpecker.yaml` or `.woodpecker/warp.yaml`), built from what the host says about the platform: see [CI Settings](#ci-settings). |
 | **Build** | The Makefile's targets as tasks with problem matchers (ACME, cc65, gcc-style, Lua), and **Build Like CI**: the same builder image the pipeline uses, in Docker. |
 | **Play** | Builds and plays the game in a panel: in the runtime its release will play in on the web (EmulatorJS, TIC-80 …) with your local build, or its own web build. One click starts it: the browser lets the game's sound start only after a click. |
 | **Platform docs** | A book button on the platform in the project panel opens the host's page about the platform (the `docs` link of its tooling), when the host gives one. |
@@ -136,6 +137,23 @@ theme: for the retro look set `editor.fontFamily` to a monospace like Lucida Con
 ![New Game: the platform list comes from the host](https://wiki.teletypegames.org/wiki-assets/development/warpengine-toolbox-new-game.png)
 
 More on the [wiki page](https://wiki.teletypegames.org/development/warpengine-toolbox).
+
+## CI Settings
+
+**WarpEngine: CI Settings…**, or *CI Settings…* in the project panel, opens the options of the
+project's pipeline marker as a form. The fields, their captions, help texts and allowed values come
+from the host's description of the platform, in three sections: *Build*, *Check* and *Release*.
+
+- A choice left on *(not set: default)* is not written: the host's default applies.
+- *Turned off* (`disable`) takes several of the kinds the platform can turn off; a list of names (such
+  as DOS `programs`) takes names separated by spaces, checked against the host's rule and count.
+- **Save** writes only the keys that changed: comments, the order of the lines and keys the form does
+  not show stay as they are; a key set back to *not set* is removed, a new one goes at the end.
+- **Check with the host** asks the host whether it serves a pipeline for the marker as the form has
+  it, without writing. After a save the host is asked as well; what it refuses is shown in the form
+  and in the Problems view on the marker file.
+- A key the platform does not know stays in the file and is shown as a problem; remove it with
+  **Open as text**.
 
 ## Signing in
 

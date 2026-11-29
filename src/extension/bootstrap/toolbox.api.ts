@@ -13,6 +13,7 @@ import type { SignInService } from '../../domain/service/host/sign-in.service'
 import type { SyncService } from '../../domain/service/local/sync.service'
 import type { WarpEngineAuthProvider } from '../auth/host/warp-engine.auth-provider'
 import type { MetadataSchemaProvider } from '../language/project/metadata-schema.provider'
+import type { CiSettingsPanel } from '../view/ci/ci-settings.panel'
 import type { PublishDiagnostics } from '../view/release/publish.diagnostics'
 import type { PlayPanel } from '../view/play/play.panel'
 import type { ProjectRegistry } from '../workspace/project/project.registry'
@@ -37,6 +38,8 @@ export interface ToolboxApi {
   readonly diagnostics: PublishDiagnostics
   /** The Play panel. */
   readonly player: PlayPanel
+  /** The CI settings form's tab, which takes the form's messages. */
+  readonly ciSettings: CiSettingsPanel
   /** The configured hosts: the current one, the one required for a flow, and remembering a new address. */
   readonly hosts: {
     /**

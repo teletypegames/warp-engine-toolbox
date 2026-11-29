@@ -223,6 +223,12 @@
         "icon": "$(rocket)"
       },
       {
+        "command": "warpengine.ciSettings",
+        "title": "%command.ciSettings%",
+        "category": "WarpEngine",
+        "icon": "$(settings-gear)"
+      },
+      {
         "command": "warpengine.editMetadata",
         "title": "%command.editMetadata%",
         "category": "WarpEngine",
@@ -687,6 +693,10 @@
         },
         {
           "command": "warpengine.pullUpstream",
+          "when": "warpengine.isProject"
+        },
+        {
+          "command": "warpengine.ciSettings",
           "when": "warpengine.isProject"
         }
       ],

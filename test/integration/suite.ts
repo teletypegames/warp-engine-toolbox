@@ -157,6 +157,20 @@ export async function run(): Promise<void> {
     await vscode.commands.executeCommand('workbench.action.files.revert', uri)
   })
 
+  await step('opens CI Settings by its command and saves an option into the marker', async () => {
+    const marker: string = join(folder.fsPath, '.woodpecker.yaml')
+    await vscode.commands.executeCommand('warpengine.ciSettings')
+    assert.ok(api.ciSettings.open, 'the CI Settings tab is open')
+    const saved = await api.ciSettings.receive({ type: 'save', values: { media: 'd64' } })
+    assert.ok(saved?.saved && saved.checked, JSON.stringify(saved))
+    assert.deepEqual(saved.problems, [])
+    assert.equal(readFileSync(marker, 'utf8'), 'platform: c64\nmedia: d64\n')
+    const reset = await api.ciSettings.receive({ type: 'save', values: { media: '' } })
+    assert.ok(reset?.saved, JSON.stringify(reset))
+    assert.equal(readFileSync(marker, 'utf8'), 'platform: c64\n')
+    await vscode.commands.executeCommand('workbench.action.closeActiveEditor')
+  })
+
   await step('builds and plays the local build in the host runtime', async () => {
     await api.player.play()
     const url: string = await until('the play URL', () => api.player.lastUrl, 60_000)

@@ -6,6 +6,7 @@
 
 import type * as vscode from 'vscode'
 import { CatalogController } from '../controller/catalog/catalog.controller'
+import { CiSettingsController } from '../controller/ci/ci-settings.controller'
 import { CloneController } from '../controller/catalog/clone.controller'
 import { ConnectController } from '../controller/release/connect.controller'
 import { ForkController } from '../controller/catalog/fork.controller'
@@ -59,6 +60,7 @@ export function createControllers(context: vscode.ExtensionContext, services: Se
     localCi: new LocalCiController({ localCi: services.localCi, memory: context.workspaceState, projects, states, tree: views.projectTree }),
     signIn: new SignInController(services.connection, auth, refresh),
     release: new ReleaseController(services.release, projects, states, services.localEngine),
+    ciSettings: new CiSettingsController({ service: services.ciSettings, projects, panel: views.ciSettings, diagnostics: views.ciDiagnostics }),
     project: new ProjectController({ projects, pipelines: services.pipelines, play: services.play, tasks: views.tasks, diagnostics: views.diagnostics, player: views.player, reports: views.reports, dashboard: views.dashboard }),
     catalog: new CatalogController({ catalog: services.catalog, pipelines: services.pipelines, projects, states, reports: views.reports, tree: views.catalogTree, local: services.localEngine })
   }
