@@ -157,7 +157,8 @@ from the host's description of the platform, in three sections: *Build*, *Check*
 ## WarpEngine Paint
 
 A pixel-art sprite editor for `.aseprite` and `.ase` files, inside a WarpEngine project whose
-platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot, LÖVE, Ebitengine). Elsewhere it does not edit.
+platform the host gives a graphics profile (TIC-80, C64, Plus/4, DOS, Phaser, Electron, Godot, LÖVE, Ebitengine). Elsewhere
+it does not edit.
 
 - **WarpEngine: New Image…** offers the canvases of the platform's profile (a C64 hires or
   multicolor sprite, a TIC-80 tile, sprite or bank, …) and, where there are several, its palettes;
@@ -222,7 +223,15 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
     them with their registers (a multicolor sprite with its bit pairs) and follows
     `.warpengine/paint.json` when it changes. Cells — and sprite frames — with more colors than the
     mode allows are framed in red while you draw, and the export refuses them.
-  - An **RGB sprite** goes to TIC-80 and the C64 as TIC-80 imports an image: every pixel takes the
+  - **Plus/4**: hires and multicolor character sets, and hires (320×200) and multicolor (160×200)
+    bitmaps as the TED shows them: `<name>_bitmap` (8000 bytes), `<name>_screen` (the cells' color
+    codes) and `<name>_attributes` (their luminances), 1000 bytes each; a palette index is a TED
+    attribute plus one (luminance in the high nibble). The shared colors ($FF15, $FF16, $FF17) are
+    asked once from the 128 TED colors and kept under `plus4` in `.warpengine/paint.json`.
+  - **DOS**: linear 8-bit pixels (VGA mode 13h, every frame after the other; a transparent pixel is
+    color 0) as a binary or a C array, and the palette next to it as a 768-byte `.pal` of 6-bit
+    values; the canvas shows the 320×200 screen's 5:6 pixels.
+  - An **RGB sprite** goes to TIC-80, the C64, the Plus/4 and DOS as TIC-80 imports an image: every pixel takes the
     nearest color of the palette (the hardware's, or on TIC-80 the sprite's swatches — the cart's
     colors), and the message says how many pixels did.
 - **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the

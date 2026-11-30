@@ -1,11 +1,13 @@
 /**
  * The questions an export of WarpEngine Paint asks once and the sprite or the project remembers: the TIC-80 place
- * and cart, the C64 output form, and the C64 colors every sprite or cell shares.
+ * and cart, the output form, and the colors every sprite or cell shares (C64, Plus/4).
  *
  * @packageDocumentation
  */
 import type { GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
+import { C64Encoder } from '../../../domain/model/paint/c64-encoder.model'
 import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
+import type { ColorFamily } from '../../../domain/model/paint/paint-settings.model'
 import type { Tic80Place } from '../../../domain/model/paint/tic80-cart.model'
 import type { MapPlace } from '../../../domain/model/paint/tic80-map.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
@@ -13,6 +15,7 @@ import { Dialogs } from '../shared/dialogs'
 import { t } from '../shared/l10n'
 
 const C64_COLORS: readonly string[] = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'yellow', 'orange', 'brown', 'light red', 'dark grey', 'grey', 'light green', 'light blue', 'light grey']
+const TED_COLORS: readonly string[] = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'yellow', 'orange', 'brown', 'yellow-green', 'pink', 'blue-green', 'light blue', 'dark blue', 'light green']
 
 /** What a C64 export needs of the shared colors. */
 export type C64ColorKey = keyof C64Colors
@@ -77,17 +80,21 @@ export class ExportDialogs {
   }
 
   /**
-   * Asks the shared C64 colors an export needs.
+   * Asks the shared colors an export needs: the C64's 16 hardware colors, or the Plus/4's 128 TED attributes.
    *
    * @param keys - The colors needed.
    * @param set - The set's name, for the title.
+   * @param family - The machine: its registers and colors.
    * @returns The colors (the others 0), or `undefined` when cancelled.
    */
-  public static async colors(keys: readonly C64ColorKey[], set: string): Promise<C64Colors | undefined> {
-    const names: Readonly<Record<C64ColorKey, string>> = { background: t('Background ($D021)'), d022: t('Character multicolor 1 ($D022)'), d023: t('Character multicolor 2 ($D023)'), d025: t('Sprite multicolor 1 ($D025)'), d026: t('Sprite multicolor 2 ($D026)') }
+  public static async colors(keys: readonly C64ColorKey[], set: string, family: ColorFamily): Promise<C64Colors | undefined> {
+    const names: Readonly<Record<C64ColorKey, string>> = { background: t('Background'), d022: t('Multicolor 1'), d023: t('Multicolor 2'), d025: t('Sprite multicolor 1'), d026: t('Sprite multicolor 2') }
+    const choices: { label: string, value: number }[] = family === 'plus4'
+      ? Array.from({ length: 128 }, (_unused: unknown, value: number) => ({ label: `${String(value)} ${TED_COLORS[value & 0x0f] ?? ''} · ${t('luminance {0}', value >> 4)}`, value }))
+      : C64_COLORS.map((name: string, index: number) => ({ label: `${String(index)} ${name}`, value: index }))
     const colors: Record<C64ColorKey, number> = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
     for (const key of keys) {
-      const value: number | undefined = await Dialogs.pick(C64_COLORS.map((name: string, index: number) => ({ label: `${String(index)} ${name}`, value: index })), { title: t('Shared C64 colors: {0}', set), placeHolder: names[key] })
+      const value: number | undefined = await Dialogs.pick(choices, { title: t('Shared colors: {0}', set), placeHolder: `${names[key]} (${C64Encoder.register(key, family)})` })
       if (value === undefined) return undefined
       colors[key] = value
     }

@@ -16,6 +16,9 @@ import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { Tic80Carts } from '../../model/paint/tic80-cart.model'
+import { VgaEncoder } from '../../model/paint/vga-encoder.model'
+import { Plus4Encoder } from '../../model/paint/plus4-encoder.model'
+import type { TedBitmap } from '../../model/paint/plus4-encoder.model'
 import { Tic80Backgrounds } from '../../model/paint/tic80-background.model'
 import type { BackgroundCheck, MapArea } from '../../model/paint/tic80-background.model'
 import { Tic80Maps } from '../../model/paint/tic80-map.model'
@@ -27,7 +30,7 @@ import type { C64Colors } from '../../model/paint/c64-encoder.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { ExportSpec } from '../../model/paint/export-spec.model'
 import type { LabeledBytes } from '../../model/paint/export-wrapper.model'
-import type { PaintSettings } from '../../model/paint/paint-settings.model'
+import type { ColorFamily, PaintSettings } from '../../model/paint/paint-settings.model'
 import type { Sprite } from '../../model/paint/sprite.model'
 import type { Tic80Place } from '../../model/paint/tic80-cart.model'
 import type { CompressionRepository } from '../../repository/paint/compression.repository'
@@ -65,14 +68,15 @@ export class SpriteExportService {
   }
 
   /**
-   * Saves a C64 color set into the project's Paint settings.
+   * Saves a shared color set into the project's Paint settings.
    *
    * @param folder - The project folder.
+   * @param family - The machine (`c64` or `plus4`).
    * @param name - The set's name.
    * @param colors - The colors.
    */
-  public async saveColors(folder: string, name: string, colors: C64Colors): Promise<void> {
-    const settings: PaintSettings = PaintSettingsFiles.withSet(await this.settings(folder), name, colors)
+  public async saveColors(folder: string, family: ColorFamily, name: string, colors: C64Colors): Promise<void> {
+    const settings: PaintSettings = PaintSettingsFiles.withSet(await this.settings(folder), family, name, colors)
     await this.files.writeText(FilePath.join(folder, PaintSettingsFiles.PATH), PaintSettingsFiles.serialize(settings))
   }
 
@@ -190,20 +194,23 @@ export class SpriteExportService {
   }
 
   /**
-   * Writes the C64 data of a sprite: sprite frames, a character set or a bitmap, as an ACME source, a C source or
-   * binary.
+   * Writes the data of a sprite for a C64, a Plus/4 or DOS: sprite frames, a character set, a bitmap or linear 8-bit
+   * pixels, as an ACME source, a C source or binary; for DOS also the palette as a `.pal` next to it.
    *
    * @param sprite - The sprite.
    * @param job - The export's parameters, the shared colors, the form (`acme`, `c`, `bin`) and the target file.
-   * @returns The written file.
+   * @returns The written files.
    * @throws {@link domain/model/shared/message.model!DomainError} When a frame or a cell has too many colors.
    */
-  public async writeC64(sprite: Sprite, job: C64Job): Promise<string> {
+  public async writeC64(sprite: Sprite, job: C64Job): Promise<string[]> {
     const label: string = ExportWrappers.label(FilePath.basename(job.path))
     const blocks: LabeledBytes[] = SpriteExportService.c64Blocks(sprite, job, label)
     if (job.wrapper === 'bin') await this.files.writeBytes(job.path, Uint8Array.from(blocks.flatMap((block: LabeledBytes) => Array.from(block.bytes))))
     else await this.files.writeText(job.path, job.wrapper === 'c' ? ExportWrappers.c(blocks) : ExportWrappers.acme(blocks))
-    return job.path
+    if (job.spec.encoder !== 'vga_linear') return [job.path]
+    const pal: string = job.path.replace(/\.[^./]+$/, '.pal')
+    await this.files.writeBytes(pal, VgaEncoder.palette(sprite))
+    return [job.path, pal]
   }
 
   /**
@@ -246,6 +253,11 @@ export class SpriteExportService {
     if (job.spec.encoder === 'tilemap') {
       const background = C64Encoder.charscreen(sprite, job.colors)
       return [{ label: `${label}_chars`, bytes: background.chars }, { label: `${label}_screen`, bytes: background.screen }, { label: `${label}_colors`, bytes: background.colors }]
+    }
+    if (job.spec.encoder === 'vga_linear') return [{ label, bytes: VgaEncoder.pixels(sprite) }]
+    if (job.spec.encoder === 'ted_attributes') {
+      const ted: TedBitmap = Plus4Encoder.bitmap(sprite, job.spec, job.colors)
+      return [{ label: `${label}_bitmap`, bytes: ted.bitmap }, { label: `${label}_screen`, bytes: ted.screen }, { label: `${label}_attributes`, bytes: ted.attributes }]
     }
     if (job.spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]
     if (job.spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, job.spec, job.colors) }]

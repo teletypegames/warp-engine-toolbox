@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Paint on the Plus/4 and DOS** (warp_engine 9.4.0): Plus/4 character sets and hires and multicolor bitmaps with
+  their TED screen and attribute tables (the 128 TED colors, shared $FF15/$FF16/$FF17 under `plus4` in
+  `.warpengine/paint.json`); DOS sprites and the 320×200 screen at 5:6 pixels, exported as linear 8-bit pixels with a
+  768-byte `.pal`.
 - **Sprite sheet padding and extrude**: `warpengine.export.padding` (transparent pixels around and between the
   frames) and `warpengine.export.extrude` (edge pixels repeated around every frame); the Aseprite JSON's `meta.size` is
   the sheet's real size.

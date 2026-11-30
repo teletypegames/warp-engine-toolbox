@@ -22,6 +22,7 @@ import { FilePath } from '../../../domain/model/shared/path.model'
 import { TIC80_HASH } from '../../../domain/service/paint/sprite-export.service'
 import type { GraphicsDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
+import type { ColorFamily } from '../../../domain/model/paint/paint-settings.model'
 import type { EngineMeta } from '../../../domain/model/paint/engine-metadata.model'
 import type { ExportSpec } from '../../../domain/model/paint/export-spec.model'
 import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
@@ -211,18 +212,19 @@ export class SpriteExportController {
     if (wrapper === undefined || colors === undefined) return null
     job.properties['warpengine.export.wrapper'] = wrapper
     const path: string = this.target(job, { acme: 'asm', c: 'c', bin: 'bin' }[wrapper] ?? 'asm')
-    await this.deps.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper, path })
-    return t('Wrote {0}.', FilePath.relative(job.project.folder, path))
+    const written: string[] = await this.deps.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper, path })
+    return t('Wrote {0}.', written.map((file: string) => FilePath.relative(job.project.folder, file)).join(', '))
   }
 
   private async colors(job: Job): Promise<C64Colors | undefined> {
     const keys = C64Encoder.needs(job.indexed, job.spec)
-    const set: string = typeof job.properties[PaintSettingsFiles.SET_PROPERTY] === 'string' ? String(job.properties[PaintSettingsFiles.SET_PROPERTY]) : PaintSettingsFiles.DEFAULT_SET
-    const known: C64Colors | undefined = (await this.deps.exports.settings(job.project.folder)).c64[set]
+    const set: string = PaintSettingsFiles.setOf(job.properties)
+    const family: ColorFamily = PaintSettingsFiles.family(PaintAccess.profile(job.project)?.profile ?? '')
+    const known: C64Colors | undefined = (await this.deps.exports.settings(job.project.folder))[family][set]
     if (keys.length === 0 || known !== undefined) return known ?? { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
     if (job.quiet) return undefined
-    const asked: C64Colors | undefined = await ExportDialogs.colors(keys, set)
-    if (asked !== undefined) await this.deps.exports.saveColors(job.project.folder, set, asked)
+    const asked: C64Colors | undefined = await ExportDialogs.colors(keys, set, family)
+    if (asked !== undefined) await this.deps.exports.saveColors(job.project.folder, family, set, asked)
     return asked
   }
 

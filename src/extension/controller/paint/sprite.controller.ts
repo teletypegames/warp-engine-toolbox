@@ -148,7 +148,7 @@ export class SpriteController {
     if (preset === undefined) return 0
     sprite.pixelRatio = { width: preset.pixelRatio[0], height: preset.pixelRatio[1] }
     const folder: string = this.deps.projects.current()?.folder ?? ''
-    const colors: C64Colors | null = (await this.deps.exports.settings(folder)).c64[PaintSettingsFiles.DEFAULT_SET] ?? null
+    const colors: C64Colors | null = (await this.deps.exports.settings(folder))[PaintSettingsFiles.family(profile.profile)][PaintSettingsFiles.DEFAULT_SET] ?? null
     const rule: CellRule | null = C64Encoder.cellRule(sprite, ExportSpecs.parse(profile.exports[preset.export] ?? {}), preset.cell, colors)
     return rule === null ? 0 : this.deps.files.reduceCells(sprite, rule)
   }

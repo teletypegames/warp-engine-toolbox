@@ -13,9 +13,10 @@ import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import { PaintSettingsFiles } from '../../../domain/model/paint/paint-settings.model'
 import type { GraphicsDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
+import type { ColorFamily } from '../../../domain/model/paint/paint-settings.model'
 import type { ExportSpec } from '../../../domain/model/paint/export-spec.model'
 import type { CellsMessage } from '../../../domain/model/paint/sprite-message.model'
-import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
+import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
 import { t } from '../../ui/shared/l10n'
@@ -49,11 +50,12 @@ export class SpriteCellsController {
   public async cells(sprite: Sprite, near: vscode.Uri): Promise<CellsMessage> {
     const found: PresetOf | null = sprite.colorMode === 'rgb' ? null : this.presetOf(sprite, near)
     if (found === null) return { kind: 'cells', rule: null, slots: [], hint: null }
-    const colors: C64Colors | null = (await this.deps.exports.settings(found.project.folder)).c64[SpriteCellsController.setOf(sprite)] ?? null
+    const family: ColorFamily = PaintSettingsFiles.family(found.profile.profile)
+    const colors: C64Colors | null = (await this.deps.exports.settings(found.project.folder))[family][PaintSettingsFiles.setOf(sprite.properties)] ?? null
     const spec: ExportSpec = ExportSpecs.parse(found.profile.exports[found.preset.export] ?? {})
     const multicolor: boolean = C64Encoder.isSprite(spec) && spec.bpp === 2
     return {
-      kind: 'cells', rule: C64Encoder.cellRule(sprite, spec, found.preset.cell, colors), slots: C64Encoder.slots(sprite, spec, colors),
+      kind: 'cells', rule: C64Encoder.cellRule(sprite, spec, found.preset.cell, colors), slots: C64Encoder.slots(sprite, spec, colors, family),
       hint: multicolor ? t('Multicolor sprite: bit pair 01 is $D025, 10 the sprite\'s own color ($D027 + n), 11 $D026, 00 transparent.') : null
     }
   }
@@ -65,10 +67,6 @@ export class SpriteCellsController {
     return project === null || profile === null || preset === undefined ? null : { project, profile, preset }
   }
 
-  private static setOf(sprite: Sprite): string {
-    const set: SpriteProperty | undefined = sprite.properties[PaintSettingsFiles.SET_PROPERTY]
-    return typeof set === 'string' ? set : PaintSettingsFiles.DEFAULT_SET
-  }
 }
 
 /** A sprite's project, profile and preset. */

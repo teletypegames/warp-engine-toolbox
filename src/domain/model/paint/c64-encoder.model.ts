@@ -15,10 +15,14 @@ import type { Tilemap } from './tilemap.model'
 import type { CellRule, SharedSlot } from './cell-check.model'
 import type { ExportSpec } from './export-spec.model'
 import type { PixelImage, PixelRect } from './pixel-image.model'
+import type { ColorFamily } from './paint-settings.model'
 import type { Sprite } from './sprite.model'
 
 
-const SLOT_LABELS: Readonly<Record<keyof C64Colors, string>> = { background: '$D021', d022: '$D022', d023: '$D023', d025: '$D025 · 01', d026: '$D026 · 11' }
+const SLOT_LABELS: Readonly<Record<ColorFamily, Readonly<Record<keyof C64Colors, string>>>> = {
+  c64: { background: '$D021', d022: '$D022', d023: '$D023', d025: '$D025 · 01', d026: '$D026 · 11' },
+  plus4: { background: '$FF15', d022: '$FF16', d023: '$FF17', d025: '', d026: '' }
+}
 
 /** The shared C64 colors, hardware numbers 0–15. */
 export interface C64Colors {
@@ -44,6 +48,7 @@ export class C64Encoder {
    * @returns The keys of {@link C64Colors} to know; none for a hires sprite.
    */
   public static needs(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
+    if (spec.encoder === 'ted_attributes') return spec.layout.kind === 'ted_multicolor' ? ['background', 'd022'] : []
     if (spec.encoder === 'cell_attributes') return ['background']
     if (spec.layout.kind === 'tiles') return sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : ['background']
     return spec.bpp === 2 ? ['d025', 'd026'] : []
@@ -72,11 +77,23 @@ export class C64Encoder {
    * @param sprite - The sprite.
    * @param spec - The export.
    * @param colors - The project's shared colors, or `null` when unknown yet.
+   * @param family - The machine, for the registers' names.
    * @returns The shared entries; none for a hires sprite or before the colors are known.
    */
-  public static slots(sprite: Sprite, spec: ExportSpec, colors: C64Colors | null): SharedSlot[] {
+  public static slots(sprite: Sprite, spec: ExportSpec, colors: C64Colors | null, family: ColorFamily): SharedSlot[] {
     if (colors === null) return []
-    return C64Encoder.needs(sprite, spec).map((key: keyof C64Colors) => ({ index: colors[key] + 1, label: SLOT_LABELS[key] }))
+    return C64Encoder.needs(sprite, spec).map((key: keyof C64Colors) => ({ index: colors[key] + 1, label: C64Encoder.register(key, family) }))
+  }
+
+  /**
+   * The register that holds a shared color.
+   *
+   * @param key - The shared color.
+   * @param family - The machine.
+   * @returns The register (`$D021`, `$FF15`, …), with a multicolor sprite's bit pair.
+   */
+  public static register(key: keyof C64Colors, family: ColorFamily): string {
+    return SLOT_LABELS[family][key]
   }
 
   /**
@@ -90,6 +107,7 @@ export class C64Encoder {
   }
 
   private static cellKeys(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
+    if (spec.layout.kind === 'ted_multicolor') return ['background', 'd022']
     if (spec.encoder === 'cell_attributes' && spec.layout.kind === 'koala') return ['background']
     return spec.layout.kind === 'tiles' && sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : []
   }
