@@ -57,6 +57,19 @@ export class SpriteOps {
   }
 
   /**
+   * The canvas resized: every cel cut or widened around an anchor (0: left or top, 0.5: middle, 1: right or bottom).
+   *
+   * @param sprite - The sprite.
+   * @param size - The new width and height.
+   * @param anchor - Where the old canvas stays.
+   * @returns The edit.
+   */
+  public static resize(sprite: Sprite, size: { readonly width: number, readonly height: number }, anchor: { readonly x: number, readonly y: number }): ResizeEdit {
+    const rect: PixelRect = { x: Math.round((sprite.width - size.width) * anchor.x), y: Math.round((sprite.height - size.height) * anchor.y), width: size.width, height: size.height }
+    return SpriteOps.crop(sprite, rect)
+  }
+
+  /**
    * A new sprite of a rectangle of one frame: every layer's cel cut to it, the palette, pixel ratio and properties
    * kept.
    *

@@ -219,7 +219,18 @@ platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it 
 - **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the
   same size, keeps each cell to the colors the mode allows.
 - The bottom layer can be the **background**: there the eraser paints the background color.
-- Plus/4, DOS and the modern engines come in later versions.
+  - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, the frames left to
+    right; `warpengine.export.columns` in the sprite's properties sets the frames per row) and the
+    engine's animation data next to it: Aseprite's JSON (Phaser `this.load.aseprite` +
+    `this.anims.createFromAseprite`, Electron, Ebitengine), a Godot `SpriteFrames` `.tres` (an
+    animation per tag, the texture by its `res://` path; set the PNG's filter to Nearest) or a LÖVE
+    Lua module (`frames` for `love.graphics.newQuad`, `tags`).
+- On the modern engines a sprite may have any size up to 2048×2048: *New Sprite…* offers
+  *Custom size…*, and **WarpEngine: Canvas Size…** resizes the canvas around an anchor.
+- **WarpEngine: Export All Sprites** exports every sprite of the project that was exported once
+  (with the answers it keeps); the others are named. With `warpengine.sprite.exportOnSave` on, a
+  sprite is exported each time it is saved.
+- Plus/4 and DOS come in a later version.
 
 ## Signing in
 

@@ -10,6 +10,7 @@ import { CiSettingsController } from '../controller/ci/ci-settings.controller'
 import { SpriteController } from '../controller/paint/sprite.controller'
 import { PaintFilesController } from '../controller/paint/paint-files.controller'
 import { SpriteExportController } from '../controller/paint/sprite-export.controller'
+import { SpriteBatchController } from '../controller/paint/sprite-batch.controller'
 import { CloneController } from '../controller/catalog/clone.controller'
 import { ConnectController } from '../controller/release/connect.controller'
 import { ForkController } from '../controller/catalog/fork.controller'
@@ -71,10 +72,23 @@ export function createControllers(context: vscode.ExtensionContext, services: Se
   }
 }
 
-function paintControllers(services: Services, projects: ProjectRegistry): Pick<Controllers, 'sprite' | 'paintFiles' | 'spriteExport'> {
+/** The controllers of WarpEngine Paint, part of {@link "extension/bootstrap/container".Controllers}. */
+export interface PaintControllers {
+  /** New Sprite…, Import Image… and the conversion of a true-color file. */
+  readonly sprite: SpriteController
+  /** Palette files, the reference image, GIF. */
+  readonly paintFiles: PaintFilesController
+  /** Export Sprite. */
+  readonly spriteExport: SpriteExportController
+  /** Export All Sprites, export on save, Canvas Size. */
+  readonly spriteBatch: SpriteBatchController
+}
+
+function paintControllers(services: Services, projects: ProjectRegistry): PaintControllers {
+  const exporter: SpriteExportController = new SpriteExportController({ exports: services.spriteExports, files: services.spriteFiles, projects })
   return {
     sprite: new SpriteController({ files: services.spriteFiles, exports: services.spriteExports, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
-    spriteExport: new SpriteExportController({ exports: services.spriteExports, files: services.spriteFiles, projects })
+    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects })
   }
 }
 

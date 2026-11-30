@@ -687,5 +687,12 @@
   "transparent": "átlátszó",
   "Selection": "Kijelölés",
   "Frame": "Képkocka",
-  "Layer": "Réteg"
+  "Layer": "Réteg",
+  "Custom size…": "Egyedi méret…",
+  "Width x height, at most {0}x{1}": "Szélesség x magasság, legfeljebb {0}x{1}",
+  "Canvas Size": "Vászonméret",
+  "Where the picture stays": "Hol maradjon a kép",
+  "The canvas size can be changed on a platform that allows any size, in a sprite open in WarpEngine Paint.": "A vászonméret olyan platformon állítható, amely bármilyen méretet enged, a WarpEngine Paintben nyitott sprite-on.",
+  "Exported {0} sprites. Skipped (export them once by hand): {1}. Failed: {2}": "{0} sprite exportálva. Kihagyva (egyszer exportáld kézzel): {1}. Hibás: {2}",
+  "Not exported: export the sprite once by hand.": "Nem exportálva: egyszer exportáld kézzel a sprite-ot."
 }

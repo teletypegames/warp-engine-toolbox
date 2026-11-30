@@ -17,6 +17,7 @@ import { FilePath } from '../../../domain/model/shared/path.model'
 import { TIC80_HASH } from '../../../domain/service/paint/sprite-export.service'
 import type { GraphicsDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
+import type { EngineMeta } from '../../../domain/model/paint/engine-metadata.model'
 import type { CellRule } from '../../../domain/model/paint/cell-check.model'
 import type { ExportSpec } from '../../../domain/model/paint/export-spec.model'
 import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
@@ -41,14 +42,26 @@ export interface SpriteExportDependencies {
   readonly projects: ProjectRegistry
 }
 
-/** One export in progress. */
-interface Job {
-  readonly document: SpriteDocument
+/** A sprite to export: from an editor, or a file no editor has open. */
+export interface ExportTarget {
+  /** The sprite. */
   readonly sprite: Sprite
+  /** Its file. */
+  readonly uri: vscode.Uri
+  /** Its editor's document, or `null` when it is not open. */
+  readonly document: SpriteDocument | null
+}
+
+/** One export in progress. */
+interface Job extends ExportTarget {
   readonly project: Project
   readonly spec: ExportSpec
+  readonly meta: EngineMeta | null
+  readonly quiet: boolean
   readonly properties: Record<string, SpriteProperty>
 }
+
+const METAS: readonly EngineMeta[] = ['aseprite_json', 'godot_tres', 'love_lua']
 
 /** Serves `warpengine.sprite.export`. */
 export class SpriteExportController {
@@ -76,22 +89,36 @@ export class SpriteExportController {
    * @throws {@link domain/model/shared/message.model!DomainError} When no Paint sprite is active, Paint is off, or the sprite does not fit the format.
    */
   public async export(): Promise<void> {
-    const job: Job | null = await this.job()
-    if (job === null) return
-    const done: string | null = await this.run(job)
-    this.remember(job)
+    const document: SpriteDocument = this.active()
+    const done: string | null = await this.exportSprite({ sprite: document.sprite ?? this.refuse(), uri: document.uri, document }, false)
     if (done !== null) Dialogs.info(done)
   }
 
-  private async job(): Promise<Job | null> {
-    const document: SpriteDocument = this.active()
-    const sprite: Sprite = document.sprite ?? this.refuse()
-    const project: Project | null = this.deps.projects.byFile(document.uri)
+  /**
+   * Exports a sprite; the answers it needs are kept in the sprite (through its editor when it is open, else in its
+   * file).
+   *
+   * @param target - The sprite, its file and its editor's document.
+   * @param quiet - `true` asks nothing: a sprite that needs an answer is skipped (Export All, export on save).
+   * @returns What was written, or `null` when it was cancelled or skipped.
+   * @throws {@link domain/model/shared/message.model!DomainError} When Paint is off for the sprite's project, or the sprite does not fit the format.
+   */
+  public async exportSprite(target: ExportTarget, quiet: boolean): Promise<string | null> {
+    const job: Job | null = await this.job(target, quiet)
+    if (job === null) return null
+    const done: string | null = await this.run(job)
+    await this.remember(job)
+    return done
+  }
+
+  private async job(target: ExportTarget, quiet: boolean): Promise<Job | null> {
+    const project: Project | null = this.deps.projects.byFile(target.uri)
     const profile: GraphicsDescription | null = PaintAccess.profile(project)
     if (project === null || profile === null) throw new DomainError(PaintAccess.refusal(project) ?? msg('WarpEngine Paint is not available here.'))
-    const preset: GraphicsPresetDescription | undefined = await this.preset(sprite, profile)
+    const preset: GraphicsPresetDescription | undefined = await this.preset(target.sprite, profile, quiet)
     if (preset === undefined) return null
-    return { document, sprite, project, spec: ExportSpecs.parse(profile.exports[preset.export] ?? {}), properties: { ...sprite.properties, [NewSprites.PRESET]: preset.key } }
+    const meta: EngineMeta | null = METAS.find((item: EngineMeta) => item === profile.meta) ?? null
+    return { ...target, project, meta, quiet, spec: ExportSpecs.parse(profile.exports[preset.export] ?? {}), properties: { ...target.sprite.properties, [NewSprites.PRESET]: preset.key } }
   }
 
   private active(): SpriteDocument {
@@ -104,7 +131,14 @@ export class SpriteExportController {
 
   private async run(job: Job): Promise<string | null> {
     if (job.spec.wrappers.includes('tic80_lua')) return this.tic80(job)
+    if (job.spec.format === 'png_sheet') return this.sheet(job)
     return job.spec.format === 'png_indexed' ? this.png(job) : this.c64(job)
+  }
+
+  private async sheet(job: Job): Promise<string> {
+    const columns: SpriteProperty | undefined = job.properties['warpengine.export.columns']
+    const files: string[] = await this.deps.exports.writeSheet(job.sprite, { folder: job.project.folder, png: this.target(job, 'png'), columns: typeof columns === 'number' ? columns : 0, meta: job.meta })
+    return t('Wrote {0}.', files.map((file: string) => FilePath.relative(job.project.folder, file)).join(', '))
   }
 
   /**
@@ -128,19 +162,20 @@ export class SpriteExportController {
     return typeof set === 'string' ? set : PaintSettingsFiles.DEFAULT_SET
   }
 
-  private async preset(sprite: Sprite, profile: GraphicsDescription): Promise<GraphicsPresetDescription | undefined> {
+  private async preset(sprite: Sprite, profile: GraphicsDescription, quiet: boolean): Promise<GraphicsPresetDescription | undefined> {
     const named: GraphicsPresetDescription | undefined = profile.presets.find((preset: GraphicsPresetDescription) => preset.key === sprite.properties[NewSprites.PRESET])
     if (named !== undefined) return named
+    if (profile.freeSize !== null) return NewSprites.freePreset(sprite.width, sprite.height, profile.presets[0]?.export ?? 'sheet')
     const fitting: GraphicsPresetDescription[] = profile.presets.filter((preset: GraphicsPresetDescription) => preset.width === sprite.width && preset.height === sprite.height)
-    return fitting.length === 1 ? fitting[0] : ExportDialogs.preset(fitting.length > 0 ? fitting : profile.presets)
+    return fitting.length === 1 ? fitting[0] : SpriteExportController.ask(quiet, async () => ExportDialogs.preset(fitting.length > 0 ? fitting : profile.presets))
   }
 
   private async tic80(job: Job): Promise<string | null> {
-    const place: Tic80Place | undefined = Tic80Carts.parsePlace(job.properties['warpengine.tic80.place']) ?? await ExportDialogs.place()
+    const place: Tic80Place | undefined = Tic80Carts.parsePlace(job.properties['warpengine.tic80.place']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.place())
     const cart: string | undefined = place === undefined ? undefined : await this.cart(job)
     if (place === undefined || cart === undefined) return null
     job.properties['warpengine.tic80.place'] = Tic80Carts.formatPlace(place)
-    const overlaps: string[] = await this.deps.exports.overlaps(job.project.folder, { ...job.sprite, properties: job.properties }, job.document.uri.fsPath)
+    const overlaps: string[] = await this.deps.exports.overlaps(job.project.folder, { ...job.sprite, properties: job.properties }, job.uri.fsPath)
     if (overlaps.length > 0) throw new DomainError(msg('The tiles of this sprite overlap those of {0}: pick another first tile.', overlaps.join(', ')))
     const state: CartState = await this.deps.exports.cartState({ ...job.sprite, properties: job.properties }, place, cart)
     if (state.changed && !(await this.overwrite(job, place, state))) return null
@@ -154,22 +189,23 @@ export class SpriteExportController {
     if (typeof named === 'string' && named !== '') return FilePath.join(job.project.folder, named)
     const carts: string[] = await this.deps.exports.carts(job.project.folder)
     if (carts.length === 0) throw new DomainError(msg('The project has no TIC-80 text cart (a .lua with -- <TILES> or -- <PALETTE>).'))
-    const cart: string | undefined = carts.length === 1 ? carts[0] : await ExportDialogs.cart(job.project.folder, carts)
+    const cart: string | undefined = carts.length === 1 ? carts[0] : job.quiet ? undefined : await ExportDialogs.cart(job.project.folder, carts)
     if (cart !== undefined) job.properties['warpengine.tic80.cart'] = FilePath.relative(job.project.folder, cart)
     return cart
   }
 
   private async overwrite(job: Job, place: Tic80Place, state: CartState): Promise<boolean> {
+    if (job.quiet) return false
     const [overwrite, keep] = [t('Overwrite'), t('Save the cart\'s version')]
     const answer: string | undefined = await Dialogs.choose(t('The cart\'s tiles of this sprite changed since the last export (edited in TIC-80?).'), t('Overwrite them, or save the cart\'s version as a new file next to this one to compare.'), overwrite, keep)
     if (answer !== keep) return answer === overwrite
-    const path: string = await this.deps.files.saveConverted(job.document.uri.fsPath.replace(/\.[^.]+$/, '.cart.aseprite'), Tic80Carts.fromCart(job.sprite, place, state.rows))
+    const path: string = await this.deps.files.saveConverted(job.uri.fsPath.replace(/\.[^.]+$/, '.cart.aseprite'), Tic80Carts.fromCart(job.sprite, place, state.rows))
     await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), 'warpengine.spriteEditor')
     return false
   }
 
   private async c64(job: Job): Promise<string | null> {
-    const wrapper: string | undefined = typeof job.properties['warpengine.export.wrapper'] === 'string' ? job.properties['warpengine.export.wrapper'] : await ExportDialogs.wrapper(job.spec.wrappers.length > 0 ? job.spec.wrappers : ['acme'])
+    const wrapper: string | undefined = typeof job.properties['warpengine.export.wrapper'] === 'string' ? job.properties['warpengine.export.wrapper'] : job.quiet ? undefined : await ExportDialogs.wrapper(job.spec.wrappers.length > 0 ? job.spec.wrappers : ['acme'])
     const colors: C64Colors | undefined = wrapper === undefined ? undefined : await this.colors(job)
     if (wrapper === undefined || colors === undefined) return null
     job.properties['warpengine.export.wrapper'] = wrapper
@@ -183,6 +219,7 @@ export class SpriteExportController {
     const set: string = typeof job.properties[PaintSettingsFiles.SET_PROPERTY] === 'string' ? String(job.properties[PaintSettingsFiles.SET_PROPERTY]) : PaintSettingsFiles.DEFAULT_SET
     const known: C64Colors | undefined = (await this.deps.exports.settings(job.project.folder)).c64[set]
     if (keys.length === 0 || known !== undefined) return known ?? { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+    if (job.quiet) return undefined
     const asked: C64Colors | undefined = await ExportDialogs.colors(keys, set)
     if (asked !== undefined) await this.deps.exports.saveColors(job.project.folder, set, asked)
     return asked
@@ -196,14 +233,18 @@ export class SpriteExportController {
 
   private target(job: Job, extension: string): string {
     const named: SpriteProperty | undefined = job.properties['warpengine.export.path']
-    const relative: string = typeof named === 'string' && named !== '' ? named.replace(/\.[^.]+$/, `.${extension}`) : `${job.spec.dir ?? 'gfx'}/${FilePath.basename(job.document.uri.fsPath).replace(/\.[^.]+$/, '')}.${extension}`
+    const relative: string = typeof named === 'string' && named !== '' ? named.replace(/\.[^.]+$/, `.${extension}`) : `${job.spec.dir ?? 'gfx'}/${FilePath.basename(job.uri.fsPath).replace(/\.[^.]+$/, '')}.${extension}`
     job.properties['warpengine.export.path'] = relative
     return FilePath.join(job.project.folder, relative)
   }
 
-  private remember(job: Job): void {
+  private static async ask<T>(quiet: boolean, question: () => Promise<T | undefined>): Promise<T | undefined> {
+    return quiet ? undefined : question()
+  }
+
+  private async remember(job: Job): Promise<void> {
     if (JSON.stringify(job.properties) === JSON.stringify(job.sprite.properties)) return
-    this.editor?.applyHostEdit(job.document, { kind: 'properties', before: { ...job.sprite.properties }, after: job.properties })
+    if (job.document !== null) this.editor?.applyHostEdit(job.document, { kind: 'properties', before: { ...job.sprite.properties }, after: job.properties })
+    else await this.deps.files.save(job.uri.fsPath, { ...job.sprite, properties: job.properties })
   }
 }
-

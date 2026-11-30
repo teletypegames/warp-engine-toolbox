@@ -58,9 +58,7 @@ export class SpriteController {
   public async newSprite(): Promise<void> {
     const project: Project | null = this.deps.projects.current()
     const profile: GraphicsDescription = SpriteController.profileOf(project)
-    const preset: GraphicsPresetDescription | undefined = await Dialogs.pick(profile.presets.map((item: GraphicsPresetDescription) => ({
-      label: item.label, description: `${String(item.width)}×${String(item.height)}`, value: item
-    })), { title: t('New Sprite'), placeHolder: t('The canvas to start from') })
+    const preset: GraphicsPresetDescription | undefined = await SpriteController.canvas(profile)
     if (preset === undefined || project === null) return
     const palette: GraphicsPaletteDescription | undefined = await this.palette(profile)
     if (palette === undefined) return
@@ -158,6 +156,25 @@ export class SpriteController {
     if (layout.width === 0 || layout.height === 0) return layout
     const rest: string | undefined = await Dialogs.input({ title: t('Import Image'), prompt: t('Offset across, offset down and the gap between cells, in pixels'), value: '0, 0, 0' })
     return rest === undefined ? null : SpriteSheets.offsets(layout, rest)
+  }
+
+  private static async canvas(profile: GraphicsDescription): Promise<GraphicsPresetDescription | undefined> {
+    const custom: GraphicsPresetDescription | null = profile.freeSize === null ? null : NewSprites.freePreset(0, 0, profile.presets[0]?.export ?? 'sheet')
+    const items = [...profile.presets, ...(custom === null ? [] : [custom])].map((item: GraphicsPresetDescription) => ({
+      label: item === custom ? t('Custom size…') : item.label, description: item === custom ? '' : `${String(item.width)}×${String(item.height)}`, value: item
+    }))
+    const picked: GraphicsPresetDescription | undefined = await Dialogs.pick(items, { title: t('New Sprite'), placeHolder: t('The canvas to start from') })
+    return picked !== custom || profile.freeSize === null ? picked : SpriteController.customSize(picked, profile.freeSize)
+  }
+
+  private static async customSize(preset: GraphicsPresetDescription, limit: { readonly maxWidth: number, readonly maxHeight: number }): Promise<GraphicsPresetDescription | undefined> {
+    const fits = (text: string): SheetLayout | null => {
+      const size: SheetLayout = SpriteSheets.cell(text)
+      return size.width >= 1 && size.height >= 1 && size.width <= limit.maxWidth && size.height <= limit.maxHeight ? size : null
+    }
+    const text: string | undefined = await Dialogs.input({ title: t('New Sprite'), value: '32x32', validateInput: (value: string) => (fits(value) === null ? t('Width x height, at most {0}x{1}', limit.maxWidth, limit.maxHeight) : null) })
+    const size: SheetLayout | null = text === undefined ? null : fits(text)
+    return size === null ? undefined : NewSprites.freePreset(size.width, size.height, preset.export)
   }
 
   private async palette(profile: GraphicsDescription): Promise<GraphicsPaletteDescription | undefined> {

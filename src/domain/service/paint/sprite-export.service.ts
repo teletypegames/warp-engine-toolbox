@@ -8,6 +8,10 @@
 import { AsepriteReader } from '../../model/paint/aseprite-reader.model'
 import { C64Encoder } from '../../model/paint/c64-encoder.model'
 import { Composite } from '../../model/paint/composite.model'
+import { EngineMetadata } from '../../model/paint/engine-metadata.model'
+import { Sheets } from '../../model/paint/sheet.model'
+import type { EngineMeta } from '../../model/paint/engine-metadata.model'
+import type { SpriteSheet } from '../../model/paint/sheet.model'
 import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
@@ -79,6 +83,16 @@ export class SpriteExportService {
       if (/^-- <(TILES|SPRITES|PALETTE)\d*>$/m.test((await this.files.readText(path)) ?? '')) found.push(path)
     }
     return found
+  }
+
+  /**
+   * The sprite files of a project.
+   *
+   * @param folder - The project folder.
+   * @returns Their absolute paths.
+   */
+  public async sprites(folder: string): Promise<string[]> {
+    return this.files.find({ folder, include: '**/*.{aseprite,ase}', exclude: null, limit: 500 })
   }
 
   /**
@@ -157,6 +171,31 @@ export class SpriteExportService {
     await this.files.writeBytes(path, PngWriter.indexed({ width: sprite.width, height: sprite.height, pixels }, sprite.palette, (bytes: Uint8Array) => this.compression.deflate(bytes)))
   }
 
+  /**
+   * Writes a sprite sheet (indexed PNG) and, when the engine has one, its animation data next to it.
+   *
+   * @param sprite - The sprite.
+   * @param job - The PNG's path, the frames per row, the animation data's format and path.
+   * @returns The written files.
+   */
+  public async writeSheet(sprite: Sprite, job: SheetJob): Promise<string[]> {
+    const sheet: SpriteSheet = Sheets.of(sprite, job.columns)
+    await this.files.writeBytes(job.png, PngWriter.indexed(sheet.image, sprite.palette, (bytes: Uint8Array) => this.compression.deflate(bytes)))
+    if (job.meta === null) return [job.png]
+    const metaPath: string = job.png.replace(/\.png$/i, `.${EngineMetadata.extension(job.meta)}`)
+    const image: string = job.meta === 'godot_tres' ? await this.godotPath(job.png, job.folder) : FilePath.basename(job.png)
+    await this.files.writeText(metaPath, EngineMetadata.write(job.meta, { sprite, name: FilePath.basename(job.png).replace(/\.png$/i, ''), image, frames: sheet.frames }))
+    return [job.png, metaPath]
+  }
+
+  private async godotPath(png: string, folder: string): Promise<string> {
+    for (let dir: string = FilePath.dirname(png); dir.length >= folder.length; dir = FilePath.dirname(dir)) {
+      if (await this.files.exists(FilePath.join(dir, 'project.godot'))) return `res://${FilePath.relative(dir, png)}`
+      if (dir === FilePath.dirname(dir)) break
+    }
+    return `res://${FilePath.relative(folder, png)}`
+  }
+
   private static c64Blocks(sprite: Sprite, job: C64Job, label: string): LabeledBytes[] {
     if (job.spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]
     if (job.spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, job.spec, job.colors) }]
@@ -181,6 +220,18 @@ export class SpriteExportService {
       return null
     }
   }
+}
+
+/** A sprite sheet export. */
+export interface SheetJob {
+  /** The project folder (the Godot project is looked for up to it). */
+  readonly folder: string
+  /** The PNG's absolute path. */
+  readonly png: string
+  /** Frames per row (0: all in one row). */
+  readonly columns: number
+  /** The animation data the engine reads, or `null` for the PNG alone. */
+  readonly meta: EngineMeta | null
 }
 
 /** A C64 export. */

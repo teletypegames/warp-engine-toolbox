@@ -245,6 +245,16 @@
         "icon": "$(export)"
       },
       {
+        "command": "warpengine.sprite.exportAll",
+        "title": "%command.sprite.exportAll%",
+        "category": "WarpEngine"
+      },
+      {
+        "command": "warpengine.sprite.canvasSize",
+        "title": "%command.sprite.canvasSize%",
+        "category": "WarpEngine"
+      },
+      {
         "command": "warpengine.editMetadata",
         "title": "%command.editMetadata%",
         "category": "WarpEngine",
@@ -730,6 +740,14 @@
         {
           "command": "warpengine.sprite.export",
           "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
+        },
+        {
+          "command": "warpengine.sprite.exportAll",
+          "when": "warpengine.paint.available"
+        },
+        {
+          "command": "warpengine.sprite.canvasSize",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
         }
       ],
       "editor/title": [
@@ -943,6 +961,11 @@
     "configuration": {
       "title": "WarpEngine",
       "properties": {
+        "warpengine.sprite.exportOnSave": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.sprite.exportOnSave%"
+        },
         "warpengine.url": {
           "type": "string",
           "default": "",

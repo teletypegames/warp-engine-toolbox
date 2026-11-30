@@ -40,6 +40,18 @@ export class NewSprites {
   }
 
   /**
+   * A preset of a free size, for a profile that allows any size (its `freeSize`).
+   *
+   * @param width - The width in pixels.
+   * @param height - The height in pixels.
+   * @param exportKey - The export a free-size sprite writes (the profile's first preset's).
+   * @returns The preset.
+   */
+  public static freePreset(width: number, height: number, exportKey: string): GraphicsPresetDescription {
+    return { key: 'free', label: `${String(width)}×${String(height)}`, width, height, pixelRatio: [1, 1], colors: null, cell: null, export: exportKey }
+  }
+
+  /**
    * Creates a sprite: one empty layer and frame, the preset's size, pixel ratio and cell grid, the palette.
    *
    * @param start - The profile, the preset and the palette.

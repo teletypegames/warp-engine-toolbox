@@ -12,9 +12,7 @@ import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
-import type { SpriteController } from '../controller/paint/sprite.controller'
-import type { PaintFilesController } from '../controller/paint/paint-files.controller'
-import type { SpriteExportController } from '../controller/paint/sprite-export.controller'
+import type { PaintControllers } from './controllers.factory'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
 import { CloneService } from '../../domain/service/catalog/clone.service'
 import { ConnectService } from '../../domain/service/release/connect.service'
@@ -142,7 +140,7 @@ export interface Services {
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
-export interface Controllers {
+export interface Controllers extends PaintControllers {
   /** New Game… and Add WarpEngine to This Project. */
   readonly newGame: NewGameController
   /** Connect. */
@@ -183,12 +181,6 @@ export interface Controllers {
   readonly upstream: UpstreamController
   /** CI Settings…. */
   readonly ciSettings: CiSettingsController
-  /** WarpEngine Paint: New Sprite… and the conversion of a true-color file. */
-  readonly sprite: SpriteController
-  /** WarpEngine Paint: palette files and the reference image. */
-  readonly paintFiles: PaintFilesController
-  /** WarpEngine Paint: Export Sprite. */
-  readonly spriteExport: SpriteExportController
 }
 
 interface Infrastructure {

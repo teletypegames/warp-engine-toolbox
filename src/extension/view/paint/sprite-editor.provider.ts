@@ -90,6 +90,12 @@ export interface SpriteFlows {
    */
   reference(sprite: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null>
   /**
+   * Runs after a save (the export on save, when the setting is on).
+   *
+   * @param document - The saved document.
+   */
+  saved(document: SpriteDocument): Promise<void>
+  /**
    * The cell rule of a sprite's export.
    *
    * @param sprite - The sprite.
@@ -150,12 +156,13 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   }
 
   /**
-   * Saves the sprite to its file.
+   * Saves the sprite to its file, then runs what follows a save (the export on save).
    *
    * @param document - The document.
    */
   public async saveCustomDocument(document: SpriteDocument): Promise<void> {
     await this.saveCustomDocumentAs(document, document.uri)
+    await this.deps.flows.saved(document)
   }
 
   /**
@@ -197,6 +204,16 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
    */
   public activeDocument(): SpriteDocument | null {
     return this.active
+  }
+
+  /**
+   * The open document of a file.
+   *
+   * @param uri - The file.
+   * @returns The document, or `null` when no Paint editor has it open.
+   */
+  public documentFor(uri: vscode.Uri): SpriteDocument | null {
+    return [...this.panels.keys()].find((document: SpriteDocument) => document.uri.toString() === uri.toString()) ?? null
   }
 
   /**

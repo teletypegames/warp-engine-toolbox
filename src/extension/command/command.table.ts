@@ -20,10 +20,10 @@ export type CommandRow = readonly [string, CommandHandler]
  * @returns The rows for {@link extension/command/command.registry!CommandRegistry.register}.
  */
 export function commandTable(controllers: Controllers): CommandRow[] {
-  return [...projectCommands(controllers), ...accountCommands(controllers), ...catalogCommands(controllers), ...syncCommands(controllers)]
+  return [...projectCommands(controllers), ...paintCommands(controllers), ...accountCommands(controllers), ...catalogCommands(controllers), ...syncCommands(controllers)]
 }
 
-function projectCommands({ newGame, connect, project, release, clone, fork, upstream, ciSettings, sprite, paintFiles, spriteExport }: Controllers): CommandRow[] {
+function projectCommands({ newGame, connect, project, release, clone, fork, upstream, ciSettings }: Controllers): CommandRow[] {
   return [
     ['warpengine.cloneSoftware', async (node?: TreeNode): Promise<void> => { await clone.clone(node) }],
     ['warpengine.forkSoftware', async (node?: TreeNode): Promise<void> => { await fork.fork(node) }],
@@ -40,12 +40,19 @@ function projectCommands({ newGame, connect, project, release, clone, fork, upst
     ['warpengine.checkPublish', async (): Promise<void> => { await project.checkPublish() }],
     ['warpengine.release', async (): Promise<void> => { await release.run() }],
     ['warpengine.ciSettings', async (): Promise<void> => { await ciSettings.open() }],
+    ['warpengine.editMetadata', async (uri?: vscode.Uri): Promise<void> => { await project.editMetadata(uri) }],
+    ['warpengine.openPlatformDocs', async (node?: TreeNode): Promise<void> => { await project.openPlatformDocs(node) }]
+  ]
+}
+
+function paintCommands({ sprite, paintFiles, spriteExport, spriteBatch }: Controllers): CommandRow[] {
+  return [
     ['warpengine.sprite.new', async (): Promise<void> => { await sprite.newSprite() }],
     ['warpengine.sprite.importPalette', async (): Promise<void> => { await paintFiles.importPaletteCommand() }],
     ['warpengine.sprite.importImage', async (): Promise<void> => { await sprite.importImage() }],
     ['warpengine.sprite.export', async (): Promise<void> => { await spriteExport.export() }],
-    ['warpengine.editMetadata', async (uri?: vscode.Uri): Promise<void> => { await project.editMetadata(uri) }],
-    ['warpengine.openPlatformDocs', async (node?: TreeNode): Promise<void> => { await project.openPlatformDocs(node) }]
+    ['warpengine.sprite.exportAll', async (): Promise<void> => { await spriteBatch.exportAll() }],
+    ['warpengine.sprite.canvasSize', async (): Promise<void> => { await spriteBatch.canvasSize() }]
   ]
 }
 

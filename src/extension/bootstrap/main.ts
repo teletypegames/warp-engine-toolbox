@@ -96,11 +96,13 @@ function paintEditor(context: vscode.ExtensionContext, services: Services, works
     pickReference: async (near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.pickReference(near),
     exportGif: async (shown: Sprite, job: GifJob, near: vscode.Uri): Promise<void> => { await paintFiles.exportGif(shown, job, near) },
     cellRule: async (shown: Sprite, near: vscode.Uri): Promise<CellRule | null> => controllers.spriteExport.cellRule(shown, near),
+    saved: async (document: SpriteDocument): Promise<void> => { await controllers.spriteBatch.saved(document) },
     reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near)
   }
   const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows })
   paintFiles.attach(provider)
   controllers.spriteExport.attach(provider)
+  controllers.spriteBatch.attach(provider)
   return vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false })
 }
 

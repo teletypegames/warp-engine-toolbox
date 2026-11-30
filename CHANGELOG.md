@@ -17,6 +17,9 @@
   cell limits; a background layer.
 - **A new Paint layout** after LibreSprite and Pixelorama: an icon tool bar on the left, a context bar with the
   current tool's settings, a layers × frames timeline with tag bars, a color panel and a status bar.
+- **Paint on the modern engines** (warp_engine 9.2.0): sprite sheet + Aseprite JSON (Phaser, Electron, Ebitengine),
+  Godot `.tres` or LÖVE Lua module; any size up to 2048×2048 (*Custom size…*, *Canvas Size…*); *Export All Sprites*
+  and `warpengine.sprite.exportOnSave`.
 
 ## 2.2.0
 
