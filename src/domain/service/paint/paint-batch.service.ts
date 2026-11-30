@@ -1,0 +1,137 @@
+/**
+ * WarpEngine Paint without the editor: every sprite of a project exported with its stored answers, and new sprites
+ * made from a profile preset, from text pixel art or from a PNG. The command line runs it; it asks nothing.
+ *
+ * @module
+ */
+import { NewSprites } from '../../model/paint/new-sprite.model'
+import { PixelTexts } from '../../model/paint/pixel-text.model'
+import { DomainError, msg } from '../../model/shared/message.model'
+import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
+import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../model/host/graphics-description.model'
+import type { ExportOutcome } from '../../model/paint/paint-export.model'
+import type { Sprite, SpriteProperty } from '../../model/paint/sprite.model'
+import type { PaintExportService } from './paint-export.service'
+import type { SpriteExportService } from './sprite-export.service'
+import type { SpriteFileService } from './sprite-file.service'
+
+/** What {@link PaintBatchService} works with. */
+export interface PaintBatchDependencies {
+  /** Opens and saves the sprite files. */
+  readonly files: SpriteFileService
+  /** Finds the project's sprites. */
+  readonly exports: SpriteExportService
+  /** Exports one sprite. */
+  readonly paint: PaintExportService
+}
+
+/** One sprite's export in a batch. */
+export interface BatchItem {
+  /** The sprite's file. */
+  readonly path: string
+  /** What its export did. */
+  readonly outcome: ExportOutcome
+}
+
+/** Where a new sprite's pixels come from. */
+export type SpriteSource =
+  | {
+    /** An empty canvas of the preset's size. */
+    readonly kind: 'blank'
+  }
+  | {
+    /** Text pixel art. */
+    readonly kind: 'text'
+    /** The pixel art. */
+    readonly text: string
+  }
+  | {
+    /** A PNG, the whole image as one frame. */
+    readonly kind: 'png'
+    /** The PNG's absolute path. */
+    readonly path: string
+  }
+
+/** A new sprite to make. */
+export interface NewSpriteRequest {
+  /** The `.aseprite` file to write. */
+  readonly path: string
+  /** The platform's graphics profile. */
+  readonly profile: GraphicsDescription
+  /** The preset's key (`free` for any size on a profile with a free size). */
+  readonly preset: string
+  /** The palette's key, or `null` for the profile's first. */
+  readonly palette: string | null
+  /** Where the pixels come from: an empty canvas, text pixel art ({@link domain/model/paint/pixel-text.model!PixelTexts}) or a PNG (its colors taken to the nearest of the palette). */
+  readonly source: SpriteSource
+  /** Properties to store (`warpengine.*` answers: export path, wrapper, TIC-80 place, …). */
+  readonly properties: Readonly<Record<string, SpriteProperty>>
+}
+
+/** Runs Paint's exports and makes sprites without the editor. */
+export class PaintBatchService {
+  /**
+   * Creates the service.
+   *
+   * @param deps - The sprite files, the export writers and the export.
+   */
+  public constructor(private readonly deps: PaintBatchDependencies) {}
+
+  /**
+   * Exports sprites with their stored answers; a sprite whose answers changed (a new hash, a default path) is saved.
+   *
+   * @param folder - The project folder.
+   * @param profile - The platform's graphics profile.
+   * @param paths - The sprites, or `null` for every `.aseprite` and `.ase` of the project.
+   * @returns Every sprite with its outcome, in path order.
+   * @throws {@link domain/model/shared/message.model!DomainError} When a sprite cannot be read or does not fit its format.
+   */
+  public async exportAll(folder: string, profile: GraphicsDescription, paths: readonly string[] | null): Promise<BatchItem[]> {
+    const items: BatchItem[] = []
+    for (const path of paths ?? await this.deps.exports.sprites(folder)) {
+      const file: AsepriteFile = await this.deps.files.open(path)
+      const outcome: ExportOutcome = await this.deps.paint.export({ sprite: file.sprite, path, folder, profile, force: false })
+      if (outcome.kind === 'done' && JSON.stringify(outcome.properties) !== JSON.stringify(file.sprite.properties)) {
+        await this.deps.files.save(path, { ...file.sprite, properties: { ...outcome.properties } }, file.depth)
+      }
+      items.push({ path, outcome })
+    }
+    return items
+  }
+
+  /**
+   * Makes a sprite from a preset of the profile, empty or with pixels from text pixel art or a PNG, and writes it.
+   *
+   * @param request - The file, the profile, the preset, the palette, the pixels and the answers to store.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the preset or the palette is not the profile's, or the pixel art is not valid.
+   */
+  public async create(request: NewSpriteRequest): Promise<void> {
+    const preset: GraphicsPresetDescription = PaintBatchService.preset(request)
+    const palette: GraphicsPaletteDescription = PaintBatchService.palette(request)
+    const blank: Sprite = NewSprites.fromPreset({ profile: request.profile.profile, preset, palette })
+    const sprite: Sprite = await this.pixels(blank, request.source, request.preset !== 'free')
+    await this.deps.files.save(request.path, { ...sprite, properties: { ...sprite.properties, ...request.properties } })
+  }
+
+  private async pixels(blank: Sprite, source: SpriteSource, fixedSize: boolean): Promise<Sprite> {
+    if (source.kind === 'blank') return blank
+    if (source.kind === 'text') return PixelTexts.fill(blank, PixelTexts.parse(source.text), fixedSize)
+    const imported: Sprite = (await this.deps.files.importImage(source.path, { width: 0, height: 0, offsetX: 0, offsetY: 0, spacing: 0 }, blank.palette, 'none')).sprite
+    return { ...blank, width: imported.width, height: imported.height, frames: imported.frames, cels: imported.cels }
+  }
+
+  private static preset(request: NewSpriteRequest): GraphicsPresetDescription {
+    const found: GraphicsPresetDescription | undefined = request.profile.presets.find((preset: GraphicsPresetDescription) => preset.key === request.preset)
+    if (found !== undefined) return found
+    if (request.preset === 'free' && request.profile.freeSize !== null) return NewSprites.freePreset(16, 16, request.profile.presets[0]?.export ?? 'sheet')
+    const known: string = request.profile.presets.map((preset: GraphicsPresetDescription) => preset.key).join(', ')
+    throw new DomainError(msg('The {0} profile has no preset {1} (it has {2}).', request.profile.profile, request.preset, known))
+  }
+
+  private static palette(request: NewSpriteRequest): GraphicsPaletteDescription {
+    const wanted: string = request.palette ?? request.profile.palettes[0]?.key ?? ''
+    const found: GraphicsPaletteDescription | undefined = request.profile.palettes.find((palette: GraphicsPaletteDescription) => palette.key === wanted)
+    if (found === undefined) throw new DomainError(msg('The {0} profile has no palette {1}.', request.profile.profile, wanted))
+    return found
+  }
+}

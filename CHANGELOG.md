@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.0
+
+- **Paint on the command line**: `warpengine-paint` (`warpengine-paint.cjs`, attached to the release and in
+  `dist/cli/`) exports a project's sprites with their stored answers (`export`), checks that the committed exports
+  are what Paint writes from the `.aseprite` sources (`check`, exit 1 when not), makes a sprite from a preset, a PNG
+  or text pixel art (`new`) and lists the presets (`presets`). It runs the same export as the editor: the export's
+  decisions moved into `PaintExportService`, which returns a question or a conflict instead of asking.
+
 ## 2.6.0
 
 - **Packed C64 pictures and cell figures** (warp_engine 9.5.0), for games that draw cell by cell: a *Packed picture*

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Publishes the packaged VSIX of a vX.Y.Z tag: a Gitea release with the VSIX attached, and
+# Publishes the packaged VSIX of a vX.Y.Z tag: a Gitea release with the VSIX and the Paint command line
+# (warpengine-paint.cjs, one file, no dependencies) attached, and
 # Open VSX when the pipeline has its token (OVSX_PAT). The Visual Studio Marketplace is not
 # published from here: it takes the extension through Trusted Publishing, from the GitHub
 # mirror's Actions (.github/workflows/publish.yml).
@@ -29,5 +30,9 @@ fi
 name="warpengine-toolbox-$VERSION.vsix"
 curl -fsS -X POST -H "$AUTH" "$FORGE/repos/$REPO/releases/$release_id/assets?name=$name" -F "attachment=@$VSIX" >/dev/null
 echo "attached $name to the $TAG release"
+CLI="dist/cli/warpengine-paint.cjs"
+[ -f "$CLI" ] || { echo "no $CLI" >&2; exit 1; }
+curl -fsS -X POST -H "$AUTH" "$FORGE/repos/$REPO/releases/$release_id/assets?name=warpengine-paint.cjs" -F "attachment=@$CLI" >/dev/null
+echo "attached warpengine-paint.cjs to the $TAG release"
 
 if [ -n "${OVSX_PAT:-}" ]; then npx --yes ovsx@0.10.6 publish "$VSIX" -p "$OVSX_PAT"; else echo "no OVSX_PAT: Open VSX skipped"; fi

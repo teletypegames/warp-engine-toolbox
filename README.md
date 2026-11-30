@@ -258,7 +258,36 @@ it does not edit.
 - **WarpEngine: Export All Sprites** exports every sprite of the project that was exported once
   (with the answers it keeps); the others are named. With `warpengine.sprite.exportOnSave` on, a
   sprite is exported each time it is saved.
-- Plus/4 and DOS come in a later version.
+
+### Paint on the command line
+
+`warpengine-paint` runs the same export without the editor: in CI, in a script, or for an agent that
+writes a game. It is one file with no dependencies, attached to every Toolbox release
+(`warpengine-paint.cjs`, Node 22) and inside the extension (`dist/cli/`). It reads the project's
+platform from `.woodpecker.yaml` and the graphics profile from the host.
+
+```sh
+node warpengine-paint.cjs export                 # every sprite, with the answers it keeps
+node warpengine-paint.cjs export assets_src/hero.aseprite
+node warpengine-paint.cjs check                  # exit 1 when an export is not what Paint writes
+node warpengine-paint.cjs presets                # the platform's presets and palettes
+node warpengine-paint.cjs new assets_src/hero.aseprite --preset sprite_hires \
+     --pixels hero.txt --set warpengine.export.wrapper=acme
+```
+
+- **check** exports everything into memory and fails (exit 1) when a committed export differs or is
+  missing, when a sprite's stored answers would change, or when a sprite needs an answer; nothing is
+  written. Exit 2 is a wrong call or an unreachable host.
+- **new** makes a sprite from a preset, empty, from a PNG (`--png`, the nearest palette colors) or
+  from text pixel art (`--pixels`): one character a pixel, `.` see-through, `0`–`9` `a`–`z` `A`–`Z`
+  the palette's colors (on the C64 its color numbers), `---` the next frame, `#` a comment line; the
+  art is drawn from the canvas's top-left corner. `--set key=value` stores the answers an export
+  needs (`warpengine.export.wrapper`, `warpengine.export.path`, `warpengine.tic80.place`, …), so the
+  export asks nothing.
+- Options: `--project <folder>`, `--platform <name>`, `--host <url>` (or `WARPENGINE_HOST`, default
+  teletypegames.org), `--platforms <file.json>` (a saved `GET /build/platforms`, offline).
+- A sprite that needs an answer, or whose TIC-80 tiles were edited in the cart, is reported and left
+  for the editor, where the question is asked.
 
 ## Signing in
 

@@ -19,6 +19,18 @@ const extension = {
   minify: production
 }
 
+const cli = {
+  entryPoints: ['src/cli/paint/main.ts'],
+  outfile: 'dist/cli/warpengine-paint.cjs',
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  target: 'node22',
+  banner: { js: '#!/usr/bin/env node' },
+  mainFields: ['module', 'main'],
+  minify: production
+}
+
 const webview = {
   entryPoints: ['src/webview/paint/main.ts'],
   outfile: 'dist/webview/paint.js',
@@ -44,11 +56,11 @@ if (tests) {
   })
 } else if (watch) {
   copyDevContainerCli()
-  const contexts = await Promise.all([context(extension), context(webview)])
+  const contexts = await Promise.all([context(extension), context(webview), context(cli)])
   await Promise.all(contexts.map((ctx) => ctx.watch()))
 } else {
   copyDevContainerCli()
-  await Promise.all([build(extension), build(webview)])
+  await Promise.all([build(extension), build(webview), build(cli)])
 }
 
 function copyDevContainerCli() {

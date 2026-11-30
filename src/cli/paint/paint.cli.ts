@@ -1,0 +1,118 @@
+/**
+ * The commands of `warpengine-paint`: export the project's sprites, check that the committed exports are what Paint
+ * writes, make a sprite from a preset, list the presets. Each command reports in plain lines and returns the exit
+ * code.
+ *
+ * @module
+ */
+import { FilePath } from '../../domain/model/shared/path.model'
+import type { GraphicsDescription, GraphicsPresetDescription } from '../../domain/model/host/graphics-description.model'
+import type { ExportOutcome, ExportResult } from '../../domain/model/paint/paint-export.model'
+import type { BatchItem, NewSpriteRequest, PaintBatchService } from '../../domain/service/paint/paint-batch.service'
+import type { OverlayChange } from '../../infrastructure/node/project/overlay.file-system-repository'
+
+/** What a command works with. */
+export interface PaintCliContext {
+  /** The project folder. */
+  readonly folder: string
+  /** The platform's graphics profile. */
+  readonly profile: GraphicsDescription
+  /** Writes one line of the report. */
+  readonly out: (line: string) => void
+}
+
+/** The exit codes: done, something to fix in the project, a wrong call or a failure. */
+export const EXIT = {
+  /** Done: everything is what Paint writes. */
+  ok: 0,
+  /** An export differs, is missing, or needs an answer. */
+  differs: 1,
+  /** A wrong call, an unreadable file or an unreachable host. */
+  error: 2
+} as const
+
+/** Runs the commands on Paint's services. */
+export class PaintCli {
+  /**
+   * Creates the commands.
+   *
+   * @param context - The project, its profile and the report's output.
+   */
+  public constructor(private readonly context: PaintCliContext) {}
+
+  /**
+   * `export [sprite…]`: exports the given sprites, or every sprite of the project, with their stored answers.
+   *
+   * @param batch - The batch service on the real file system.
+   * @param paths - The sprites, or none for all.
+   * @returns {@link EXIT.ok}, or {@link EXIT.differs} when a sprite needs an answer or its target changed.
+   */
+  public async export(batch: PaintBatchService, paths: readonly string[]): Promise<number> {
+    const items: BatchItem[] = await batch.exportAll(this.context.folder, this.context.profile, paths.length > 0 ? paths.map((path: string) => FilePath.join(this.context.folder, path)) : null)
+    return this.report(items, true) ? EXIT.ok : EXIT.differs
+  }
+
+  /**
+   * `check`: exports every sprite into memory and compares the result with the files: a committed export Paint would
+   * write differently, a missing one, a sprite whose stored answers would change, or one that needs an answer fails.
+   *
+   * @param batch - The batch service on the overlay file system.
+   * @param changes - Reads the overlay's differences after the run.
+   * @returns {@link EXIT.ok} when everything is what Paint writes, else {@link EXIT.differs}.
+   */
+  public async check(batch: PaintBatchService, changes: () => Promise<OverlayChange[]>): Promise<number> {
+    const complete: boolean = this.report(await batch.exportAll(this.context.folder, this.context.profile, null), false)
+    const differences: OverlayChange[] = await changes()
+    for (const change of differences) this.context.out(`${change.kind === 'new' ? 'missing' : 'differs'}: ${FilePath.relative(this.context.folder, change.path)}`)
+    if (complete && differences.length === 0) this.context.out('Every export is what Paint writes from its source.')
+    else this.context.out('Export again from the .aseprite sources (WarpEngine: Export All Sprites, or warpengine-paint export) and commit the result.')
+    return complete && differences.length === 0 ? EXIT.ok : EXIT.differs
+  }
+
+  /**
+   * `new <sprite>`: makes a sprite from a preset of the profile.
+   *
+   * @param batch - The batch service on the real file system.
+   * @param request - The sprite to make.
+   * @returns {@link EXIT.ok}.
+   */
+  public async create(batch: PaintBatchService, request: NewSpriteRequest): Promise<number> {
+    await batch.create(request)
+    this.context.out(`Wrote ${FilePath.relative(this.context.folder, request.path)}.`)
+    return EXIT.ok
+  }
+
+  /**
+   * `presets`: lists the profile's presets and palettes.
+   *
+   * @returns {@link EXIT.ok}.
+   */
+  public presets(): number {
+    const { profile } = this.context
+    for (const preset of profile.presets) this.context.out(`${preset.key}\t${String(preset.width)}x${String(preset.height)}\t${preset.label}\t(${PaintCli.ratio(preset)})`)
+    if (profile.freeSize !== null) this.context.out(`free\tany size up to ${String(profile.freeSize.maxWidth)}x${String(profile.freeSize.maxHeight)}`)
+    this.context.out(`palettes: ${profile.palettes.map((palette) => `${palette.key}${palette.fixed ? ' (fixed)' : ''}`).join(', ')}`)
+    return EXIT.ok
+  }
+
+  private report(items: readonly BatchItem[], all: boolean): boolean {
+    for (const item of items.filter((entry: BatchItem) => all || entry.outcome.kind !== 'done')) this.context.out(`${FilePath.relative(this.context.folder, item.path)}: ${this.line(item.outcome)}`)
+    return items.every((item: BatchItem) => item.outcome.kind === 'done')
+  }
+
+  private line(outcome: ExportOutcome): string {
+    if (outcome.kind === 'done') return this.written(outcome.result)
+    if (outcome.kind === 'question') return `needs an answer (${outcome.question.kind}): give it once in Paint, or store it with warpengine-paint new --set`
+    return outcome.conflict.kind === 'cart' ? 'its tiles were changed in the cart since the last export: export it in Paint to choose' : 'the background would overwrite cart tiles or map cells it does not own: export it in Paint to choose'
+  }
+
+  private written(result: ExportResult): string {
+    if (result.kind === 'files') return `wrote ${result.files.map((file: string) => FilePath.relative(this.context.folder, file)).join(', ')}`
+    if (result.kind === 'tiles') return `wrote its tiles into ${FilePath.basename(result.cart)} (spr ${String(result.spr.id)})`
+    return `wrote ${String(result.tiles)} tiles and the map at ${String(result.area.x)},${String(result.area.y)} into ${FilePath.basename(result.cart)}`
+  }
+
+  private static ratio(preset: GraphicsPresetDescription): string {
+    return `${String(preset.pixelRatio[0])}:${String(preset.pixelRatio[1])}`
+  }
+}

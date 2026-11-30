@@ -1,4 +1,11 @@
 {
+  "\"{0}\" is not a pixel: use . or 0-9, a-z, A-Z.": "A(z) „{0}” nem pixel: használj .-ot vagy 0-9, a-z, A-Z karaktert.",
+  "Color {0} is not in the palette.": "A(z) {0}. szín nincs a palettán.",
+  "Every row and every frame of the pixel art has to be the same size.": "A pixel-art minden sorának és minden képkockájának egyforma méretűnek kell lennie.",
+  "The {0} profile has no palette {1}.": "A(z) {0} profilban nincs {1} paletta.",
+  "The {0} profile has no preset {1} (it has {2}).": "A(z) {0} profilban nincs {1} preset (ezek vannak: {2}).",
+  "The pixel art ({0}×{1}) is larger than the canvas ({2}×{3}).": "A pixel-art ({0}×{1}) nagyobb a vászonnál ({2}×{3}).",
+  "The pixel art has no rows.": "A pixel-artnak nincs egy sora sem.",
   "(default)": "(alapértelmezett)",
   "(none)": "(nincs)",
   "(not HEAD)": "(nem a HEAD)",

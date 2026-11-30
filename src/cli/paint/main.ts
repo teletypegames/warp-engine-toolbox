@@ -1,0 +1,105 @@
+/**
+ * `warpengine-paint`, WarpEngine Paint on the command line, and its composition root: it reads the project's
+ * platform from `.woodpecker.yaml`, the graphics profile from the host (`--host`, `WARPENGINE_HOST`, else
+ * teletypegames.org) or a file (`--platforms`), and wires the same domain services the editor uses on `node:fs`.
+ *
+ * @module
+ */
+import { readFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { Marker } from '../../domain/model/project/marker.model'
+import { DomainError } from '../../domain/model/shared/message.model'
+import { PaintBatchService } from '../../domain/service/paint/paint-batch.service'
+import { PaintExportService } from '../../domain/service/paint/paint-export.service'
+import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
+import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
+import { HttpBuildRepository } from '../../infrastructure/http/host/build.http-repository'
+import { WarpEngineHttpClient } from '../../infrastructure/http/shared/warp-engine.http-client'
+import { NodeFileSystemRepository } from '../../infrastructure/node/project/file-system.node-repository'
+import { OverlayFileSystemRepository } from '../../infrastructure/node/project/overlay.file-system-repository'
+import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
+import { CliArgsParser } from './cli-args'
+import { EXIT, PaintCli } from './paint.cli'
+import type { GraphicsDescription } from '../../domain/model/host/graphics-description.model'
+import type { PlatformDescription } from '../../domain/model/host/platform-description.model'
+import type { FileSystemRepository } from '../../domain/repository/project/file-system.repository'
+import type { CliArgs } from './cli-args'
+import type { SpriteSource } from '../../domain/service/paint/paint-batch.service'
+
+const USAGE = `warpengine-paint: WarpEngine Paint without the editor
+
+  warpengine-paint export [sprite.aseprite …]   export the sprites (all of the project by default)
+  warpengine-paint check                         fail when an export is not what Paint writes from its source
+  warpengine-paint new <sprite.aseprite> --preset <key> [--palette <key>]
+                   [--pixels <art.txt> | --png <image.png>] [--set warpengine.<key>=<value> …]
+  warpengine-paint presets                       the platform's presets and palettes
+
+options: --project <folder> (default: .)  --platform <name> (default: .woodpecker.yaml)
+         --host <url> (default: $WARPENGINE_HOST or https://teletypegames.org)  --platforms <platforms.json>
+text pixel art: one character a pixel, "." see-through, 0-9 a-z A-Z the palette's colors, "---" the next frame`
+
+function batchOn(files: FileSystemRepository): PaintBatchService {
+  const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
+  const exports: SpriteExportService = new SpriteExportService(files, compression)
+  return new PaintBatchService({ files: new SpriteFileService(files, compression), exports, paint: new PaintExportService(exports) })
+}
+
+async function platformOf(args: CliArgs, folder: string): Promise<string> {
+  const marker: string = await readFile(join(folder, '.woodpecker.yaml'), 'utf8').catch(() => '')
+  const platform: string | null = CliArgsParser.option(args, 'platform') ?? Marker.parse(marker).platform
+  if (platform === null) throw new Error('No platform: the project has no .woodpecker.yaml with a platform: line (or give --platform).')
+  return platform
+}
+
+async function descriptions(args: CliArgs): Promise<PlatformDescription[]> {
+  const file: string | null = CliArgsParser.option(args, 'platforms')
+  if (file !== null) return (JSON.parse(await readFile(file, 'utf8')) as { platforms: PlatformDescription[] }).platforms
+  const host: string = CliArgsParser.option(args, 'host') ?? process.env['WARPENGINE_HOST'] ?? 'https://teletypegames.org'
+  return new HttpBuildRepository(new WarpEngineHttpClient(host)).platforms()
+}
+
+async function profileOf(args: CliArgs, folder: string): Promise<GraphicsDescription> {
+  const platform: string = await platformOf(args, folder)
+  const graphics: GraphicsDescription | null | undefined = (await descriptions(args)).find((description: PlatformDescription) => description.name === platform)?.graphics
+  if (graphics === null || graphics === undefined) throw new Error(`WarpEngine Paint is not available for the ${platform} platform.`)
+  return graphics
+}
+
+async function source(args: CliArgs, folder: string): Promise<SpriteSource> {
+  const [pixels, png] = [CliArgsParser.option(args, 'pixels'), CliArgsParser.option(args, 'png')]
+  if (pixels !== null) return { kind: 'text', text: await readFile(resolve(folder, pixels), 'utf8') }
+  return png === null ? { kind: 'blank' } : { kind: 'png', path: resolve(folder, png) }
+}
+
+async function run(args: CliArgs): Promise<number> {
+  const folder: string = resolve(CliArgsParser.option(args, 'project') ?? '.')
+  const profile: GraphicsDescription = await profileOf(args, folder)
+  const cli: PaintCli = new PaintCli({ folder, profile, out: (line: string): void => { console.log(line) } })
+  const disk: NodeFileSystemRepository = new NodeFileSystemRepository()
+  if (args.command === 'export') return cli.export(batchOn(disk), args.args)
+  if (args.command === 'check') {
+    const overlay: OverlayFileSystemRepository = new OverlayFileSystemRepository(disk)
+    return cli.check(batchOn(overlay), async () => overlay.changes())
+  }
+  if (args.command === 'presets') return cli.presets()
+  const [path] = args.args
+  const preset: string | null = CliArgsParser.option(args, 'preset')
+  if (args.command !== 'new' || path === undefined || preset === null) throw new Error(USAGE)
+  return cli.create(batchOn(disk), { path: resolve(folder, path), profile, preset, palette: CliArgsParser.option(args, 'palette'), source: await source(args, folder), properties: CliArgsParser.properties(args) })
+}
+
+async function main(): Promise<void> {
+  const args: CliArgs = CliArgsParser.parse(process.argv.slice(2))
+  if (args.command === 'help' || args.options.has('help')) {
+    console.log(USAGE)
+    return
+  }
+  try {
+    process.exitCode = await run(args)
+  } catch (error: unknown) {
+    console.error(error instanceof DomainError || error instanceof Error ? error.message : String(error))
+    process.exitCode = EXIT.error
+  }
+}
+
+void main()

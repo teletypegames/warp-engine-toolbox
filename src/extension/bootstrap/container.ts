@@ -11,6 +11,7 @@ import type { SourceControlFactory } from '../../domain/repository/project/sourc
 import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
+import { PaintExportService } from '../../domain/service/paint/paint-export.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import type { PaintControllers } from './controllers.factory'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
@@ -137,6 +138,8 @@ export interface Services {
   readonly spriteFiles: SpriteFileService
   /** The exports of WarpEngine Paint. */
   readonly spriteExports: SpriteExportService
+  /** A sprite's export with its stored answers. */
+  readonly paintExport: PaintExportService
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
@@ -221,8 +224,9 @@ export function createServices(context: vscode.ExtensionContext): Services {
   }
 }
 
-function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports'> {
-  return { spriteFiles: new SpriteFileService(files, compression), spriteExports: new SpriteExportService(files, compression) }
+function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport'> {
+  const spriteExports: SpriteExportService = new SpriteExportService(files, compression)
+  return { spriteFiles: new SpriteFileService(files, compression), spriteExports, paintExport: new PaintExportService(spriteExports) }
 }
 
 const DEV_CONTAINER_CLI = 'dist/devcontainer-cli/devcontainer.js'

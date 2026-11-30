@@ -1,46 +1,38 @@
 /**
  * `WarpEngine: Export Sprite`: the active Paint sprite into the game's own format, as the platform's graphics
- * profile says — TIC-80 tiles into a text cart, C64 data into a generated include file, an indexed PNG — asking once
- * for what it needs and keeping the answers in the sprite (undoable) or the project's `.warpengine/paint.json`.
+ * profile says — TIC-80 tiles into a text cart, C64 data into a generated include file, an indexed PNG. The export
+ * itself is {@link domain/service/paint/paint-export.service!PaintExportService}; this flow asks once for what it
+ * needs and keeps the answers in the sprite (undoable) or the project's `.warpengine/paint.json`.
  *
  * @packageDocumentation
  */
 import * as vscode from 'vscode'
-import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
-import { C64Encoder } from '../../../domain/model/paint/c64-encoder.model'
-import { ColorConversion } from '../../../domain/model/paint/color-conversion.model'
-import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
-import { ExportSpecs } from '../../../domain/model/paint/export-spec.model'
 import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
-import { PaintSettingsFiles } from '../../../domain/model/paint/paint-settings.model'
 import { Tic80Carts } from '../../../domain/model/paint/tic80-cart.model'
-import { Tic80Maps } from '../../../domain/model/paint/tic80-map.model'
-import type { MapPlace } from '../../../domain/model/paint/tic80-map.model'
 import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
-import { TIC80_HASH } from '../../../domain/service/paint/sprite-export.service'
-import type { GraphicsDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
-import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
-import type { ColorFamily } from '../../../domain/model/paint/paint-settings.model'
-import type { EngineMeta } from '../../../domain/model/paint/engine-metadata.model'
-import type { ExportSpec } from '../../../domain/model/paint/export-spec.model'
+import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
+import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
+import type { ExportConflict, ExportOutcome, ExportQuestion } from '../../../domain/model/paint/paint-export.model'
 import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
-import type { Tic80Place } from '../../../domain/model/paint/tic80-cart.model'
 import type { Project } from '../../../domain/model/project/project.model'
-import type { CartState, SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
+import type { PaintExportService } from '../../../domain/service/paint/paint-export.service'
+import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
 import { Dialogs } from '../../ui/shared/dialogs'
 import { t } from '../../ui/shared/l10n'
 import { ExportDialogs } from '../../ui/paint/export.dialogs'
-import { Tic80BackgroundExport } from './tic80-background.export'
+import { ExportReport } from '../../ui/paint/export.report'
 import type { SpriteEditorProvider } from '../../view/paint/sprite-editor.provider'
 import type { SpriteDocument } from '../../view/paint/sprite.document'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
 
 /** What {@link SpriteExportController} works with. */
 export interface SpriteExportDependencies {
-  /** Writes the exports. */
+  /** Runs the export. */
+  readonly paint: PaintExportService
+  /** Keeps the project's shared colors. */
   readonly exports: SpriteExportService
   /** Writes the cart's version of a sprite. */
   readonly files: SpriteFileService
@@ -60,20 +52,13 @@ export interface ExportTarget {
   readonly depth: AsepriteDepth
 }
 
-/** One export in progress. */
-interface Job extends ExportTarget {
-  /** The sprite as the hardware takes it: the sprite itself, or an RGB one indexed on the target palette. */
-  readonly indexed: Sprite
-  /** How many pixels of an RGB sprite took the nearest palette color. */
-  readonly changed: number
-  readonly project: Project
-  readonly spec: ExportSpec
-  readonly meta: EngineMeta | null
-  readonly quiet: boolean
+/** An answer given: the sprite's properties with it, and whether to overwrite what changed in the target. */
+interface Answer {
   readonly properties: Record<string, SpriteProperty>
+  readonly force: boolean
 }
 
-const METAS: readonly EngineMeta[] = ['aseprite_json', 'godot_tres', 'love_lua']
+const ROUNDS = 8
 
 /** Serves `warpengine.sprite.export`. */
 export class SpriteExportController {
@@ -82,7 +67,7 @@ export class SpriteExportController {
   /**
    * Creates the controller.
    *
-   * @param deps - The export and file services and the project registry.
+   * @param deps - The export services, the sprite files and the project registry.
    */
   public constructor(private readonly deps: SpriteExportDependencies) {}
 
@@ -116,25 +101,59 @@ export class SpriteExportController {
    * @throws {@link domain/model/shared/message.model!DomainError} When Paint is off for the sprite's project, or the sprite does not fit the format.
    */
   public async exportSprite(target: ExportTarget, quiet: boolean): Promise<string | null> {
-    const job: Job | null = await this.job(target, quiet)
-    if (job === null) return null
-    const done: string | null = await this.run(job)
-    await this.remember(job)
-    return done !== null && job.changed > 0 ? `${done} ${t('{0} pixels took the nearest palette color.', job.changed)}` : done
-  }
-
-  private async job(target: ExportTarget, quiet: boolean): Promise<Job | null> {
     const project: Project | null = this.deps.projects.byFile(target.uri)
     const profile: GraphicsDescription | null = PaintAccess.profile(project)
     if (project === null || profile === null) throw new DomainError(PaintAccess.refusal(project) ?? msg('WarpEngine Paint is not available here.'))
-    const preset: GraphicsPresetDescription | undefined = await this.preset(target.sprite, profile, quiet)
-    if (preset === undefined) return null
-    const meta: EngineMeta | null = METAS.find((item: EngineMeta) => item === profile.meta) ?? null
-    const spec: ExportSpec = ExportSpecs.parse(profile.exports[preset.export] ?? {})
-    const indexed: ConvertedSprite = spec.format === 'png_sheet' ? { sprite: target.sprite, changedPixels: 0 } : ColorConversion.indexed(target.sprite, PaintAccess.hardwarePalette(profile, target.sprite))
-    return { ...target, indexed: indexed.sprite, changed: indexed.changedPixels, project, meta, quiet, spec, properties: { ...target.sprite.properties, [NewSprites.PRESET]: preset.key } }
+    let answer: Answer = { properties: { ...target.sprite.properties }, force: false }
+    for (let round = 0; round < ROUNDS; round++) {
+      const outcome: ExportOutcome = await this.deps.paint.export({ sprite: { ...target.sprite, properties: answer.properties }, path: target.uri.fsPath, folder: project.folder, profile, force: answer.force })
+      if (outcome.kind === 'done') return this.finish(target, outcome, project.folder)
+      const next: Answer | null = quiet ? null : await this.reply(outcome, answer, { target, folder: project.folder })
+      if (next === null) return null
+      answer = next
+    }
+    return null
   }
 
+  private async finish(target: ExportTarget, outcome: ExportOutcome & { readonly kind: 'done' }, folder: string): Promise<string> {
+    await this.remember(target, { ...outcome.properties })
+    return ExportReport.done(outcome.result, folder, outcome.changedPixels)
+  }
+
+  private async reply(outcome: ExportOutcome, answer: Answer, at: { readonly target: ExportTarget, readonly folder: string }): Promise<Answer | null> {
+    if (outcome.kind === 'question') return this.ask(outcome.question, answer, at.folder)
+    if (outcome.kind === 'conflict') return (await this.overwrite(outcome.conflict, at.target)) ? { ...answer, force: true } : null
+    return null
+  }
+
+  private async ask(question: ExportQuestion, answer: Answer, folder: string): Promise<Answer | null> {
+    const set = (key: string, value: SpriteProperty | undefined): Answer | null => (value === undefined ? null : { ...answer, properties: { ...answer.properties, [key]: value } })
+    if (question.kind === 'preset') return set(NewSprites.PRESET, (await ExportDialogs.preset(question.presets))?.key)
+    if (question.kind === 'wrapper') return set('warpengine.export.wrapper', await ExportDialogs.wrapper(question.wrappers))
+    if (question.kind === 'cart') return set('warpengine.tic80.cart', SpriteExportController.relative(folder, await ExportDialogs.cart(folder, question.carts)))
+    if (question.kind === 'place') return set('warpengine.tic80.place', SpriteExportController.place(await ExportDialogs.place()))
+    if (question.kind !== 'colors') return set('warpengine.tic80.map', SpriteExportController.mapPlace(await ExportDialogs.mapPlace()))
+    const colors = await ExportDialogs.colors(question.keys, question.set, question.family)
+    if (colors === undefined) return null
+    await this.deps.exports.saveColors(folder, question.family, question.set, colors)
+    return answer
+  }
+
+  private async overwrite(conflict: ExportConflict, target: ExportTarget): Promise<boolean> {
+    if (conflict.kind === 'background') return Dialogs.confirm(ExportReport.background(conflict.check), t('Overwrite'))
+    const [overwrite, keep] = [t('Overwrite'), t('Save the cart\'s version')]
+    const answer: string | undefined = await Dialogs.choose(t('The cart\'s tiles of this sprite changed since the last export (edited in TIC-80?).'), t('Overwrite them, or save the cart\'s version as a new file next to this one to compare.'), overwrite, keep)
+    if (answer !== keep) return answer === overwrite
+    const path: string = await this.deps.files.saveConverted(target.uri.fsPath.replace(/\.[^.]+$/, '.cart.aseprite'), Tic80Carts.fromCart(target.sprite, conflict.place, conflict.rows))
+    await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), 'warpengine.spriteEditor')
+    return false
+  }
+
+  private async remember(target: ExportTarget, properties: Record<string, SpriteProperty>): Promise<void> {
+    if (JSON.stringify(properties) === JSON.stringify(target.sprite.properties)) return
+    if (target.document !== null) this.editor?.applyHostEdit(target.document, { kind: 'properties', before: { ...target.sprite.properties }, after: properties })
+    else await this.deps.files.save(target.uri.fsPath, { ...target.sprite, properties }, target.depth)
+  }
 
   private active(): SpriteDocument {
     return this.editor?.activeDocument() ?? this.refuse()
@@ -144,110 +163,15 @@ export class SpriteExportController {
     throw new DomainError(msg('Open a sprite in WarpEngine Paint first.'))
   }
 
-  private async run(job: Job): Promise<string | null> {
-    if (job.spec.wrappers.includes('tic80_lua')) return job.spec.encoder === 'tilemap' ? this.tic80Map(job) : this.tic80(job)
-    if (job.spec.format === 'png_sheet') return this.sheet(job)
-    return job.spec.format === 'png_indexed' ? this.png(job) : this.c64(job)
+  private static relative(folder: string, path: string | undefined): string | undefined {
+    return path === undefined ? undefined : FilePath.relative(folder, path)
   }
 
-  private async sheet(job: Job): Promise<string> {
-    const number = (key: string): number => { const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]; return typeof value === 'number' ? value : 0 }
-    const files: string[] = await this.deps.exports.writeSheet(job.sprite, { folder: job.project.folder, png: this.target(job, 'png'), columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta })
-    return t('Wrote {0}.', files.map((file: string) => FilePath.relative(job.project.folder, file)).join(', '))
+  private static place(place: ReturnType<typeof Tic80Carts.parsePlace> | undefined): string | undefined {
+    return place === undefined || place === null ? undefined : Tic80Carts.formatPlace(place)
   }
 
-  private async preset(sprite: Sprite, profile: GraphicsDescription, quiet: boolean): Promise<GraphicsPresetDescription | undefined> {
-    const named: GraphicsPresetDescription | undefined = profile.presets.find((preset: GraphicsPresetDescription) => preset.key === sprite.properties[NewSprites.PRESET])
-    if (named !== undefined) return named
-    if (profile.freeSize !== null) return NewSprites.freePreset(sprite.width, sprite.height, profile.presets[0]?.export ?? 'sheet')
-    const fitting: GraphicsPresetDescription[] = profile.presets.filter((preset: GraphicsPresetDescription) => preset.width === sprite.width && preset.height === sprite.height)
-    return fitting.length === 1 ? fitting[0] : SpriteExportController.ask(quiet, async () => ExportDialogs.preset(fitting.length > 0 ? fitting : profile.presets))
-  }
-
-  private async tic80(job: Job): Promise<string | null> {
-    const place: Tic80Place | undefined = Tic80Carts.parsePlace(job.properties['warpengine.tic80.place']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.place())
-    const cart: string | undefined = place === undefined ? undefined : await this.cart(job)
-    if (place === undefined || cart === undefined) return null
-    job.properties['warpengine.tic80.place'] = Tic80Carts.formatPlace(place)
-    const overlaps: string[] = await this.deps.exports.overlaps(job.project.folder, { ...job.indexed, properties: job.properties }, job.uri.fsPath)
-    if (overlaps.length > 0) throw new DomainError(msg('The tiles of this sprite overlap those of {0}: pick another first tile.', overlaps.join(', ')))
-    const state: CartState = await this.deps.exports.cartState({ ...job.indexed, properties: job.properties }, place, cart)
-    if (state.changed && !(await this.overwrite(job, place, state))) return null
-    job.properties[TIC80_HASH] = await this.deps.exports.writeTic80(job.indexed, place, cart)
-    const spr: { id: number, step: number } = Tic80Carts.sprId(job.indexed, place)
-    return t('Wrote the tiles into {0}. In the code: spr({1} + frame * {2}, x, y, 0, 1, 0, 0, {3}, {4})', FilePath.basename(cart), spr.id, spr.step, job.indexed.width / 8, job.indexed.height / 8)
-  }
-
-  private async tic80Map(job: Job): Promise<string | null> {
-    const place: Tic80Place | undefined = Tic80Carts.parsePlace(job.properties['warpengine.tic80.place']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.place())
-    const map: MapPlace | undefined = Tic80Maps.parsePlace(job.properties['warpengine.tic80.map']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.mapPlace())
-    const cart: string | undefined = place === undefined || map === undefined ? undefined : await this.cart(job)
-    if (place === undefined || map === undefined || cart === undefined) return null
-    return new Tic80BackgroundExport(this.deps.exports).write({ sprite: job.indexed, properties: job.properties, folder: job.project.folder, path: job.uri.fsPath, quiet: job.quiet, place: { ...place, section: 'TILES' }, map, cart })
-  }
-
-  private async cart(job: Job): Promise<string | undefined> {
-    const named: SpriteProperty | undefined = job.properties['warpengine.tic80.cart']
-    if (typeof named === 'string' && named !== '') return FilePath.join(job.project.folder, named)
-    const carts: string[] = await this.deps.exports.carts(job.project.folder)
-    if (carts.length === 0) throw new DomainError(msg('The project has no TIC-80 text cart (a .lua with -- <TILES> or -- <PALETTE>).'))
-    const cart: string | undefined = carts.length === 1 ? carts[0] : job.quiet ? undefined : await ExportDialogs.cart(job.project.folder, carts)
-    if (cart !== undefined) job.properties['warpengine.tic80.cart'] = FilePath.relative(job.project.folder, cart)
-    return cart
-  }
-
-  private async overwrite(job: Job, place: Tic80Place, state: CartState): Promise<boolean> {
-    if (job.quiet) return false
-    const [overwrite, keep] = [t('Overwrite'), t('Save the cart\'s version')]
-    const answer: string | undefined = await Dialogs.choose(t('The cart\'s tiles of this sprite changed since the last export (edited in TIC-80?).'), t('Overwrite them, or save the cart\'s version as a new file next to this one to compare.'), overwrite, keep)
-    if (answer !== keep) return answer === overwrite
-    const path: string = await this.deps.files.saveConverted(job.uri.fsPath.replace(/\.[^.]+$/, '.cart.aseprite'), Tic80Carts.fromCart(job.indexed, place, state.rows))
-    await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), 'warpengine.spriteEditor')
-    return false
-  }
-
-  private async c64(job: Job): Promise<string | null> {
-    const wrapper: string | undefined = typeof job.properties['warpengine.export.wrapper'] === 'string' ? job.properties['warpengine.export.wrapper'] : job.quiet ? undefined : await ExportDialogs.wrapper(job.spec.wrappers.length > 0 ? job.spec.wrappers : ['acme'])
-    const colors: C64Colors | undefined = wrapper === undefined ? undefined : await this.colors(job)
-    if (wrapper === undefined || colors === undefined) return null
-    job.properties['warpengine.export.wrapper'] = wrapper
-    const path: string = this.target(job, { acme: 'asm', c: 'c', bin: 'bin' }[wrapper] ?? 'asm')
-    const written: string[] = await this.deps.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper, path })
-    return t('Wrote {0}.', written.map((file: string) => FilePath.relative(job.project.folder, file)).join(', '))
-  }
-
-  private async colors(job: Job): Promise<C64Colors | undefined> {
-    const keys = C64Encoder.needs(job.indexed, job.spec)
-    const set: string = PaintSettingsFiles.setOf(job.properties)
-    const family: ColorFamily = PaintSettingsFiles.family(PaintAccess.profile(job.project)?.profile ?? '')
-    const known: C64Colors | undefined = (await this.deps.exports.settings(job.project.folder))[family][set]
-    if (keys.length === 0 || known !== undefined) return known ?? { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
-    if (job.quiet) return undefined
-    const asked: C64Colors | undefined = await ExportDialogs.colors(keys, set, family)
-    if (asked !== undefined) await this.deps.exports.saveColors(job.project.folder, family, set, asked)
-    return asked
-  }
-
-  private async png(job: Job): Promise<string> {
-    const path: string = this.target(job, 'png')
-    await this.deps.exports.writePng(job.indexed, path)
-    return t('Wrote {0}.', FilePath.relative(job.project.folder, path))
-  }
-
-  private target(job: Job, extension: string): string {
-    const named: SpriteProperty | undefined = job.properties['warpengine.export.path']
-    const relative: string = typeof named === 'string' && named !== '' ? named.replace(/\.[^.]+$/, `.${extension}`) : `${job.spec.dir ?? 'gfx'}/${FilePath.basename(job.uri.fsPath).replace(/\.[^.]+$/, '')}.${extension}`
-    job.properties['warpengine.export.path'] = relative
-    return FilePath.join(job.project.folder, relative)
-  }
-
-  private static async ask<T>(quiet: boolean, question: () => Promise<T | undefined>): Promise<T | undefined> {
-    return quiet ? undefined : question()
-  }
-
-  private async remember(job: Job): Promise<void> {
-    if (JSON.stringify(job.properties) === JSON.stringify(job.sprite.properties)) return
-    if (job.document !== null) this.editor?.applyHostEdit(job.document, { kind: 'properties', before: { ...job.sprite.properties }, after: job.properties })
-    else await this.deps.files.save(job.uri.fsPath, { ...job.sprite, properties: job.properties }, job.depth)
+  private static mapPlace(map: { readonly x: number, readonly y: number } | undefined): string | undefined {
+    return map === undefined ? undefined : `${String(map.x)},${String(map.y)}`
   }
 }
