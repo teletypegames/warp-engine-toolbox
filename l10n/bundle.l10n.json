@@ -71,6 +71,7 @@
   "A release is a tag the CI builds: set the project up on the local CI first.": "A release is a tag the CI builds: set the project up on the local CI first.",
   "A TIC-80 sprite is a multiple of 8 pixels wide and tall; this one is {0}×{1}.": "A TIC-80 sprite is a multiple of 8 pixels wide and tall; this one is {0}×{1}.",
   "A title": "A title",
+  "A true-color file, shown on the {0} palette. Convert it into a new indexed file to draw on it.": "A true-color file, shown on the {0} palette. Convert it into a new indexed file to draw on it.",
   "ACME source (!byte)": "ACME source (!byte)",
   "Add color": "Add color",
   "Add to {0}": "Add to {0}",

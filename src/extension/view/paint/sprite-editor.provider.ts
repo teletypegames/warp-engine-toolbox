@@ -8,7 +8,8 @@ import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
 import type { HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
-import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
+import type { GraphicsDescription, GraphicsPaletteDescription } from '../../../domain/model/host/graphics-description.model'
+import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
 import type { CellRule } from '../../../domain/model/paint/cell-check.model'
@@ -291,11 +292,22 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   private init(document: SpriteDocument): InitMessage {
     const refusal: Message | null = document.refusal
     const profile: GraphicsDescription | null = PaintAccess.profile(this.deps.projects.byFile(document.uri))
+    const preview: GraphicsPaletteDescription | undefined = refusal === null && document.trueColor !== null ? profile?.palettes[0] : undefined
     return {
       palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
-      kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.trueColor !== null,
-      notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
+      kind: 'init', sprite: this.shown(document, preview), editable: document.editable, convertible: preview !== undefined,
+      notice: this.notice(refusal, preview), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
     }
+  }
+
+  private shown(document: SpriteDocument, preview: GraphicsPaletteDescription | undefined): Sprite | null {
+    if (document.trueColor === null || preview === undefined) return document.sprite
+    return this.deps.files.convert(document.trueColor, NewSprites.palette(preview)).sprite
+  }
+
+  private notice(refusal: Message | null, preview: GraphicsPaletteDescription | undefined): string | null {
+    if (refusal !== null) return translate(refusal)
+    return preview === undefined ? null : t('A true-color file, shown on the {0} palette. Convert it into a new indexed file to draw on it.', preview.label)
   }
 
   private post(document: SpriteDocument, message: HostMessage): void {

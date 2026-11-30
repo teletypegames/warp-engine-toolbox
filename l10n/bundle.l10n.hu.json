@@ -700,5 +700,6 @@
   "Wrote {0} tiles from tile {1} and the map at {2},{3} into {4}. In the code: map({2}, {3}, {5}, {6})": "{0} csempe a(z) {1}. csempétől és a térkép a(z) {2},{3} cellától a(z) {4} fájlba került. A kódban: map({2}, {3}, {5}, {6})",
   "A background is a multiple of 8 pixels wide and tall; this one is {0}×{1}.": "A háttér szélessége és magassága 8 többszöröse; ez {0}×{1}.",
   "The background has {0} different 8×8 tiles; there is room for {1}. Use fewer different tiles, or start them earlier.": "A háttérben {0} különböző 8×8-as csempe van; {1} fér el. Használj kevesebb különböző csempét, vagy kezdd őket korábbi helyről.",
-  "The background does not fit on the map from cell {0},{1}.": "A háttér nem fér el a térképen a(z) {0},{1} cellától."
+  "The background does not fit on the map from cell {0},{1}.": "A háttér nem fér el a térképen a(z) {0},{1} cellától.",
+  "A true-color file, shown on the {0} palette. Convert it into a new indexed file to draw on it.": "True-color fájl, a(z) {0} palettán megjelenítve. Rajzolni egy új, indexelt fájlba konvertálva lehet rajta."
 }

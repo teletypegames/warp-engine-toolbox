@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Paint shows a true-color file**: an RGBA or grayscale `.aseprite` opens read-only on the project's first palette
+  instead of an empty canvas, with *Convert to the project palette…* above it.
+
 ## 2.3.0
 
 - **WarpEngine Paint**: a pixel-art editor for indexed `.aseprite` files in WarpEngine projects whose
