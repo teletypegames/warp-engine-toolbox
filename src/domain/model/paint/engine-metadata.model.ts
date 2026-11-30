@@ -23,7 +23,15 @@ export interface MetadataInput {
   /** Each frame's rectangle on the sheet. */
   readonly frames: readonly PixelRect[]
   /** The sheet's size in pixels. */
-  readonly size: { readonly width: number, readonly height: number }
+  readonly size: SheetSize
+}
+
+/** The size of a sheet. */
+export interface SheetSize {
+  /** The width in pixels. */
+  readonly width: number
+  /** The height in pixels. */
+  readonly height: number
 }
 
 const ASEPRITE_DIRECTIONS: Readonly<Record<TagDirection, string>> = { forward: 'forward', reverse: 'reverse', pingPong: 'pingpong', pingPongReverse: 'pingpong_reverse' }
