@@ -11,7 +11,7 @@ import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
-import type { TrueColorSprite } from '../../../domain/model/paint/sprite.model'
+import type { Sprite, TrueColorSprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { Message } from '../../../domain/model/shared/message.model'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
@@ -78,6 +78,22 @@ export class SpriteController {
     if (!(await Dialogs.confirm(question, t('Convert')))) return
     const path: string = await this.deps.files.saveConverted(document.uri.fsPath, converted.sprite)
     await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), SPRITE_EDITOR_VIEW)
+  }
+
+  /**
+   * Saves a sprite the editor made (New Sprite from Selection) into a new file the user names, next to the file it
+   * came from, and opens it.
+   *
+   * @param sprite - The sprite.
+   * @param near - The file the editor shows.
+   */
+  public async saveNew(sprite: Sprite, near: vscode.Uri): Promise<void> {
+    const target: vscode.Uri | undefined = await vscode.window.showSaveDialog({
+      defaultUri: vscode.Uri.file(FilePath.join(FilePath.dirname(near.fsPath), 'selection.aseprite')), filters: { Aseprite: ['aseprite', 'ase'] }, title: t('New Sprite')
+    })
+    if (target === undefined) return
+    await this.deps.files.save(target.fsPath, sprite)
+    await vscode.commands.executeCommand('vscode.openWith', target, SPRITE_EDITOR_VIEW)
   }
 
   private async palette(profile: GraphicsDescription): Promise<GraphicsPaletteDescription | undefined> {

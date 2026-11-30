@@ -9,6 +9,7 @@ import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
 import type { HostMessage, InitMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
+import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Message } from '../../../domain/model/shared/message.model'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
 import { t, translate } from '../../ui/shared/l10n'
@@ -16,6 +17,7 @@ import type { ProjectRegistry } from '../../workspace/project/project.registry'
 import { WebviewHtml } from '../shared/webview.html'
 import { SpriteDocument } from './sprite.document'
 import { SpritePage } from './sprite-page.renderer'
+import { SpriteTexts } from './sprite-texts'
 
 /** The view type of the Paint editor. */
 export const SPRITE_EDITOR_VIEW = 'warpengine.spriteEditor'
@@ -30,6 +32,8 @@ export interface SpriteEditorDependencies {
   readonly projects: ProjectRegistry
   /** Converts a true-color file into a new indexed one when the page asks. */
   readonly convert: (document: SpriteDocument) => Promise<void>
+  /** Saves a sprite the page made (New Sprite from Selection) into a new file and opens it. */
+  readonly saveNew: (sprite: Sprite, near: vscode.Uri) => Promise<void>
 }
 
 /** The Paint editor provider. */
@@ -124,6 +128,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     if (message.kind === 'ready') this.post(document, this.init(document))
     if (message.kind === 'edit' && document.editable) this.record(document, message.edit)
     if (message.kind === 'convert') await this.deps.convert(document)
+    if (message.kind === 'newSprite') await this.deps.saveNew(message.sprite, document.uri)
   }
 
   private record(document: SpriteDocument, edit: SpriteEdit): void {
@@ -139,7 +144,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     const refusal: Message | null = document.refusal
     return {
       kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.trueColor !== null,
-      notice: refusal === null ? null : translate(refusal), texts: SpritePage.texts(), warnings: document.warnings.map((warning: Message) => translate(warning))
+      notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
     }
   }
 

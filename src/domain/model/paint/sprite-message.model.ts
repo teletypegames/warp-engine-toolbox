@@ -69,6 +69,14 @@ export interface ConvertMessage {
   readonly kind: 'convert'
 }
 
+/** The user asked for a new sprite from the selection: the host asks where to save it and opens it. */
+export interface NewSpriteMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'newSprite'
+  /** The new sprite. */
+  readonly sprite: Sprite
+}
+
 /** The user asked to pick a reference image. */
 export interface PickReferenceMessage {
   /** Tells the messages apart. */
@@ -86,7 +94,7 @@ export interface ReferenceMessage {
 }
 
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | PickReferenceMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | PickReferenceMessage
 
 /** What the host sends to the webview. */
 export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | ReferenceMessage

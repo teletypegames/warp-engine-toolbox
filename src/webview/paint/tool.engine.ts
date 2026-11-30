@@ -1,43 +1,31 @@
 /**
- * The tools of the Paint webview on the pointer: pencil and eraser strokes drawn live and sent as one patch when the
- * button is released, the fill (Shift: every pixel of that index), and the eyedropper (also Alt with any tool).
+ * Hands the pointer to the current tool of the Paint webview, and runs the two one-click tools itself: the fill
+ * (Shift: every pixel of that index on the layer; kept inside the selection) and the eyedropper (also Alt with a
+ * drawing tool).
  *
  * @module
  */
 import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
 import { PixelTools } from '../../domain/model/paint/pixel-tools.model'
+import { Selections } from '../../domain/model/paint/selection.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
 import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
 import type { IndexedImage, PixelRect } from '../../domain/model/paint/indexed-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
 import type { EditorState } from './editor.state'
+import { SelectTool } from './select.tool'
+import { ShapeTool } from './shape.tool'
+import { StrokeTool } from './stroke.tool'
+import type { Tool, ToolPress } from './tool'
 
-/** A pointer press on the canvas. */
-export interface ToolPress {
-  /** The sprite pixel under the pointer. */
-  readonly point: PixelPoint
-  /** `true` for the right button: it paints the secondary color. */
-  readonly secondary: boolean
-  /** Alt held: the eyedropper. */
-  readonly alt: boolean
-  /** Shift held: the fill replaces the index everywhere on the layer. */
-  readonly shift: boolean
-}
-
-/** A stroke in progress. */
-interface Stroke {
-  readonly at: CelPosition
-  readonly before: IndexedImage
-  readonly image: IndexedImage
-  readonly index: number
-  rect: PixelRect | null
-  last: PixelPoint
-}
+const SELECTING: readonly string[] = ['select', 'lasso', 'wand', 'move']
 
 /** Runs the tools. */
 export class ToolEngine {
-  private stroke: Stroke | null
+  private readonly tools: Readonly<Record<'stroke' | 'shape' | 'select', Tool>>
+  private readonly shapes: ShapeTool
+  private active: Tool | null
 
   /**
    * Creates the engine.
@@ -45,8 +33,10 @@ export class ToolEngine {
    * @param state - The editor state.
    * @param redraw - Draws the canvas again (during a stroke, without redrawing the panels).
    */
-  public constructor(private readonly state: EditorState, private readonly redraw: () => void) {
-    this.stroke = null
+  public constructor(private readonly state: EditorState, redraw: () => void) {
+    this.shapes = new ShapeTool(state, redraw)
+    this.tools = { stroke: new StrokeTool(state, redraw), shape: this.shapes, select: new SelectTool(state, redraw) }
+    this.active = null
   }
 
   /**
@@ -57,64 +47,58 @@ export class ToolEngine {
   public down(press: ToolPress): void {
     const sprite: Sprite | null = this.state.sprite
     if (sprite === null) return
-    if (press.alt || this.state.tool === 'eyedropper') {
+    const selecting: boolean = SELECTING.includes(this.state.tool)
+    if (this.state.tool === 'eyedropper' || (press.alt && !selecting)) {
       this.pick(sprite, press)
       return
     }
-    if (!this.drawable(sprite)) return
-    if (this.state.tool === 'fill') this.fill(sprite, press, this.index(press))
-    else this.begin(sprite, press.point, this.index(press))
+    if (!this.allowed(sprite, selecting)) return
+    if (this.state.tool === 'fill') this.fill(sprite, press)
+    else this.start(press, sprite)
   }
 
   /**
-   * The pointer moved; a stroke in progress draws a line to it.
+   * The pointer moved with a button down.
    *
    * @param point - The sprite pixel under the pointer.
    */
   public move(point: PixelPoint): void {
-    const stroke: Stroke | null = this.stroke
-    if (stroke === null) return
-    for (const step of PixelTools.line(stroke.last, point)) this.stamp(stroke, step)
-    stroke.last = point
-    this.redraw()
+    this.active?.move(point)
   }
 
-  /** The pointer was released: a stroke in progress becomes one patch. */
+  /** The pointer was released. */
   public up(): void {
-    const stroke: Stroke | null = this.stroke
-    this.stroke = null
-    const rect: PixelRect | null = stroke?.rect ?? null
-    if (stroke !== null && rect !== null) this.state.commit(SpriteStructure.patch(stroke.at, rect, { before: stroke.before, after: stroke.image }), true)
+    this.active?.up()
+    this.active = null
   }
 
-  private drawable(sprite: Sprite): boolean {
-    return this.state.editable && sprite.layers[this.state.layer]?.editable === true
+  /** Forgets a curve or polygon in progress (another tool, Escape). */
+  public cancel(): void {
+    this.shapes.cancel()
   }
 
-  private index(press: ToolPress): number {
-    if (this.state.tool === 'eraser') return 0
-    return press.secondary ? this.state.secondary : this.state.primary
+  private allowed(sprite: Sprite, selecting: boolean): boolean {
+    return this.state.editable && (selecting || sprite.layers[this.state.layer]?.editable === true)
   }
 
-  private begin(sprite: Sprite, point: PixelPoint, index: number): void {
-    const at: CelPosition = { layer: this.state.layer, frame: this.state.frame }
-    const image: IndexedImage = Sprites.drawable(sprite, at).image
-    this.stroke = { at, before: IndexedImages.clone(image), image, index, rect: null, last: point }
-    this.stamp(this.stroke, point)
-    this.redraw()
+  private start(press: ToolPress, sprite: Sprite): void {
+    const tool: string = this.state.tool
+    this.active = tool === 'pencil' || tool === 'eraser' ? this.tools.stroke : SELECTING.includes(tool) ? this.tools.select : this.tools.shape
+    this.active.down(press, sprite)
   }
 
-  private stamp(stroke: Stroke, point: PixelPoint): void {
-    stroke.rect = PixelTools.union(stroke.rect, PixelTools.stamp(stroke.image, point, this.state.brush, stroke.index))
-  }
-
-  private fill(sprite: Sprite, press: ToolPress, index: number): void {
+  private fill(sprite: Sprite, press: ToolPress): void {
     const at: CelPosition = { layer: this.state.layer, frame: this.state.frame }
     const image: IndexedImage = Sprites.drawable(sprite, at).image
     const before: IndexedImage = IndexedImages.clone(image)
     const target: number = IndexedImages.get(image, press.point.x, press.point.y)
+    const index: number = press.secondary ? this.state.secondary : this.state.primary
     const rect: PixelRect | null = press.shift ? PixelTools.replace(image, target, index) : PixelTools.floodFill(image, press.point, index)
-    if (rect !== null) this.state.commit(SpriteStructure.patch(at, rect, { before, after: image }), true)
+    if (rect === null) return
+    image.pixels.forEach((_index: number, offset: number) => {
+      if (!Selections.has(this.state.selection, offset % image.width, Math.floor(offset / image.width))) image.pixels[offset] = before.pixels[offset] ?? 0
+    })
+    this.state.commit(SpriteStructure.patch(at, rect, { before, after: image }), true)
   }
 
   private pick(sprite: Sprite, press: ToolPress): void {

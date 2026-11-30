@@ -8,7 +8,7 @@ import { Sprites } from './sprite.model'
 import type { IndexedImage, PixelRect } from './indexed-image.model'
 import type { CelPosition, Sprite, SpriteCel } from './sprite.model'
 import type {
-  BatchEdit, CelEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PaletteEdit, PixelPatch, ResizeEdit, SpriteEdit, TagEdit
+  BatchEdit, CelEdit, GridEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PaletteEdit, PixelPatch, ResizeEdit, SpriteEdit, TagEdit
 } from './sprite-edit.model'
 
 type Handler<TEdit> = (sprite: Sprite, edit: TEdit, forward: boolean) => void
@@ -35,6 +35,7 @@ export class SpriteEdits {
     },
     palette: (sprite: Sprite, edit: PaletteEdit, forward: boolean): void => { sprite.palette = forward ? edit.after : edit.before },
     resize: (sprite: Sprite, edit: ResizeEdit, forward: boolean): void => { SpriteEdits.resize(sprite, edit, forward) },
+    grid: (sprite: Sprite, edit: GridEdit, forward: boolean): void => { sprite.grid = forward ? edit.after : edit.before },
     batch: (sprite: Sprite, edit: BatchEdit, forward: boolean): void => {
       for (const part of forward ? edit.edits : [...edit.edits].reverse()) SpriteEdits.run(sprite, part, forward)
     }

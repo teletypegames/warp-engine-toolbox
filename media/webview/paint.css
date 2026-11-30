@@ -31,3 +31,6 @@ button.primary,button.active{background:var(--vscode-button-background);color:va
 button:disabled{opacity:.5;cursor:default}
 input,select{background:var(--vscode-input-background);color:var(--vscode-input-foreground);border:1px solid var(--vscode-input-border,transparent);font:inherit}
 input[type=number]{width:56px}
+.toolbar.options,.toolbar.actions{padding:3px 10px;font-size:12px}
+.toolbar.actions button{padding:2px 8px}
+.toolbar.options label{gap:3px}

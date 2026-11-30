@@ -82,7 +82,8 @@ export async function deactivate(): Promise<void> {
 function paintEditor(context: vscode.ExtensionContext, services: Services, workspace: Workspace, controllers: Controllers): Disposer {
   const provider: SpriteEditorProvider = new SpriteEditorProvider({
     extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects,
-    convert: async (document): Promise<void> => { await controllers.sprite.convert(document) }
+    convert: async (document): Promise<void> => { await controllers.sprite.convert(document) },
+    saveNew: async (sprite, near): Promise<void> => { await controllers.sprite.saveNew(sprite, near) }
   })
   return vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false })
 }

@@ -8,6 +8,8 @@ import { Composite } from '../../domain/model/paint/composite.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { EditorState } from './editor.state'
+import { OverlayRenderer } from './overlay.renderer'
+import type { OverlayPlace } from './overlay.renderer'
 import { ToolEngine } from './tool.engine'
 
 const MIN_ZOOM = 1
@@ -36,21 +38,45 @@ export class CanvasView {
     this.listen()
   }
 
-  /** Draws the current frame. */
+  /** Forgets a shape in progress (another tool, Escape). */
+  public cancel(): void {
+    this.tools.cancel()
+  }
+
+  /** Draws the current frame, repeated around in tiled mode, with the grids and the overlays. */
   public draw(): void {
     const sprite: Sprite | null = this.state.sprite
     if (sprite === null) return
-    const scale: PixelPoint = this.scale(sprite)
-    this.canvas.width = sprite.width * scale.x
-    this.canvas.height = sprite.height * scale.y
-    this.frame.width = sprite.width
-    this.frame.height = sprite.height
-    CanvasView.context2d(this.frame).putImageData(new ImageData(Composite.frame(sprite, this.state.frame), sprite.width, sprite.height), 0, 0)
+    const [scale, tiles] = [this.scale(sprite), this.tiles()]
+    this.canvas.width = sprite.width * tiles.x * scale.x
+    this.canvas.height = sprite.height * tiles.y * scale.y
+    this.composeFrame(sprite)
     this.context.imageSmoothingEnabled = false
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height)
-    this.context.drawImage(this.frame, 0, 0, this.canvas.width, this.canvas.height)
+    for (let tx = 0; tx < tiles.x; tx++) {
+      for (let ty = 0; ty < tiles.y; ty++) this.context.drawImage(this.frame, tx * sprite.width * scale.x, ty * sprite.height * scale.y, sprite.width * scale.x, sprite.height * scale.y)
+    }
     if (Math.min(scale.x, scale.y) >= PIXEL_GRID_ZOOM) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
     if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, 'rgba(128, 128, 255, 0.6)')
+    const place: OverlayPlace = { scale, origin: this.origin(sprite) }
+    OverlayRenderer.preview(this.context, this.state, place)
+    OverlayRenderer.selection(this.context, this.state.selection, place)
+  }
+
+  private composeFrame(sprite: Sprite): void {
+    this.frame.width = sprite.width
+    this.frame.height = sprite.height
+    const context: CanvasRenderingContext2D = CanvasView.context2d(this.frame)
+    context.putImageData(new ImageData(Composite.frame(sprite, this.state.frame), sprite.width, sprite.height), 0, 0)
+    OverlayRenderer.floating(context, this.state, sprite)
+  }
+
+  private tiles(): PixelPoint {
+    return { x: this.state.options.tileX ? 3 : 1, y: this.state.options.tileY ? 3 : 1 }
+  }
+
+  private origin(sprite: Sprite): PixelPoint {
+    return { x: this.state.options.tileX ? -sprite.width : 0, y: this.state.options.tileY ? -sprite.height : 0 }
   }
 
   private scale(sprite: Sprite): PixelPoint {
@@ -61,8 +87,9 @@ export class CanvasView {
     const scale: PixelPoint = this.scale(sprite)
     this.context.strokeStyle = color
     this.context.beginPath()
-    for (let x: number = step.x; x < sprite.width; x += step.x) this.line({ x: x * scale.x + 0.5, y: 0 }, { x: x * scale.x + 0.5, y: this.canvas.height })
-    for (let y: number = step.y; y < sprite.height; y += step.y) this.line({ x: 0, y: y * scale.y + 0.5 }, { x: this.canvas.width, y: y * scale.y + 0.5 })
+    const [columns, rows] = [this.canvas.width / scale.x, this.canvas.height / scale.y]
+    for (let x: number = step.x; x < columns; x += step.x) this.line({ x: x * scale.x + 0.5, y: 0 }, { x: x * scale.x + 0.5, y: this.canvas.height })
+    for (let y: number = step.y; y < rows; y += step.y) this.line({ x: 0, y: y * scale.y + 0.5 }, { x: this.canvas.width, y: y * scale.y + 0.5 })
     this.context.stroke()
   }
 
@@ -113,7 +140,8 @@ export class CanvasView {
     const sprite: Sprite | null = this.state.sprite
     if (sprite === null) return { x: -1, y: -1 }
     const scale: PixelPoint = this.scale(sprite)
-    return { x: Math.floor(event.offsetX / scale.x), y: Math.floor(event.offsetY / scale.y) }
+    const origin: PixelPoint = this.origin(sprite)
+    return { x: Math.floor(event.offsetX / scale.x) + origin.x, y: Math.floor(event.offsetY / scale.y) + origin.y }
   }
 
   private static context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {

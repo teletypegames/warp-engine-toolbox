@@ -6,11 +6,13 @@
  * @module
  */
 import type { HostMessage, InitMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import { ActionsView } from './actions.view'
 import { CanvasView } from './canvas.view'
 import { byId, element } from './dom'
 import { EditorState } from './editor.state'
 import { FramesPanel } from './frames.panel'
 import { LayersPanel } from './layers.panel'
+import { OptionsView } from './options.view'
 import { PalettePanel } from './palette.panel'
 import { ToolbarView } from './toolbar.view'
 
@@ -27,7 +29,11 @@ const state: EditorState = new EditorState((message: WebviewMessage) => { vscode
 const canvasElement: HTMLElement = byId('canvas')
 if (!(canvasElement instanceof HTMLCanvasElement)) throw new Error('#canvas is not a canvas.')
 const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement)
-const views: { draw(): void }[] = [canvas, new ToolbarView(state, byId('toolbar')), new PalettePanel(state, byId('palette')), new LayersPanel(state, byId('layers')), new FramesPanel(state, byId('frames'))]
+const cancel = (): void => { canvas.cancel() }
+const views: { draw(): void }[] = [
+  canvas, new ToolbarView(state, byId('toolbar'), cancel), new OptionsView(state, byId('options')), new ActionsView(state, byId('actions'), cancel),
+  new PalettePanel(state, byId('palette')), new LayersPanel(state, byId('layers')), new FramesPanel(state, byId('frames'))
+]
 state.onChange(() => { for (const view of views) view.draw() })
 
 function notice(init: InitMessage): void {

@@ -9,9 +9,23 @@ import type { Brush } from '../../domain/model/paint/pixel-tools.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import type { InitMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import type { IndexedImage } from '../../domain/model/paint/indexed-image.model'
+import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
+import type { PixelMask } from '../../domain/model/paint/selection.model'
+import type { CelPosition } from '../../domain/model/paint/sprite.model'
+import type { FloatingPixels } from '../../domain/model/paint/transform.model'
+import { ToolSettings } from './tool-options'
+import type { ToolName, ToolOptions } from './tool-options'
 
-/** The drawing tools. */
-export type ToolName = 'pencil' | 'eraser' | 'fill' | 'eyedropper'
+/** Pixels lifted off a cel by the move tool or a paste, until they are dropped. */
+export interface Float {
+  /** The pixels and where they are. */
+  pixels: FloatingPixels
+  /** The cel they came from and go back to. */
+  readonly at: CelPosition
+  /** That cel's image before the lift, for the patch of the drop. */
+  readonly before: IndexedImage
+}
 
 /** Everything the panels draw from; they redraw on {@link EditorState.onChange}. */
 export class EditorState {
@@ -33,6 +47,18 @@ export class EditorState {
   public secondary: number
   /** Screen pixels per sprite pixel. */
   public zoom: number
+  /** The tool options. */
+  public options: ToolOptions
+  /** The selection, or `null` for none (every pixel). */
+  public selection: PixelMask | null
+  /** The pixels being moved, or `null`. */
+  public floating: Float | null
+  /** The pixels a shape in progress would paint, drawn over the canvas. */
+  public preview: readonly PixelPoint[]
+  /** What Copy or Cut took, for Paste. */
+  public clipboard: IndexedImage | null
+  /** The custom brush made from the selection, or `null` for the round or square one. */
+  public brushImage: IndexedImage | null
   private texts: Readonly<Record<string, string>>
   private readonly listeners: (() => void)[]
 
@@ -51,6 +77,8 @@ export class EditorState {
     this.primary = 1
     this.secondary = 0
     this.zoom = 8
+    this.options = ToolSettings.defaults()
+    ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []
   }

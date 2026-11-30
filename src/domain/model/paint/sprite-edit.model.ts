@@ -130,6 +130,16 @@ export interface SpriteCanvas {
   readonly cels: readonly (readonly (SpriteCel<IndexedImage> | null)[])[]
 }
 
+/** The tile grid changed (Selection as Grid). */
+export interface GridEdit {
+  /** Tells the edits apart. */
+  readonly kind: 'grid'
+  /** The grid before, or `null` for none. */
+  readonly before: PixelRect | null
+  /** The grid after, or `null` for none. */
+  readonly after: PixelRect | null
+}
+
 /** Several edits as one step: applied in order, reverted in reverse (a layer moved, a frame duplicated). */
 export interface BatchEdit {
   /** Tells the edits apart. */
@@ -139,4 +149,4 @@ export interface BatchEdit {
 }
 
 /** Every edit of a sprite. */
-export type SpriteEdit = PixelPatch | LayerEdit | FrameEdit | CelEdit | LayerPropertiesEdit | FramePropertiesEdit | TagEdit | PaletteEdit | ResizeEdit | BatchEdit
+export type SpriteEdit = PixelPatch | LayerEdit | FrameEdit | CelEdit | LayerPropertiesEdit | FramePropertiesEdit | TagEdit | PaletteEdit | ResizeEdit | GridEdit | BatchEdit
