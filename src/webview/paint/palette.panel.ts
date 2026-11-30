@@ -1,11 +1,13 @@
 /**
  * The palette of the Paint webview: the primary and secondary colors, and a swatch per entry (left click: primary,
- * right click: secondary; entry 0 is the transparent one).
+ * right click: secondary; entry 0 is the transparent one). In an RGB sprite the swatches pick colors, the pixels do not
+ * depend on them.
  *
  * @module
  */
 import { PaletteEdits } from '../../domain/model/paint/palette-edits.model'
 import { Palettes } from '../../domain/model/paint/palette.model'
+import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
@@ -48,13 +50,14 @@ export class PalettePanel {
   }
 
   private entry(sprite: Sprite, index: number): HTMLElement {
-    const marks: string = [index === this.state.primary ? 'primary' : '', index === this.state.secondary ? 'secondary' : ''].join(' ')
+    const value: number = PixelValues.ofEntry(sprite, index)
+    const marks: string = [value === this.state.primary ? 'primary' : '', value === this.state.secondary ? 'secondary' : ''].join(' ')
     const swatch: HTMLElement = this.swatch(sprite, index, `entry ${marks}`)
-    swatch.addEventListener('click', () => { this.choose(index, false) })
+    swatch.addEventListener('click', () => { this.choose(value, false) })
     if (index > 0 && this.state.editable && !this.state.paletteFixed) this.draggable(sprite, swatch, index)
     swatch.addEventListener('contextmenu', (event: MouseEvent) => {
       event.preventDefault()
-      this.choose(index, true)
+      this.choose(value, true)
     })
     return swatch
   }
@@ -77,9 +80,9 @@ export class PalettePanel {
     return swatch
   }
 
-  private choose(index: number, secondary: boolean): void {
-    if (secondary) this.state.secondary = index
-    else this.state.primary = index
+  private choose(value: number, secondary: boolean): void {
+    if (secondary) this.state.secondary = value
+    else this.state.primary = value
     this.state.changed()
   }
 }

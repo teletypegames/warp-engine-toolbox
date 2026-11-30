@@ -5,8 +5,8 @@
  *
  * @module
  */
-import { IndexedImages } from './indexed-image.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import { PixelImages } from './pixel-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 
 /** A pixel position. */
 export interface PixelPoint {
@@ -64,15 +64,15 @@ export class PixelTools {
    * @param index - The palette index painted.
    * @returns The brush's rectangle, clipped to the image.
    */
-  public static stamp(image: IndexedImage, at: PixelPoint, brush: Brush, index: number): PixelRect {
+  public static stamp(image: PixelImage, at: PixelPoint, brush: Brush, index: number): PixelRect {
     const size: number = Math.min(Math.max(1, Math.round(brush.size)), PixelTools.MAX_BRUSH)
     const start: PixelPoint = { x: at.x - Math.floor((size - 1) / 2), y: at.y - Math.floor((size - 1) / 2) }
     for (let row = 0; row < size; row++) {
       for (let column = 0; column < size; column++) {
-        if (brush.shape === 'square' || PixelTools.inCircle(column, row, size)) IndexedImages.set(image, start.x + column, start.y + row, index)
+        if (brush.shape === 'square' || PixelTools.inCircle(column, row, size)) PixelImages.set(image, start.x + column, start.y + row, index)
       }
     }
-    return IndexedImages.clip(image, { x: start.x, y: start.y, width: size, height: size })
+    return PixelImages.clip(image, { x: start.x, y: start.y, width: size, height: size })
   }
 
   /**
@@ -84,18 +84,18 @@ export class PixelTools {
    * @param pick - The index for a pixel, from its position and its current index.
    * @returns The brush's rectangle, clipped to the image.
    */
-  public static stampWith(image: IndexedImage, at: PixelPoint, brush: Brush, pick: (point: PixelPoint, current: number) => number): PixelRect {
+  public static stampWith(image: PixelImage, at: PixelPoint, brush: Brush, pick: (point: PixelPoint, current: number) => number): PixelRect {
     const size: number = Math.min(Math.max(1, Math.round(brush.size)), PixelTools.MAX_BRUSH)
     const start: PixelPoint = { x: at.x - Math.floor((size - 1) / 2), y: at.y - Math.floor((size - 1) / 2) }
     for (let row = 0; row < size; row++) {
       for (let column = 0; column < size; column++) {
         const point: PixelPoint = { x: start.x + column, y: start.y + row }
-        if (IndexedImages.inside(image, point.x, point.y) && (brush.shape === 'square' || PixelTools.inCircle(column, row, size))) {
-          IndexedImages.set(image, point.x, point.y, pick(point, IndexedImages.get(image, point.x, point.y)))
+        if (PixelImages.inside(image, point.x, point.y) && (brush.shape === 'square' || PixelTools.inCircle(column, row, size))) {
+          PixelImages.set(image, point.x, point.y, pick(point, PixelImages.get(image, point.x, point.y)))
         }
       }
     }
-    return IndexedImages.clip(image, { x: start.x, y: start.y, width: size, height: size })
+    return PixelImages.clip(image, { x: start.x, y: start.y, width: size, height: size })
   }
 
   /**
@@ -106,13 +106,13 @@ export class PixelTools {
    * @param index - The palette index painted.
    * @returns The rectangle that changed, or `null` when nothing did.
    */
-  public static floodFill(image: IndexedImage, at: PixelPoint, index: number): PixelRect | null {
-    const target: number = IndexedImages.get(image, at.x, at.y)
-    if (target === index || !IndexedImages.inside(image, at.x, at.y)) return null
+  public static floodFill(image: PixelImage, at: PixelPoint, index: number): PixelRect | null {
+    const target: number = PixelImages.get(image, at.x, at.y)
+    if (target === index || !PixelImages.inside(image, at.x, at.y)) return null
     let bounds: PixelRect | null = null
     const stack: PixelPoint[] = [at]
     for (let point: PixelPoint | undefined = stack.pop(); point !== undefined; point = stack.pop()) {
-      if (!IndexedImages.inside(image, point.x, point.y) || IndexedImages.get(image, point.x, point.y) !== target) continue
+      if (!PixelImages.inside(image, point.x, point.y) || PixelImages.get(image, point.x, point.y) !== target) continue
       const span: PixelRect = PixelTools.fillSpan(image, point, { target, index })
       bounds = PixelTools.union(bounds, span)
       PixelTools.queueNeighbours(stack, span)
@@ -128,7 +128,7 @@ export class PixelTools {
    * @param to - The index painted.
    * @returns The rectangle that changed, or `null` when nothing did.
    */
-  public static replace(image: IndexedImage, from: number, to: number): PixelRect | null {
+  public static replace(image: PixelImage, from: number, to: number): PixelRect | null {
     let bounds: PixelRect | null = null
     image.pixels.forEach((index: number, at: number) => {
       if (index !== from || from === to) return
@@ -158,12 +158,12 @@ export class PixelTools {
     return (column + 0.5 - radius) ** 2 + (row + 0.5 - radius) ** 2 <= radius ** 2
   }
 
-  private static fillSpan(image: IndexedImage, at: PixelPoint, colors: { readonly target: number, readonly index: number }): PixelRect {
+  private static fillSpan(image: PixelImage, at: PixelPoint, colors: { readonly target: number, readonly index: number }): PixelRect {
     let left: number = at.x
     let right: number = at.x
-    while (left > 0 && IndexedImages.get(image, left - 1, at.y) === colors.target) left--
-    while (right < image.width - 1 && IndexedImages.get(image, right + 1, at.y) === colors.target) right++
-    IndexedImages.fillRect(image, { x: left, y: at.y, width: right - left + 1, height: 1 }, colors.index)
+    while (left > 0 && PixelImages.get(image, left - 1, at.y) === colors.target) left--
+    while (right < image.width - 1 && PixelImages.get(image, right + 1, at.y) === colors.target) right++
+    PixelImages.fillRect(image, { x: left, y: at.y, width: right - left + 1, height: 1 }, colors.index)
     return { x: left, y: at.y, width: right - left + 1, height: 1 }
   }
 

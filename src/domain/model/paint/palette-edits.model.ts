@@ -7,12 +7,12 @@
  */
 import { ColorConversion } from './color-conversion.model'
 import { Palettes } from './palette.model'
-import type { IndexedImage } from './indexed-image.model'
+import type { PixelImage } from './pixel-image.model'
 import type { PaletteColor } from './palette.model'
 import type { Sprite, SpriteCel } from './sprite.model'
 import type { BatchEdit, PaletteEdit, PixelPatch } from './sprite-edit.model'
 
-type Cel = SpriteCel<IndexedImage> | null
+type Cel = SpriteCel<PixelImage> | null
 
 /** Builds palette edits and ramps. */
 export class PaletteEdits {
@@ -41,12 +41,13 @@ export class PaletteEdits {
   }
 
   /**
-   * An entry moved to another place; every pixel's index follows its color.
+   * An entry moved to another place; in an indexed sprite every pixel's index follows its color (an RGB sprite's pixels
+   * do not depend on the palette).
    *
    * @param sprite - The sprite.
    * @param from - The entry (from 1).
    * @param to - Its new index (from 1).
-   * @returns The edit (the palette and a patch per cel), or `null` when nothing moves.
+   * @returns The edit (the palette, and a patch per cel of an indexed sprite), or `null` when nothing moves.
    */
   public static move(sprite: Sprite, from: number, to: number): BatchEdit | null {
     const size: number = sprite.palette.colors.length
@@ -56,7 +57,7 @@ export class PaletteEdits {
     const remap: Uint8Array = new Uint8Array(256).map((_value: number, index: number) => index)
     order.forEach((old: number, index: number) => { remap[old] = index })
     const palette: PaletteEdit = { kind: 'palette', before: sprite.palette, after: { colors: order.map((old: number) => Palettes.color(sprite.palette, old)) } }
-    return { kind: 'batch', edits: [palette, ...PaletteEdits.remapCels(sprite, remap)] }
+    return { kind: 'batch', edits: [palette, ...(sprite.colorMode === 'rgb' ? [] : PaletteEdits.remapCels(sprite, remap))] }
   }
 
   /**
@@ -91,8 +92,8 @@ export class PaletteEdits {
   private static remapCels(sprite: Sprite, remap: Uint8Array): PixelPatch[] {
     return sprite.cels.flatMap((row: Cel[], layer: number) => row.flatMap((cel: Cel, frame: number): PixelPatch[] => {
       if (cel?.kind !== 'image') return []
-      const before: Uint8Array = cel.image.pixels.slice()
-      const after: Uint8Array = before.map((index: number) => remap[index] ?? index)
+      const before: Uint32Array = cel.image.pixels.slice()
+      const after: Uint32Array = before.map((index: number) => remap[index] ?? index)
       return [{ kind: 'pixels', layer, frame, rect: { x: 0, y: 0, width: cel.image.width, height: cel.image.height }, before, after }]
     }))
   }

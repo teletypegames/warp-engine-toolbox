@@ -4,8 +4,10 @@
  *
  * @module
  */
-import type { IndexedImage, RgbaImage } from './indexed-image.model'
+import type { PixelImage, RgbaImage } from './pixel-image.model'
+import { Palettes } from './palette.model'
 import type { Palette, PaletteColor } from './palette.model'
+import { PixelValues } from './pixel-value.model'
 import type { Sprite, SpriteCel, TrueColorSprite } from './sprite.model'
 
 /** A sprite converted to a palette. */
@@ -19,7 +21,7 @@ export interface ConvertedSprite {
 /** An image converted to a palette. */
 export interface ConvertedImage {
   /** The indexes. */
-  readonly image: IndexedImage
+  readonly image: PixelImage
   /** How many opaque pixels changed color. */
   readonly changedPixels: number
 }
@@ -41,13 +43,54 @@ export class ColorConversion {
   public static sprite(source: TrueColorSprite, palette: Palette): ConvertedSprite {
     const lookup: Map<number, number> = new Map<number, number>()
     let changedPixels = 0
-    const cels: (SpriteCel<IndexedImage> | null)[][] = source.cels.map((row) => row.map((cel): SpriteCel<IndexedImage> | null => {
+    const cels: (SpriteCel<PixelImage> | null)[][] = source.cels.map((row) => row.map((cel): SpriteCel<PixelImage> | null => {
       if (cel?.kind !== 'image') return cel
       const converted: ConvertedImage = ColorConversion.image(cel.image, palette, lookup)
       changedPixels += converted.changedPixels
       return { kind: 'image', opacity: cel.opacity, image: converted.image }
     }))
-    return { sprite: { ...source, palette, cels, layers: source.layers.map((layer) => ({ ...layer })) }, changedPixels }
+    return { sprite: { ...source, colorMode: 'indexed', palette, cels, layers: source.layers.map((layer) => ({ ...layer })) }, changedPixels }
+  }
+
+  /**
+   * Indexes an RGB sprite on a palette, every color to its nearest entry (as TIC-80 imports an image); an indexed sprite
+   * comes back as it is.
+   *
+   * @param sprite - The sprite.
+   * @param palette - The palette to index on; its entry 0 is the transparent one.
+   * @returns The indexed sprite and how many opaque pixels changed color.
+   */
+  public static indexed(sprite: Sprite, palette: Palette): ConvertedSprite {
+    if (sprite.colorMode !== 'rgb') return { sprite, changedPixels: 0 }
+    const labs: (Lab | null)[] = ColorConversion.labs(palette)
+    const lookup: Map<number, number> = new Map<number, number>()
+    let changedPixels = 0
+    const index = (value: number): number => {
+      const color: PaletteColor = PixelValues.unpack(value)
+      if (value === 0 || color.alpha < ColorConversion.ALPHA_THRESHOLD) return 0
+      const key: number = (color.red << 16) | (color.green << 8) | color.blue
+      const found: number = lookup.get(key) ?? ColorConversion.match(key, labs, lookup)
+      if (!ColorConversion.exact(key, palette.colors[found])) changedPixels++
+      return found
+    }
+    const cels: (SpriteCel<PixelImage> | null)[][] = sprite.cels.map((row) => row.map((cel): SpriteCel<PixelImage> | null => (cel?.kind === 'image' ? { kind: 'image', opacity: cel.opacity, image: { width: cel.image.width, height: cel.image.height, pixels: cel.image.pixels.map(index) } } : cel)))
+    return { sprite: { ...sprite, colorMode: 'indexed', palette, cels, layers: sprite.layers.map((layer) => ({ ...layer })) }, changedPixels }
+  }
+
+  /**
+   * A palette of the colors an RGB sprite uses, the most used first: all of them when they fit (at most 255), so that
+   * indexing on it changes nothing.
+   *
+   * @param sprite - The RGB sprite.
+   * @returns The palette, the transparent entry at 0.
+   */
+  public static used(sprite: Sprite): Palette {
+    const counts: Map<number, number> = new Map<number, number>()
+    for (const row of sprite.cels) {
+      for (const cel of row) if (cel?.kind === 'image') for (const value of cel.image.pixels) if (value !== 0) counts.set(value, (counts.get(value) ?? 0) + 1)
+    }
+    const colors: PaletteColor[] = [...counts].sort((a, b) => b[1] - a[1]).slice(0, Palettes.MAX_COLORS - 1).map(([value]) => ({ ...PixelValues.unpack(value), alpha: 255 }))
+    return { colors: [Palettes.CLEAR, ...colors] }
   }
 
   /**
@@ -59,8 +102,8 @@ export class ColorConversion {
    * @returns The indexes and how many pixels changed color.
    */
   public static image(source: RgbaImage, palette: Palette, lookup: Map<number, number> = new Map<number, number>()): ConvertedImage {
-    const labs: (Lab | null)[] = palette.colors.map((color: PaletteColor, index: number) => (index === 0 || color.alpha < ColorConversion.ALPHA_THRESHOLD ? null : ColorConversion.lab(color)))
-    const pixels: Uint8Array = new Uint8Array(source.width * source.height)
+    const labs: (Lab | null)[] = ColorConversion.labs(palette)
+    const pixels: Uint32Array = new Uint32Array(source.width * source.height)
     let changedPixels = 0
     for (let pixel = 0; pixel < pixels.byteLength; pixel++) {
       const key: number | null = ColorConversion.key(source.pixels.subarray(pixel * 4, pixel * 4 + 4))
@@ -70,6 +113,10 @@ export class ColorConversion {
       if (!ColorConversion.exact(key, palette.colors[index])) changedPixels++
     }
     return { image: { width: source.width, height: source.height, pixels }, changedPixels }
+  }
+
+  private static labs(palette: Palette): (Lab | null)[] {
+    return palette.colors.map((color: PaletteColor, index: number) => (index === 0 || color.alpha < ColorConversion.ALPHA_THRESHOLD ? null : ColorConversion.lab(color)))
   }
 
   private static key(rgba: Uint8Array): number | null {

@@ -8,7 +8,7 @@ import type * as vscode from 'vscode'
 import { SpriteEdits } from '../../../domain/model/paint/sprite-edits.model'
 import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
-import type { Sprite, TrueColorSprite } from '../../../domain/model/paint/sprite.model'
+import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
 import type { Message } from '../../../domain/model/shared/message.model'
 
@@ -48,9 +48,9 @@ export class SpriteDocument implements vscode.CustomDocument {
     return changed
   }
 
-  /** The indexed sprite, or `null` for a true-color file. */
-  public get sprite(): Sprite | null {
-    return this.file.kind === 'indexed' ? this.file.sprite : null
+  /** The sprite: indexed, or RGB for an RGBA or grayscale file. */
+  public get sprite(): Sprite {
+    return this.file.sprite
   }
 
   /** The file's color depth, which a save keeps: 8 indexed, 32 RGBA, 16 grayscale. */
@@ -58,19 +58,14 @@ export class SpriteDocument implements vscode.CustomDocument {
     return this.file.depth
   }
 
-  /** The true-color sprite to convert, or `null` for an indexed file. */
-  public get trueColor(): TrueColorSprite | null {
-    return this.file.kind === 'trueColor' ? this.file.sprite : null
-  }
-
   /** What a save would not keep. */
   public get warnings(): readonly Message[] {
     return this.file.warnings
   }
 
-  /** `true` when the user may draw on it: an indexed file Paint is available for. */
+  /** `true` when the user may draw on it: a file Paint is available for. */
   public get editable(): boolean {
-    return this.refusal === null && this.sprite !== null
+    return this.refusal === null
   }
 
   /**
@@ -79,7 +74,7 @@ export class SpriteDocument implements vscode.CustomDocument {
    * @param edit - The edit.
    */
   public apply(edit: SpriteEdit): void {
-    if (this.sprite !== null) SpriteEdits.apply(this.sprite, edit)
+    SpriteEdits.apply(this.sprite, edit)
   }
 
   /**
@@ -88,7 +83,7 @@ export class SpriteDocument implements vscode.CustomDocument {
    * @param edit - The edit.
    */
   public revert(edit: SpriteEdit): void {
-    if (this.sprite !== null) SpriteEdits.revert(this.sprite, edit)
+    SpriteEdits.revert(this.sprite, edit)
   }
 
   /**

@@ -5,13 +5,13 @@
  *
  * @module
  */
-import { IndexedImages } from './indexed-image.model'
+import { PixelImages } from './pixel-image.model'
 import { Sprites } from './sprite.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { CelPosition, Sprite, SpriteCel, SpriteLayer } from './sprite.model'
 import type { BatchEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PixelPatch } from './sprite-edit.model'
 
-type Cel = SpriteCel<IndexedImage> | null
+type Cel = SpriteCel<PixelImage> | null
 
 /** Builds the edits of layers, frames and strokes. */
 export class SpriteStructure {
@@ -79,7 +79,7 @@ export class SpriteStructure {
     const duration: number = copyOf === null ? Sprites.FRAME_DURATION : sprite.frames[copyOf]?.duration ?? Sprites.FRAME_DURATION
     const cels: Cel[] = sprite.layers.map((_layer: SpriteLayer, layer: number): Cel => {
       const source: Cel = copyOf === null ? null : Sprites.imageCel(sprite, layer, copyOf)
-      return source?.kind === 'image' ? { kind: 'image', opacity: source.opacity, image: IndexedImages.clone(source.image) } : null
+      return source?.kind === 'image' ? { kind: 'image', opacity: source.opacity, image: PixelImages.clone(source.image) } : null
     })
     return { kind: 'frame', index, frame: { duration }, cels, insert: true }
   }
@@ -118,11 +118,11 @@ export class SpriteStructure {
    * @param images - The cel image before the stroke (a copy) and after it.
    * @returns The patch.
    */
-  public static patch(at: CelPosition, rect: PixelRect, images: { readonly before: IndexedImage, readonly after: IndexedImage }): PixelPatch {
+  public static patch(at: CelPosition, rect: PixelRect, images: { readonly before: PixelImage, readonly after: PixelImage }): PixelPatch {
     return { kind: 'pixels', layer: at.layer, frame: at.frame, rect, before: SpriteStructure.bytes(images.before, rect), after: SpriteStructure.bytes(images.after, rect) }
   }
 
-  private static bytes(image: IndexedImage, rect: PixelRect): Uint8Array {
-    return IndexedImages.copy(image, rect).pixels
+  private static bytes(image: PixelImage, rect: PixelRect): Uint32Array {
+    return PixelImages.copy(image, rect).pixels
   }
 }

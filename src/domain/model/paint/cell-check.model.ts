@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { PixelRect } from './indexed-image.model'
+import type { PixelRect } from './pixel-image.model'
 
 /** A cell rule. */
 export interface CellRule {
@@ -28,7 +28,7 @@ export class CellChecks {
    * @param rule - The cell rule; index 0 (transparent) counts as a shared color when there are shared ones, else as a color of the cell.
    * @returns The rectangles of the cells with too many colors.
    */
-  public static over(indexes: Uint8Array, size: { readonly width: number, readonly height: number }, rule: CellRule): PixelRect[] {
+  public static over(indexes: Uint32Array, size: { readonly width: number, readonly height: number }, rule: CellRule): PixelRect[] {
     const own: number = rule.max - rule.shared.length
     const over: PixelRect[] = []
     for (let top = 0; top < size.height; top += rule.height) {
@@ -49,7 +49,7 @@ export class CellChecks {
    * @param shared - The shared indexes.
    * @returns The cell's own indexes and how many pixels each has.
    */
-  public static colors(indexes: Uint8Array, width: number, cell: PixelRect, shared: readonly number[]): Map<number, number> {
+  public static colors(indexes: Uint32Array, width: number, cell: PixelRect, shared: readonly number[]): Map<number, number> {
     const counts: Map<number, number> = new Map<number, number>()
     for (let y: number = cell.y; y < cell.y + cell.height; y++) {
       for (let x: number = cell.x; x < cell.x + cell.width; x++) {

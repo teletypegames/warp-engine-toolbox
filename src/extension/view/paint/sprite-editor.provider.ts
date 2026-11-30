@@ -8,8 +8,7 @@ import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
 import type { HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
-import type { GraphicsDescription, GraphicsPaletteDescription } from '../../../domain/model/host/graphics-description.model'
-import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
+import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
 import type { CellRule } from '../../../domain/model/paint/cell-check.model'
@@ -176,7 +175,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
    * @param destination - The file to write.
    */
   public async saveCustomDocumentAs(document: SpriteDocument, destination: vscode.Uri): Promise<void> {
-    if (document.sprite !== null) await this.deps.files.save(destination.fsPath, document.sprite, document.depth)
+    await this.deps.files.save(destination.fsPath, document.sprite, document.depth)
   }
 
   /**
@@ -186,7 +185,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
    */
   public async revertCustomDocument(document: SpriteDocument): Promise<void> {
     document.replace(await this.deps.files.open(document.uri.fsPath))
-    if (document.sprite !== null) this.post(document, { kind: 'replace', sprite: document.sprite })
+    this.post(document, { kind: 'replace', sprite: document.sprite })
   }
 
   /**
@@ -266,13 +265,12 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
       if (colors !== null) this.post(document, { kind: 'palette', colors })
     }
     if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
-    if (message.kind === 'exportGif' && document.sprite !== null) await this.deps.flows.exportGif(document.sprite, message, document.uri)
+    if (message.kind === 'exportGif') await this.deps.flows.exportGif(document.sprite, message, document.uri)
   }
 
   private async ready(document: SpriteDocument): Promise<void> {
     this.post(document, this.init(document))
-    if (document.sprite === null) return
-    this.post(document, { kind: 'cells', rule: await this.deps.flows.cellRule(document.sprite, document.uri) })
+    this.post(document, { kind: 'cells', rule: document.sprite.colorMode === 'rgb' ? null : await this.deps.flows.cellRule(document.sprite, document.uri) })
     this.postIf(document, await this.deps.flows.reference(document.sprite, document.uri))
   }
 
@@ -292,22 +290,11 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   private init(document: SpriteDocument): InitMessage {
     const refusal: Message | null = document.refusal
     const profile: GraphicsDescription | null = PaintAccess.profile(this.deps.projects.byFile(document.uri))
-    const preview: GraphicsPaletteDescription | undefined = refusal === null && document.trueColor !== null ? profile?.palettes[0] : undefined
     return {
       palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
-      kind: 'init', sprite: this.shown(document, preview), editable: document.editable, convertible: preview !== undefined,
-      notice: this.notice(refusal, preview), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
+      kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.sprite.colorMode === 'rgb',
+      notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
     }
-  }
-
-  private shown(document: SpriteDocument, preview: GraphicsPaletteDescription | undefined): Sprite | null {
-    if (document.trueColor === null || preview === undefined) return document.sprite
-    return this.deps.files.convert(document.trueColor, NewSprites.palette(preview)).sprite
-  }
-
-  private notice(refusal: Message | null, preview: GraphicsPaletteDescription | undefined): string | null {
-    if (refusal !== null) return translate(refusal)
-    return preview === undefined ? null : t('A true-color file, shown on the {0} palette. Convert it into a new indexed file to draw on it.', preview.label)
   }
 
   private post(document: SpriteDocument, message: HostMessage): void {

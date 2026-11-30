@@ -5,7 +5,7 @@
  * @module
  */
 import { Sprites } from './sprite.model'
-import type { RgbaImage } from './indexed-image.model'
+import type { RgbaImage } from './pixel-image.model'
 import type { TrueColorSprite } from './sprite.model'
 
 /** How a sheet is cut. */
@@ -77,7 +77,7 @@ export class SpriteSheets {
     const first: RgbaImage | undefined = frames[0]
     const [width, height] = [first?.width ?? 1, first?.height ?? 1]
     return {
-      width, height, pixelRatio: { width: 1, height: 1 }, grid: null, palette: { colors: [] }, layers: [Sprites.layer('Layer 1')],
+      colorMode: 'rgb', width, height, pixelRatio: { width: 1, height: 1 }, grid: null, palette: { colors: [] }, layers: [Sprites.layer('Layer 1')],
       frames: frames.map(() => ({ duration: Sprites.FRAME_DURATION })),
       cels: [frames.map((image: RgbaImage) => ({ kind: 'image' as const, opacity: 255, image }))], tags: [], properties: {}
     }

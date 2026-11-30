@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **RGB mode in Paint**, as in LibreSprite and Aseprite: an RGBA or grayscale `.aseprite` is edited with its own colors,
+  any number of them — a pixel is its color, the palette is a set of swatches (the file's own), the color picker sets any
+  color — and saved back as it was. The 255-color limit and the read-only preview are gone. *Convert to indexed…* (palette
+  tools) makes a new indexed file on the file's palette, the colors it uses or a profile palette. Exports: TIC-80 and C64
+  take the nearest palette color for every pixel (as TIC-80 imports an image) and say how many pixels did; sprite sheets
+  and PNGs of an RGB sprite are RGBA; GIFs use the colors it uses.
+
 ## 2.3.1
 
 - **`.aseprite` and `.ase` files open in Paint** by default, no *Reopen Editor With…* needed; outside a WarpEngine

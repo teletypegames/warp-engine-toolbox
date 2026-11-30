@@ -47,8 +47,7 @@ function notice(init: InitMessage): void {
   const lines: HTMLElement[] = [
     ...(init.notice === null ? [] : [element('p', { text: init.notice })]),
     ...(init.sprite !== null && !init.editable ? [element('p', { className: 'muted', text: state.text('Read only') })] : []),
-    ...(init.warnings.length === 0 ? [] : [element('p', { text: state.text('Not kept when saved:') }), element('ul', {}, init.warnings.map((warning: string) => element('li', { text: warning })))]),
-    ...(init.convertible ? [element('button', { className: 'primary', text: state.text('Convert to the project palette…'), onClick: () => { state.send({ kind: 'convert' }) } })] : [])
+    ...(init.warnings.length === 0 ? [] : [element('p', { text: state.text('Not kept when saved:') }), element('ul', {}, init.warnings.map((warning: string) => element('li', { text: warning })))])
   ]
   box.replaceChildren(...lines)
   box.hidden = lines.length === 0

@@ -5,13 +5,13 @@
  *
  * @module
  */
-import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
+import { PixelImages } from '../../domain/model/paint/pixel-image.model'
 import { Inks } from '../../domain/model/paint/ink.model'
 import { PixelTools } from '../../domain/model/paint/pixel-tools.model'
 import { ShapeTools } from '../../domain/model/paint/shape-tools.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
 import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import type { IndexedImage, PixelRect } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
 import type { Ink } from '../../domain/model/paint/ink.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
@@ -115,10 +115,10 @@ export class ShapeTool implements Tool {
     this.cancel()
     if (sprite === null || press === null || points.length === 0) return
     const at: CelPosition = { layer: this.state.layer, frame: this.state.frame }
-    const image: IndexedImage = Sprites.drawable(sprite, at).image
-    const before: IndexedImage = IndexedImages.clone(image)
+    const image: PixelImage = Sprites.drawable(sprite, at).image
+    const before: PixelImage = PixelImages.clone(image)
     const [index, other] = press.secondary ? [this.state.secondary, this.state.primary] : [this.state.primary, this.state.secondary]
-    const ink: Ink = ToolSettings.ink(this.state.options, { index, other, back: press.secondary })
+    const ink: Ink = ToolSettings.ink(this.state.options, { index, other, back: press.secondary }, sprite)
     let rect: PixelRect | null = null
     for (const point of points.flatMap((p: PixelPoint) => Inks.points(p, ToolSettings.repeat(this.state.options, sprite)))) {
       rect = PixelTools.union(rect, PixelTools.stampWith(image, point, this.state.brush, (pixel: PixelPoint, current: number) => Inks.index(ink, pixel, current)))

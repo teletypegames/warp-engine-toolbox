@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { IndexedImages } from './indexed-image.model'
+import { PixelImages } from './pixel-image.model'
 import { ShapeTools } from './shape-tools.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { PixelPoint } from './pixel-tools.model'
 
 /** Which pixels are selected: one byte per pixel, 1 for selected. */
@@ -55,14 +55,14 @@ export class Selections {
    * @param global - `true` for every pixel of that index (Mask by Color).
    * @returns The mask.
    */
-  public static wand(image: IndexedImage, at: PixelPoint, global: boolean): PixelMask {
-    const target: number = IndexedImages.get(image, at.x, at.y)
-    if (global) return { width: image.width, height: image.height, bits: image.pixels.map((index: number) => (index === target ? 1 : 0)) }
+  public static wand(image: PixelImage, at: PixelPoint, global: boolean): PixelMask {
+    const target: number = PixelImages.get(image, at.x, at.y)
+    if (global) return { width: image.width, height: image.height, bits: Uint8Array.from(image.pixels, (index: number) => (index === target ? 1 : 0)) }
     const bits: Uint8Array = new Uint8Array(image.width * image.height)
     const stack: PixelPoint[] = [at]
     for (let point: PixelPoint | undefined = stack.pop(); point !== undefined; point = stack.pop()) {
       const offset: number = point.y * image.width + point.x
-      if (!IndexedImages.inside(image, point.x, point.y) || bits[offset] === 1 || IndexedImages.get(image, point.x, point.y) !== target) continue
+      if (!PixelImages.inside(image, point.x, point.y) || bits[offset] === 1 || PixelImages.get(image, point.x, point.y) !== target) continue
       bits[offset] = 1
       stack.push({ x: point.x + 1, y: point.y }, { x: point.x - 1, y: point.y }, { x: point.x, y: point.y + 1 }, { x: point.x, y: point.y - 1 })
     }

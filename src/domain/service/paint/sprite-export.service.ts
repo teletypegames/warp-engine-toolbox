@@ -158,7 +158,7 @@ export class SpriteExportService {
    * @throws {@link domain/model/shared/message.model!DomainError} When the tiles do not fit from the first tile, or the map does not fit.
    */
   public async writeTic80Map(sprite: Sprite, place: Tic80Place & { readonly map: MapPlace }, cart: string): Promise<MapWritten> {
-    const tilemap: Tilemap = Tilemaps.build(Composite.indexes(sprite, 0), sprite, 256 - place.tile)
+    const tilemap: Tilemap = Tilemaps.build(Composite.values(sprite, 0), sprite, 256 - place.tile)
     const lua: string = (await this.files.readText(cart)) ?? ''
     const tiles: Map<number, string> = Tic80Maps.tileRows(tilemap, place.tile)
     const withTiles: string = Tic80Carts.write(lua, Tic80Carts.section(place), tiles)
@@ -185,18 +185,18 @@ export class SpriteExportService {
   }
 
   /**
-   * Writes the first frame as an indexed PNG.
+   * Writes the first frame as a PNG: indexed, or RGBA for an RGB sprite.
    *
    * @param sprite - The sprite.
    * @param path - The absolute path.
    */
   public async writePng(sprite: Sprite, path: string): Promise<void> {
-    const pixels: Uint8Array = Composite.indexes(sprite, 0)
-    await this.files.writeBytes(path, PngWriter.indexed({ width: sprite.width, height: sprite.height, pixels }, sprite.palette, (bytes: Uint8Array) => this.compression.deflate(bytes)))
+    const pixels: Uint32Array = Composite.values(sprite, 0)
+    await this.files.writeBytes(path, PngWriter.of(sprite, { width: sprite.width, height: sprite.height, pixels }, (bytes: Uint8Array) => this.compression.deflate(bytes)))
   }
 
   /**
-   * Writes a sprite sheet (indexed PNG) and, when the engine has one, its animation data next to it.
+   * Writes a sprite sheet (indexed PNG, or RGBA for an RGB sprite) and, when the engine has one, its animation data next to it.
    *
    * @param sprite - The sprite.
    * @param job - The PNG's path, the frames per row, the animation data's format and path.
@@ -204,7 +204,7 @@ export class SpriteExportService {
    */
   public async writeSheet(sprite: Sprite, job: SheetJob): Promise<string[]> {
     const sheet: SpriteSheet = Sheets.of(sprite, job.columns)
-    await this.files.writeBytes(job.png, PngWriter.indexed(sheet.image, sprite.palette, (bytes: Uint8Array) => this.compression.deflate(bytes)))
+    await this.files.writeBytes(job.png, PngWriter.of(sprite, sheet.image, (bytes: Uint8Array) => this.compression.deflate(bytes)))
     if (job.meta === null) return [job.png]
     const metaPath: string = job.png.replace(/\.png$/i, `.${EngineMetadata.extension(job.meta)}`)
     const image: string = job.meta === 'godot_tres' ? await this.godotPath(job.png, job.folder) : FilePath.basename(job.png)
@@ -231,7 +231,7 @@ export class SpriteExportService {
   }
 
   private clashes(file: AsepriteFile | null, place: Tic80Place, mine: ReadonlySet<number>): boolean {
-    if (file?.kind !== 'indexed') return false
+    if (file === null) return false
     const other: Tic80Place | null = Tic80Carts.parsePlace(file.sprite.properties['warpengine.tic80.place'])
     if (other === null || Tic80Carts.section(other) !== Tic80Carts.section(place)) return false
     try {

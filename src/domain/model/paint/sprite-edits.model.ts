@@ -5,7 +5,7 @@
  * @module
  */
 import { Sprites } from './sprite.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { CelPosition, Sprite, SpriteCel } from './sprite.model'
 import type {
   BatchEdit, CelEdit, GridEdit, PropertiesEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PaletteEdit, PixelPatch, ResizeEdit, SpriteEdit, TagEdit
@@ -13,7 +13,7 @@ import type {
 
 type Handler<TEdit> = (sprite: Sprite, edit: TEdit, forward: boolean) => void
 
-type Cel = SpriteCel<IndexedImage> | null
+type Cel = SpriteCel<PixelImage> | null
 
 /** Runs the edits on a sprite, in place. */
 export class SpriteEdits {
@@ -70,9 +70,9 @@ export class SpriteEdits {
    * @param rect - The rectangle, inside the canvas.
    * @returns The indexes row by row; transparent where the cel is empty.
    */
-  public static read(sprite: Sprite, at: CelPosition, rect: PixelRect): Uint8Array {
-    const bytes: Uint8Array = new Uint8Array(rect.width * rect.height)
-    const image: IndexedImage | undefined = Sprites.imageCel(sprite, at.layer, at.frame)?.image
+  public static read(sprite: Sprite, at: CelPosition, rect: PixelRect): Uint32Array {
+    const bytes: Uint32Array = new Uint32Array(rect.width * rect.height)
+    const image: PixelImage | undefined = Sprites.imageCel(sprite, at.layer, at.frame)?.image
     if (image === undefined) return bytes
     for (let row = 0; row < rect.height; row++) {
       const start: number = (rect.y + row) * image.width + rect.x
@@ -87,10 +87,10 @@ export class SpriteEdits {
   }
 
   private static patch(sprite: Sprite, edit: PixelPatch, forward: boolean): void {
-    const image: IndexedImage = Sprites.drawable(sprite, edit).image
-    const bytes: Uint8Array = forward ? edit.after : edit.before
+    const image: PixelImage = Sprites.drawable(sprite, edit).image
+    const bytes: Uint32Array = forward ? edit.after : edit.before
     for (let row = 0; row < edit.rect.height; row++) {
-      const line: Uint8Array = bytes.subarray(row * edit.rect.width, (row + 1) * edit.rect.width)
+      const line: Uint32Array = bytes.subarray(row * edit.rect.width, (row + 1) * edit.rect.width)
       image.pixels.set(line, (edit.rect.y + row) * image.width + edit.rect.x)
     }
   }

@@ -1,10 +1,11 @@
 /**
  * The color panel of the Paint webview: the primary and the secondary color as two large overlapping swatches (as in
- * LibreSprite and Pixelorama), their indexes and hex values, and the swap (X).
+ * LibreSprite and Pixelorama), their values (an index, or a color in an RGB sprite) and hex colors, and the swap (X).
  *
  * @module
  */
 import { Palettes } from '../../domain/model/paint/palette.model'
+import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { cssColor, element, iconButton } from './dom'
@@ -33,15 +34,16 @@ export class ColorsPanel {
   }
 
   private swatch(sprite: Sprite, index: number, role: string): HTMLElement {
-    const color: PaletteColor = Palettes.color(sprite.palette, index)
+    const color: PaletteColor = PixelValues.color(sprite, index)
     const swatch: HTMLElement = element('span', { className: `big ${role}${index === 0 ? ' transparent' : ''}`, title: this.state.text(role === 'primary' ? 'Primary' : 'Secondary') })
     if (index !== 0) swatch.style.backgroundColor = cssColor(color)
     return swatch
   }
 
   private value(sprite: Sprite, index: number, label: string): HTMLElement {
-    const hex: string = index === 0 ? this.state.text('transparent') : `#${Palettes.hex({ ...Palettes.color(sprite.palette, index), alpha: 255 })}`
-    return element('div', { className: 'value', text: `${this.state.text(label)}: ${String(index)} · ${hex}` })
+    if (index === 0) return element('div', { className: 'value', text: `${this.state.text(label)}: ${this.state.text('transparent')}` })
+    const hex = `#${Palettes.hex({ ...PixelValues.color(sprite, index), alpha: 255 })}`
+    return element('div', { className: 'value', text: `${this.state.text(label)}: ${sprite.colorMode === 'rgb' ? PixelValues.label(sprite, index) : `${String(index)} · ${hex}`}` })
   }
 
   private swap(): void {

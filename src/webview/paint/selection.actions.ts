@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
+import { PixelImages } from '../../domain/model/paint/pixel-image.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import { SpriteOps } from '../../domain/model/paint/sprite-ops.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
 import { Transforms } from '../../domain/model/paint/transform.model'
-import type { IndexedImage, PixelRect } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
@@ -26,7 +26,7 @@ export class SelectionActions {
   public static copy(state: EditorState): void {
     const [sprite, image] = [state.sprite, SelectionActions.image(state)]
     if (sprite === null || image === null) return
-    state.clipboard = Transforms.lift(IndexedImages.clone(image), SelectionActions.mask(state, sprite), false)?.image ?? null
+    state.clipboard = Transforms.lift(PixelImages.clone(image), SelectionActions.mask(state, sprite), false)?.image ?? null
   }
 
   /**
@@ -45,7 +45,7 @@ export class SelectionActions {
    * @param state - The editor state.
    */
   public static clear(state: EditorState): void {
-    FloatActions.transform(state, (image: IndexedImage) => IndexedImages.create(image.width, image.height))
+    FloatActions.transform(state, (image: PixelImage) => PixelImages.create(image.width, image.height))
   }
 
   /**
@@ -66,7 +66,7 @@ export class SelectionActions {
    */
   public static brushFromSelection(state: EditorState): void {
     const [sprite, image] = [state.sprite, SelectionActions.image(state)]
-    state.brushImage = sprite === null || image === null || state.selection === null ? null : Transforms.lift(IndexedImages.clone(image), state.selection, false)?.image ?? null
+    state.brushImage = sprite === null || image === null || state.selection === null ? null : Transforms.lift(PixelImages.clone(image), state.selection, false)?.image ?? null
     state.changed()
   }
 
@@ -76,7 +76,7 @@ export class SelectionActions {
    * @param state - The editor state.
    */
   public static maskByColor(state: EditorState): void {
-    const image: IndexedImage | null = SelectionActions.image(state)
+    const image: PixelImage | null = SelectionActions.image(state)
     if (image === null) return
     const index: number = image.pixels.indexOf(state.primary)
     const at: { x: number, y: number } = index < 0 ? { x: -1, y: -1 } : { x: index % image.width, y: Math.floor(index / image.width) }
@@ -137,7 +137,7 @@ export class SelectionActions {
     else state.commit(edit, false)
   }
 
-  private static image(state: EditorState): IndexedImage | null {
+  private static image(state: EditorState): PixelImage | null {
     return state.sprite === null ? null : Sprites.imageCel(state.sprite, state.layer, state.frame)?.image ?? null
   }
 

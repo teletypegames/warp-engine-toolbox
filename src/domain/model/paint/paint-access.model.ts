@@ -7,6 +7,7 @@ import { msg } from '../shared/message.model'
 import type { Message } from '../shared/message.model'
 import { NewSprites } from './new-sprite.model'
 import { Palettes } from './palette.model'
+import type { Palette } from './palette.model'
 import type { GraphicsDescription, GraphicsPaletteDescription } from '../host/graphics-description.model'
 import type { ProfilePalette } from './sprite-message.model'
 import type { Sprite, SpriteProperty } from './sprite.model'
@@ -32,6 +33,23 @@ export class PaintAccess {
    */
   public static palettes(profile: GraphicsDescription | null): ProfilePalette[] {
     return (profile?.palettes ?? []).map((palette: GraphicsPaletteDescription) => ({ key: palette.key, label: palette.label, colors: Palettes.fromHex(palette.colors).colors }))
+  }
+
+  /**
+   * The palette an RGB sprite is indexed on for a hardware export (TIC-80 tiles, C64 data): the profile palette the
+   * sprite names, else the hardware's own when every palette of the profile is fixed, else the sprite's swatches (the
+   * cart's colors), else the profile's first.
+   *
+   * @param profile - The platform's profile.
+   * @param sprite - The sprite.
+   * @returns The palette, its entry 0 transparent.
+   */
+  public static hardwarePalette(profile: GraphicsDescription, sprite: Sprite): Palette {
+    const named: GraphicsPaletteDescription | undefined = profile.palettes.find((palette: GraphicsPaletteDescription) => palette.key === sprite.properties[NewSprites.PALETTE])
+    const fixed: GraphicsPaletteDescription | undefined = profile.palettes.every((palette: GraphicsPaletteDescription) => palette.fixed) ? profile.palettes[0] : undefined
+    const chosen: GraphicsPaletteDescription | undefined = named ?? fixed
+    if (chosen !== undefined) return NewSprites.palette(chosen)
+    return sprite.palette.colors.length > 1 || profile.palettes[0] === undefined ? sprite.palette : NewSprites.palette(profile.palettes[0])
   }
 
   /**

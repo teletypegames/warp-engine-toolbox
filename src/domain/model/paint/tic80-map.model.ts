@@ -34,7 +34,7 @@ export class Tic80Maps {
    * @returns The rows by tile index.
    */
   public static tileRows(tilemap: Tilemap, first: number): Map<number, string> {
-    return new Map(tilemap.tiles.map((tile: Uint8Array, index: number) => [first + index, Array.from(tile, (value: number) => Math.max(0, Math.min(15, value - 1)).toString(16)).join('')]))
+    return new Map(tilemap.tiles.map((tile: Uint32Array, index: number) => [first + index, Array.from(tile, (value: number) => Math.max(0, Math.min(15, value - 1)).toString(16)).join('')]))
   }
 
   /**

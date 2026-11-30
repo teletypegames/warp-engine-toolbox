@@ -9,7 +9,7 @@ import { CellChecks } from './cell-check.model'
 import { ColorConversion } from './color-conversion.model'
 import { Palettes } from './palette.model'
 import type { CellRule } from './cell-check.model'
-import type { IndexedImage, RgbaImage } from './indexed-image.model'
+import type { PixelImage, RgbaImage } from './pixel-image.model'
 import type { Palette, PaletteColor } from './palette.model'
 
 /** How true color becomes palette indexes. */
@@ -28,10 +28,10 @@ export class Dithering {
    * @param mode - None (nearest color), ordered or error diffusion.
    * @returns The indexes; a mostly transparent pixel becomes 0.
    */
-  public static image(source: RgbaImage, palette: Palette, mode: DitherMode): IndexedImage {
+  public static image(source: RgbaImage, palette: Palette, mode: DitherMode): PixelImage {
     if (mode === 'none') return ColorConversion.image(source, palette).image
     const work: Float32Array = Float32Array.from(source.pixels)
-    const pixels: Uint8Array = new Uint8Array(source.width * source.height)
+    const pixels: Uint32Array = new Uint32Array(source.width * source.height)
     const lookup: Map<number, number> = new Map<number, number>()
     for (let at = 0; at < pixels.length; at++) {
       if ((source.pixels[at * 4 + 3] ?? 0) < ColorConversion.ALPHA_THRESHOLD) continue
@@ -53,7 +53,7 @@ export class Dithering {
    * @param palette - The palette, for the distances.
    * @returns How many pixels changed.
    */
-  public static reduce(image: IndexedImage, rule: CellRule, palette: Palette): number {
+  public static reduce(image: PixelImage, rule: CellRule, palette: Palette): number {
     let changed = 0
     for (let top = 0; top < image.height; top += rule.height) {
       for (let left = 0; left < image.width; left += rule.width) changed += Dithering.reduceCell(image, { x: left, y: top, width: Math.min(rule.width, image.width - left), height: Math.min(rule.height, image.height - top) }, { rule, palette })
@@ -61,7 +61,7 @@ export class Dithering {
     return changed
   }
 
-  private static reduceCell(image: IndexedImage, cell: { readonly x: number, readonly y: number, readonly width: number, readonly height: number }, look: { readonly rule: CellRule, readonly palette: Palette }): number {
+  private static reduceCell(image: PixelImage, cell: { readonly x: number, readonly y: number, readonly width: number, readonly height: number }, look: { readonly rule: CellRule, readonly palette: Palette }): number {
     const own: number[] = [...CellChecks.colors(image.pixels, image.width, cell, look.rule.shared).entries()].sort((a, b) => b[1] - a[1]).map(([index]) => index)
     const keep: number[] = [...own.slice(0, Math.max(1, look.rule.max - look.rule.shared.length)), ...look.rule.shared]
     let changed = 0

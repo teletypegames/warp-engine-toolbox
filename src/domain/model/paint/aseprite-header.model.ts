@@ -6,7 +6,7 @@
 import { DomainError, msg } from '../shared/message.model'
 import type { ByteReader } from './byte-reader.model'
 import type { ByteWriter } from './byte-writer.model'
-import type { PixelRect } from './indexed-image.model'
+import type { PixelRect } from './pixel-image.model'
 import type { PixelRatio } from './sprite.model'
 
 /** The color depth of an Aseprite file. */

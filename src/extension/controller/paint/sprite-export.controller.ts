@@ -8,6 +8,8 @@
 import * as vscode from 'vscode'
 import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
 import { C64Encoder } from '../../../domain/model/paint/c64-encoder.model'
+import { ColorConversion } from '../../../domain/model/paint/color-conversion.model'
+import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
 import { ExportSpecs } from '../../../domain/model/paint/export-spec.model'
 import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
@@ -59,6 +61,10 @@ export interface ExportTarget {
 
 /** One export in progress. */
 interface Job extends ExportTarget {
+  /** The sprite as the hardware takes it: the sprite itself, or an RGB one indexed on the target palette. */
+  readonly indexed: Sprite
+  /** How many pixels of an RGB sprite took the nearest palette color. */
+  readonly changed: number
   readonly project: Project
   readonly spec: ExportSpec
   readonly meta: EngineMeta | null
@@ -95,7 +101,7 @@ export class SpriteExportController {
    */
   public async export(): Promise<void> {
     const document: SpriteDocument = this.active()
-    const done: string | null = await this.exportSprite({ sprite: document.sprite ?? this.refuse(), uri: document.uri, document, depth: document.depth }, false)
+    const done: string | null = await this.exportSprite({ sprite: document.sprite, uri: document.uri, document, depth: document.depth }, false)
     if (done !== null) Dialogs.info(done)
   }
 
@@ -113,7 +119,7 @@ export class SpriteExportController {
     if (job === null) return null
     const done: string | null = await this.run(job)
     await this.remember(job)
-    return done
+    return done !== null && job.changed > 0 ? `${done} ${t('{0} pixels took the nearest palette color.', job.changed)}` : done
   }
 
   private async job(target: ExportTarget, quiet: boolean): Promise<Job | null> {
@@ -123,8 +129,11 @@ export class SpriteExportController {
     const preset: GraphicsPresetDescription | undefined = await this.preset(target.sprite, profile, quiet)
     if (preset === undefined) return null
     const meta: EngineMeta | null = METAS.find((item: EngineMeta) => item === profile.meta) ?? null
-    return { ...target, project, meta, quiet, spec: ExportSpecs.parse(profile.exports[preset.export] ?? {}), properties: { ...target.sprite.properties, [NewSprites.PRESET]: preset.key } }
+    const spec: ExportSpec = ExportSpecs.parse(profile.exports[preset.export] ?? {})
+    const indexed: ConvertedSprite = spec.format === 'png_sheet' ? { sprite: target.sprite, changedPixels: 0 } : ColorConversion.indexed(target.sprite, PaintAccess.hardwarePalette(profile, target.sprite))
+    return { ...target, indexed: indexed.sprite, changed: indexed.changedPixels, project, meta, quiet, spec, properties: { ...target.sprite.properties, [NewSprites.PRESET]: preset.key } }
   }
+
 
   private active(): SpriteDocument {
     return this.editor?.activeDocument() ?? this.refuse()
@@ -180,13 +189,13 @@ export class SpriteExportController {
     const cart: string | undefined = place === undefined ? undefined : await this.cart(job)
     if (place === undefined || cart === undefined) return null
     job.properties['warpengine.tic80.place'] = Tic80Carts.formatPlace(place)
-    const overlaps: string[] = await this.deps.exports.overlaps(job.project.folder, { ...job.sprite, properties: job.properties }, job.uri.fsPath)
+    const overlaps: string[] = await this.deps.exports.overlaps(job.project.folder, { ...job.indexed, properties: job.properties }, job.uri.fsPath)
     if (overlaps.length > 0) throw new DomainError(msg('The tiles of this sprite overlap those of {0}: pick another first tile.', overlaps.join(', ')))
-    const state: CartState = await this.deps.exports.cartState({ ...job.sprite, properties: job.properties }, place, cart)
+    const state: CartState = await this.deps.exports.cartState({ ...job.indexed, properties: job.properties }, place, cart)
     if (state.changed && !(await this.overwrite(job, place, state))) return null
-    job.properties[TIC80_HASH] = await this.deps.exports.writeTic80(job.sprite, place, cart)
-    const spr: { id: number, step: number } = Tic80Carts.sprId(job.sprite, place)
-    return t('Wrote the tiles into {0}. In the code: spr({1} + frame * {2}, x, y, 0, 1, 0, 0, {3}, {4})', FilePath.basename(cart), spr.id, spr.step, job.sprite.width / 8, job.sprite.height / 8)
+    job.properties[TIC80_HASH] = await this.deps.exports.writeTic80(job.indexed, place, cart)
+    const spr: { id: number, step: number } = Tic80Carts.sprId(job.indexed, place)
+    return t('Wrote the tiles into {0}. In the code: spr({1} + frame * {2}, x, y, 0, 1, 0, 0, {3}, {4})', FilePath.basename(cart), spr.id, spr.step, job.indexed.width / 8, job.indexed.height / 8)
   }
 
   private async tic80Map(job: Job): Promise<string | null> {
@@ -196,9 +205,9 @@ export class SpriteExportController {
     if (place === undefined || map === undefined || cart === undefined) return null
     const tiles: Tic80Place = { ...place, section: 'TILES' }
     Object.assign(job.properties, { 'warpengine.tic80.place': Tic80Carts.formatPlace(tiles), 'warpengine.tic80.map': `${String(map.x)},${String(map.y)}` })
-    const written: { tiles: number, hash: string } = await this.deps.exports.writeTic80Map(job.sprite, { ...tiles, map }, cart)
+    const written: { tiles: number, hash: string } = await this.deps.exports.writeTic80Map(job.indexed, { ...tiles, map }, cart)
     job.properties[TIC80_HASH] = written.hash
-    return t('Wrote {0} tiles from tile {1} and the map at {2},{3} into {4}. In the code: map({2}, {3}, {5}, {6})', written.tiles, tiles.tile, map.x, map.y, FilePath.basename(cart), job.sprite.width / 8, job.sprite.height / 8)
+    return t('Wrote {0} tiles from tile {1} and the map at {2},{3} into {4}. In the code: map({2}, {3}, {5}, {6})', written.tiles, tiles.tile, map.x, map.y, FilePath.basename(cart), job.indexed.width / 8, job.indexed.height / 8)
   }
 
   private async cart(job: Job): Promise<string | undefined> {
@@ -216,7 +225,7 @@ export class SpriteExportController {
     const [overwrite, keep] = [t('Overwrite'), t('Save the cart\'s version')]
     const answer: string | undefined = await Dialogs.choose(t('The cart\'s tiles of this sprite changed since the last export (edited in TIC-80?).'), t('Overwrite them, or save the cart\'s version as a new file next to this one to compare.'), overwrite, keep)
     if (answer !== keep) return answer === overwrite
-    const path: string = await this.deps.files.saveConverted(job.uri.fsPath.replace(/\.[^.]+$/, '.cart.aseprite'), Tic80Carts.fromCart(job.sprite, place, state.rows))
+    const path: string = await this.deps.files.saveConverted(job.uri.fsPath.replace(/\.[^.]+$/, '.cart.aseprite'), Tic80Carts.fromCart(job.indexed, place, state.rows))
     await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), 'warpengine.spriteEditor')
     return false
   }
@@ -227,12 +236,12 @@ export class SpriteExportController {
     if (wrapper === undefined || colors === undefined) return null
     job.properties['warpengine.export.wrapper'] = wrapper
     const path: string = this.target(job, { acme: 'asm', c: 'c', bin: 'bin' }[wrapper] ?? 'asm')
-    await this.deps.exports.writeC64(job.sprite, { spec: job.spec, colors, wrapper, path })
+    await this.deps.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper, path })
     return t('Wrote {0}.', FilePath.relative(job.project.folder, path))
   }
 
   private async colors(job: Job): Promise<C64Colors | undefined> {
-    const keys = C64Encoder.needs(job.sprite, job.spec)
+    const keys = C64Encoder.needs(job.indexed, job.spec)
     const set: string = typeof job.properties[PaintSettingsFiles.SET_PROPERTY] === 'string' ? String(job.properties[PaintSettingsFiles.SET_PROPERTY]) : PaintSettingsFiles.DEFAULT_SET
     const known: C64Colors | undefined = (await this.deps.exports.settings(job.project.folder)).c64[set]
     if (keys.length === 0 || known !== undefined) return known ?? { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
@@ -244,7 +253,7 @@ export class SpriteExportController {
 
   private async png(job: Job): Promise<string> {
     const path: string = this.target(job, 'png')
-    await this.deps.exports.writePng(job.sprite, path)
+    await this.deps.exports.writePng(job.indexed, path)
     return t('Wrote {0}.', FilePath.relative(job.project.folder, path))
   }
 

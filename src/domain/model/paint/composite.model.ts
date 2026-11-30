@@ -1,12 +1,13 @@
 /**
- * Compositing a frame of a sprite into RGBA pixels for the canvas: the visible layers from the bottom, each index
- * looked up in the palette, transparent index 0 skipped, layer and cel opacity blended (a preview only; the export
+ * Compositing a frame of a sprite into RGBA pixels for the canvas: the visible layers from the bottom, each value read
+ * as its color (a palette entry, or the packed color of an RGB sprite), the transparent value 0 skipped, layer and cel opacity blended (a preview only; the export
  * never blends).
  *
  * @module
  */
+import { PixelValues } from './pixel-value.model'
 import { Sprites } from './sprite.model'
-import type { IndexedImage } from './indexed-image.model'
+import type { PixelImage } from './pixel-image.model'
 import type { PaletteColor } from './palette.model'
 import type { ImageCel, Sprite, SpriteLayer } from './sprite.model'
 
@@ -22,23 +23,23 @@ export class Composite {
   public static frame(sprite: Sprite, frame: number): Uint8ClampedArray<ArrayBuffer> {
     const out: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray(sprite.width * sprite.height * 4)
     sprite.layers.forEach((layer: SpriteLayer, index: number) => {
-      const cel: ImageCel<IndexedImage> | null = layer.visible ? Sprites.imageCel(sprite, index, frame) : null
-      if (cel !== null) Composite.layer(out, cel, { palette: sprite.palette.colors, opacity: (layer.opacity * cel.opacity) / (255 * 255) })
+      const cel: ImageCel<PixelImage> | null = layer.visible ? Sprites.imageCel(sprite, index, frame) : null
+      if (cel !== null) Composite.layer(out, cel, { color: (value: number) => PixelValues.color(sprite, value), opacity: (layer.opacity * cel.opacity) / (255 * 255) })
     })
     return out
   }
 
   /**
-   * The palette index each pixel shows in a frame: the topmost visible layer's non-transparent index, else 0.
+   * The value each pixel shows in a frame: the topmost visible layer's non-transparent value, else 0.
    *
    * @param sprite - The sprite.
    * @param frame - The frame.
-   * @returns The indexes, `width × height`.
+   * @returns The values, `width × height`.
    */
-  public static indexes(sprite: Sprite, frame: number): Uint8Array {
-    const out: Uint8Array = new Uint8Array(sprite.width * sprite.height)
+  public static values(sprite: Sprite, frame: number): Uint32Array {
+    const out: Uint32Array = new Uint32Array(sprite.width * sprite.height)
     sprite.layers.forEach((layer: SpriteLayer, index: number) => {
-      const cel: ImageCel<IndexedImage> | null = layer.visible && !layer.reference ? Sprites.imageCel(sprite, index, frame) : null
+      const cel: ImageCel<PixelImage> | null = layer.visible && !layer.reference ? Sprites.imageCel(sprite, index, frame) : null
       cel?.image.pixels.forEach((value: number, at: number) => { if (value !== 0) out[at] = value })
     })
     return out
@@ -57,10 +58,11 @@ export class Composite {
     }
   }
 
-  private static layer(out: Uint8ClampedArray, cel: ImageCel<IndexedImage>, look: { readonly palette: readonly PaletteColor[], readonly opacity: number }): void {
-    cel.image.pixels.forEach((index: number, pixel: number) => {
-      const color: PaletteColor | undefined = index === 0 ? undefined : look.palette[index]
-      if (color !== undefined) Composite.blend(out, pixel * 4, color, (color.alpha / 255) * look.opacity)
+  private static layer(out: Uint8ClampedArray, cel: ImageCel<PixelImage>, look: { readonly color: (value: number) => PaletteColor, readonly opacity: number }): void {
+    cel.image.pixels.forEach((value: number, pixel: number) => {
+      if (value === 0) return
+      const color: PaletteColor = look.color(value)
+      Composite.blend(out, pixel * 4, color, (color.alpha / 255) * look.opacity)
     })
   }
 

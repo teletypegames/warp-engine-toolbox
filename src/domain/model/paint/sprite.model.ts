@@ -4,8 +4,8 @@
  *
  * @module
  */
-import { IndexedImages } from './indexed-image.model'
-import type { IndexedImage, PixelRect, RgbaImage } from './indexed-image.model'
+import { PixelImages } from './pixel-image.model'
+import type { PixelImage, PixelRect, RgbaImage } from './pixel-image.model'
 import type { Palette } from './palette.model'
 
 /** The animation direction of a tag, as Aseprite has it. */
@@ -73,8 +73,16 @@ export interface LinkedCel {
 /** The content of one layer in one frame. */
 export type SpriteCel<TImage> = ImageCel<TImage> | LinkedCel
 
+/**
+ * How a sprite's pixel values are read: `indexed` as palette indexes (the palette is the colors), `rgb` as packed
+ * colors (the palette is only a set of swatches), as Aseprite's and LibreSprite's color modes.
+ */
+export type ColorMode = 'indexed' | 'rgb'
+
 /** A sprite whose cels hold images of one kind. */
 export interface SpriteOf<TImage> {
+  /** How the pixel values are read. */
+  colorMode: ColorMode
   /** The canvas width in pixels. */
   width: number
   /** The canvas height in pixels. */
@@ -83,7 +91,7 @@ export interface SpriteOf<TImage> {
   pixelRatio: PixelRatio
   /** The tile grid, or `null` for none. */
   grid: PixelRect | null
-  /** The palette; index 0 is transparent. */
+  /** The palette; index 0 is transparent. In an RGB sprite it is a set of swatches only. */
   palette: Palette
   /** The layers, bottom first. */
   layers: SpriteLayer[]
@@ -105,10 +113,10 @@ export interface PixelRatio {
   readonly height: number
 }
 
-/** An indexed sprite: what Paint edits. */
-export type Sprite = SpriteOf<IndexedImage>
+/** A sprite of pixel values: what Paint edits, indexed or RGB. */
+export type Sprite = SpriteOf<PixelImage>
 
-/** A true-color sprite: what an RGBA or grayscale Aseprite file reads as, before it is converted. */
+/** A true-color sprite of RGBA bytes: what an imported image or sprite sheet reads as, before it is indexed. */
 export type TrueColorSprite = SpriteOf<RgbaImage>
 
 /** What {@link Sprites.create} needs. */
@@ -136,10 +144,10 @@ export class Sprites {
    */
   public static create(input: NewSprite): Sprite {
     return {
-      width: input.width, height: input.height, pixelRatio: input.pixelRatio, grid: null, palette: input.palette,
+      colorMode: 'indexed', width: input.width, height: input.height, pixelRatio: input.pixelRatio, grid: null, palette: input.palette,
       layers: [Sprites.layer('Layer 1')],
       frames: [{ duration: Sprites.FRAME_DURATION }],
-      cels: [[{ kind: 'image', opacity: 255, image: IndexedImages.create(input.width, input.height) }]],
+      cels: [[{ kind: 'image', opacity: 255, image: PixelImages.create(input.width, input.height) }]],
       tags: [], properties: {}
     }
   }
@@ -201,10 +209,10 @@ export class Sprites {
    * @param at - The layer and frame.
    * @returns The cel with pixels that drawing there changes (a link's source for a linked cel).
    */
-  public static drawable(sprite: Sprite, at: CelPosition): ImageCel<IndexedImage> {
-    const existing: ImageCel<IndexedImage> | null = Sprites.imageCel(sprite, at.layer, at.frame)
+  public static drawable(sprite: Sprite, at: CelPosition): ImageCel<PixelImage> {
+    const existing: ImageCel<PixelImage> | null = Sprites.imageCel(sprite, at.layer, at.frame)
     if (existing !== null) return existing
-    const created: ImageCel<IndexedImage> = { kind: 'image', opacity: 255, image: IndexedImages.create(sprite.width, sprite.height) }
+    const created: ImageCel<PixelImage> = { kind: 'image', opacity: 255, image: PixelImages.create(sprite.width, sprite.height) }
     Sprites.setCel(sprite, at, created)
     return created
   }

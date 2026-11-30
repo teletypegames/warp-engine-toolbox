@@ -88,7 +88,7 @@ export class SpriteBatchController {
    * @param document - The saved document.
    */
   public async saved(document: SpriteDocument): Promise<void> {
-    if (document.sprite === null || vscode.workspace.getConfiguration('warpengine.sprite').get<boolean>('exportOnSave') !== true) return
+    if (vscode.workspace.getConfiguration('warpengine.sprite').get<boolean>('exportOnSave') !== true) return
     try {
       const done: string | null = await this.deps.exporter.exportSprite({ sprite: document.sprite, uri: document.uri, document, depth: document.depth }, true)
       vscode.window.setStatusBarMessage(done ?? t('Not exported: export the sprite once by hand.'), 4000)
@@ -115,10 +115,9 @@ export class SpriteBatchController {
 
   private resizeTarget(): ResizeTarget {
     const document: SpriteDocument | null = this.editor?.activeDocument() ?? null
-    const sprite: Sprite | null = document?.sprite ?? null
     const limit: GraphicsDescription['freeSize'] = this.limit(document)
-    if (document === null || sprite === null || limit === null) throw new DomainError(msg('The canvas size can be changed on a platform that allows any size, in a sprite open in WarpEngine Paint.'))
-    return { document, sprite, limit }
+    if (document === null || limit === null) throw new DomainError(msg('The canvas size can be changed on a platform that allows any size, in a sprite open in WarpEngine Paint.'))
+    return { document, sprite: document.sprite, limit }
   }
 
   private limit(document: SpriteDocument | null): GraphicsDescription['freeSize'] {
@@ -128,9 +127,9 @@ export class SpriteBatchController {
   private async exportFile(path: string): Promise<string | null> {
     const uri: vscode.Uri = vscode.Uri.file(path)
     const document: SpriteDocument | null = this.editor?.documentFor(uri) ?? null
-    if (document !== null) return document.sprite === null ? null : this.deps.exporter.exportSprite({ sprite: document.sprite, uri, document, depth: document.depth }, true)
+    if (document !== null) return this.deps.exporter.exportSprite({ sprite: document.sprite, uri, document, depth: document.depth }, true)
     const file: AsepriteFile = await this.deps.files.open(path)
-    return file.kind === 'indexed' ? this.deps.exporter.exportSprite({ sprite: file.sprite, uri, document, depth: file.depth }, true) : null
+    return this.deps.exporter.exportSprite({ sprite: file.sprite, uri, document, depth: file.depth }, true)
   }
 
   private static size(text: string, limit: { readonly maxWidth: number, readonly maxHeight: number }): Size | null {

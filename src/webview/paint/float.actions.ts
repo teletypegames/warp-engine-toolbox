@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
+import { PixelImages } from '../../domain/model/paint/pixel-image.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
 import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
 import { Transforms } from '../../domain/model/paint/transform.model'
-import type { IndexedImage } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage } from '../../domain/model/paint/pixel-image.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
 import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
 import type { FloatingPixels } from '../../domain/model/paint/transform.model'
@@ -26,7 +26,7 @@ export class FloatActions {
     const [sprite, floating] = [state.sprite, state.floating]
     if (sprite === null || floating === null) return
     state.floating = null
-    const image: IndexedImage = Sprites.drawable(sprite, floating.at).image
+    const image: PixelImage = Sprites.drawable(sprite, floating.at).image
     Transforms.drop(image, floating.pixels)
     state.selection = FloatActions.maskOf(sprite, floating.pixels)
     state.commit(SpriteStructure.patch(floating.at, { x: 0, y: 0, width: sprite.width, height: sprite.height }, { before: floating.before, after: image }), true)
@@ -42,9 +42,9 @@ export class FloatActions {
     if (sprite === null || clipboard === null || !state.editable) return
     FloatActions.drop(state)
     const at: CelPosition = { layer: state.layer, frame: state.frame }
-    const before: IndexedImage = IndexedImages.clone(Sprites.drawable(sprite, at).image)
+    const before: PixelImage = PixelImages.clone(Sprites.drawable(sprite, at).image)
     const corner: { readonly x: number, readonly y: number } = FloatActions.corner(state.selection)
-    state.floating = { pixels: { image: IndexedImages.clone(clipboard), x: corner.x, y: corner.y }, at, before }
+    state.floating = { pixels: { image: PixelImages.clone(clipboard), x: corner.x, y: corner.y }, at, before }
     state.tool = 'move'
     state.changed()
   }
@@ -56,7 +56,7 @@ export class FloatActions {
    * @param state - The editor state.
    * @param change - What happens to the pixels.
    */
-  public static transform(state: EditorState, change: (image: IndexedImage) => IndexedImage): void {
+  public static transform(state: EditorState, change: (image: PixelImage) => PixelImage): void {
     const floating: Float | null = state.floating ?? FloatActions.liftSelection(state)
     if (floating === null) return
     floating.pixels = { ...floating.pixels, image: change(floating.pixels.image) }
@@ -73,9 +73,9 @@ export class FloatActions {
     const sprite: Sprite | null = state.sprite
     if (sprite === null || !state.editable) return null
     const at: CelPosition = { layer: state.layer, frame: state.frame }
-    const image: IndexedImage = Sprites.drawable(sprite, at).image
+    const image: PixelImage = Sprites.drawable(sprite, at).image
     const mask: PixelMask = state.selection ?? { width: sprite.width, height: sprite.height, bits: new Uint8Array(sprite.width * sprite.height).fill(1) }
-    const before: IndexedImage = IndexedImages.clone(image)
+    const before: PixelImage = PixelImages.clone(image)
     const pixels: FloatingPixels | null = Transforms.lift(image, mask, true)
     return pixels === null ? null : { pixels, at, before }
   }

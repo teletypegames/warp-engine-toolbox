@@ -6,7 +6,7 @@
  */
 import { CellChecks } from '../../domain/model/paint/cell-check.model'
 import { Composite } from '../../domain/model/paint/composite.model'
-import { Palettes } from '../../domain/model/paint/palette.model'
+import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
@@ -37,7 +37,7 @@ export class OverlayRenderer {
     const { image, x, y } = floating.pixels
     image.pixels.forEach((index: number, offset: number) => {
       if (index === 0) return
-      context.fillStyle = cssColor(Palettes.color(sprite.palette, index))
+      context.fillStyle = cssColor(PixelValues.color(sprite, index))
       context.fillRect(x + (offset % image.width), y + Math.floor(offset / image.width), 1, 1)
     })
   }
@@ -53,7 +53,7 @@ export class OverlayRenderer {
     const sprite: Sprite | null = state.sprite
     if (sprite === null || state.preview.length === 0) return
     context.globalAlpha = 0.7
-    context.fillStyle = cssColor({ ...Palettes.color(sprite.palette, state.primary), alpha: 255 })
+    context.fillStyle = cssColor({ ...PixelValues.color(sprite, state.primary), alpha: 255 })
     for (const point of state.preview) context.fillRect((point.x - place.origin.x) * place.scale.x, (point.y - place.origin.y) * place.scale.y, place.scale.x, place.scale.y)
     context.globalAlpha = 1
   }
@@ -70,7 +70,7 @@ export class OverlayRenderer {
     if (sprite === null || rule === null) return
     context.strokeStyle = 'rgba(255, 40, 40, 0.9)'
     context.lineWidth = 2
-    for (const cell of CellChecks.over(Composite.indexes(sprite, state.frame), sprite, rule)) {
+    for (const cell of CellChecks.over(Composite.values(sprite, state.frame), sprite, rule)) {
       context.strokeRect((cell.x - place.origin.x) * place.scale.x + 1, (cell.y - place.origin.y) * place.scale.y + 1, cell.width * place.scale.x - 2, cell.height * place.scale.y - 2)
     }
     context.lineWidth = 1

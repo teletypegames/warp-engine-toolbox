@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { Palette } from './palette.model'
 import type { SpriteCel, SpriteFrame, SpriteLayer, SpriteProperty, SpriteTag } from './sprite.model'
 
@@ -19,9 +19,9 @@ export interface PixelPatch {
   /** The rectangle the bytes cover. */
   readonly rect: PixelRect
   /** The indexes in the rectangle before, row by row. */
-  readonly before: Uint8Array
+  readonly before: Uint32Array
   /** The indexes in the rectangle after, row by row. */
-  readonly after: Uint8Array
+  readonly after: Uint32Array
 }
 
 /** A layer inserted (or, reverted, removed) with its cels. */
@@ -33,7 +33,7 @@ export interface LayerEdit {
   /** The layer. */
   readonly layer: SpriteLayer
   /** Its cels, by frame. */
-  readonly cels: readonly (SpriteCel<IndexedImage> | null)[]
+  readonly cels: readonly (SpriteCel<PixelImage> | null)[]
   /** `true`: applying inserts it; `false`: applying removes it. */
   readonly insert: boolean
 }
@@ -47,7 +47,7 @@ export interface FrameEdit {
   /** The frame. */
   readonly frame: SpriteFrame
   /** Its cels, by layer. */
-  readonly cels: readonly (SpriteCel<IndexedImage> | null)[]
+  readonly cels: readonly (SpriteCel<PixelImage> | null)[]
   /** `true`: applying inserts it; `false`: applying removes it. */
   readonly insert: boolean
 }
@@ -61,9 +61,9 @@ export interface CelEdit {
   /** The frame index. */
   readonly frame: number
   /** The cel before. */
-  readonly before: SpriteCel<IndexedImage> | null
+  readonly before: SpriteCel<PixelImage> | null
   /** The cel after. */
-  readonly after: SpriteCel<IndexedImage> | null
+  readonly after: SpriteCel<PixelImage> | null
 }
 
 /** A layer's name, visibility, lock, opacity or flags changed. */
@@ -127,7 +127,7 @@ export interface SpriteCanvas {
   /** The height in pixels. */
   readonly height: number
   /** The cels by layer, then by frame. */
-  readonly cels: readonly (readonly (SpriteCel<IndexedImage> | null)[])[]
+  readonly cels: readonly (readonly (SpriteCel<PixelImage> | null)[])[]
 }
 
 /** The tile grid changed (Selection as Grid). */

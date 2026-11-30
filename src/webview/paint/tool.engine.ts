@@ -5,12 +5,12 @@
  *
  * @module
  */
-import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
+import { PixelImages } from '../../domain/model/paint/pixel-image.model'
 import { PixelTools } from '../../domain/model/paint/pixel-tools.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
 import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import type { IndexedImage, PixelRect } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
 import type { EditorState } from './editor.state'
@@ -89,9 +89,9 @@ export class ToolEngine {
 
   private fill(sprite: Sprite, press: ToolPress): void {
     const at: CelPosition = { layer: this.state.layer, frame: this.state.frame }
-    const image: IndexedImage = Sprites.drawable(sprite, at).image
-    const before: IndexedImage = IndexedImages.clone(image)
-    const target: number = IndexedImages.get(image, press.point.x, press.point.y)
+    const image: PixelImage = Sprites.drawable(sprite, at).image
+    const before: PixelImage = PixelImages.clone(image)
+    const target: number = PixelImages.get(image, press.point.x, press.point.y)
     const index: number = press.secondary ? this.state.secondary : this.state.primary
     const rect: PixelRect | null = press.shift ? PixelTools.replace(image, target, index) : PixelTools.floodFill(image, press.point, index)
     if (rect === null) return
@@ -103,8 +103,8 @@ export class ToolEngine {
 
   private pick(sprite: Sprite, press: ToolPress): void {
     for (let layer: number = sprite.layers.length - 1; layer >= 0; layer--) {
-      const image: IndexedImage | undefined = sprite.layers[layer]?.visible === true ? Sprites.imageCel(sprite, layer, this.state.frame)?.image : undefined
-      const index: number = image === undefined ? 0 : IndexedImages.get(image, press.point.x, press.point.y)
+      const image: PixelImage | undefined = sprite.layers[layer]?.visible === true ? Sprites.imageCel(sprite, layer, this.state.frame)?.image : undefined
+      const index: number = image === undefined ? 0 : PixelImages.get(image, press.point.x, press.point.y)
       if (index === 0) continue
       if (press.secondary) this.state.secondary = index
       else this.state.primary = index

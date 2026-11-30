@@ -9,7 +9,6 @@ import { ByteWriter } from './byte-writer.model'
 import { Composite } from './composite.model'
 import { Lzw } from './lzw.model'
 import { Sprites } from './sprite.model'
-import type { IndexedImage } from './indexed-image.model'
 import type { Sprite } from './sprite.model'
 
 /** What {@link GifWriter.write} writes. */
@@ -53,7 +52,7 @@ export class GifWriter {
   }
 
   private static frame(writer: ByteWriter, sprite: Sprite, at: { readonly frame: number, readonly scale: number, readonly bits: number }): void {
-    const image: IndexedImage = GifWriter.flatten(sprite, at.frame, at.scale)
+    const image: GifImage = GifWriter.flatten(sprite, at.frame, at.scale)
     const delay: number = Math.round((sprite.frames[at.frame]?.duration ?? Sprites.FRAME_DURATION) / 10)
     writer.put(new Uint8Array([0x21, 0xf9, 4, 0x09, delay & 0xff, delay >> 8, 0, 0, 0x2c]))
     writer.zeros(4)
@@ -71,12 +70,19 @@ export class GifWriter {
     writer.byte(0)
   }
 
-  private static flatten(sprite: Sprite, frame: number, scale: number): IndexedImage {
+  private static flatten(sprite: Sprite, frame: number, scale: number): GifImage {
     const [sx, sy] = [sprite.pixelRatio.width * scale, sprite.pixelRatio.height * scale]
-    const top: Uint8Array = Composite.indexes(sprite, frame)
+    const top: Uint32Array = Composite.values(sprite, frame)
     const width: number = sprite.width * sx
     const pixels: Uint8Array = new Uint8Array(width * sprite.height * sy)
     pixels.forEach((_value: number, at: number) => { pixels[at] = top[Math.floor(Math.floor(at / width) / sy) * sprite.width + Math.floor((at % width) / sx)] ?? 0 })
     return { width, height: sprite.height * sy, pixels }
   }
+}
+
+/** A frame's palette indexes, scaled, one byte per pixel. */
+interface GifImage {
+  readonly width: number
+  readonly height: number
+  readonly pixels: Uint8Array
 }

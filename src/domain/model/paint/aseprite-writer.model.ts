@@ -1,18 +1,18 @@
 /**
- * Writing a WarpEngine Paint sprite as an Aseprite file: indexed (color depth 8, transparent index 0), or RGBA or
- * grayscale for a true-color file edited on its own colors; the header, the color profile, palette, sprite user data,
- * layers and tags in the first frame, then the cels of every frame.
+ * Writing a WarpEngine Paint sprite as an Aseprite file: indexed (color depth 8, transparent index 0), RGBA (32) or
+ * grayscale (16), as the file was; the header, the color profile, palette, sprite user data, layers and tags in the
+ * first frame, then the cels of every frame.
  *
  * @module
  */
 import { AsepriteHeaders } from './aseprite-header.model'
 import { AsepriteUserDatas } from './aseprite-user-data.model'
-import { OwnColors } from './own-colors.model'
+import { PixelValues } from './pixel-value.model'
 import { ByteWriter } from './byte-writer.model'
 import { Sprites } from './sprite.model'
 import type { AsepriteDepth } from './aseprite-header.model'
 import type { Deflate } from './compression.model'
-import type { IndexedImage } from './indexed-image.model'
+import type { PixelImage } from './pixel-image.model'
 import type { PaletteColor } from './palette.model'
 import type { Sprite, SpriteCel, SpriteLayer, SpriteTag, TagDirection } from './sprite.model'
 
@@ -27,11 +27,12 @@ export class AsepriteWriter {
    *
    * @param sprite - The sprite.
    * @param deflate - Compresses the cels.
-   * @param depth - The color depth: 8 indexed; 32 (RGBA) or 16 (grayscale) turn the indexes back into colors and keep
-   * the palette without its transparent entry.
+   * @param wanted - The color depth: 8 indexed (an RGB sprite is written as 32 instead); 32 (RGBA) or 16 (grayscale)
+   * write every pixel's color and the palette without its transparent entry.
    * @returns The file's content.
    */
-  public static write(sprite: Sprite, deflate: Deflate, depth: AsepriteDepth = 8): Uint8Array {
+  public static write(sprite: Sprite, deflate: Deflate, wanted: AsepriteDepth = 8): Uint8Array {
+    const depth: AsepriteDepth = sprite.colorMode === 'rgb' && wanted === 8 ? 32 : wanted
     const writer: ByteWriter = new ByteWriter()
     const colors: readonly PaletteColor[] = depth === 8 ? sprite.palette.colors : sprite.palette.colors.slice(1)
     AsepriteHeaders.write(writer, {
@@ -104,16 +105,15 @@ export class AsepriteWriter {
   private static cels(writer: ByteWriter, sprite: Sprite, at: CelTarget): number {
     let count = 0
     sprite.layers.forEach((_layer: SpriteLayer, layer: number) => {
-      const cel: SpriteCel<IndexedImage> | null = Sprites.cel(sprite, layer, at.frame)
+      const cel: SpriteCel<PixelImage> | null = Sprites.cel(sprite, layer, at.frame)
       if (cel === null) return
-      const pixels = (image: IndexedImage): Uint8Array => (at.depth === 8 ? image.pixels : OwnColors.expand(image, sprite.palette, at.depth === 32 ? 4 : 2))
-      AsepriteWriter.chunk(writer, CHUNK.cel, () => { AsepriteWriter.cel(writer, { layer, cel, deflate: (image: IndexedImage) => at.deflate(pixels(image)) }) })
+      AsepriteWriter.chunk(writer, CHUNK.cel, () => { AsepriteWriter.cel(writer, { layer, cel, deflate: (image: PixelImage) => at.deflate(AsepriteWriter.bytes(sprite, image, at.depth)) }) })
       count++
     })
     return count
   }
 
-  private static cel(writer: ByteWriter, input: { readonly layer: number, readonly cel: SpriteCel<IndexedImage>, readonly deflate: (image: IndexedImage) => Uint8Array }): void {
+  private static cel(writer: ByteWriter, input: { readonly layer: number, readonly cel: SpriteCel<PixelImage>, readonly deflate: (image: PixelImage) => Uint8Array }): void {
     writer.word(input.layer)
     writer.short(0)
     writer.short(0)
@@ -127,6 +127,17 @@ export class AsepriteWriter {
     writer.word(input.cel.image.width)
     writer.word(input.cel.image.height)
     writer.put(input.deflate(input.cel.image))
+  }
+
+  private static bytes(sprite: Sprite, image: PixelImage, depth: AsepriteDepth): Uint8Array {
+    if (depth === 8) return Uint8Array.from(image.pixels)
+    const size: number = depth === 32 ? 4 : 2
+    const bytes: Uint8Array = new Uint8Array(image.pixels.length * size)
+    image.pixels.forEach((value: number, pixel: number) => {
+      const color: PaletteColor = PixelValues.color(sprite, value)
+      bytes.set(size === 4 ? [color.red, color.green, color.blue, color.alpha] : [Math.round(color.red * 0.299 + color.green * 0.587 + color.blue * 0.114), color.alpha], pixel * size)
+    })
+    return bytes
   }
 
   private static chunk(writer: ByteWriter, type: number, body: () => void): void {

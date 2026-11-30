@@ -5,13 +5,13 @@
  * @module
  */
 import { Composite } from './composite.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { Sprite } from './sprite.model'
 
 /** A sheet and where its frames are. */
 export interface SpriteSheet {
   /** The sheet's indexes. */
-  readonly image: IndexedImage
+  readonly image: PixelImage
   /** Each frame's rectangle on the sheet, in frame order. */
   readonly frames: readonly PixelRect[]
 }
@@ -29,10 +29,10 @@ export class Sheets {
     const count: number = sprite.frames.length
     const across: number = columns > 0 ? Math.min(columns, count) : count
     const down: number = Math.ceil(count / across)
-    const image: IndexedImage = { width: sprite.width * across, height: sprite.height * down, pixels: new Uint8Array(sprite.width * across * sprite.height * down) }
+    const image: PixelImage = { width: sprite.width * across, height: sprite.height * down, pixels: new Uint32Array(sprite.width * across * sprite.height * down) }
     const frames: PixelRect[] = sprite.frames.map((_frame: unknown, frame: number) => {
       const rect: PixelRect = { x: (frame % across) * sprite.width, y: Math.floor(frame / across) * sprite.height, width: sprite.width, height: sprite.height }
-      const pixels: Uint8Array = Composite.indexes(sprite, frame)
+      const pixels: Uint32Array = Composite.values(sprite, frame)
       for (let row = 0; row < sprite.height; row++) image.pixels.set(pixels.subarray(row * sprite.width, (row + 1) * sprite.width), (rect.y + row) * image.width + rect.x)
       return rect
     })

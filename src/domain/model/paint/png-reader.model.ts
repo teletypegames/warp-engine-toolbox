@@ -8,7 +8,7 @@ import { DomainError, msg } from '../shared/message.model'
 import { ByteReader } from './byte-reader.model'
 import { PngPixels } from './png-pixels.model'
 import type { Inflate } from './compression.model'
-import type { IndexedImage, RgbaImage } from './indexed-image.model'
+import type { PixelImage, RgbaImage } from './pixel-image.model'
 import type { Palette, PaletteColor } from './palette.model'
 import type { PngHeader } from './png-pixels.model'
 
@@ -23,7 +23,7 @@ export interface PngImage {
 /** The indexes and the palette of an indexed PNG, as the file has them. */
 export interface IndexedPng {
   /** The palette indexes. */
-  readonly image: IndexedImage
+  readonly image: PixelImage
   /** The PLTE entries with the tRNS alphas. */
   readonly palette: Palette
 }
@@ -119,8 +119,8 @@ export class PngReader {
     return { width: header.width, height: header.height, pixels }
   }
 
-  private static toIndexes(raw: Uint8Array, header: PngHeader): IndexedImage {
-    const pixels: Uint8Array = new Uint8Array(header.width * header.height)
+  private static toIndexes(raw: Uint8Array, header: PngHeader): PixelImage {
+    const pixels: Uint32Array = new Uint32Array(header.width * header.height)
     for (let row = 0; row < header.height; row++) {
       for (let x = 0; x < header.width; x++) pixels[row * header.width + x] = PngPixels.sample(raw, header, { row, index: x })
     }

@@ -7,7 +7,6 @@
 import { AsepriteReader } from '../../model/paint/aseprite-reader.model'
 import { AsepriteWriter } from '../../model/paint/aseprite-writer.model'
 import { ColorConversion } from '../../model/paint/color-conversion.model'
-import { OwnColors } from '../../model/paint/own-colors.model'
 import { PngReader } from '../../model/paint/png-reader.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { FilePath } from '../../model/shared/path.model'
@@ -21,15 +20,15 @@ import type { CellRule } from '../../model/paint/cell-check.model'
 import { SpriteSheets } from '../../model/paint/sprite-sheet.model'
 import type { GifJob } from '../../model/paint/gif-writer.model'
 import type { SheetLayout } from '../../model/paint/sprite-sheet.model'
-import type { RgbaImage } from '../../model/paint/indexed-image.model'
+import type { RgbaImage } from '../../model/paint/pixel-image.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { AsepriteDepth } from '../../model/paint/aseprite-header.model'
 import type { ConvertedSprite } from '../../model/paint/color-conversion.model'
 import type { Zlib } from '../../model/paint/compression.model'
-import type { IndexedImage } from '../../model/paint/indexed-image.model'
+import type { PixelImage } from '../../model/paint/pixel-image.model'
 import type { Palette } from '../../model/paint/palette.model'
 import type { PngImage } from '../../model/paint/png-reader.model'
-import type { Sprite, TrueColorSprite } from '../../model/paint/sprite.model'
+import type { Sprite } from '../../model/paint/sprite.model'
 import type { CompressionRepository } from '../../repository/paint/compression.repository'
 import type { FileSystemRepository } from '../../repository/project/file-system.repository'
 
@@ -54,15 +53,12 @@ export class SpriteFileService {
    * Reads an Aseprite file.
    *
    * @param path - The absolute path of the `.aseprite` or `.ase` file.
-   * @returns The sprite to edit (an RGBA or grayscale file indexed on its own colors, its depth kept for the save), or
-   * the true-color sprite to convert when it uses more colors than a palette holds, with what a save would not keep.
+   * @returns The sprite to edit (indexed, or RGB for an RGBA or grayscale file), its depth for the save, and what a
+   * save would not keep.
    * @throws {@link domain/model/shared/message.model!DomainError} When the file is not an Aseprite file Paint can read; any error of reading the file.
    */
   public async open(path: string): Promise<AsepriteFile> {
-    const file: AsepriteFile = AsepriteReader.read(await this.files.readBytes(path), this.zlib.inflate)
-    if (file.kind === 'indexed') return file
-    const own: Sprite | null = OwnColors.sprite(file.sprite)
-    return own === null ? file : { kind: 'indexed', sprite: own, depth: file.depth, warnings: file.warnings }
+    return AsepriteReader.read(await this.files.readBytes(path), this.zlib.inflate)
   }
 
   /**
@@ -70,28 +66,28 @@ export class SpriteFileService {
    *
    * @param path - The absolute path.
    * @param sprite - The sprite.
-   * @param depth - The color depth: 8 indexed, 32 RGBA or 16 grayscale (a true-color file stays true-color).
+   * @param depth - The color depth: 8 indexed (an RGB sprite is written as RGBA), 32 RGBA or 16 grayscale.
    */
   public async save(path: string, sprite: Sprite, depth: AsepriteDepth = 8): Promise<void> {
     await this.files.writeBytes(path, AsepriteWriter.write(sprite, this.zlib.deflate, depth))
   }
 
   /**
-   * Converts a true-color sprite to a palette.
+   * Indexes an RGB sprite on a palette, every color to its nearest entry.
    *
-   * @param sprite - The true-color sprite.
+   * @param sprite - The RGB sprite.
    * @param palette - The palette, its entry 0 transparent.
    * @returns The indexed sprite and how many pixels changed color.
    */
-  public convert(sprite: TrueColorSprite, palette: Palette): ConvertedSprite {
-    return ColorConversion.sprite(sprite, palette)
+  public convert(sprite: Sprite, palette: Palette): ConvertedSprite {
+    return ColorConversion.indexed(sprite, palette)
   }
 
   /**
    * Writes a converted sprite into a new file next to the original: `<name>.indexed.aseprite`, or
    * `<name>.indexed-2.aseprite` and on when that exists. The original is never written.
    *
-   * @param original - The absolute path of the true-color file.
+   * @param original - The absolute path of the RGB file.
    * @param sprite - The converted sprite.
    * @returns The absolute path of the new file.
    */
@@ -119,7 +115,7 @@ export class SpriteFileService {
    * @param image - The palette indexes.
    * @param palette - The palette.
    */
-  public async writePng(path: string, image: IndexedImage, palette: Palette): Promise<void> {
+  public async writePng(path: string, image: PixelImage, palette: Palette): Promise<void> {
     await this.files.writeBytes(path, PngWriter.indexed(image, palette, this.zlib.deflate))
   }
 
@@ -138,8 +134,8 @@ export class SpriteFileService {
     if (frames.length === 0) throw new DomainError(msg('No cell of {0} has a pixel.', FilePath.basename(path)))
     const converted: ConvertedSprite = ColorConversion.sprite(SpriteSheets.sprite(frames), palette)
     if (dither === 'none') return converted
-    const images: IndexedImage[] = frames.map((frame: RgbaImage) => Dithering.image(frame, palette, dither))
-    return { sprite: { ...converted.sprite, cels: [images.map((image: IndexedImage) => ({ kind: 'image' as const, opacity: 255, image }))] }, changedPixels: converted.changedPixels }
+    const images: PixelImage[] = frames.map((frame: RgbaImage) => Dithering.image(frame, palette, dither))
+    return { sprite: { ...converted.sprite, cels: [images.map((image: PixelImage) => ({ kind: 'image' as const, opacity: 255, image }))] }, changedPixels: converted.changedPixels }
   }
 
   /**
@@ -161,7 +157,8 @@ export class SpriteFileService {
    * @param job - The frames in playing order and the zoom.
    */
   public async writeGif(path: string, sprite: Sprite, job: GifJob): Promise<void> {
-    await this.files.writeBytes(path, GifWriter.write(sprite, job))
+    const indexed: Sprite = sprite.colorMode === 'rgb' ? ColorConversion.indexed(sprite, ColorConversion.used(sprite)).sprite : sprite
+    await this.files.writeBytes(path, GifWriter.write(indexed, job))
   }
 
   /**

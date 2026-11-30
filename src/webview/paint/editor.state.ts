@@ -4,12 +4,13 @@
  *
  * @module
  */
+import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import { SpriteEdits } from '../../domain/model/paint/sprite-edits.model'
 import type { Brush } from '../../domain/model/paint/pixel-tools.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import type { InitMessage, ProfilePalette, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
-import type { IndexedImage } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage } from '../../domain/model/paint/pixel-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
 import type { CellRule } from '../../domain/model/paint/cell-check.model'
@@ -27,7 +28,7 @@ export interface Float {
   /** The cel they came from and go back to. */
   readonly at: CelPosition
   /** That cel's image before the lift, for the patch of the drop. */
-  readonly before: IndexedImage
+  readonly before: PixelImage
 }
 
 /** Everything the panels draw from; they redraw on {@link EditorState.onChange}. */
@@ -59,15 +60,17 @@ export class EditorState {
   /** The pixels a shape in progress would paint, drawn over the canvas. */
   public preview: readonly PixelPoint[]
   /** What Copy or Cut took, for Paste. */
-  public clipboard: IndexedImage | null
+  public clipboard: PixelImage | null
   /** The custom brush made from the selection, or `null` for the round or square one. */
-  public brushImage: IndexedImage | null
+  public brushImage: PixelImage | null
   /** The onion skin, the selected tag and the loop section. */
   public animation: AnimationSettings
   /** The palettes of the project's profile the sprite may switch to. */
   public profilePalettes: readonly ProfilePalette[]
   /** `true` when the palette's colors cannot be edited, only switched. */
   public paletteFixed: boolean
+  /** `true` when the sprite is RGB and may be converted into a new indexed file. */
+  public convertible: boolean
   /** The reference image drawn under the canvas, or `null`. */
   public reference: HTMLImageElement | null
   /** The cell rule of the sprite's export, for the red frames, or `null`. */
@@ -94,7 +97,7 @@ export class EditorState {
     this.zoom = 8
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
-    ;[this.profilePalettes, this.paletteFixed, this.reference, this.cellRule, this.cursor] = [[], false, null, null, null]
+    ;[this.profilePalettes, this.paletteFixed, this.convertible, this.reference, this.cellRule, this.cursor] = [[], false, false, null, null, null]
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []
@@ -134,6 +137,8 @@ export class EditorState {
     this.editable = init.editable
     this.profilePalettes = init.palettes
     this.paletteFixed = init.paletteFixed
+    this.convertible = init.convertible
+    if (init.sprite?.colorMode === 'rgb') [this.primary, this.secondary] = [init.sprite.palette.colors.length > 1 ? PixelValues.ofEntry(init.sprite, 1) : PixelValues.pack({ red: 0, green: 0, blue: 0, alpha: 255 }), 0]
     this.replace(init.sprite)
   }
 

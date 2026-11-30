@@ -1,6 +1,7 @@
 /**
- * The pixel buffers of WarpEngine Paint: an indexed image (one palette index per pixel) and a true-color image (RGBA),
- * as plain data that crosses the webview boundary unchanged, and the operations on them.
+ * The pixel buffers of WarpEngine Paint: a pixel image (one value per pixel: a palette index in an indexed sprite, a
+ * packed RGBA color in an RGB one; 0 is transparent in both) and a true-color image (RGBA bytes, as PNG files and
+ * imports read), as plain data that crosses the webview boundary unchanged, and the operations on them.
  *
  * @module
  */
@@ -16,14 +17,17 @@ export interface PixelRect {
   readonly height: number
 }
 
-/** An image of palette indexes, row by row from the top, one byte per pixel. */
-export interface IndexedImage {
+/**
+ * An image of pixel values, row by row from the top: palette indexes in an indexed sprite, packed colors
+ * (`0xRRGGBBAA`) in an RGB one; 0 is transparent.
+ */
+export interface PixelImage {
   /** The width in pixels. */
   readonly width: number
   /** The height in pixels. */
   readonly height: number
-  /** The indexes, `width × height` bytes. */
-  readonly pixels: Uint8Array
+  /** The values, `width × height`. */
+  readonly pixels: Uint32Array
 }
 
 /** A true-color image, row by row from the top, four bytes (red, green, blue, alpha) per pixel. */
@@ -36,8 +40,8 @@ export interface RgbaImage {
   readonly pixels: Uint8Array
 }
 
-/** The operations on an {@link IndexedImage}; the ones that change pixels change the given image in place. */
-export class IndexedImages {
+/** The operations on an {@link PixelImage}; the ones that change pixels change the given image in place. */
+export class PixelImages {
   /**
    * Creates an image filled with one index.
    *
@@ -46,8 +50,8 @@ export class IndexedImages {
    * @param index - The fill, the transparent index 0 by default.
    * @returns The image.
    */
-  public static create(width: number, height: number, index: number = 0): IndexedImage {
-    return { width, height, pixels: new Uint8Array(width * height).fill(index) }
+  public static create(width: number, height: number, index: number = 0): PixelImage {
+    return { width, height, pixels: new Uint32Array(width * height).fill(index) }
   }
 
   /**
@@ -58,7 +62,7 @@ export class IndexedImages {
    * @param y - The row.
    * @returns `true` when it is.
    */
-  public static inside(image: IndexedImage, x: number, y: number): boolean {
+  public static inside(image: PixelImage, x: number, y: number): boolean {
     return x >= 0 && y >= 0 && x < image.width && y < image.height
   }
 
@@ -70,8 +74,8 @@ export class IndexedImages {
    * @param y - The row.
    * @returns The index, or 0 (transparent) outside the image.
    */
-  public static get(image: IndexedImage, x: number, y: number): number {
-    return IndexedImages.inside(image, x, y) ? image.pixels[y * image.width + x] ?? 0 : 0
+  public static get(image: PixelImage, x: number, y: number): number {
+    return PixelImages.inside(image, x, y) ? image.pixels[y * image.width + x] ?? 0 : 0
   }
 
   /**
@@ -82,8 +86,8 @@ export class IndexedImages {
    * @param y - The row.
    * @param index - The palette index.
    */
-  public static set(image: IndexedImage, x: number, y: number, index: number): void {
-    if (IndexedImages.inside(image, x, y)) image.pixels[y * image.width + x] = index
+  public static set(image: PixelImage, x: number, y: number, index: number): void {
+    if (PixelImages.inside(image, x, y)) image.pixels[y * image.width + x] = index
   }
 
   /**
@@ -93,8 +97,8 @@ export class IndexedImages {
    * @param rect - The rectangle.
    * @param index - The palette index.
    */
-  public static fillRect(image: IndexedImage, rect: PixelRect, index: number): void {
-    const clipped: PixelRect = IndexedImages.clip(image, rect)
+  public static fillRect(image: PixelImage, rect: PixelRect, index: number): void {
+    const clipped: PixelRect = PixelImages.clip(image, rect)
     for (let y: number = clipped.y; y < clipped.y + clipped.height; y++) {
       const start: number = y * image.width + clipped.x
       image.pixels.fill(index, start, start + clipped.width)
@@ -108,9 +112,9 @@ export class IndexedImages {
    * @param rect - The rectangle.
    * @returns The copy, of the rectangle's size.
    */
-  public static copy(image: IndexedImage, rect: PixelRect): IndexedImage {
-    const part: IndexedImage = IndexedImages.create(rect.width, rect.height)
-    IndexedImages.blit(part, image, { x: -rect.x, y: -rect.y, skipTransparent: false })
+  public static copy(image: PixelImage, rect: PixelRect): PixelImage {
+    const part: PixelImage = PixelImages.create(rect.width, rect.height)
+    PixelImages.blit(part, image, { x: -rect.x, y: -rect.y, skipTransparent: false })
     return part
   }
 
@@ -121,11 +125,11 @@ export class IndexedImages {
    * @param source - The image drawn.
    * @param at - Where the source's top left lands, and whether its transparent pixels (index 0) are skipped.
    */
-  public static blit(target: IndexedImage, source: IndexedImage, at: BlitPosition): void {
+  public static blit(target: PixelImage, source: PixelImage, at: BlitPosition): void {
     for (let y = 0; y < source.height; y++) {
       for (let x = 0; x < source.width; x++) {
         const index: number = source.pixels[y * source.width + x] ?? 0
-        if (index !== 0 || !at.skipTransparent) IndexedImages.set(target, at.x + x, at.y + y, index)
+        if (index !== 0 || !at.skipTransparent) PixelImages.set(target, at.x + x, at.y + y, index)
       }
     }
   }
@@ -136,7 +140,7 @@ export class IndexedImages {
    * @param image - The image.
    * @returns An independent copy.
    */
-  public static clone(image: IndexedImage): IndexedImage {
+  public static clone(image: PixelImage): PixelImage {
     return { width: image.width, height: image.height, pixels: image.pixels.slice() }
   }
 
@@ -147,7 +151,7 @@ export class IndexedImages {
    * @param rect - The rectangle.
    * @returns The part of the rectangle inside the image (zero-sized when none is).
    */
-  public static clip(image: IndexedImage, rect: PixelRect): PixelRect {
+  public static clip(image: PixelImage, rect: PixelRect): PixelRect {
     const x: number = Math.max(0, rect.x)
     const y: number = Math.max(0, rect.y)
     const right: number = Math.min(image.width, rect.x + rect.width)
@@ -156,7 +160,7 @@ export class IndexedImages {
   }
 }
 
-/** Where {@link IndexedImages.blit} draws, and how. */
+/** Where {@link PixelImages.blit} draws, and how. */
 export interface BlitPosition {
   /** The column of the source's left edge on the target. */
   readonly x: number

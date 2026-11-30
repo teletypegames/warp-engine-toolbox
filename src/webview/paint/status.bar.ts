@@ -1,13 +1,14 @@
 /**
- * The status bar of the Paint webview: the pixel under the pointer and its palette index, the canvas size, the
+ * The status bar of the Paint webview: the pixel under the pointer and its value (a palette index or a color), the canvas size, the
  * selection's size, the zoom, the frame and the layer.
  *
  * @module
  */
-import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
+import { PixelImages } from '../../domain/model/paint/pixel-image.model'
+import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
-import type { IndexedImage, PixelRect } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { element } from './dom'
 import type { EditorState } from './editor.state'
@@ -44,8 +45,8 @@ export class StatusBar {
   private cursor(sprite: Sprite): string {
     const point = this.state.cursor
     if (point === null || point.x < 0 || point.y < 0 || point.x >= sprite.width || point.y >= sprite.height) return '—'
-    const image: IndexedImage | undefined = Sprites.imageCel(sprite, this.state.layer, this.state.frame)?.image
-    const index: number = image === undefined ? 0 : IndexedImages.get(image, point.x, point.y)
-    return `${String(point.x)}, ${String(point.y)} · #${String(index)}`
+    const image: PixelImage | undefined = Sprites.imageCel(sprite, this.state.layer, this.state.frame)?.image
+    const index: number = image === undefined ? 0 : PixelImages.get(image, point.x, point.y)
+    return `${String(point.x)}, ${String(point.y)} · ${PixelValues.label(sprite, index)}`
   }
 }

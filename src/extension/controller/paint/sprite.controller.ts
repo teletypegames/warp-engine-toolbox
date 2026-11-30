@@ -10,7 +10,9 @@ import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
+import { ColorConversion } from '../../../domain/model/paint/color-conversion.model'
 import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
+import type { Palette } from '../../../domain/model/paint/palette.model'
 import { SpriteSheets } from '../../../domain/model/paint/sprite-sheet.model'
 import type { SheetLayout } from '../../../domain/model/paint/sprite-sheet.model'
 import { C64Encoder } from '../../../domain/model/paint/c64-encoder.model'
@@ -20,7 +22,7 @@ import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
 import type { CellRule } from '../../../domain/model/paint/cell-check.model'
 import type { DitherMode } from '../../../domain/model/paint/dithering.model'
 import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
-import type { Sprite, TrueColorSprite } from '../../../domain/model/paint/sprite.model'
+import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { Message } from '../../../domain/model/shared/message.model'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
@@ -71,22 +73,30 @@ export class SpriteController {
   }
 
   /**
-   * Converts the true-color file of an editor to the project's default palette into a new file next to it, after
-   * saying how many pixels change color, and opens the new file.
+   * Converts the RGB file of an editor into a new indexed file next to it, on a palette the user picks (the file's own
+   * swatches, the colors it uses, or a palette of the project's profile), after saying how many pixels change color,
+   * and opens the new file.
    *
    * @param document - The editor's document.
    */
   public async convert(document: SpriteDocument): Promise<void> {
-    const sprite: TrueColorSprite | null = document.trueColor
-    const palette: GraphicsPaletteDescription | undefined = PaintAccess.profile(this.deps.projects.byFile(document.uri))?.palettes[0]
-    if (sprite === null || palette === undefined) return
-    const converted: ConvertedSprite = this.deps.files.convert(sprite, NewSprites.palette(palette))
+    const sprite: Sprite = document.sprite
+    if (sprite.colorMode !== 'rgb') return
+    const choice: NamedPalette | undefined = await Dialogs.pick(this.palettesFor(sprite, document.uri).map((palette: NamedPalette) => ({ label: palette.label, description: t('{0} colors', palette.palette.colors.length - 1), value: palette })), { title: t('Convert to Indexed'), placeHolder: t('The palette of the indexed file') })
+    if (choice === undefined) return
+    const converted: ConvertedSprite = this.deps.files.convert(sprite, choice.palette)
     const question: string = converted.changedPixels === 0
-      ? t('Convert {0} to the {1} palette into a new file?', FilePath.basename(document.uri.fsPath), palette.label)
-      : t('{0} pixels have no exact match in the {1} palette and change color. Convert into a new file?', converted.changedPixels, palette.label)
+      ? t('Convert {0} to the {1} palette into a new file?', FilePath.basename(document.uri.fsPath), choice.label)
+      : t('{0} pixels have no exact match in the {1} palette and change color. Convert into a new file?', converted.changedPixels, choice.label)
     if (!(await Dialogs.confirm(question, t('Convert')))) return
     const path: string = await this.deps.files.saveConverted(document.uri.fsPath, converted.sprite)
     await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), SPRITE_EDITOR_VIEW)
+  }
+
+  private palettesFor(sprite: Sprite, uri: vscode.Uri): NamedPalette[] {
+    const own: NamedPalette[] = sprite.palette.colors.length > 1 ? [{ label: t('The file\'s palette'), palette: sprite.palette }] : []
+    const profile: NamedPalette[] = (PaintAccess.profile(this.deps.projects.byFile(uri))?.palettes ?? []).map((palette: GraphicsPaletteDescription) => ({ label: palette.label, palette: NewSprites.palette(palette) }))
+    return [...own, { label: t('The colors it uses'), palette: ColorConversion.used(sprite) }, ...profile]
   }
 
   /**
@@ -195,4 +205,10 @@ interface ImportChoice {
   readonly file: vscode.Uri
   readonly layout: SheetLayout
   readonly dither: DitherMode
+}
+
+/** A palette with its name in the picker. */
+interface NamedPalette {
+  readonly label: string
+  readonly palette: Palette
 }

@@ -5,12 +5,12 @@
  *
  * @module
  */
-import { IndexedImages } from '../../domain/model/paint/indexed-image.model'
+import { PixelImages } from '../../domain/model/paint/pixel-image.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import { ShapeTools } from '../../domain/model/paint/shape-tools.model'
 import { Sprites } from '../../domain/model/paint/sprite.model'
 import { Transforms } from '../../domain/model/paint/transform.model'
-import type { IndexedImage, PixelRect } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask, SelectionMode } from '../../domain/model/paint/selection.model'
 import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
@@ -88,7 +88,7 @@ export class SelectTool implements Tool {
   }
 
   private wand(sprite: Sprite, point: PixelPoint): void {
-    const image: IndexedImage = Sprites.imageCel(sprite, this.state.layer, this.state.frame)?.image ?? IndexedImages.create(sprite.width, sprite.height)
+    const image: PixelImage = Sprites.imageCel(sprite, this.state.layer, this.state.frame)?.image ?? PixelImages.create(sprite.width, sprite.height)
     this.state.selection = Selections.combine(this.state.selection, Selections.wand(image, point, false), this.mode)
     this.state.changed()
   }
@@ -97,9 +97,9 @@ export class SelectTool implements Tool {
     this.grab = point
     if (this.state.floating !== null) return
     const at: CelPosition = { layer: this.state.layer, frame: this.state.frame }
-    const image: IndexedImage = Sprites.drawable(sprite, at).image
+    const image: PixelImage = Sprites.drawable(sprite, at).image
     const mask: PixelMask = this.state.selection ?? { width: sprite.width, height: sprite.height, bits: new Uint8Array(sprite.width * sprite.height).fill(1) }
-    const before: IndexedImage = IndexedImages.clone(image)
+    const before: PixelImage = PixelImages.clone(image)
     const pixels: FloatingPixels | null = Transforms.lift(image, mask, true)
     if (pixels !== null) this.state.floating = { pixels, at, before }
   }

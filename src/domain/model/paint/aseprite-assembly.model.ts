@@ -1,6 +1,7 @@
 /**
  * Turning the raw chunks of an Aseprite file into a sprite: image layers kept (groups flattened, tilemaps dropped),
- * every cel placed on a canvas-sized image, the transparent index moved to 0.
+ * every cel placed on a canvas-sized image; an indexed file's transparent index moved to 0, an RGBA or grayscale file's
+ * pixels packed into colors and its palette kept as swatches after the transparent entry.
  *
  * @module
  */
@@ -8,8 +9,10 @@ import { msg } from '../shared/message.model'
 import type { Message } from '../shared/message.model'
 import type { AsepriteReadState, RawCel, RawLayer } from './aseprite-chunks.model'
 import { Palettes } from './palette.model'
-import type { IndexedImage, RgbaImage } from './indexed-image.model'
-import type { SpriteCel, SpriteLayer, SpriteOf } from './sprite.model'
+import { PixelValues } from './pixel-value.model'
+import type { PaletteColor } from './palette.model'
+import type { PixelImage } from './pixel-image.model'
+import type { ColorMode, Sprite, SpriteCel, SpriteLayer } from './sprite.model'
 
 const WARNINGS: ReadonlyMap<string, Message> = new Map([
   ['groups', msg('Group layers are flattened when saved: their layers move to the top level.')],
@@ -26,30 +29,34 @@ export class AsepriteAssembly {
    * @param state - The chunks as read.
    * @returns The sprite, its transparent index moved to 0.
    */
-  public static indexed(state: AsepriteReadState): SpriteOf<IndexedImage> {
+  public static indexed(state: AsepriteReadState): Sprite {
     const transparent: number = state.header.transparentIndex
-    const sprite: SpriteOf<IndexedImage> = AsepriteAssembly.build(state, (cel: RawCel): IndexedImage => {
-      const image: IndexedImage = { width: state.header.width, height: state.header.height, pixels: new Uint8Array(state.header.width * state.header.height).fill(transparent) }
-      AsepriteAssembly.place(image.pixels, { canvasWidth: image.width, canvasHeight: image.height, bytes: 1 }, cel)
-      return image
+    const sprite: Sprite = AsepriteAssembly.build(state, 'indexed', (cel: RawCel): PixelImage => {
+      const bytes: Uint8Array = new Uint8Array(state.header.width * state.header.height).fill(transparent)
+      AsepriteAssembly.place(bytes, { canvasWidth: state.header.width, canvasHeight: state.header.height, bytes: 1 }, cel)
+      return { width: state.header.width, height: state.header.height, pixels: Uint32Array.from(bytes) }
     })
     if (transparent !== 0) AsepriteAssembly.swapTransparent(sprite, transparent)
     return sprite
   }
 
   /**
-   * Builds a true-color sprite (depth 32, or 16 expanded from grayscale).
+   * Builds an RGB sprite (depth 32, or 16 expanded from grayscale): every pixel its packed color.
    *
    * @param state - The chunks as read.
-   * @returns The sprite.
+   * @returns The sprite, the file's palette as swatches after the transparent entry.
    */
-  public static trueColor(state: AsepriteReadState): SpriteOf<RgbaImage> {
-    return AsepriteAssembly.build(state, (cel: RawCel): RgbaImage => {
-      const image: RgbaImage = { width: state.header.width, height: state.header.height, pixels: new Uint8Array(state.header.width * state.header.height * 4) }
+  public static rgb(state: AsepriteReadState): Sprite {
+    const sprite: Sprite = AsepriteAssembly.build(state, 'rgb', (cel: RawCel): PixelImage => {
+      const bytes: Uint8Array = new Uint8Array(state.header.width * state.header.height * 4)
       const rgba: RawCel = state.header.depth === 16 ? { ...cel, pixels: AsepriteAssembly.grayToRgba(cel.pixels) } : cel
-      AsepriteAssembly.place(image.pixels, { canvasWidth: image.width, canvasHeight: image.height, bytes: 4 }, rgba)
-      return image
+      AsepriteAssembly.place(bytes, { canvasWidth: state.header.width, canvasHeight: state.header.height, bytes: 4 }, rgba)
+      const pixels: Uint32Array = new Uint32Array(state.header.width * state.header.height)
+      for (let pixel = 0; pixel < pixels.length; pixel++) pixels[pixel] = PixelValues.pack({ red: bytes[pixel * 4] ?? 0, green: bytes[pixel * 4 + 1] ?? 0, blue: bytes[pixel * 4 + 2] ?? 0, alpha: bytes[pixel * 4 + 3] ?? 0 })
+      return { width: state.header.width, height: state.header.height, pixels }
     })
+    sprite.palette = { colors: [Palettes.CLEAR, ...sprite.palette.colors.filter((color: PaletteColor) => color.alpha > 0)] }
+    return sprite
   }
 
   /**
@@ -62,16 +69,16 @@ export class AsepriteAssembly {
     return [...state.dropped].flatMap((key: string) => WARNINGS.get(key) ?? [])
   }
 
-  private static build<TImage>(state: AsepriteReadState, image: (cel: RawCel) => TImage): SpriteOf<TImage> {
+  private static build(state: AsepriteReadState, colorMode: ColorMode, image: (cel: RawCel) => PixelImage): Sprite {
     const kept: number[] = state.layers.flatMap((layer: RawLayer, index: number) => (layer.type === 0 ? [index] : []))
     const frames: number = state.header.frames
-    const cels: (SpriteCel<TImage> | null)[][] = kept.map(() => new Array<SpriteCel<TImage> | null>(frames).fill(null))
+    const cels: (SpriteCel<PixelImage> | null)[][] = kept.map(() => new Array<SpriteCel<PixelImage> | null>(frames).fill(null))
     for (const cel of state.cels) {
-      const row: (SpriteCel<TImage> | null)[] | undefined = cels[kept.indexOf(cel.layer)]
+      const row: (SpriteCel<PixelImage> | null)[] | undefined = cels[kept.indexOf(cel.layer)]
       if (row !== undefined) row[cel.frame] = cel.link === null ? { kind: 'image', opacity: cel.opacity, image: image(cel) } : { kind: 'linked', frame: cel.link }
     }
     return {
-      width: state.header.width, height: state.header.height, pixelRatio: state.header.pixelRatio, grid: state.header.grid,
+      colorMode, width: state.header.width, height: state.header.height, pixelRatio: state.header.pixelRatio, grid: state.header.grid,
       palette: { colors: Array.from({ length: state.palette.length }, (_unused: unknown, index: number) => state.palette[index] ?? Palettes.CLEAR) },
       layers: kept.map((index: number) => AsepriteAssembly.layer(state.layers[index])),
       frames: AsepriteAssembly.durations(state), cels,
@@ -112,7 +119,7 @@ export class AsepriteAssembly {
     return rgba
   }
 
-  private static swapTransparent(sprite: SpriteOf<IndexedImage>, transparent: number): void {
+  private static swapTransparent(sprite: Sprite, transparent: number): void {
     const swap: (index: number) => number = (index: number): number => (index === transparent ? 0 : index === 0 ? transparent : index)
     for (const row of sprite.cels) {
       for (const cel of row) {

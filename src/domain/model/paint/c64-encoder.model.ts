@@ -14,7 +14,7 @@ import { Tilemaps } from './tilemap.model'
 import type { Tilemap } from './tilemap.model'
 import type { CellRule } from './cell-check.model'
 import type { ExportSpec } from './export-spec.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { Sprite } from './sprite.model'
 
 /** The shared C64 colors, hardware numbers 0–15. */
@@ -72,7 +72,7 @@ export class C64Encoder {
    */
   public static sprites(sprite: Sprite, spec: ExportSpec, colors: C64Colors): Uint8Array[] {
     return sprite.frames.map((_frame: unknown, frame: number) => {
-      const image: IndexedImage = { width: sprite.width, height: sprite.height, pixels: Composite.indexes(sprite, frame) }
+      const image: PixelImage = { width: sprite.width, height: sprite.height, pixels: Composite.values(sprite, frame) }
       const shared: number[] = spec.bpp === 2 ? [colors.d025 + 1, colors.d026 + 1] : []
       const own: number[] = [...CellChecks.colors(image.pixels, image.width, { x: 0, y: 0, width: image.width, height: image.height }, shared).keys()].filter((index: number) => index !== 0)
       if (own.length > 1) throw new DomainError(msg('Frame {0} uses {1} colors of its own; a sprite has one (the multicolor sprite also the two shared ones).', frame + 1, own.length))
@@ -93,7 +93,7 @@ export class C64Encoder {
   public static charset(sprite: Sprite, spec: ExportSpec, colors: C64Colors): Uint8Array {
     const multicolor: boolean = sprite.pixelRatio.width === 2
     const shared: number[] = multicolor ? [colors.background + 1, colors.d022 + 1, colors.d023 + 1] : []
-    const image: IndexedImage = { width: sprite.width, height: sprite.height, pixels: Composite.indexes(sprite, 0) }
+    const image: PixelImage = { width: sprite.width, height: sprite.height, pixels: Composite.values(sprite, 0) }
     C64Encoder.refuseCells(image, { width: multicolor ? 4 : 8, height: 8, max: multicolor ? 4 : 2, shared })
     const value = (index: number): number => {
       if (!multicolor) return index === 0 || index === colors.background + 1 ? 0 : 1
@@ -115,8 +115,8 @@ export class C64Encoder {
   public static bitmap(sprite: Sprite, spec: ExportSpec, colors: C64Colors): Uint8Array {
     const koala: boolean = spec.layout.kind === 'koala'
     const [cellWidth, columns, rows] = [koala ? 4 : 8, 40, 25]
-    const pixels: Uint8Array = Composite.indexes(sprite, 0).map((index: number) => (index === 0 ? colors.background + 1 : index))
-    const image: IndexedImage = { width: sprite.width, height: sprite.height, pixels }
+    const pixels: Uint32Array = Composite.values(sprite, 0).map((index: number) => (index === 0 ? colors.background + 1 : index))
+    const image: PixelImage = { width: sprite.width, height: sprite.height, pixels }
     const shared: number[] = koala ? [colors.background + 1] : []
     C64Encoder.refuseCells(image, { width: cellWidth, height: 8, max: koala ? 4 : 2, shared })
     const [bitmap, screen, color] = [new Uint8Array(8000), new Uint8Array(1000), new Uint8Array(1000)]
@@ -141,11 +141,11 @@ export class C64Encoder {
    */
   public static charscreen(sprite: Sprite, colors: C64Colors): CharScreen {
     const background: number = colors.background + 1
-    const pixels: Uint8Array = Composite.indexes(sprite, 0).map((index: number) => (index === 0 ? background : index))
-    const image: IndexedImage = { width: sprite.width, height: sprite.height, pixels }
+    const pixels: Uint32Array = Composite.values(sprite, 0).map((index: number) => (index === 0 ? background : index))
+    const image: PixelImage = { width: sprite.width, height: sprite.height, pixels }
     C64Encoder.refuseCells(image, { width: 8, height: 8, max: 2, shared: [background] })
-    const tilemap: Tilemap = Tilemaps.build(Uint8Array.from(pixels, (index: number) => (index === background ? 0 : 1)), image, 256)
-    const chars: Uint8Array = Uint8Array.from(tilemap.tiles.flatMap((tile: Uint8Array) => Array.from({ length: 8 }, (_unused: unknown, row: number) => tile.subarray(row * 8, row * 8 + 8).reduce((byte: number, bit: number) => (byte << 1) | bit, 0))))
+    const tilemap: Tilemap = Tilemaps.build(Uint32Array.from(pixels, (index: number) => (index === background ? 0 : 1)), image, 256)
+    const chars: Uint8Array = Uint8Array.from(tilemap.tiles.flatMap((tile: Uint32Array) => Array.from({ length: 8 }, (_unused: unknown, row: number) => tile.subarray(row * 8, row * 8 + 8).reduce((byte: number, bit: number) => (byte << 1) | bit, 0))))
     const foreground: number[] = tilemap.map.map((_tile: number, cell: number) => {
       const own: number | undefined = [...CellChecks.colors(pixels, image.width, { x: (cell % tilemap.columns) * 8, y: Math.floor(cell / tilemap.columns) * 8, width: 8, height: 8 }, [background]).keys()][0]
       return Math.max(0, (own ?? background) - 1)
@@ -175,7 +175,7 @@ export class C64Encoder {
     return index === colors.d026 + 1 ? 3 : 2
   }
 
-  private static refuseCells(image: IndexedImage, rule: { readonly width: number, readonly height: number, readonly max: number, readonly shared: readonly number[] }): void {
+  private static refuseCells(image: PixelImage, rule: { readonly width: number, readonly height: number, readonly max: number, readonly shared: readonly number[] }): void {
     const [first] = CellChecks.over(image.pixels, image, rule)
     if (first !== undefined) throw new DomainError(msg('The cell at {0},{1} has more colors than the mode allows.', first.x, first.y))
   }
@@ -197,7 +197,7 @@ export interface CharScreen {
 
 /** One cell for the bitmap encoder. */
 interface CellInput {
-  readonly image: IndexedImage
+  readonly image: PixelImage
   readonly rect: PixelRect
   readonly slots: readonly number[]
   readonly koala: boolean

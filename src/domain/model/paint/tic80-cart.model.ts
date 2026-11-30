@@ -77,7 +77,7 @@ export class Tic80Carts {
     const [across, down] = Tic80Carts.tilesOf(sprite, place)
     const rows: Map<number, string> = new Map<number, string>()
     sprite.frames.forEach((_frame: unknown, frame: number) => {
-      const pixels: Uint8Array = Composite.indexes(sprite, frame)
+      const pixels: Uint32Array = Composite.values(sprite, frame)
       for (let ty = 0; ty < down; ty++) {
         for (let tx = 0; tx < across; tx++) rows.set(place.tile + frame * across + ty * COLUMNS + tx, Tic80Carts.tile(pixels, sprite.width, tx * 8, ty * 8))
       }
@@ -97,7 +97,7 @@ export class Tic80Carts {
   public static fromCart(sprite: Sprite, place: Tic80Place, rows: ReadonlyMap<number, string>): Sprite {
     const [across, down] = Tic80Carts.tilesOf(sprite, place)
     const cels = sprite.frames.map((_frame: unknown, frame: number) => {
-      const pixels: Uint8Array = new Uint8Array(sprite.width * sprite.height)
+      const pixels: Uint32Array = new Uint32Array(sprite.width * sprite.height)
       for (let ty = 0; ty < down; ty++) {
         for (let tx = 0; tx < across; tx++) Tic80Carts.untile(rows.get(place.tile + frame * across + ty * COLUMNS + tx) ?? '', { pixels, width: sprite.width, left: tx * 8, top: ty * 8 })
       }
@@ -183,7 +183,7 @@ export class Tic80Carts {
     return [across, down]
   }
 
-  private static tile(pixels: Uint8Array, width: number, left: number, top: number): string {
+  private static tile(pixels: Uint32Array, width: number, left: number, top: number): string {
     let hex = ''
     for (let y = 0; y < 8; y++) {
       for (let x = 0; x < 8; x++) hex += Math.max(0, Math.min(15, (pixels[(top + y) * width + left + x] ?? 0) - 1)).toString(16)
@@ -191,7 +191,7 @@ export class Tic80Carts {
     return hex
   }
 
-  private static untile(hex: string, at: { readonly pixels: Uint8Array, readonly width: number, readonly left: number, readonly top: number }): void {
+  private static untile(hex: string, at: { readonly pixels: Uint32Array, readonly width: number, readonly left: number, readonly top: number }): void {
     for (let pixel = 0; pixel < 64 && pixel < hex.length; pixel++) {
       const value: number = Number.parseInt(hex.charAt(pixel), 16)
       at.pixels[(at.top + Math.floor(pixel / 8)) * at.width + at.left + (pixel % 8)] = value === 0 || Number.isNaN(value) ? 0 : value + 1

@@ -71,7 +71,7 @@ export class SpriteTexts {
       'Move up': t('Move up'), 'Move down': t('Move down'), 'Rename': t('Rename'), 'Visible': t('Visible'),
       'Locked': t('Locked'), 'Opacity': t('Opacity'), 'Frames': t('Frames'), 'New frame': t('New frame'),
       'Duplicate frame': t('Duplicate frame'), 'Delete frame': t('Delete frame'), 'Duration (ms)': t('Duration (ms)'), 'Layer name': t('Layer name'),
-      'Convert to the project palette…': t('Convert to the project palette…'), 'Not kept when saved:': t('Not kept when saved:'), 'Read only': t('Read only')
+      'Convert to indexed…': t('Convert to indexed…'), 'Not kept when saved:': t('Not kept when saved:'), 'Read only': t('Read only')
     }
   }
 

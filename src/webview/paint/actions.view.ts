@@ -6,7 +6,7 @@
  * @module
  */
 import { Transforms } from '../../domain/model/paint/transform.model'
-import type { IndexedImage } from '../../domain/model/paint/indexed-image.model'
+import type { PixelImage } from '../../domain/model/paint/pixel-image.model'
 import type { EditorState } from './editor.state'
 import { FloatActions } from './float.actions'
 import { SelectionActions } from './selection.actions'
@@ -17,7 +17,7 @@ export type Action = (state: EditorState, event: MouseEvent) => void
 /** A selection command: its English label, its icon, the command. */
 export type ActionEntry = readonly [string, string, Action]
 
-const transform = (change: (image: IndexedImage) => IndexedImage): Action => (state: EditorState): void => { FloatActions.transform(state, change) }
+const transform = (change: (image: PixelImage) => PixelImage): Action => (state: EditorState): void => { FloatActions.transform(state, change) }
 
 /** The selection commands, in the order the context bar shows them. */
 export const SELECTION_ACTIONS: readonly ActionEntry[] = [
@@ -26,11 +26,11 @@ export const SELECTION_ACTIONS: readonly ActionEntry[] = [
   ['Paste', 'paste', (state: EditorState): void => { FloatActions.paste(state) }],
   ['Delete', 'delete', (state: EditorState): void => { SelectionActions.clear(state) }],
   ['Deselect', 'deselect', (state: EditorState): void => { SelectionActions.deselect(state) }],
-  ['Flip horizontally', 'flip-h', transform((image: IndexedImage) => Transforms.flipX(image))],
-  ['Flip vertically', 'flip-v', transform((image: IndexedImage) => Transforms.flipY(image))],
-  ['Rotate 90°', 'rotate', transform((image: IndexedImage) => Transforms.rotate(image))],
-  ['Scale ×2', 'scale', transform((image: IndexedImage) => Transforms.scale(image, 2))],
-  ['Scale2x', 'scale2x', transform((image: IndexedImage) => Transforms.scale2x(image))],
+  ['Flip horizontally', 'flip-h', transform((image: PixelImage) => Transforms.flipX(image))],
+  ['Flip vertically', 'flip-v', transform((image: PixelImage) => Transforms.flipY(image))],
+  ['Rotate 90°', 'rotate', transform((image: PixelImage) => Transforms.rotate(image))],
+  ['Scale ×2', 'scale', transform((image: PixelImage) => Transforms.scale(image, 2))],
+  ['Scale2x', 'scale2x', transform((image: PixelImage) => Transforms.scale2x(image))],
   ['Brush from selection', 'brush', (state: EditorState): void => { SelectionActions.brushFromSelection(state) }],
   ['Mask by Color', 'mask-color', (state: EditorState): void => { SelectionActions.maskByColor(state) }],
   ['Replace Color (Shift: every layer and frame)', 'replace-color', (state: EditorState, event: MouseEvent): void => { SelectionActions.replaceColor(state, event.shiftKey) }],

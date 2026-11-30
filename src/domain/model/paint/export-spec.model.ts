@@ -5,7 +5,7 @@
  *
  * @module
  */
-import type { IndexedImage } from './indexed-image.model'
+import type { PixelImage } from './pixel-image.model'
 
 /** How the pixels are walked: `rows`, `tiles` of a size (each tile row by row), or an encoder's layout name. */
 export interface PackLayout {
@@ -71,7 +71,7 @@ export class ExportSpecs {
    * @param value - The bit value of a palette index.
    * @returns The bytes.
    */
-  public static pack(image: IndexedImage, spec: ExportSpec, value: (index: number) => number): Uint8Array {
+  public static pack(image: PixelImage, spec: ExportSpec, value: (index: number) => number): Uint8Array {
     const bytes: number[] = []
     for (const block of ExportSpecs.blocks(image, spec.layout)) {
       for (const row of block) bytes.push(...ExportSpecs.packRow(row.map(value), spec))
@@ -93,7 +93,7 @@ export class ExportSpecs {
     })
   }
 
-  private static blocks(image: IndexedImage, layout: PackLayout): number[][][] {
+  private static blocks(image: PixelImage, layout: PackLayout): number[][][] {
     const row = (x: number, y: number, width: number): number[] => Array.from(image.pixels.subarray(y * image.width + x, y * image.width + x + width))
     if (layout.kind !== 'tiles' || layout.width <= 0 || layout.height <= 0) return [Array.from({ length: image.height }, (_unused: unknown, y: number) => row(0, y, image.width))]
     const blocks: number[][][] = []

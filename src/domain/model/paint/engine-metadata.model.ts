@@ -6,7 +6,7 @@
  * @module
  */
 import { Animation } from './animation.model'
-import type { PixelRect } from './indexed-image.model'
+import type { PixelRect } from './pixel-image.model'
 import type { Sprite, SpriteTag, TagDirection } from './sprite.model'
 
 /** The animation data formats, by the profile's `meta`. */

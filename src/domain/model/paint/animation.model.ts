@@ -4,13 +4,13 @@
  *
  * @module
  */
-import { IndexedImages } from './indexed-image.model'
+import { PixelImages } from './pixel-image.model'
 import { Sprites } from './sprite.model'
-import type { IndexedImage } from './indexed-image.model'
+import type { PixelImage } from './pixel-image.model'
 import type { CelPosition, Sprite, SpriteCel, SpriteTag } from './sprite.model'
 import type { BatchEdit, CelEdit, FramePropertiesEdit, TagEdit } from './sprite-edit.model'
 
-type Cel = SpriteCel<IndexedImage> | null
+type Cel = SpriteCel<PixelImage> | null
 
 /** A range of frames, both ends included. */
 export interface FrameRange {
@@ -79,7 +79,7 @@ export class Animation {
     const cel: Cel = Sprites.cel(sprite, at.layer, at.frame)
     const shown: Cel = Sprites.imageCel(sprite, at.layer, at.frame)
     if (cel?.kind !== 'linked' || shown?.kind !== 'image') return null
-    return { kind: 'cel', layer: at.layer, frame: at.frame, before: cel, after: { kind: 'image', opacity: shown.opacity, image: IndexedImages.clone(shown.image) } }
+    return { kind: 'cel', layer: at.layer, frame: at.frame, before: cel, after: { kind: 'image', opacity: shown.opacity, image: PixelImages.clone(shown.image) } }
   }
 
   /**

@@ -199,12 +199,14 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
   never exported.
 - **Undo, save, revert** are VS Code's own (Ctrl+Z, Ctrl+S, *Revert File*); unsaved changes
   survive a restart.
-- The file keeps its format (Aseprite, LibreSprite open it). An indexed file stays indexed; a
-  true-color (RGBA or grayscale) file is edited on its own colors — the palette is the colors it
-  uses, the file's own palette first — and saved back as true-color, every pixel unchanged. Only a
-  file of more than 255 colors opens read-only, with *Convert to the project palette…*: a new file
-  next to it, `<name>.indexed.aseprite`, after Paint says how many pixels change color. What a save
-  would not keep (group layers, tilemaps, slices, blend modes) is listed when the file opens.
+- The file keeps its format and color mode, as in LibreSprite and Aseprite (they open it): an
+  indexed file is edited on its palette and stays indexed; an RGB file (RGBA or grayscale) is edited
+  in RGB mode, any number of colors — a pixel is its color, the palette only a set of swatches (the
+  file's own), the color picker sets any color — and saved back as it was, every pixel unchanged.
+  *Convert to indexed…* (in the palette tools) makes a new indexed file next to it,
+  `<name>.indexed.aseprite`, on the file's palette, the colors it uses or a palette of the profile,
+  after saying how many pixels change color. What a save would not keep (group layers, tilemaps,
+  slices, blend modes) is listed when the file opens.
 - **WarpEngine: Export Sprite** (the editor's title bar or the command palette) writes the sprite in
   the game's own format, as the platform's profile says; what it asks the first time is kept in the
   sprite (undoable) or in the project's `.warpengine/paint.json`:
@@ -218,6 +220,9 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
     in with `!src`; Paint never writes into a file with code. The colors every multicolor sprite or
     cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once. Cells with more
     colors than the mode allows are framed in red in the editor, and the export refuses them.
+  - An **RGB sprite** goes to TIC-80 and the C64 as TIC-80 imports an image: every pixel takes the
+    nearest color of the palette (the hardware's, or on TIC-80 the sprite's swatches — the cart's
+    colors), and the message says how many pixels did.
 - **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the
   same size, keeps each cell to the colors the mode allows.
 - The bottom layer can be the **background**: there the eraser paints the background color.
@@ -225,7 +230,7 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
     240×136) the tiles go into TILES from the first tile you choose and the cells into the cart's MAP
     at the cell you choose — the message names the `map()` call; on the C64 (*Background
     (characters)*, 320×200) the include file holds the character set, the screen and the color map.
-  - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, the frames left to
+  - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, or RGBA for an RGB sprite, the frames left to
     right; `warpengine.export.columns` in the sprite's properties sets the frames per row) and the
     engine's animation data next to it: Aseprite's JSON (Phaser `this.load.aseprite` +
     `this.anims.createFromAseprite`, Electron, Ebitengine), a Godot `SpriteFrames` `.tres` (an

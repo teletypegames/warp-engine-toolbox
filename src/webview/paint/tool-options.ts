@@ -4,9 +4,10 @@
  *
  * @module
  */
-import type { PixelRect } from '../../domain/model/paint/indexed-image.model'
+import type { PixelRect } from '../../domain/model/paint/pixel-image.model'
 import type { Ink, InkKind, StrokeRepeat } from '../../domain/model/paint/ink.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
+import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 
 /** The tools. */
@@ -49,12 +50,14 @@ export class ToolSettings {
    * The ink a stroke paints with.
    *
    * @param options - The options.
-   * @param colors - The index painted, the other color, and the shading ramp's ends.
+   * @param colors - The value painted, the other color, and the shading ramp's ends.
+   * @param sprite - The sprite: the shading ramp is the palette entries between the two colors, as pixel values.
    * @returns The ink.
    */
-  public static ink(options: ToolOptions, colors: { readonly index: number, readonly other: number, readonly back: boolean }): Ink {
-    const [low, high] = [Math.min(colors.index, colors.other), Math.max(colors.index, colors.other)]
-    const ramp: number[] = Array.from({ length: high - low + 1 }, (_unused: unknown, step: number) => low + step)
+  public static ink(options: ToolOptions, colors: { readonly index: number, readonly other: number, readonly back: boolean }, sprite: Sprite): Ink {
+    const ends: number[] = [PixelValues.entryOf(sprite, colors.index), PixelValues.entryOf(sprite, colors.other)]
+    const [low, high] = [Math.min(...ends), Math.max(...ends)]
+    const ramp: number[] = low < 0 ? [] : Array.from({ length: high - low + 1 }, (_unused: unknown, step: number) => PixelValues.ofEntry(sprite, low + step))
     return { kind: options.ink, index: colors.index, other: colors.other, level: options.ditherLevel, ramp, back: colors.back }
   }
 

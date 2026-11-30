@@ -1,18 +1,20 @@
 /**
- * Writing an indexed PNG (color type 3, 8 bits): the palette in PLTE, its alphas in tRNS, so every engine loads it
- * with the transparent index 0 see-through.
+ * Writing a PNG: indexed (color type 3, 8 bits) with the palette in PLTE and its alphas in tRNS, so every engine loads
+ * it with the transparent index 0 see-through; or RGBA (color type 6) for an RGB sprite.
  *
  * @module
  */
 import { ByteWriter } from './byte-writer.model'
 import { Crc32 } from './crc32.model'
 import type { Deflate } from './compression.model'
-import type { IndexedImage } from './indexed-image.model'
+import type { PixelImage } from './pixel-image.model'
 import type { Palette, PaletteColor } from './palette.model'
+import { PixelValues } from './pixel-value.model'
+import type { Sprite } from './sprite.model'
 
 const SIGNATURE: Uint8Array = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])
 
-/** Writes indexed PNG files. */
+/** Writes PNG files. */
 export class PngWriter {
   /**
    * Writes an indexed image as a PNG.
@@ -22,10 +24,10 @@ export class PngWriter {
    * @param deflate - Compresses the image data.
    * @returns The file's content.
    */
-  public static indexed(image: IndexedImage, palette: Palette, deflate: Deflate): Uint8Array {
+  public static indexed(image: PixelImage, palette: Palette, deflate: Deflate): Uint8Array {
     const writer: ByteWriter = new ByteWriter()
     writer.put(SIGNATURE)
-    PngWriter.chunk(writer, 'IHDR', PngWriter.header(image))
+    PngWriter.chunk(writer, 'IHDR', PngWriter.header(image, 3))
     PngWriter.chunk(writer, 'PLTE', PngWriter.plte(palette.colors))
     const alphas: Uint8Array = PngWriter.trns(palette.colors)
     if (alphas.byteLength > 0) PngWriter.chunk(writer, 'tRNS', alphas)
@@ -34,11 +36,44 @@ export class PngWriter {
     return writer.bytes()
   }
 
-  private static header(image: IndexedImage): Uint8Array {
+  /**
+   * Writes an image of RGB pixel values (packed colors) as an RGBA PNG.
+   *
+   * @param image - The packed colors.
+   * @param deflate - Compresses the image data.
+   * @returns The file's content.
+   */
+  public static rgba(image: PixelImage, deflate: Deflate): Uint8Array {
+    const writer: ByteWriter = new ByteWriter()
+    writer.put(SIGNATURE)
+    PngWriter.chunk(writer, 'IHDR', PngWriter.header(image, 6))
+    const rows: Uint8Array = new Uint8Array((image.width * 4 + 1) * image.height)
+    image.pixels.forEach((value: number, pixel: number) => {
+      const color: PaletteColor = PixelValues.unpack(value)
+      rows.set([color.red, color.green, color.blue, color.alpha], Math.floor(pixel / image.width) * (image.width * 4 + 1) + 1 + (pixel % image.width) * 4)
+    })
+    PngWriter.chunk(writer, 'IDAT', deflate(rows))
+    PngWriter.chunk(writer, 'IEND', new Uint8Array(0))
+    return writer.bytes()
+  }
+
+  /**
+   * Writes an image of a sprite as the PNG its color mode calls for: indexed on its palette, or RGBA.
+   *
+   * @param sprite - The sprite (its color mode and palette).
+   * @param image - The pixel values.
+   * @param deflate - Compresses the image data.
+   * @returns The file's content.
+   */
+  public static of(sprite: Sprite, image: PixelImage, deflate: Deflate): Uint8Array {
+    return sprite.colorMode === 'rgb' ? PngWriter.rgba(image, deflate) : PngWriter.indexed(image, sprite.palette, deflate)
+  }
+
+  private static header(image: PixelImage, colorType: number): Uint8Array {
     const writer: ByteWriter = new ByteWriter()
     writer.bigEndianDword(image.width)
     writer.bigEndianDword(image.height)
-    for (const value of [8, 3, 0, 0, 0]) writer.byte(value)
+    for (const value of [8, colorType, 0, 0, 0]) writer.byte(value)
     return writer.bytes()
   }
 
@@ -52,10 +87,10 @@ export class PngWriter {
     return new Uint8Array(colors.slice(0, last + 1).map((color: PaletteColor) => color.alpha))
   }
 
-  private static rows(image: IndexedImage): Uint8Array {
+  private static rows(image: PixelImage): Uint8Array {
     const rows: Uint8Array = new Uint8Array((image.width + 1) * image.height)
     for (let row = 0; row < image.height; row++) {
-      rows.set(image.pixels.subarray(row * image.width, (row + 1) * image.width), row * (image.width + 1) + 1)
+      rows.set(Uint8Array.from(image.pixels.subarray(row * image.width, (row + 1) * image.width)), row * (image.width + 1) + 1)
     }
     return rows
   }

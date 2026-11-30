@@ -4,17 +4,17 @@
  *
  * @module
  */
-import { IndexedImages } from './indexed-image.model'
+import { PixelImages } from './pixel-image.model'
 import { PixelTools } from './pixel-tools.model'
 import { Selections } from './selection.model'
 import { Sprites } from './sprite.model'
 import { SpriteStructure } from './sprite-structure.model'
-import type { IndexedImage, PixelRect } from './indexed-image.model'
+import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { PixelMask } from './selection.model'
 import type { CelPosition, Sprite, SpriteCel } from './sprite.model'
 import type { BatchEdit, PixelPatch, ResizeEdit } from './sprite-edit.model'
 
-type Cel = SpriteCel<IndexedImage> | null
+type Cel = SpriteCel<PixelImage> | null
 
 /** Where Replace Color works. */
 export interface ReplaceScope {
@@ -52,7 +52,7 @@ export class SpriteOps {
    * @returns The edit.
    */
   public static crop(sprite: Sprite, rect: PixelRect): ResizeEdit {
-    const cels: Cel[][] = sprite.cels.map((row: Cel[]) => row.map((cel: Cel): Cel => (cel?.kind === 'image' ? { ...cel, image: IndexedImages.copy(cel.image, rect) } : cel)))
+    const cels: Cel[][] = sprite.cels.map((row: Cel[]) => row.map((cel: Cel): Cel => (cel?.kind === 'image' ? { ...cel, image: PixelImages.copy(cel.image, rect) } : cel)))
     return { kind: 'resize', before: { width: sprite.width, height: sprite.height, cels: sprite.cels.map((row: Cel[]) => [...row]) }, after: { width: rect.width, height: rect.height, cels } }
   }
 
@@ -81,7 +81,7 @@ export class SpriteOps {
   public static extract(sprite: Sprite, rect: PixelRect, frame: number): Sprite {
     const cels: Cel[][] = sprite.layers.map((_layer: unknown, layer: number): Cel[] => {
       const cel: Cel = Sprites.imageCel(sprite, layer, frame)
-      return [cel === null ? null : { kind: 'image', opacity: cel.opacity, image: IndexedImages.copy(cel.image, rect) }]
+      return [cel === null ? null : { kind: 'image', opacity: cel.opacity, image: PixelImages.copy(cel.image, rect) }]
     })
     return {
       ...sprite, width: rect.width, height: rect.height, layers: sprite.layers.map((layer) => ({ ...layer })),
@@ -102,14 +102,14 @@ export class SpriteOps {
   public static replaceColor(sprite: Sprite, colors: { readonly from: number, readonly to: number }, scope: ReplaceScope): BatchEdit | null {
     const targets: CelPosition[] = scope.everywhere ? SpriteOps.imagePositions(sprite) : [scope.at]
     const edits: PixelPatch[] = targets.flatMap((at: CelPosition) => {
-      const image: IndexedImage | undefined = Sprites.imageCel(sprite, at.layer, at.frame)?.image
+      const image: PixelImage | undefined = Sprites.imageCel(sprite, at.layer, at.frame)?.image
       return image === undefined ? [] : SpriteOps.replaceIn(image, at, { ...colors, mask: scope.everywhere ? null : scope.mask })
     })
     return edits.length === 0 ? null : { kind: 'batch', edits }
   }
 
-  private static replaceIn(image: IndexedImage, at: CelPosition, job: { readonly from: number, readonly to: number, readonly mask: PixelMask | null }): PixelPatch[] {
-    const after: IndexedImage = IndexedImages.clone(image)
+  private static replaceIn(image: PixelImage, at: CelPosition, job: { readonly from: number, readonly to: number, readonly mask: PixelMask | null }): PixelPatch[] {
+    const after: PixelImage = PixelImages.clone(image)
     let rect: PixelRect | null = null
     for (let offset = 0; offset < after.pixels.length; offset++) {
       const [x, y] = [offset % image.width, Math.floor(offset / image.width)]
@@ -124,7 +124,7 @@ export class SpriteOps {
     return sprite.cels.flatMap((row: Cel[], layer: number) => row.flatMap((cel: Cel, frame: number) => (cel?.kind === 'image' ? [{ layer, frame }] : [])))
   }
 
-  private static images(sprite: Sprite): IndexedImage[] {
+  private static images(sprite: Sprite): PixelImage[] {
     return sprite.cels.flatMap((row: Cel[]) => row.flatMap((cel: Cel) => (cel?.kind === 'image' ? [cel.image] : [])))
   }
 }
