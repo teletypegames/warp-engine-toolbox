@@ -121,13 +121,14 @@ export class Tic80Carts {
    * Reads the rows of a section of a text cart.
    *
    * @param lua - The cart's text.
-   * @param name - The section (`TILES`, `TILES1`, `SPRITES`…).
-   * @returns The rows by tile index; empty when the section is missing.
+   * @param name - The section (`TILES`, `TILES1`, `SPRITES`, `MAP`…).
+   * @param length - The hex digits of a row (64 for a tile, 480 for a map row).
+   * @returns The rows by index; empty when the section is missing.
    */
-  public static read(lua: string, name: string): Map<number, string> {
+  public static read(lua: string, name: string, length: number = 64): Map<number, string> {
     const rows: Map<number, string> = new Map<number, string>()
     const body: string | undefined = Tic80Carts.body(lua, name)
-    for (const match of (body ?? '').matchAll(/^-- (\d{3}):([0-9a-f]{64})$/gm)) rows.set(Number(match[1]), match[2] ?? '')
+    for (const match of (body ?? '').matchAll(new RegExp(`^-- (\\d{3}):([0-9a-f]{${String(length)}})$`, 'gm'))) rows.set(Number(match[1]), match[2] ?? '')
     return rows
   }
 
@@ -137,11 +138,12 @@ export class Tic80Carts {
    *
    * @param lua - The cart's text.
    * @param name - The section.
-   * @param changes - The rows to set, by tile index.
+   * @param changes - The rows to set, by index.
+   * @param length - The hex digits of a row (64 for a tile, 480 for a map row).
    * @returns The new text.
    */
-  public static write(lua: string, name: string, changes: ReadonlyMap<number, string>): string {
-    const rows = new Map<number, string>([...Tic80Carts.read(lua, name), ...changes])
+  public static write(lua: string, name: string, changes: ReadonlyMap<number, string>, length: number = 64): string {
+    const rows = new Map<number, string>([...Tic80Carts.read(lua, name, length), ...changes])
     const lines: string[] = [...rows.entries()].filter(([, hex]) => /[^0]/.test(hex)).sort(([a], [b]) => a - b).map(([index, hex]) => `-- ${String(index).padStart(3, '0')}:${hex}`)
     const section: string = lines.length === 0 ? '' : `-- <${name}>\n${lines.join('\n')}\n-- </${name}>\n`
     const pattern = new RegExp(`-- <${name}>\\n[\\s\\S]*?-- </${name}>\\n?`)

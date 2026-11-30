@@ -7,6 +7,7 @@
 import type { GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
 import type { Tic80Place } from '../../../domain/model/paint/tic80-cart.model'
+import type { MapPlace } from '../../../domain/model/paint/tic80-map.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import { Dialogs } from '../shared/dialogs'
 import { t } from '../shared/l10n'
@@ -40,6 +41,17 @@ export class ExportDialogs {
     if (section === undefined) return undefined
     const tile: string | undefined = await Dialogs.input({ title: t('Export Sprite'), prompt: t('The first tile of the first frame (0–255); the frames follow it to the right'), value: '0', validateInput: (value: string) => (/^\d{1,3}$/.test(value) && Number(value) <= 255 ? null : t('A number from 0 to 255')) })
     return tile === undefined ? undefined : { section, bank: 0, tile: Number(tile) }
+  }
+
+  /**
+   * Asks where on the TIC-80 map a background goes.
+   *
+   * @returns The top-left cell, or `undefined` when cancelled.
+   */
+  public static async mapPlace(): Promise<MapPlace | undefined> {
+    const text: string | undefined = await Dialogs.input({ title: t('Export Sprite'), prompt: t('The map cell of the background\'s top-left corner (x,y); 0,0 is the first screen'), value: '0,0', validateInput: (value: string) => (/^\d{1,3},\d{1,3}$/.test(value) ? null : t('Two numbers: x,y')) })
+    const [x, y] = (text ?? '').split(',').map(Number)
+    return text === undefined || x === undefined || y === undefined ? undefined : { x, y }
   }
 
   /**

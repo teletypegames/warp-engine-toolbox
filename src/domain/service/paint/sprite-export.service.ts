@@ -16,6 +16,10 @@ import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { Tic80Carts } from '../../model/paint/tic80-cart.model'
+import { Tic80Maps } from '../../model/paint/tic80-map.model'
+import { Tilemaps } from '../../model/paint/tilemap.model'
+import type { MapPlace } from '../../model/paint/tic80-map.model'
+import type { Tilemap } from '../../model/paint/tilemap.model'
 import { FilePath } from '../../model/shared/path.model'
 import type { C64Colors } from '../../model/paint/c64-encoder.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
@@ -144,6 +148,26 @@ export class SpriteExportService {
   }
 
   /**
+   * Writes a background into the cart: its distinct tiles into TILES from a first tile, its cells into MAP at a
+   * position; the other rows and cells stay.
+   *
+   * @param sprite - The background.
+   * @param place - The first tile (and its section) and the map position.
+   * @param cart - The cart's absolute path.
+   * @returns How many tiles it took, and the hash of the written tile rows.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the tiles do not fit from the first tile, or the map does not fit.
+   */
+  public async writeTic80Map(sprite: Sprite, place: Tic80Place & { readonly map: MapPlace }, cart: string): Promise<MapWritten> {
+    const tilemap: Tilemap = Tilemaps.build(Composite.indexes(sprite, 0), sprite, 256 - place.tile)
+    const lua: string = (await this.files.readText(cart)) ?? ''
+    const tiles: Map<number, string> = Tic80Maps.tileRows(tilemap, place.tile)
+    const withTiles: string = Tic80Carts.write(lua, Tic80Carts.section(place), tiles)
+    const mapRows: Map<number, string> = Tic80Maps.mapRows(Tic80Carts.read(withTiles, 'MAP', Tic80Maps.ROW_LENGTH), tilemap, { ...place.map, first: place.tile })
+    await this.files.writeText(cart, Tic80Carts.write(withTiles, 'MAP', mapRows, Tic80Maps.ROW_LENGTH))
+    return { tiles: tilemap.tiles.length, hash: Tic80Carts.hash(tiles, [...tiles.keys()]) }
+  }
+
+  /**
    * Writes the C64 data of a sprite: sprite frames, a character set or a bitmap, as an ACME source, a C source or
    * binary.
    *
@@ -197,6 +221,10 @@ export class SpriteExportService {
   }
 
   private static c64Blocks(sprite: Sprite, job: C64Job, label: string): LabeledBytes[] {
+    if (job.spec.encoder === 'tilemap') {
+      const background = C64Encoder.charscreen(sprite, job.colors)
+      return [{ label: `${label}_chars`, bytes: background.chars }, { label: `${label}_screen`, bytes: background.screen }, { label: `${label}_colors`, bytes: background.colors }]
+    }
     if (job.spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]
     if (job.spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, job.spec, job.colors) }]
     return C64Encoder.sprites(sprite, job.spec, job.colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
@@ -220,6 +248,14 @@ export class SpriteExportService {
       return null
     }
   }
+}
+
+/** What a background export wrote into the cart. */
+export interface MapWritten {
+  /** How many distinct tiles it took. */
+  readonly tiles: number
+  /** The hash of the written tile rows. */
+  readonly hash: string
 }
 
 /** A sprite sheet export. */

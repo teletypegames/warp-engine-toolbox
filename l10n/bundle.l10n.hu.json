@@ -542,7 +542,6 @@
   "Move up": "Feljebb",
   "New frame": "Új képkocka",
   "New layer": "Új réteg",
-  "New Sprite": "Új sprite",
   "Not kept when saved:": "Mentéskor elvész:",
   "Opacity": "Átlátszatlanság",
   "Paint edit": "Paint-szerkesztés",
@@ -694,5 +693,12 @@
   "Where the picture stays": "Hol maradjon a kép",
   "The canvas size can be changed on a platform that allows any size, in a sprite open in WarpEngine Paint.": "A vászonméret olyan platformon állítható, amely bármilyen méretet enged, a WarpEngine Paintben nyitott sprite-on.",
   "Exported {0} sprites. Skipped (export them once by hand): {1}. Failed: {2}": "{0} sprite exportálva. Kihagyva (egyszer exportáld kézzel): {1}. Hibás: {2}",
-  "Not exported: export the sprite once by hand.": "Nem exportálva: egyszer exportáld kézzel a sprite-ot."
+  "Not exported: export the sprite once by hand.": "Nem exportálva: egyszer exportáld kézzel a sprite-ot.",
+  "New Image": "Új kép",
+  "Two numbers: x,y": "Két szám: x,y",
+  "The map cell of the background's top-left corner (x,y); 0,0 is the first screen": "A háttér bal felső sarkának térképcellája (x,y); a 0,0 az első képernyő",
+  "Wrote {0} tiles from tile {1} and the map at {2},{3} into {4}. In the code: map({2}, {3}, {5}, {6})": "{0} csempe a(z) {1}. csempétől és a térkép a(z) {2},{3} cellától a(z) {4} fájlba került. A kódban: map({2}, {3}, {5}, {6})",
+  "A background is a multiple of 8 pixels wide and tall; this one is {0}×{1}.": "A háttér szélessége és magassága 8 többszöröse; ez {0}×{1}.",
+  "The background has {0} different 8×8 tiles; there is room for {1}. Use fewer different tiles, or start them earlier.": "A háttérben {0} különböző 8×8-as csempe van; {1} fér el. Használj kevesebb különböző csempét, vagy kezdd őket korábbi helyről.",
+  "The background does not fit on the map from cell {0},{1}.": "A háttér nem fér el a térképen a(z) {0},{1} cellától."
 }

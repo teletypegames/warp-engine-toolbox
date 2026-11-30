@@ -20,6 +20,8 @@
 - **Paint on the modern engines** (warp_engine 9.2.0): sprite sheet + Aseprite JSON (Phaser, Electron, Ebitengine),
   Godot `.tres` or LÖVE Lua module; any size up to 2048×2048 (*Custom size…*, *Canvas Size…*); *Export All Sprites*
   and `warpengine.sprite.exportOnSave`.
+- **Backgrounds as tiles and a map** (warp_engine 9.3.0): TIC-80 tiles + the cart's MAP, C64 character set + screen +
+  color map; *New Sprite…* is now *New Image…*.
 
 ## 2.2.0
 

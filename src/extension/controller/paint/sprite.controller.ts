@@ -63,7 +63,7 @@ export class SpriteController {
     const palette: GraphicsPaletteDescription | undefined = await this.palette(profile)
     if (palette === undefined) return
     const target: vscode.Uri | undefined = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(FilePath.join(project.folder, `${preset.key}.aseprite`)), filters: { Aseprite: ['aseprite', 'ase'] }, title: t('New Sprite')
+      defaultUri: vscode.Uri.file(FilePath.join(project.folder, `${preset.key}.aseprite`)), filters: { Aseprite: ['aseprite', 'ase'] }, title: t('New Image')
     })
     if (target === undefined) return
     await this.deps.files.save(target.fsPath, NewSprites.fromPreset({ profile: profile.profile, preset, palette }))
@@ -98,7 +98,7 @@ export class SpriteController {
    */
   public async saveNew(sprite: Sprite, near: vscode.Uri): Promise<void> {
     const target: vscode.Uri | undefined = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(FilePath.join(FilePath.dirname(near.fsPath), 'selection.aseprite')), filters: { Aseprite: ['aseprite', 'ase'] }, title: t('New Sprite')
+      defaultUri: vscode.Uri.file(FilePath.join(FilePath.dirname(near.fsPath), 'selection.aseprite')), filters: { Aseprite: ['aseprite', 'ase'] }, title: t('New Image')
     })
     if (target === undefined) return
     await this.deps.files.save(target.fsPath, sprite)
@@ -163,7 +163,7 @@ export class SpriteController {
     const items = [...profile.presets, ...(custom === null ? [] : [custom])].map((item: GraphicsPresetDescription) => ({
       label: item === custom ? t('Custom size…') : item.label, description: item === custom ? '' : `${String(item.width)}×${String(item.height)}`, value: item
     }))
-    const picked: GraphicsPresetDescription | undefined = await Dialogs.pick(items, { title: t('New Sprite'), placeHolder: t('The canvas to start from') })
+    const picked: GraphicsPresetDescription | undefined = await Dialogs.pick(items, { title: t('New Image'), placeHolder: t('The canvas to start from') })
     return picked !== custom || profile.freeSize === null ? picked : SpriteController.customSize(picked, profile.freeSize)
   }
 
@@ -172,14 +172,14 @@ export class SpriteController {
       const size: SheetLayout = SpriteSheets.cell(text)
       return size.width >= 1 && size.height >= 1 && size.width <= limit.maxWidth && size.height <= limit.maxHeight ? size : null
     }
-    const text: string | undefined = await Dialogs.input({ title: t('New Sprite'), value: '32x32', validateInput: (value: string) => (fits(value) === null ? t('Width x height, at most {0}x{1}', limit.maxWidth, limit.maxHeight) : null) })
+    const text: string | undefined = await Dialogs.input({ title: t('New Image'), value: '32x32', validateInput: (value: string) => (fits(value) === null ? t('Width x height, at most {0}x{1}', limit.maxWidth, limit.maxHeight) : null) })
     const size: SheetLayout | null = text === undefined ? null : fits(text)
     return size === null ? undefined : NewSprites.freePreset(size.width, size.height, preset.export)
   }
 
   private async palette(profile: GraphicsDescription): Promise<GraphicsPaletteDescription | undefined> {
     if (profile.palettes.length < 2) return profile.palettes[0]
-    return Dialogs.pick(profile.palettes.map((item: GraphicsPaletteDescription) => ({ label: item.label, value: item })), { title: t('New Sprite'), placeHolder: t('The palette') })
+    return Dialogs.pick(profile.palettes.map((item: GraphicsPaletteDescription) => ({ label: item.label, value: item })), { title: t('New Image'), placeHolder: t('The palette') })
   }
 
   private static profileOf(project: Project | null): GraphicsDescription {

@@ -12,6 +12,8 @@ import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import { PaintSettingsFiles } from '../../../domain/model/paint/paint-settings.model'
 import { Tic80Carts } from '../../../domain/model/paint/tic80-cart.model'
+import { Tic80Maps } from '../../../domain/model/paint/tic80-map.model'
+import type { MapPlace } from '../../../domain/model/paint/tic80-map.model'
 import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import { TIC80_HASH } from '../../../domain/service/paint/sprite-export.service'
@@ -130,7 +132,7 @@ export class SpriteExportController {
   }
 
   private async run(job: Job): Promise<string | null> {
-    if (job.spec.wrappers.includes('tic80_lua')) return this.tic80(job)
+    if (job.spec.wrappers.includes('tic80_lua')) return job.spec.encoder === 'tilemap' ? this.tic80Map(job) : this.tic80(job)
     if (job.spec.format === 'png_sheet') return this.sheet(job)
     return job.spec.format === 'png_indexed' ? this.png(job) : this.c64(job)
   }
@@ -182,6 +184,18 @@ export class SpriteExportController {
     job.properties[TIC80_HASH] = await this.deps.exports.writeTic80(job.sprite, place, cart)
     const spr: { id: number, step: number } = Tic80Carts.sprId(job.sprite, place)
     return t('Wrote the tiles into {0}. In the code: spr({1} + frame * {2}, x, y, 0, 1, 0, 0, {3}, {4})', FilePath.basename(cart), spr.id, spr.step, job.sprite.width / 8, job.sprite.height / 8)
+  }
+
+  private async tic80Map(job: Job): Promise<string | null> {
+    const place: Tic80Place | undefined = Tic80Carts.parsePlace(job.properties['warpengine.tic80.place']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.place())
+    const map: MapPlace | undefined = Tic80Maps.parsePlace(job.properties['warpengine.tic80.map']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.mapPlace())
+    const cart: string | undefined = place === undefined || map === undefined ? undefined : await this.cart(job)
+    if (place === undefined || map === undefined || cart === undefined) return null
+    const tiles: Tic80Place = { ...place, section: 'TILES' }
+    Object.assign(job.properties, { 'warpengine.tic80.place': Tic80Carts.formatPlace(tiles), 'warpengine.tic80.map': `${String(map.x)},${String(map.y)}` })
+    const written: { tiles: number, hash: string } = await this.deps.exports.writeTic80Map(job.sprite, { ...tiles, map }, cart)
+    job.properties[TIC80_HASH] = written.hash
+    return t('Wrote {0} tiles from tile {1} and the map at {2},{3} into {4}. In the code: map({2}, {3}, {5}, {6})', written.tiles, tiles.tile, map.x, map.y, FilePath.basename(cart), job.sprite.width / 8, job.sprite.height / 8)
   }
 
   private async cart(job: Job): Promise<string | undefined> {

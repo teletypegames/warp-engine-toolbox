@@ -159,7 +159,7 @@ from the host's description of the platform, in three sections: *Build*, *Check*
 A pixel-art sprite editor for `.aseprite` and `.ase` files, inside a WarpEngine project whose
 platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it does not edit.
 
-- **WarpEngine: New Sprite…** offers the canvases of the platform's profile (a C64 hires or
+- **WarpEngine: New Image…** offers the canvases of the platform's profile (a C64 hires or
   multicolor sprite, a TIC-80 tile, sprite or bank, …) and, where there are several, its palettes;
   the new file opens in Paint. An existing file opens with *Reopen Editor With… ▸ WarpEngine
   Paint*, or make Paint the default for `*.aseprite` with VS Code's *Configure default editor*.
@@ -219,6 +219,10 @@ platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it 
 - **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the
   same size, keeps each cell to the colors the mode allows.
 - The bottom layer can be the **background**: there the eraser paints the background color.
+  - **Backgrounds** are cut into 8×8 tiles, each distinct tile once: on TIC-80 (*Background (map)*,
+    240×136) the tiles go into TILES from the first tile you choose and the cells into the cart's MAP
+    at the cell you choose — the message names the `map()` call; on the C64 (*Background
+    (characters)*, 320×200) the include file holds the character set, the screen and the color map.
   - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, the frames left to
     right; `warpengine.export.columns` in the sprite's properties sets the frames per row) and the
     engine's animation data next to it: Aseprite's JSON (Phaser `this.load.aseprite` +

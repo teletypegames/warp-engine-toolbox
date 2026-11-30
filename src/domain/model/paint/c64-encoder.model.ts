@@ -10,6 +10,8 @@ import { DomainError, msg } from '../shared/message.model'
 import { CellChecks } from './cell-check.model'
 import { Composite } from './composite.model'
 import { ExportSpecs } from './export-spec.model'
+import { Tilemaps } from './tilemap.model'
+import type { Tilemap } from './tilemap.model'
 import type { CellRule } from './cell-check.model'
 import type { ExportSpec } from './export-spec.model'
 import type { IndexedImage, PixelRect } from './indexed-image.model'
@@ -127,6 +129,30 @@ export class C64Encoder {
     return Uint8Array.from(parts.flatMap((part: Uint8Array) => Array.from(part)))
   }
 
+  /**
+   * Encodes the first frame as a character background: a character set of its distinct 8×8 cells, the screen (a
+   * character number a cell) and the color map (each cell's foreground color for color RAM); the background color is
+   * the shared one.
+   *
+   * @param sprite - The sprite (320×200: 40×25 cells).
+   * @param colors - The shared colors (the background).
+   * @returns The character set, the screen and the color map.
+   * @throws {@link domain/model/shared/message.model!DomainError} When a cell has more than one color besides the background, or there are more than 256 distinct cells.
+   */
+  public static charscreen(sprite: Sprite, colors: C64Colors): CharScreen {
+    const background: number = colors.background + 1
+    const pixels: Uint8Array = Composite.indexes(sprite, 0).map((index: number) => (index === 0 ? background : index))
+    const image: IndexedImage = { width: sprite.width, height: sprite.height, pixels }
+    C64Encoder.refuseCells(image, { width: 8, height: 8, max: 2, shared: [background] })
+    const tilemap: Tilemap = Tilemaps.build(Uint8Array.from(pixels, (index: number) => (index === background ? 0 : 1)), image, 256)
+    const chars: Uint8Array = Uint8Array.from(tilemap.tiles.flatMap((tile: Uint8Array) => Array.from({ length: 8 }, (_unused: unknown, row: number) => tile.subarray(row * 8, row * 8 + 8).reduce((byte: number, bit: number) => (byte << 1) | bit, 0))))
+    const foreground: number[] = tilemap.map.map((_tile: number, cell: number) => {
+      const own: number | undefined = [...CellChecks.colors(pixels, image.width, { x: (cell % tilemap.columns) * 8, y: Math.floor(cell / tilemap.columns) * 8, width: 8, height: 8 }, [background]).keys()][0]
+      return Math.max(0, (own ?? background) - 1)
+    })
+    return { chars, screen: Uint8Array.from(tilemap.map), colors: Uint8Array.from(foreground) }
+  }
+
   private static cell(input: CellInput, out: CellOutput): void {
     const hw = (index: number | undefined): number => Math.max(0, (index ?? input.background) - 1)
     const [first, second, third] = input.slots
@@ -157,6 +183,16 @@ export class C64Encoder {
   private static word(value: number): Uint8Array {
     return Uint8Array.of(value & 0xff, value >> 8)
   }
+}
+
+/** A C64 character background. */
+export interface CharScreen {
+  /** The character set, 8 bytes a character. */
+  readonly chars: Uint8Array
+  /** The screen: a character number a cell, 40×25. */
+  readonly screen: Uint8Array
+  /** The color map: each cell's foreground color, for color RAM. */
+  readonly colors: Uint8Array
 }
 
 /** One cell for the bitmap encoder. */
