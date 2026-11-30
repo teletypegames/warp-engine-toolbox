@@ -42,6 +42,7 @@ function projectCommands({ newGame, connect, project, release, clone, fork, upst
     ['warpengine.ciSettings', async (): Promise<void> => { await ciSettings.open() }],
     ['warpengine.sprite.new', async (): Promise<void> => { await sprite.newSprite() }],
     ['warpengine.sprite.importPalette', async (): Promise<void> => { await paintFiles.importPaletteCommand() }],
+    ['warpengine.sprite.importImage', async (): Promise<void> => { await sprite.importImage() }],
     ['warpengine.editMetadata', async (uri?: vscode.Uri): Promise<void> => { await project.editMetadata(uri) }],
     ['warpengine.openPlatformDocs', async (node?: TreeNode): Promise<void> => { await project.openPlatformDocs(node) }]
   ]

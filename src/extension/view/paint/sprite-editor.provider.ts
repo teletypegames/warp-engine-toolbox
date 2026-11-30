@@ -10,6 +10,7 @@ import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.m
 import type { HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
+import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Message } from '../../../domain/model/shared/message.model'
@@ -64,6 +65,14 @@ export interface SpriteFlows {
    * @param near - The editor's file.
    */
   exportPalette(colors: readonly PaletteColor[], near: vscode.Uri): Promise<void>
+  /**
+   * Asks where to save an animated GIF of the sprite and writes it.
+   *
+   * @param sprite - The sprite.
+   * @param job - The frames in playing order and the zoom.
+   * @param near - The editor's file.
+   */
+  exportGif(sprite: Sprite, job: GifJob, near: vscode.Uri): Promise<void>
   /**
    * Asks for a reference image and reads it.
    *
@@ -200,6 +209,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
       if (colors !== null) this.post(document, { kind: 'palette', colors })
     }
     if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
+    if (message.kind === 'exportGif' && document.sprite !== null) await this.deps.flows.exportGif(document.sprite, message, document.uri)
   }
 
   private async ready(document: SpriteDocument): Promise<void> {

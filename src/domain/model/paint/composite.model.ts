@@ -29,6 +29,22 @@ export class Composite {
   }
 
   /**
+   * The palette index each pixel shows in a frame: the topmost visible layer's non-transparent index, else 0.
+   *
+   * @param sprite - The sprite.
+   * @param frame - The frame.
+   * @returns The indexes, `width × height`.
+   */
+  public static indexes(sprite: Sprite, frame: number): Uint8Array {
+    const out: Uint8Array = new Uint8Array(sprite.width * sprite.height)
+    sprite.layers.forEach((layer: SpriteLayer, index: number) => {
+      const cel: ImageCel<IndexedImage> | null = layer.visible && !layer.reference ? Sprites.imageCel(sprite, index, frame) : null
+      cel?.image.pixels.forEach((value: number, at: number) => { if (value !== 0) out[at] = value })
+    })
+    return out
+  }
+
+  /**
    * Tints composited pixels toward a color (the onion skin: earlier frames red, later ones blue).
    *
    * @param rgba - The pixels, changed.

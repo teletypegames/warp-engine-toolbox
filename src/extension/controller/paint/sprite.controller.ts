@@ -11,6 +11,8 @@ import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
+import { SpriteSheets } from '../../../domain/model/paint/sprite-sheet.model'
+import type { SheetLayout } from '../../../domain/model/paint/sprite-sheet.model'
 import type { Sprite, TrueColorSprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { Message } from '../../../domain/model/shared/message.model'
@@ -94,6 +96,35 @@ export class SpriteController {
     if (target === undefined) return
     await this.deps.files.save(target.fsPath, sprite)
     await vscode.commands.executeCommand('vscode.openWith', target, SPRITE_EDITOR_VIEW)
+  }
+
+  /**
+   * `warpengine.sprite.importImage`: a PNG into a new sprite of the current project's default palette — one frame, or
+   * one per non-empty cell of a sprite sheet — after saying how many pixels change color; the PNG is not touched.
+   *
+   * @throws {@link domain/model/shared/message.model!DomainError} When Paint is off here, or the PNG cannot be read.
+   */
+  public async importImage(): Promise<void> {
+    const profile: GraphicsDescription = SpriteController.profileOf(this.deps.projects.current())
+    const palette: GraphicsPaletteDescription | undefined = profile.palettes[0]
+    const [picked] = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { PNG: ['png'] }, title: t('Import Image') }) ?? []
+    const layout: SheetLayout | null = picked === undefined || palette === undefined ? null : await SpriteController.layout()
+    if (picked === undefined || palette === undefined || layout === null) return
+    const converted: ConvertedSprite = await this.deps.files.importImage(picked.fsPath, layout, NewSprites.palette(palette))
+    converted.sprite.properties = { [NewSprites.PROFILE]: profile.profile, [NewSprites.PALETTE]: palette.key }
+    const question: string = t('{0} frames; {1} pixels change color on the {2} palette. Import into a new file?', converted.sprite.frames.length, converted.changedPixels, palette.label)
+    if (!(await Dialogs.confirm(question, t('Import')))) return
+    const path: string = await this.deps.files.saveConverted(picked.fsPath, converted.sprite)
+    await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), SPRITE_EDITOR_VIEW)
+  }
+
+  private static async layout(): Promise<SheetLayout | null> {
+    const cell: string | undefined = await Dialogs.input({ title: t('Import Image'), prompt: t('Cell size of a sprite sheet, e.g. 16x16; empty for the whole image as one frame'), value: '' })
+    if (cell === undefined) return null
+    const layout: SheetLayout = SpriteSheets.cell(cell)
+    if (layout.width === 0 || layout.height === 0) return layout
+    const rest: string | undefined = await Dialogs.input({ title: t('Import Image'), prompt: t('Offset across, offset down and the gap between cells, in pixels'), value: '0, 0, 0' })
+    return rest === undefined ? null : SpriteSheets.offsets(layout, rest)
   }
 
   private async palette(profile: GraphicsDescription): Promise<GraphicsPaletteDescription | undefined> {

@@ -26,6 +26,7 @@ import type { SpriteDocument } from '../view/paint/sprite.document'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
+import type { GifJob } from '../../domain/model/paint/gif-writer.model'
 import { LateInstallHint } from '../workspace/host/late-install.hint'
 import { createServices, type Controllers, type Services } from './container'
 import { createControllers } from './controllers.factory'
@@ -92,6 +93,7 @@ function paintEditor(context: vscode.ExtensionContext, services: Services, works
     importPalette: async (): Promise<PaletteColor[] | null> => paintFiles.importPalette(),
     exportPalette: async (colors: readonly PaletteColor[], near: vscode.Uri): Promise<void> => { await paintFiles.exportPalette(colors, near) },
     pickReference: async (near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.pickReference(near),
+    exportGif: async (shown: Sprite, job: GifJob, near: vscode.Uri): Promise<void> => { await paintFiles.exportGif(shown, job, near) },
     reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near)
   }
   const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows })

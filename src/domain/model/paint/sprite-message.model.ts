@@ -114,6 +114,16 @@ export interface PaletteMessage {
   readonly colors: readonly PaletteColor[]
 }
 
+/** The user asked to save the animation as a GIF. */
+export interface ExportGifMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'exportGif'
+  /** The frames, in playing order. */
+  readonly frames: readonly number[]
+  /** The whole-number zoom. */
+  readonly scale: number
+}
+
 /** The user asked to pick a reference image. */
 export interface PickReferenceMessage {
   /** Tells the messages apart. */
@@ -133,7 +143,7 @@ export interface ReferenceMessage {
 }
 
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | PickReferenceMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage
 
 /** What the host sends to the webview. */
 export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | PaletteMessage | ReferenceMessage

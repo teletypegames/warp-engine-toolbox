@@ -9,6 +9,7 @@ import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { ReferenceMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
 import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
 import { t } from '../../ui/shared/l10n'
@@ -80,6 +81,21 @@ export class PaintFilesController {
       defaultUri: vscode.Uri.file(FilePath.join(FilePath.dirname(near.fsPath), 'palette.gpl')), filters: { [t('Palette')]: ['gpl', 'pal', 'hex'] }, title: t('Export Palette')
     })
     if (target !== undefined) await this.files.writePalette(target.fsPath, colors)
+  }
+
+  /**
+   * Asks where to save an animated GIF of the sprite and writes it.
+   *
+   * @param sprite - The sprite.
+   * @param job - The frames in playing order and the zoom.
+   * @param near - The editor's file.
+   */
+  public async exportGif(sprite: Sprite, job: GifJob, near: vscode.Uri): Promise<void> {
+    const stem: string = FilePath.basename(near.fsPath).replace(/\.[^.]+$/, '')
+    const target: vscode.Uri | undefined = await vscode.window.showSaveDialog({
+      defaultUri: vscode.Uri.file(FilePath.join(FilePath.dirname(near.fsPath), `${stem}.gif`)), filters: { GIF: ['gif'] }, title: t('Save as GIF')
+    })
+    if (target !== undefined) await this.files.writeGif(target.fsPath, sprite, job)
   }
 
   /**

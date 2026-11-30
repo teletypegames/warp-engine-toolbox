@@ -163,12 +163,34 @@ platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it 
   multicolor sprite, a TIC-80 tile, sprite or bank, …) and, where there are several, its palettes;
   the new file opens in Paint. An existing file opens with *Reopen Editor With… ▸ WarpEngine
   Paint*, or make Paint the default for `*.aseprite` with VS Code's *Configure default editor*.
-- **Drawing**: pencil (B), eraser (E), fill (G; with Shift every pixel of that color on the
-  layer) and eyedropper (I, or Alt with any tool); left button the primary color, right button
-  the secondary one; brush size 1–16 (`[` and `]`), square or round. Ctrl+wheel zooms, Space+drag
-  pans; the pixel grid shows from 400%, the tile or cell grid of the profile always.
+- **WarpEngine: Import Image…** makes a new sprite of a PNG on the project's palette: the whole
+  image as one frame, or a sprite sheet cut into frames (cell size, offset, gap; empty cells left
+  out). The PNG is not touched; Paint says first how many pixels change color.
+- **Tools**: pencil (B), eraser (E), fill (G; Shift: every pixel of that color on the layer),
+  eyedropper (I, or Alt), line (L), rectangle (R), ellipse (O), curve (K: a drag for the ends, one
+  for each control point), polygon (P: a click on the first corner closes it), filled contour (D),
+  select (M), lasso (Q), magic wand (W), move (V). Left button the primary color, right button the
+  secondary; brush size 1–16 (`[` and `]`), square or round, or a brush made from the selection.
+- **Options**: filled shapes; the ink — paint, a dither between the two colors with its level, or
+  shading one step along the palette from the primary to the secondary color (right button: back);
+  pixel-perfect lines; mirror X and Y; tile X and Y (the canvas repeats around itself and strokes
+  wrap, for seamless tiles); snapping to the tile grid.
+- **Selection**: Shift adds, Alt takes away; Ctrl+C, Ctrl+X, Ctrl+V (then move), Delete, Ctrl+D;
+  flip, rotate 90°, scale ×2, Scale2x; Mask by Color, Replace Color (Shift: every layer and
+  frame), Autocrop, Crop to selection, New sprite from selection, Selection as grid.
 - **Layers and frames**: add, delete, move, rename (double click), show, lock, preview opacity;
-  frames added empty or duplicated, deleted, each with its duration.
+  frames added empty or duplicated, deleted, each with its duration; ← and → step (inside the
+  selected tag); a cel linked to the previous frame's, or unlinked; frames reversed; a loop section.
+- **Tags**: name, range, direction (forward, reverse, ping-pong, ping-pong reverse), repeat and
+  color. The **onion skin** shows up to three frames before (red) and after (blue). The **preview**
+  plays the loop section, the selected tag or all frames, with its own zoom, and saves the
+  animation as a GIF.
+- **Palette**: on an editable palette (TIC-80) change a color, add or remove one, make a ramp
+  between the primary and the secondary color, drag a swatch to reorder (the pixels keep their
+  colors); on a fixed palette (C64) switch to another palette of the profile. Import and export
+  JASC `.pal`, GIMP `.gpl` and Lospec `.hex` (also **WarpEngine: Import Palette…**).
+- **Reference image**: drawn half-transparent under the canvas, remembered with the sprite,
+  never exported.
 - **Undo, save, revert** are VS Code's own (Ctrl+Z, Ctrl+S, *Revert File*); unsaved changes
   survive a restart.
 - The file stays an indexed Aseprite file (Aseprite, LibreSprite open it). A true-color (RGBA)

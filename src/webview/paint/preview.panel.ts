@@ -42,7 +42,8 @@ export class PreviewPanel {
     const zoom: HTMLSelectElement = element('select', {}, [1, 2, 3, 4].map((value: number) => element('option', { text: `${String(value * 100)}%`, attributes: { value: String(value) } })))
     zoom.value = String(this.zoom)
     zoom.addEventListener('change', () => { this.zoom = Number(zoom.value); this.paint() })
-    this.root.replaceChildren(element('h2', { text: this.state.text('Preview') }), this.canvas, element('div', { className: 'buttons' }, [play, step, zoom]))
+    const gif: HTMLElement = element('button', { text: this.state.text('Save as GIF…'), onClick: () => { this.state.send({ kind: 'exportGif', frames: AnimationSettingsRules.playOrder(this.state.animation, sprite), scale: this.zoom }) } })
+    this.root.replaceChildren(element('h2', { text: this.state.text('Preview') }), this.canvas, element('div', { className: 'buttons' }, [play, step, zoom, gif]))
     this.paint()
   }
 

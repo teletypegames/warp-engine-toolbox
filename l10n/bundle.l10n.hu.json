@@ -637,5 +637,13 @@
   "Open a sprite in WarpEngine Paint first.": "Előbb nyiss meg egy sprite-ot a WarpEngine Paintben.",
   "{0} is not a palette file Paint reads (.pal, .gpl, .hex).": "A(z) {0} nem olyan palettafájl, amit a Paint olvas (.pal, .gpl, .hex).",
   "The palette file has no color.": "A palettafájlban nincs szín.",
-  "{0} cannot be read.": "A(z) {0} nem olvasható."
+  "{0} cannot be read.": "A(z) {0} nem olvasható.",
+  "Save as GIF…": "Mentés GIF-ként…",
+  "Save as GIF": "Mentés GIF-ként",
+  "Import Image": "Kép importálása",
+  "Import": "Importálás",
+  "{0} frames; {1} pixels change color on the {2} palette. Import into a new file?": "{0} képkocka; {1} pixel színe megváltozik a(z) {2} palettán. Importáljam új fájlba?",
+  "Cell size of a sprite sheet, e.g. 16x16; empty for the whole image as one frame": "A spritesheet cellamérete, pl. 16x16; üresen az egész kép egy képkocka",
+  "Offset across, offset down and the gap between cells, in pixels": "Vízszintes és függőleges eltolás, valamint a cellák közti rés, pixelben",
+  "No cell of {0} has a pixel.": "A(z) {0} egyik cellájában sincs pixel."
 }

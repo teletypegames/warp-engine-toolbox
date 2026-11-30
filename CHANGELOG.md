@@ -2,10 +2,14 @@
 
 ## Unreleased
 
-- **WarpEngine Paint** (first version, no export yet): a pixel-art editor for indexed `.aseprite`
-  files in TIC-80 and C64 projects — *New Sprite…* from the platform's graphics profile, pencil,
-  eraser, fill and eyedropper, layers and frames, VS Code's undo, save, revert and hot exit; a
-  true-color file is converted into a new indexed file next to it.
+- **WarpEngine Paint** (no export yet): a pixel-art editor for indexed `.aseprite` files in TIC-80
+  and C64 projects — *New Sprite…* from the platform's graphics profile and *Import Image…* from a
+  PNG or a sprite sheet; pencil, eraser, fill, eyedropper, line, rectangle, ellipse, curve,
+  polygon, filled contour, selections and moving pixels, dither and shading inks, pixel-perfect,
+  symmetry, tiled mode, snapping; layers, frames, linked cels, tags, onion skin, a preview that
+  saves GIFs; palette editing, ramps and `.pal`/`.gpl`/`.hex` files (*Import Palette…*); a
+  reference image; VS Code's undo, save, revert and hot exit. A true-color file is converted into
+  a new indexed file next to it.
 
 ## 2.2.0
 

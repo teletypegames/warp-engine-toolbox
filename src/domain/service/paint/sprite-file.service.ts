@@ -13,6 +13,11 @@ import { FilePath } from '../../model/shared/path.model'
 import { DomainError, msg } from '../../model/shared/message.model'
 import { PaletteFormats } from '../../model/paint/palette-formats.model'
 import type { PaletteColor } from '../../model/paint/palette.model'
+import { GifWriter } from '../../model/paint/gif-writer.model'
+import { SpriteSheets } from '../../model/paint/sprite-sheet.model'
+import type { GifJob } from '../../model/paint/gif-writer.model'
+import type { SheetLayout } from '../../model/paint/sprite-sheet.model'
+import type { RgbaImage } from '../../model/paint/indexed-image.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { ConvertedSprite } from '../../model/paint/color-conversion.model'
 import type { Zlib } from '../../model/paint/compression.model'
@@ -109,6 +114,32 @@ export class SpriteFileService {
   }
 
   /**
+   * Reads a PNG and converts it into an indexed sprite: one frame, or one frame per non-empty cell of a sprite sheet.
+   *
+   * @param path - The PNG's absolute path.
+   * @param layout - How the sheet is cut (cell size 0: the whole image).
+   * @param palette - The palette to convert to.
+   * @returns The sprite and how many pixels changed color.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the file is no PNG Paint reads, or no cell has a pixel.
+   */
+  public async importImage(path: string, layout: SheetLayout, palette: Palette): Promise<ConvertedSprite> {
+    const frames: RgbaImage[] = SpriteSheets.slice((await this.readPng(path)).rgba, layout)
+    if (frames.length === 0) throw new DomainError(msg('No cell of {0} has a pixel.', FilePath.basename(path)))
+    return ColorConversion.sprite(SpriteSheets.sprite(frames), palette)
+  }
+
+  /**
+   * Writes an animated GIF of a sprite.
+   *
+   * @param path - The absolute path.
+   * @param sprite - The sprite.
+   * @param job - The frames in playing order and the zoom.
+   */
+  public async writeGif(path: string, sprite: Sprite, job: GifJob): Promise<void> {
+    await this.files.writeBytes(path, GifWriter.write(sprite, job))
+  }
+
+  /**
    * Reads a palette file (JASC `.pal`, GIMP `.gpl`, Lospec `.hex`).
    *
    * @param path - The absolute path.
@@ -144,7 +175,7 @@ export class SpriteFileService {
 
   private async freePath(original: string): Promise<string> {
     const folder: string = FilePath.dirname(original)
-    const stem: string = FilePath.basename(original).replace(/\.(aseprite|ase)$/i, '')
+    const stem: string = FilePath.basename(original).replace(/\.[^.]+$/, '')
     for (let attempt = 1; ; attempt++) {
       const path: string = FilePath.join(folder, `${stem}.indexed${attempt === 1 ? '' : `-${String(attempt)}`}.aseprite`)
       if (!(await this.files.exists(path))) return path
