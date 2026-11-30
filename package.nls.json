@@ -78,5 +78,6 @@
   "command.sprite.new": "New Sprite…",
   "customEditor.sprite": "WarpEngine Paint",
   "command.sprite.importPalette": "Import Palette…",
-  "command.sprite.importImage": "Import Image…"
+  "command.sprite.importImage": "Import Image…",
+  "command.sprite.export": "Export Sprite"
 }

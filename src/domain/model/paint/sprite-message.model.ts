@@ -4,6 +4,7 @@
  *
  * @module
  */
+import type { CellRule } from './cell-check.model'
 import type { PaletteColor } from './palette.model'
 import type { Sprite } from './sprite.model'
 import type { SpriteEdit } from './sprite-edit.model'
@@ -145,5 +146,13 @@ export interface ReferenceMessage {
 /** What the webview sends to the host. */
 export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage
 
+/** The cell rule of the sprite's export, for the editor's red frames around cells with too many colors. */
+export interface CellsMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'cells'
+  /** The rule, or `null` for a sprite without cells. */
+  readonly rule: CellRule | null
+}
+
 /** What the host sends to the webview. */
-export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | PaletteMessage | ReferenceMessage
+export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | PaletteMessage | ReferenceMessage | CellsMessage

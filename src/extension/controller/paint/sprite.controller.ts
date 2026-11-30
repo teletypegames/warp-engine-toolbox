@@ -13,6 +13,13 @@ import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDes
 import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
 import { SpriteSheets } from '../../../domain/model/paint/sprite-sheet.model'
 import type { SheetLayout } from '../../../domain/model/paint/sprite-sheet.model'
+import { C64Encoder } from '../../../domain/model/paint/c64-encoder.model'
+import { ExportSpecs } from '../../../domain/model/paint/export-spec.model'
+import { PaintSettingsFiles } from '../../../domain/model/paint/paint-settings.model'
+import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
+import type { CellRule } from '../../../domain/model/paint/cell-check.model'
+import type { DitherMode } from '../../../domain/model/paint/dithering.model'
+import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
 import type { Sprite, TrueColorSprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { Message } from '../../../domain/model/shared/message.model'
@@ -27,6 +34,8 @@ import type { ProjectRegistry } from '../../workspace/project/project.registry'
 export interface SpriteDependencies {
   /** Reads, writes and converts the sprite files. */
   readonly files: SpriteFileService
+  /** The project's Paint settings (the shared colors a cell-based import keeps to). */
+  readonly exports: SpriteExportService
   /** The current project, and the project of a file. */
   readonly projects: ProjectRegistry
 }
@@ -107,15 +116,39 @@ export class SpriteController {
   public async importImage(): Promise<void> {
     const profile: GraphicsDescription = SpriteController.profileOf(this.deps.projects.current())
     const palette: GraphicsPaletteDescription | undefined = profile.palettes[0]
-    const [picked] = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { PNG: ['png'] }, title: t('Import Image') }) ?? []
-    const layout: SheetLayout | null = picked === undefined || palette === undefined ? null : await SpriteController.layout()
-    if (picked === undefined || palette === undefined || layout === null) return
-    const converted: ConvertedSprite = await this.deps.files.importImage(picked.fsPath, layout, NewSprites.palette(palette))
-    converted.sprite.properties = { [NewSprites.PROFILE]: profile.profile, [NewSprites.PALETTE]: palette.key }
-    const question: string = t('{0} frames; {1} pixels change color on the {2} palette. Import into a new file?', converted.sprite.frames.length, converted.changedPixels, palette.label)
+    const choice: ImportChoice | null = palette === undefined ? null : await SpriteController.choose()
+    if (palette === undefined || choice === null) return
+    const picked: vscode.Uri = choice.file
+    const converted: ConvertedSprite = await this.deps.files.importImage(picked.fsPath, choice.layout, NewSprites.palette(palette), choice.dither)
+    const reduced: number = await this.fit(converted.sprite, profile, palette)
+    const question: string = t('{0} frames; {1} pixels change color on the {2} palette. Import into a new file?', converted.sprite.frames.length, converted.changedPixels + reduced, palette.label)
     if (!(await Dialogs.confirm(question, t('Import')))) return
     const path: string = await this.deps.files.saveConverted(picked.fsPath, converted.sprite)
     await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), SPRITE_EDITOR_VIEW)
+  }
+
+  private static async choose(): Promise<ImportChoice | null> {
+    const [file] = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { PNG: ['png'] }, title: t('Import Image') }) ?? []
+    const layout: SheetLayout | null = file === undefined ? null : await SpriteController.layout()
+    const dither: DitherMode | undefined = layout === null ? undefined : await SpriteController.dither()
+    return file === undefined || layout === null || dither === undefined ? null : { file, layout, dither }
+  }
+
+  private async fit(sprite: Sprite, profile: GraphicsDescription, palette: GraphicsPaletteDescription): Promise<number> {
+    const preset: GraphicsPresetDescription | undefined = profile.presets.find((item: GraphicsPresetDescription) => item.width === sprite.width && item.height === sprite.height)
+    sprite.properties = { [NewSprites.PROFILE]: profile.profile, [NewSprites.PALETTE]: palette.key, ...(preset === undefined ? {} : { [NewSprites.PRESET]: preset.key }) }
+    if (preset === undefined) return 0
+    sprite.pixelRatio = { width: preset.pixelRatio[0], height: preset.pixelRatio[1] }
+    const folder: string = this.deps.projects.current()?.folder ?? ''
+    const colors: C64Colors | null = (await this.deps.exports.settings(folder)).c64[PaintSettingsFiles.DEFAULT_SET] ?? null
+    const rule: CellRule | null = C64Encoder.cellRule(sprite, ExportSpecs.parse(profile.exports[preset.export] ?? {}), preset.cell, colors)
+    return rule === null ? 0 : this.deps.files.reduceCells(sprite, rule)
+  }
+
+  private static async dither(): Promise<DitherMode | undefined> {
+    return Dialogs.pick([
+      { label: t('Nearest color'), value: 'none' as const }, { label: t('Ordered dither (Bayer)'), value: 'ordered' as const }, { label: t('Error diffusion (Floyd–Steinberg)'), value: 'diffusion' as const }
+    ], { title: t('Import Image'), placeHolder: t('How the colors are mapped to the palette') })
   }
 
   private static async layout(): Promise<SheetLayout | null> {
@@ -138,4 +171,11 @@ export class SpriteController {
     if (refusal !== null || profile === null) throw new DomainError(refusal ?? msg('WarpEngine Paint is not available here.'))
     return profile
   }
+}
+
+/** What the user chose for an image import. */
+interface ImportChoice {
+  readonly file: vscode.Uri
+  readonly layout: SheetLayout
+  readonly dither: DitherMode
 }

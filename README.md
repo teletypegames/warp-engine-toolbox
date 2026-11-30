@@ -197,7 +197,23 @@ platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it 
   file is converted into a new file next to it — `<name>.indexed.aseprite` — after Paint says how
   many pixels change color; the original is not touched. What a save would not keep (group
   layers, tilemaps, slices, blend modes) is listed when the file opens.
-- Exporting into the game's own format comes in a later version.
+- **WarpEngine: Export Sprite** (the editor's title bar or the command palette) writes the sprite in
+  the game's own format, as the platform's profile says; what it asks the first time is kept in the
+  sprite (undoable) or in the project's `.warpengine/paint.json`:
+  - **TIC-80**: the frames go into the text cart's `-- <TILES>` or `-- <SPRITES>` section side by
+    side from the first tile you choose; only the sprite's own tiles are written, a sprite whose
+    tiles overlap another's is refused, and when the cart's tiles changed since the last export
+    (edited in TIC-80) Paint asks before overwriting — or saves the cart's version next to the file.
+    The message tells the `spr()` call for a frame. The screen preset writes an indexed PNG.
+  - **C64**: hires and multicolor sprites (64 bytes a frame), character sets, hires bitmaps and
+    Koala pictures into a generated include file (`gfx/<name>.asm`, `.c` or `.bin`) the game pulls
+    in with `!src`; Paint never writes into a file with code. The colors every multicolor sprite or
+    cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once. Cells with more
+    colors than the mode allows are framed in red in the editor, and the export refuses them.
+- **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the
+  same size, keeps each cell to the colors the mode allows.
+- The bottom layer can be the **background**: there the eraser paints the background color.
+- Plus/4, DOS and the modern engines come in later versions.
 
 ## Signing in
 

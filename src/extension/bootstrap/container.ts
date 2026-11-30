@@ -11,8 +11,10 @@ import type { SourceControlFactory } from '../../domain/repository/project/sourc
 import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
+import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import type { SpriteController } from '../controller/paint/sprite.controller'
 import type { PaintFilesController } from '../controller/paint/paint-files.controller'
+import type { SpriteExportController } from '../controller/paint/sprite-export.controller'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
 import { CloneService } from '../../domain/service/catalog/clone.service'
 import { ConnectService } from '../../domain/service/release/connect.service'
@@ -135,6 +137,8 @@ export interface Services {
   readonly ciSettings: CiSettingsService
   /** The sprite files of WarpEngine Paint. */
   readonly spriteFiles: SpriteFileService
+  /** The exports of WarpEngine Paint. */
+  readonly spriteExports: SpriteExportService
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
@@ -183,6 +187,8 @@ export interface Controllers {
   readonly sprite: SpriteController
   /** WarpEngine Paint: palette files and the reference image. */
   readonly paintFiles: PaintFilesController
+  /** WarpEngine Paint: Export Sprite. */
+  readonly spriteExport: SpriteExportController
 }
 
 interface Infrastructure {
@@ -217,10 +223,14 @@ export function createServices(context: vscode.ExtensionContext): Services {
     hosts, localEngine, connection, platforms, projects, ...project, ...remote, ...forks,
     images: new ImageService(connection), sync, localCi, servers, hostInfo, devContainers,
     ciSettings: new CiSettingsService(infrastructure.files, platforms, connection),
-    spriteFiles: new SpriteFileService(infrastructure.files, new ZlibCompressionRepository()),
+    ...paintServices(infrastructure.files, new ZlibCompressionRepository()),
     repair: new RepairService({ hosts, discovery: new HttpDiscoveryRepository(), local: new VsCodeLocalEngineRepository(), runtime, inside: () => devContainers.inside() }),
     health: new HealthService({ hosts, hostInfo, connection, local: localEngine, servers, publishCheck: project.publishCheck, files: infrastructure.files })
   }
+}
+
+function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports'> {
+  return { spriteFiles: new SpriteFileService(files, compression), spriteExports: new SpriteExportService(files, compression) }
 }
 
 const DEV_CONTAINER_CLI = 'dist/devcontainer-cli/devcontainer.js'

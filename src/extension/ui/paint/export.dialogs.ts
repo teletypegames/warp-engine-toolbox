@@ -1,0 +1,84 @@
+/**
+ * The questions an export of WarpEngine Paint asks once and the sprite or the project remembers: the TIC-80 place
+ * and cart, the C64 output form, and the C64 colors every sprite or cell shares.
+ *
+ * @packageDocumentation
+ */
+import type { GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
+import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
+import type { Tic80Place } from '../../../domain/model/paint/tic80-cart.model'
+import { FilePath } from '../../../domain/model/shared/path.model'
+import { Dialogs } from '../shared/dialogs'
+import { t } from '../shared/l10n'
+
+const C64_COLORS: readonly string[] = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'yellow', 'orange', 'brown', 'light red', 'dark grey', 'grey', 'light green', 'light blue', 'light grey']
+
+/** What a C64 export needs of the shared colors. */
+export type C64ColorKey = keyof C64Colors
+
+/** The questions of an export. */
+export class ExportDialogs {
+  /**
+   * Asks which canvas of the profile the sprite is.
+   *
+   * @param presets - The profile's presets that fit the sprite's size.
+   * @returns The preset, or `undefined` when cancelled.
+   */
+  public static async preset(presets: readonly GraphicsPresetDescription[]): Promise<GraphicsPresetDescription | undefined> {
+    return Dialogs.pick(presets.map((preset: GraphicsPresetDescription) => ({ label: preset.label, description: `${String(preset.width)}×${String(preset.height)}`, value: preset })), { title: t('Export Sprite'), placeHolder: t('What the sprite is') })
+  }
+
+  /**
+   * Asks where in the TIC-80 bank the sprite goes.
+   *
+   * @returns The place, or `undefined` when cancelled.
+   */
+  public static async place(): Promise<Tic80Place | undefined> {
+    const section: 'TILES' | 'SPRITES' | undefined = await Dialogs.pick([
+      { label: t('Sprites (ids 256–511)'), value: 'SPRITES' as const }, { label: t('Tiles (ids 0–255)'), value: 'TILES' as const }
+    ], { title: t('Export Sprite'), placeHolder: t('Which part of the bank') })
+    if (section === undefined) return undefined
+    const tile: string | undefined = await Dialogs.input({ title: t('Export Sprite'), prompt: t('The first tile of the first frame (0–255); the frames follow it to the right'), value: '0', validateInput: (value: string) => (/^\d{1,3}$/.test(value) && Number(value) <= 255 ? null : t('A number from 0 to 255')) })
+    return tile === undefined ? undefined : { section, bank: 0, tile: Number(tile) }
+  }
+
+  /**
+   * Asks which text cart the tiles go into.
+   *
+   * @param folder - The project folder.
+   * @param carts - The project's carts.
+   * @returns The cart's absolute path, or `undefined` when cancelled.
+   */
+  public static async cart(folder: string, carts: readonly string[]): Promise<string | undefined> {
+    return Dialogs.pick(carts.map((cart: string) => ({ label: FilePath.relative(folder, cart), value: cart })), { title: t('Export Sprite'), placeHolder: t('The cart the tiles go into') })
+  }
+
+  /**
+   * Asks the form of a C64 export.
+   *
+   * @param wrappers - The forms the profile offers.
+   * @returns `acme`, `c` or `bin`, or `undefined` when cancelled.
+   */
+  public static async wrapper(wrappers: readonly string[]): Promise<string | undefined> {
+    const labels: Readonly<Record<string, string>> = { acme: t('ACME source (!byte)'), c: t('C source (const unsigned char)'), bin: t('Binary') }
+    return Dialogs.pick(wrappers.map((wrapper: string) => ({ label: labels[wrapper] ?? wrapper, value: wrapper })), { title: t('Export Sprite'), placeHolder: t('The form of the generated file') })
+  }
+
+  /**
+   * Asks the shared C64 colors an export needs.
+   *
+   * @param keys - The colors needed.
+   * @param set - The set's name, for the title.
+   * @returns The colors (the others 0), or `undefined` when cancelled.
+   */
+  public static async colors(keys: readonly C64ColorKey[], set: string): Promise<C64Colors | undefined> {
+    const names: Readonly<Record<C64ColorKey, string>> = { background: t('Background ($D021)'), d022: t('Character multicolor 1 ($D022)'), d023: t('Character multicolor 2 ($D023)'), d025: t('Sprite multicolor 1 ($D025)'), d026: t('Sprite multicolor 2 ($D026)') }
+    const colors: Record<C64ColorKey, number> = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+    for (const key of keys) {
+      const value: number | undefined = await Dialogs.pick(C64_COLORS.map((name: string, index: number) => ({ label: `${String(index)} ${name}`, value: index })), { title: t('Shared C64 colors: {0}', set), placeHolder: names[key] })
+      if (value === undefined) return undefined
+      colors[key] = value
+    }
+    return colors
+  }
+}

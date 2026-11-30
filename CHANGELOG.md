@@ -10,6 +10,11 @@
   saves GIFs; palette editing, ramps and `.pal`/`.gpl`/`.hex` files (*Import Palette…*); a
   reference image; VS Code's undo, save, revert and hot exit. A true-color file is converted into
   a new indexed file next to it.
+- **Export Sprite**: TIC-80 tiles into the text cart (only the sprite's own tiles, overlaps refused,
+  a cart edited in TIC-80 noticed before it is overwritten) and C64 sprites, character sets, hires
+  bitmaps and Koala pictures into a generated include file, with the shared colors in
+  `.warpengine/paint.json`; cells over the color limit framed in red; Import Image… with dither and
+  cell limits; a background layer.
 
 ## 2.2.0
 

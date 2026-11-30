@@ -37,6 +37,7 @@ export class LayersPanel {
     return element('div', { className: index === this.state.layer ? 'layer active' : 'layer', onClick: () => { this.state.layer = index; this.state.changed() } }, [
       this.toggle(sprite, index, { label: 'Visible', value: layer.visible, change: (value: boolean) => ({ visible: value }) }),
       this.toggle(sprite, index, { label: 'Locked', value: !layer.editable, change: (value: boolean) => ({ editable: !value }) }),
+      ...(index === 0 ? [this.toggle(sprite, index, { label: 'Background', value: layer.background, change: (value: boolean) => ({ background: value }) })] : []),
       name
     ])
   }

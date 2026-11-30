@@ -53,7 +53,8 @@ export class StrokeTool implements Tool {
     const at: CelPosition = { layer: this.state.layer, frame: this.state.frame }
     const image: IndexedImage = Sprites.drawable(sprite, at).image
     const [index, other] = press.secondary ? [this.state.secondary, this.state.primary] : [this.state.primary, this.state.secondary]
-    const ink: Ink = this.state.tool === 'eraser' ? { kind: 'paint', index: 0, other: 0, level: 0, ramp: [], back: false } : ToolSettings.ink(this.state.options, { index, other, back: press.secondary })
+    const erase: number = sprite.layers[at.layer]?.background === true ? this.state.cellRule?.shared[0] ?? this.state.secondary : 0
+    const ink: Ink = this.state.tool === 'eraser' ? { kind: 'paint', index: erase, other: erase, level: 0, ramp: [], back: false } : ToolSettings.ink(this.state.options, { index, other, back: press.secondary })
     this.stroke = { at, before: IndexedImages.clone(image), image, ink, repeat: ToolSettings.repeat(this.state.options, sprite), trail: [press.point], rect: null }
     this.stamp(this.stroke, press.point)
     this.redraw()

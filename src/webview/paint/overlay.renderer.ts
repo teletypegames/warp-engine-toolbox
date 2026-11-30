@@ -4,6 +4,8 @@
  *
  * @module
  */
+import { CellChecks } from '../../domain/model/paint/cell-check.model'
+import { Composite } from '../../domain/model/paint/composite.model'
 import { Palettes } from '../../domain/model/paint/palette.model'
 import { Selections } from '../../domain/model/paint/selection.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
@@ -54,6 +56,24 @@ export class OverlayRenderer {
     context.fillStyle = cssColor({ ...Palettes.color(sprite.palette, state.primary), alpha: 255 })
     for (const point of state.preview) context.fillRect((point.x - place.origin.x) * place.scale.x, (point.y - place.origin.y) * place.scale.y, place.scale.x, place.scale.y)
     context.globalAlpha = 1
+  }
+
+  /**
+   * Frames in red the cells with more colors than the export allows.
+   *
+   * @param context - The canvas's context.
+   * @param state - The editor state.
+   * @param place - The scale and the origin.
+   */
+  public static cells(context: CanvasRenderingContext2D, state: EditorState, place: OverlayPlace): void {
+    const [sprite, rule] = [state.sprite, state.cellRule]
+    if (sprite === null || rule === null) return
+    context.strokeStyle = 'rgba(255, 40, 40, 0.9)'
+    context.lineWidth = 2
+    for (const cell of CellChecks.over(Composite.indexes(sprite, state.frame), sprite, rule)) {
+      context.strokeRect((cell.x - place.origin.x) * place.scale.x + 1, (cell.y - place.origin.y) * place.scale.y + 1, cell.width * place.scale.x - 2, cell.height * place.scale.y - 2)
+    }
+    context.lineWidth = 1
   }
 
   /**

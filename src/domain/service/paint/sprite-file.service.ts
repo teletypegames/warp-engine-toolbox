@@ -14,6 +14,9 @@ import { DomainError, msg } from '../../model/shared/message.model'
 import { PaletteFormats } from '../../model/paint/palette-formats.model'
 import type { PaletteColor } from '../../model/paint/palette.model'
 import { GifWriter } from '../../model/paint/gif-writer.model'
+import { Dithering } from '../../model/paint/dithering.model'
+import type { DitherMode } from '../../model/paint/dithering.model'
+import type { CellRule } from '../../model/paint/cell-check.model'
 import { SpriteSheets } from '../../model/paint/sprite-sheet.model'
 import type { GifJob } from '../../model/paint/gif-writer.model'
 import type { SheetLayout } from '../../model/paint/sprite-sheet.model'
@@ -119,13 +122,28 @@ export class SpriteFileService {
    * @param path - The PNG's absolute path.
    * @param layout - How the sheet is cut (cell size 0: the whole image).
    * @param palette - The palette to convert to.
+   * @param dither - None (nearest color), ordered or error diffusion.
    * @returns The sprite and how many pixels changed color.
    * @throws {@link domain/model/shared/message.model!DomainError} When the file is no PNG Paint reads, or no cell has a pixel.
    */
-  public async importImage(path: string, layout: SheetLayout, palette: Palette): Promise<ConvertedSprite> {
+  public async importImage(path: string, layout: SheetLayout, palette: Palette, dither: DitherMode): Promise<ConvertedSprite> {
     const frames: RgbaImage[] = SpriteSheets.slice((await this.readPng(path)).rgba, layout)
     if (frames.length === 0) throw new DomainError(msg('No cell of {0} has a pixel.', FilePath.basename(path)))
-    return ColorConversion.sprite(SpriteSheets.sprite(frames), palette)
+    const converted: ConvertedSprite = ColorConversion.sprite(SpriteSheets.sprite(frames), palette)
+    if (dither === 'none') return converted
+    const images: IndexedImage[] = frames.map((frame: RgbaImage) => Dithering.image(frame, palette, dither))
+    return { sprite: { ...converted.sprite, cels: [images.map((image: IndexedImage) => ({ kind: 'image' as const, opacity: 255, image }))] }, changedPixels: converted.changedPixels }
+  }
+
+  /**
+   * Reduces every cel's cells to the colors a cell-based mode allows.
+   *
+   * @param sprite - The sprite, changed.
+   * @param rule - The cell rule.
+   * @returns How many pixels changed.
+   */
+  public reduceCells(sprite: Sprite, rule: CellRule): number {
+    return sprite.cels.flat().reduce((sum: number, cel) => sum + (cel?.kind === 'image' ? Dithering.reduce(cel.image, rule, sprite.palette) : 0), 0)
   }
 
   /**

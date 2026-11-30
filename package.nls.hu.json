@@ -78,5 +78,6 @@
   "command.sprite.new": "Új sprite…",
   "customEditor.sprite": "WarpEngine Paint",
   "command.sprite.importPalette": "Paletta importálása…",
-  "command.sprite.importImage": "Kép importálása…"
+  "command.sprite.importImage": "Kép importálása…",
+  "command.sprite.export": "Sprite exportálása"
 }

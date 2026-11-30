@@ -239,6 +239,12 @@
         "category": "WarpEngine"
       },
       {
+        "command": "warpengine.sprite.export",
+        "title": "%command.sprite.export%",
+        "category": "WarpEngine",
+        "icon": "$(export)"
+      },
+      {
         "command": "warpengine.editMetadata",
         "title": "%command.editMetadata%",
         "category": "WarpEngine",
@@ -720,9 +726,18 @@
         {
           "command": "warpengine.sprite.importImage",
           "when": "warpengine.paint.available"
+        },
+        {
+          "command": "warpengine.sprite.export",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
         }
       ],
       "editor/title": [
+        {
+          "command": "warpengine.sprite.export",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'",
+          "group": "navigation"
+        },
         {
           "command": "warpengine.editMetadata",
           "when": "resourceFilename == metadata.json",

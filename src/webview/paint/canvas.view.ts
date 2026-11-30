@@ -62,6 +62,7 @@ export class CanvasView {
     if (Math.min(scale.x, scale.y) >= PIXEL_GRID_ZOOM) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
     if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, 'rgba(128, 128, 255, 0.6)')
     const place: OverlayPlace = { scale, origin: this.origin(sprite) }
+    OverlayRenderer.cells(this.context, this.state, place)
     OverlayRenderer.preview(this.context, this.state, place)
     OverlayRenderer.selection(this.context, this.state.selection, place)
   }

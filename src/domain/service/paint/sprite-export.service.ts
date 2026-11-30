@@ -1,0 +1,197 @@
+/**
+ * Exporting a WarpEngine Paint sprite into the game's own format: TIC-80 tiles into a text cart (only the sprite's
+ * own tiles, refusing an overlap with another sprite, telling when the cart changed since the last export), C64
+ * sprites, character sets and bitmaps into a generated include file, and indexed PNG.
+ *
+ * @module
+ */
+import { AsepriteReader } from '../../model/paint/aseprite-reader.model'
+import { C64Encoder } from '../../model/paint/c64-encoder.model'
+import { Composite } from '../../model/paint/composite.model'
+import { ExportWrappers } from '../../model/paint/export-wrapper.model'
+import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
+import { PngWriter } from '../../model/paint/png-writer.model'
+import { Tic80Carts } from '../../model/paint/tic80-cart.model'
+import { FilePath } from '../../model/shared/path.model'
+import type { C64Colors } from '../../model/paint/c64-encoder.model'
+import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
+import type { ExportSpec } from '../../model/paint/export-spec.model'
+import type { LabeledBytes } from '../../model/paint/export-wrapper.model'
+import type { PaintSettings } from '../../model/paint/paint-settings.model'
+import type { Sprite } from '../../model/paint/sprite.model'
+import type { Tic80Place } from '../../model/paint/tic80-cart.model'
+import type { CompressionRepository } from '../../repository/paint/compression.repository'
+import type { FileSystemRepository } from '../../repository/project/file-system.repository'
+
+/** The sprite property holding the hash of the cart rows the last export wrote. */
+export const TIC80_HASH = 'warpengine.tic80.hash'
+
+/** What a TIC-80 export found in the cart before writing. */
+export interface CartState {
+  /** The rows of the sprite's section. */
+  readonly rows: ReadonlyMap<number, string>
+  /** `true` when the sprite's rows are not what the last export wrote (edited in TIC-80). */
+  readonly changed: boolean
+}
+
+/** Exports sprites. */
+export class SpriteExportService {
+  /**
+   * Creates the service.
+   *
+   * @param files - Reads and writes the project's files.
+   * @param compression - The zlib of the PNG and Aseprite files.
+   */
+  public constructor(private readonly files: FileSystemRepository, private readonly compression: CompressionRepository) {}
+
+  /**
+   * Reads the project's Paint settings.
+   *
+   * @param folder - The project folder.
+   * @returns The settings (none when the file is missing).
+   */
+  public async settings(folder: string): Promise<PaintSettings> {
+    return PaintSettingsFiles.parse(await this.files.readText(FilePath.join(folder, PaintSettingsFiles.PATH)))
+  }
+
+  /**
+   * Saves a C64 color set into the project's Paint settings.
+   *
+   * @param folder - The project folder.
+   * @param name - The set's name.
+   * @param colors - The colors.
+   */
+  public async saveColors(folder: string, name: string, colors: C64Colors): Promise<void> {
+    const settings: PaintSettings = PaintSettingsFiles.withSet(await this.settings(folder), name, colors)
+    await this.files.writeText(FilePath.join(folder, PaintSettingsFiles.PATH), PaintSettingsFiles.serialize(settings))
+  }
+
+  /**
+   * The project's text carts: the `.lua` files with a section of tiles, sprites or palette.
+   *
+   * @param folder - The project folder.
+   * @returns Their absolute paths.
+   */
+  public async carts(folder: string): Promise<string[]> {
+    const paths: string[] = await this.files.find({ folder, include: '**/*.lua', exclude: null, limit: 200 })
+    const found: string[] = []
+    for (const path of paths) {
+      if (/^-- <(TILES|SPRITES|PALETTE)\d*>$/m.test((await this.files.readText(path)) ?? '')) found.push(path)
+    }
+    return found
+  }
+
+  /**
+   * Reads the cart before an export and tells whether the sprite's rows changed since the last one.
+   *
+   * @param sprite - The sprite.
+   * @param place - Its place.
+   * @param cart - The cart's absolute path.
+   * @returns The rows and whether they changed.
+   */
+  public async cartState(sprite: Sprite, place: Tic80Place, cart: string): Promise<CartState> {
+    const rows: Map<number, string> = Tic80Carts.read((await this.files.readText(cart)) ?? '', Tic80Carts.section(place))
+    const last: unknown = sprite.properties[TIC80_HASH]
+    return { rows, changed: typeof last === 'string' && last !== Tic80Carts.hash(rows, Tic80Carts.ids(sprite, place)) }
+  }
+
+  /**
+   * The other sprites of the project whose tiles overlap this one's.
+   *
+   * @param folder - The project folder.
+   * @param sprite - The sprite.
+   * @param path - Its own file (left out).
+   * @returns The overlapping files' names.
+   */
+  public async overlaps(folder: string, sprite: Sprite, path: string): Promise<string[]> {
+    const place: Tic80Place | null = Tic80Carts.parsePlace(sprite.properties['warpengine.tic80.place'])
+    if (place === null) return []
+    const mine: Set<number> = new Set<number>(Tic80Carts.ids(sprite, place))
+    const names: string[] = []
+    for (const other of await this.files.find({ folder, include: '**/*.{aseprite,ase}', exclude: null, limit: 500 })) {
+      if (other !== path && this.clashes(await this.read(other), place, mine)) names.push(FilePath.relative(folder, other))
+    }
+    return names
+  }
+
+  /**
+   * Writes the sprite's tiles into the cart.
+   *
+   * @param sprite - The sprite.
+   * @param place - Its place.
+   * @param cart - The cart's absolute path.
+   * @returns The hash of the written rows, for the sprite's properties.
+   */
+  public async writeTic80(sprite: Sprite, place: Tic80Place, cart: string): Promise<string> {
+    const lua: string = (await this.files.readText(cart)) ?? ''
+    const written: string = Tic80Carts.write(lua, Tic80Carts.section(place), Tic80Carts.rows(sprite, place))
+    await this.files.writeText(cart, written)
+    return Tic80Carts.hash(Tic80Carts.read(written, Tic80Carts.section(place)), Tic80Carts.ids(sprite, place))
+  }
+
+  /**
+   * Writes the C64 data of a sprite: sprite frames, a character set or a bitmap, as an ACME source, a C source or
+   * binary.
+   *
+   * @param sprite - The sprite.
+   * @param job - The export's parameters, the shared colors, the form (`acme`, `c`, `bin`) and the target file.
+   * @returns The written file.
+   * @throws {@link domain/model/shared/message.model!DomainError} When a frame or a cell has too many colors.
+   */
+  public async writeC64(sprite: Sprite, job: C64Job): Promise<string> {
+    const label: string = ExportWrappers.label(FilePath.basename(job.path))
+    const blocks: LabeledBytes[] = SpriteExportService.c64Blocks(sprite, job, label)
+    if (job.wrapper === 'bin') await this.files.writeBytes(job.path, Uint8Array.from(blocks.flatMap((block: LabeledBytes) => Array.from(block.bytes))))
+    else await this.files.writeText(job.path, job.wrapper === 'c' ? ExportWrappers.c(blocks) : ExportWrappers.acme(blocks))
+    return job.path
+  }
+
+  /**
+   * Writes the first frame as an indexed PNG.
+   *
+   * @param sprite - The sprite.
+   * @param path - The absolute path.
+   */
+  public async writePng(sprite: Sprite, path: string): Promise<void> {
+    const pixels: Uint8Array = Composite.indexes(sprite, 0)
+    await this.files.writeBytes(path, PngWriter.indexed({ width: sprite.width, height: sprite.height, pixels }, sprite.palette, (bytes: Uint8Array) => this.compression.deflate(bytes)))
+  }
+
+  private static c64Blocks(sprite: Sprite, job: C64Job, label: string): LabeledBytes[] {
+    if (job.spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]
+    if (job.spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, job.spec, job.colors) }]
+    return C64Encoder.sprites(sprite, job.spec, job.colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
+  }
+
+  private clashes(file: AsepriteFile | null, place: Tic80Place, mine: ReadonlySet<number>): boolean {
+    if (file?.kind !== 'indexed') return false
+    const other: Tic80Place | null = Tic80Carts.parsePlace(file.sprite.properties['warpengine.tic80.place'])
+    if (other === null || Tic80Carts.section(other) !== Tic80Carts.section(place)) return false
+    try {
+      return Tic80Carts.ids(file.sprite, other).some((id: number) => mine.has(id))
+    } catch {
+      return false
+    }
+  }
+
+  private async read(path: string): Promise<AsepriteFile | null> {
+    try {
+      return AsepriteReader.read(await this.files.readBytes(path), (bytes: Uint8Array) => this.compression.inflate(bytes))
+    } catch {
+      return null
+    }
+  }
+}
+
+/** A C64 export. */
+export interface C64Job {
+  /** The export's parameters. */
+  readonly spec: ExportSpec
+  /** The shared colors. */
+  readonly colors: C64Colors
+  /** `acme`, `c` or `bin`. */
+  readonly wrapper: string
+  /** The target file's absolute path. */
+  readonly path: string
+}
+

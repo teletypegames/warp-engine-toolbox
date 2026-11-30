@@ -11,6 +11,7 @@ import type { HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from 
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
+import type { CellRule } from '../../../domain/model/paint/cell-check.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Message } from '../../../domain/model/shared/message.model'
@@ -88,6 +89,14 @@ export interface SpriteFlows {
    * @returns The image, or `null` when the sprite names none or it cannot be read.
    */
   reference(sprite: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null>
+  /**
+   * The cell rule of a sprite's export.
+   *
+   * @param sprite - The sprite.
+   * @param near - The editor's file.
+   * @returns The rule, or `null` for a sprite without cells.
+   */
+  cellRule(sprite: Sprite, near: vscode.Uri): Promise<CellRule | null>
 }
 
 /** The Paint editor provider. */
@@ -182,6 +191,27 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   }
 
   /**
+   * The document of the active Paint editor.
+   *
+   * @returns The document, or `null` when no Paint editor is active.
+   */
+  public activeDocument(): SpriteDocument | null {
+    return this.active
+  }
+
+  /**
+   * Applies an edit the host makes (an export remembering its settings in the sprite's properties): VS Code records
+   * it for undo and the page replays it.
+   *
+   * @param document - The document.
+   * @param edit - The edit.
+   */
+  public applyHostEdit(document: SpriteDocument, edit: SpriteEdit): void {
+    this.record(document, edit)
+    this.post(document, { kind: 'applyEdit', edit, direction: 'redo' })
+  }
+
+  /**
    * Sends the colors of a palette file to the active editor (the Import Palette… command).
    *
    * @param colors - The colors.
@@ -214,7 +244,9 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
 
   private async ready(document: SpriteDocument): Promise<void> {
     this.post(document, this.init(document))
-    if (document.sprite !== null) this.postIf(document, await this.deps.flows.reference(document.sprite, document.uri))
+    if (document.sprite === null) return
+    this.post(document, { kind: 'cells', rule: await this.deps.flows.cellRule(document.sprite, document.uri) })
+    this.postIf(document, await this.deps.flows.reference(document.sprite, document.uri))
   }
 
   private postIf(document: SpriteDocument, message: HostMessage | null): void {

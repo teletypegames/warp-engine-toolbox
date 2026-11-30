@@ -5,7 +5,7 @@
  *
  * @module
  */
-import type { HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import type { CellsMessage, HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { ActionsView } from './actions.view'
 import { CanvasView } from './canvas.view'
@@ -63,9 +63,14 @@ window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
   else received(message)
 })
 
-function received(message: PaletteMessage | ReferenceMessage): void {
+function received(message: PaletteMessage | ReferenceMessage | CellsMessage): void {
   const sprite: Sprite | null = state.sprite
   if (sprite === null) return
+  if (message.kind === 'cells') {
+    state.cellRule = message.rule
+    state.changed()
+    return
+  }
   if (message.kind === 'palette') {
     palette.paletteTools.imported(sprite, message.colors)
     return

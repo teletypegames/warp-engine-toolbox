@@ -9,6 +9,7 @@ import { CatalogController } from '../controller/catalog/catalog.controller'
 import { CiSettingsController } from '../controller/ci/ci-settings.controller'
 import { SpriteController } from '../controller/paint/sprite.controller'
 import { PaintFilesController } from '../controller/paint/paint-files.controller'
+import { SpriteExportController } from '../controller/paint/sprite-export.controller'
 import { CloneController } from '../controller/catalog/clone.controller'
 import { ConnectController } from '../controller/release/connect.controller'
 import { ForkController } from '../controller/catalog/fork.controller'
@@ -70,8 +71,11 @@ export function createControllers(context: vscode.ExtensionContext, services: Se
   }
 }
 
-function paintControllers(services: Services, projects: ProjectRegistry): Pick<Controllers, 'sprite' | 'paintFiles'> {
-  return { sprite: new SpriteController({ files: services.spriteFiles, projects }), paintFiles: new PaintFilesController(services.spriteFiles) }
+function paintControllers(services: Services, projects: ProjectRegistry): Pick<Controllers, 'sprite' | 'paintFiles' | 'spriteExport'> {
+  return {
+    sprite: new SpriteController({ files: services.spriteFiles, exports: services.spriteExports, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
+    spriteExport: new SpriteExportController({ exports: services.spriteExports, files: services.spriteFiles, projects })
+  }
 }
 
 interface FolderControllerWiring {

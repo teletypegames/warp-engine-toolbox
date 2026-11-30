@@ -27,6 +27,7 @@ import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { GifJob } from '../../domain/model/paint/gif-writer.model'
+import type { CellRule } from '../../domain/model/paint/cell-check.model'
 import { LateInstallHint } from '../workspace/host/late-install.hint'
 import { createServices, type Controllers, type Services } from './container'
 import { createControllers } from './controllers.factory'
@@ -94,10 +95,12 @@ function paintEditor(context: vscode.ExtensionContext, services: Services, works
     exportPalette: async (colors: readonly PaletteColor[], near: vscode.Uri): Promise<void> => { await paintFiles.exportPalette(colors, near) },
     pickReference: async (near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.pickReference(near),
     exportGif: async (shown: Sprite, job: GifJob, near: vscode.Uri): Promise<void> => { await paintFiles.exportGif(shown, job, near) },
+    cellRule: async (shown: Sprite, near: vscode.Uri): Promise<CellRule | null> => controllers.spriteExport.cellRule(shown, near),
     reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near)
   }
   const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows })
   paintFiles.attach(provider)
+  controllers.spriteExport.attach(provider)
   return vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false })
 }
 

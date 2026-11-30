@@ -23,7 +23,7 @@ export function commandTable(controllers: Controllers): CommandRow[] {
   return [...projectCommands(controllers), ...accountCommands(controllers), ...catalogCommands(controllers), ...syncCommands(controllers)]
 }
 
-function projectCommands({ newGame, connect, project, release, clone, fork, upstream, ciSettings, sprite, paintFiles }: Controllers): CommandRow[] {
+function projectCommands({ newGame, connect, project, release, clone, fork, upstream, ciSettings, sprite, paintFiles, spriteExport }: Controllers): CommandRow[] {
   return [
     ['warpengine.cloneSoftware', async (node?: TreeNode): Promise<void> => { await clone.clone(node) }],
     ['warpengine.forkSoftware', async (node?: TreeNode): Promise<void> => { await fork.fork(node) }],
@@ -43,6 +43,7 @@ function projectCommands({ newGame, connect, project, release, clone, fork, upst
     ['warpengine.sprite.new', async (): Promise<void> => { await sprite.newSprite() }],
     ['warpengine.sprite.importPalette', async (): Promise<void> => { await paintFiles.importPaletteCommand() }],
     ['warpengine.sprite.importImage', async (): Promise<void> => { await sprite.importImage() }],
+    ['warpengine.sprite.export', async (): Promise<void> => { await spriteExport.export() }],
     ['warpengine.editMetadata', async (uri?: vscode.Uri): Promise<void> => { await project.editMetadata(uri) }],
     ['warpengine.openPlatformDocs', async (node?: TreeNode): Promise<void> => { await project.openPlatformDocs(node) }]
   ]

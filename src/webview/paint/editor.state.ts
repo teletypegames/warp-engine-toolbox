@@ -12,6 +12,7 @@ import type { InitMessage, ProfilePalette, WebviewMessage } from '../../domain/m
 import type { IndexedImage } from '../../domain/model/paint/indexed-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
+import type { CellRule } from '../../domain/model/paint/cell-check.model'
 import type { CelPosition } from '../../domain/model/paint/sprite.model'
 import type { FloatingPixels } from '../../domain/model/paint/transform.model'
 import { AnimationSettingsRules } from './animation-settings'
@@ -69,6 +70,8 @@ export class EditorState {
   public paletteFixed: boolean
   /** The reference image drawn under the canvas, or `null`. */
   public reference: HTMLImageElement | null
+  /** The cell rule of the sprite's export, for the red frames, or `null`. */
+  public cellRule: CellRule | null
   private texts: Readonly<Record<string, string>>
   private readonly listeners: (() => void)[]
 
@@ -89,7 +92,7 @@ export class EditorState {
     this.zoom = 8
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
-    ;[this.profilePalettes, this.paletteFixed, this.reference] = [[], false, null]
+    ;[this.profilePalettes, this.paletteFixed, this.reference, this.cellRule] = [[], false, null, null]
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []
