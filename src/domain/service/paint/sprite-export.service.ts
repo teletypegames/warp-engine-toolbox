@@ -6,6 +6,7 @@
  * @module
  */
 import { AsepriteReader } from '../../model/paint/aseprite-reader.model'
+import { C64Cells } from '../../model/paint/c64-cells.model'
 import { C64Encoder } from '../../model/paint/c64-encoder.model'
 import { Composite } from '../../model/paint/composite.model'
 import { EngineMetadata } from '../../model/paint/engine-metadata.model'
@@ -260,6 +261,8 @@ export class SpriteExportService {
       return [{ label: `${label}_bitmap`, bytes: ted.bitmap }, { label: `${label}_screen`, bytes: ted.screen }, { label: `${label}_attributes`, bytes: ted.attributes }]
     }
     if (job.spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]
+    if (job.spec.encoder === 'cell_dictionary') return [{ label, bytes: C64Cells.packed(sprite, job.colors) }]
+    if (job.spec.encoder === 'cell_figure') return [{ label, bytes: C64Cells.figure(sprite) }]
     if (job.spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, job.spec, job.colors) }]
     return C64Encoder.sprites(sprite, job.spec, job.colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
   }

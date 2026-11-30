@@ -217,7 +217,8 @@ it does not edit.
     (edited in TIC-80) Paint asks before overwriting — or saves the cart's version next to the file.
     The message tells the `spr()` call for a frame. The screen preset writes an indexed PNG.
   - **C64**: hires and multicolor sprites (64 bytes a frame), character sets, hires bitmaps and
-    Koala pictures into a generated include file (`gfx/<name>.asm`, `.c` or `.bin`) the game pulls
+    Koala pictures, packed pictures (the distinct cells and one run-length packed table of cell indexes and colors)
+    and cell figures (cells with their own colors and see-through pixels) into a generated include file (`gfx/<name>.asm`, `.c` or `.bin`) the game pulls
     in with `!src`; Paint never writes into a file with code. The colors every multicolor sprite or
     cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once; the palette marks
     them with their registers (a multicolor sprite with its bit pairs) and follows

@@ -24,6 +24,8 @@ const SLOT_LABELS: Readonly<Record<ColorFamily, Readonly<Record<keyof C64Colors,
   plus4: { background: '$FF15', d022: '$FF16', d023: '$FF17', d025: '', d026: '' }
 }
 
+const ENCODER_NEEDS: Readonly<Record<string, (keyof C64Colors)[]>> = { cell_attributes: ['background'], cell_dictionary: ['background'], cell_figure: [] }
+
 /** The shared C64 colors, hardware numbers 0–15. */
 export interface C64Colors {
   /** The background ($D021), the transparent pixels' color in bitmaps and charsets. */
@@ -49,7 +51,8 @@ export class C64Encoder {
    */
   public static needs(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
     if (spec.encoder === 'ted_attributes') return spec.layout.kind === 'ted_multicolor' ? ['background', 'd022'] : []
-    if (spec.encoder === 'cell_attributes') return ['background']
+    const fixed: (keyof C64Colors)[] | undefined = ENCODER_NEEDS[spec.encoder ?? '']
+    if (fixed !== undefined) return fixed
     if (spec.layout.kind === 'tiles') return sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : ['background']
     return spec.bpp === 2 ? ['d025', 'd026'] : []
   }

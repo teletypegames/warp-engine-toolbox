@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.0
+
+- **Packed C64 pictures and cell figures** (warp_engine 9.5.0), for games that draw cell by cell: a *Packed picture*
+  (hires or multicolor, any size in whole cells) is written as a dictionary of its distinct cells and one run-length
+  packed table of cell indexes, color pairs and color RAM values; a *Cell figure* as its cells with their own colors
+  and see-through pixels (multicolor %00, hires a mask), empty cells as one byte. Both go into `gfx/<name>.asm`, `.c`
+  or `.bin` like the other C64 exports.
+
 ## 2.5.0
 
 - **Paint on the Plus/4 and DOS** (warp_engine 9.4.0): Plus/4 character sets and hires and multicolor bitmaps with
