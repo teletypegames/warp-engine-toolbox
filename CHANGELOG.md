@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.3.0
 
-- **WarpEngine Paint** (no export yet): a pixel-art editor for indexed `.aseprite` files in TIC-80
-  and C64 projects — *New Sprite…* from the platform's graphics profile and *Import Image…* from a
+- **WarpEngine Paint**: a pixel-art editor for indexed `.aseprite` files in WarpEngine projects whose
+  platform has a graphics profile (warp_engine 9.1.0+) — *New Image…* from the platform's graphics profile and *Import Image…* from a
   PNG or a sprite sheet; pencil, eraser, fill, eyedropper, line, rectangle, ellipse, curve,
   polygon, filled contour, selections and moving pixels, dither and shading inks, pixel-perfect,
   symmetry, tiled mode, snapping; layers, frames, linked cels, tags, onion skin, a preview that
