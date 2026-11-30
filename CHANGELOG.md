@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **`.aseprite` and `.ase` files open in Paint** by default, no *Reopen Editor With…* needed; outside a WarpEngine
+  project with Paint they open read-only, saying why.
 - **Paint edits true-color files on their own colors**: an RGBA or grayscale `.aseprite` opens for drawing with a
   palette of the colors it uses (the file's own palette first), every pixel unchanged, and is saved back in its own
   depth; no conversion, no new file. Only a file of more than 255 colors opens read-only on the project's first palette,

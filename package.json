@@ -856,7 +856,7 @@
             "filenamePattern": "*.ase"
           }
         ],
-        "priority": "option"
+        "priority": "default"
       }
     ],
     "jsonValidation": [

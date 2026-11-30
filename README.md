@@ -157,12 +157,12 @@ from the host's description of the platform, in three sections: *Build*, *Check*
 ## WarpEngine Paint
 
 A pixel-art sprite editor for `.aseprite` and `.ase` files, inside a WarpEngine project whose
-platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it does not edit.
+platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot, LÖVE, Ebitengine). Elsewhere it does not edit.
 
 - **WarpEngine: New Image…** offers the canvases of the platform's profile (a C64 hires or
   multicolor sprite, a TIC-80 tile, sprite or bank, …) and, where there are several, its palettes;
-  the new file opens in Paint. An existing file opens with *Reopen Editor With… ▸ WarpEngine
-  Paint*, or make Paint the default for `*.aseprite` with VS Code's *Configure default editor*.
+  the new file opens in Paint. An existing `.aseprite` or `.ase` file (Aseprite, LibreSprite) opens
+  in Paint too; outside a WarpEngine project with Paint it opens read-only, saying why.
 - **The editor** is laid out like LibreSprite and Pixelorama: the tools as icons on the left, the
   current tool's settings in the bar on top (with the mirror, tile and snap switches and the zoom),
   the colors, the palette and the preview on the right, the timeline at the bottom (a row per
