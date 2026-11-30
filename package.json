@@ -95,11 +95,6 @@
         "path": "./themes/teletype-games-ebitengine.json"
       },
       {
-        "label": "WarpEngine - Bevy",
-        "uiTheme": "vs-dark",
-        "path": "./themes/teletype-games-bevy.json"
-      },
-      {
         "label": "WarpEngine - Godot",
         "uiTheme": "vs-dark",
         "path": "./themes/teletype-games-godot.json"

@@ -203,36 +203,6 @@
       "statusBarItem.remoteForeground": "#202224"
     }
   },
-  "bevy": {
-    "label": "WarpEngine - Bevy",
-    "ui": "vs-dark",
-    "source": "graphite like the Bevy site, with Rust's orange #f74c00",
-    "c": {
-      "page": "#232326",
-      "surface": "#1b1b1d",
-      "raised": "#2e2e32",
-      "line": "#333338",
-      "line-strong": "#4a4a50",
-      "fg": "#ececec",
-      "fg-muted": "#b0b0b5",
-      "fg-subtle": "#8a8a90",
-      "accent": "#f74c00",
-      "accent-hover": "#ff7a33",
-      "accent-fg": "#1b1b1d",
-      "accent-quiet": "#4a2a1a",
-      "info": "#6cb6ff",
-      "warn": "#dea584",
-      "danger": "#ff6b6b"
-    },
-    "code": {
-      "keyword": "#ff6a26",
-      "type": "#dea584",
-      "string": "#a5d6a7",
-      "number": "#6cb6ff",
-      "comment": "#8a8a90"
-    },
-    "colors": {}
-  },
   "godot": {
     "label": "WarpEngine - Godot",
     "ui": "vs-dark",

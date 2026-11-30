@@ -117,7 +117,6 @@ And one per platform, in its own colors:
 | **WarpEngine - LÖVE** | LÖVE's pink and light blue on deep blue |
 | **WarpEngine - Phaser** | neon arcade: deep violet, magenta and cyan |
 | **WarpEngine - Ebitengine** | the Go look: white, Go blue, the gopher's yellow on the current line |
-| **WarpEngine - Bevy** | graphite with Rust's orange |
 | **WarpEngine - Godot** | the Godot editor's slate blue and script colors |
 | **WarpEngine - DOS** | the blue editor of the classic DOS IDEs: yellow text, a grey menu and status bar |
 | **WarpEngine - Electron** | charcoal with Electron's teal |
