@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.0
 
 - **RGB mode in Paint**, as in LibreSprite and Aseprite: an RGBA or grayscale `.aseprite` is edited with its own colors,
   any number of them — a pixel is its color, the palette is a set of swatches (the file's own), the color picker sets any
