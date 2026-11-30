@@ -228,7 +228,10 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
 - The bottom layer can be the **background**: there the eraser paints the background color.
   - **Backgrounds** are cut into 8×8 tiles, each distinct tile once: on TIC-80 (*Background (map)*,
     240×136) the tiles go into TILES from the first tile you choose and the cells into the cart's MAP
-    at the cell you choose — the message names the `map()` call; on the C64 (*Background
+    at the cell you choose — the message names the `map()` call. A background whose tiles would overlap
+    another sprite's is refused; Paint asks before overwriting tiles drawn in TIC-80 in its range, or
+    its own tiles or map cells changed in the cart since the last export, and says when a moved
+    background left its old cells on the map. On the C64 (*Background
     (characters)*, 320×200) the include file holds the character set, the screen and the color map.
   - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, or RGBA for an RGB sprite, the frames left to
     right; `warpengine.export.columns` in the sprite's properties sets the frames per row) and the

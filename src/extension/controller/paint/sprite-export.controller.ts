@@ -33,6 +33,7 @@ import type { SpriteFileService } from '../../../domain/service/paint/sprite-fil
 import { Dialogs } from '../../ui/shared/dialogs'
 import { t } from '../../ui/shared/l10n'
 import { ExportDialogs } from '../../ui/paint/export.dialogs'
+import { Tic80BackgroundExport } from './tic80-background.export'
 import type { SpriteEditorProvider } from '../../view/paint/sprite-editor.provider'
 import type { SpriteDocument } from '../../view/paint/sprite.document'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
@@ -203,11 +204,7 @@ export class SpriteExportController {
     const map: MapPlace | undefined = Tic80Maps.parsePlace(job.properties['warpengine.tic80.map']) ?? await SpriteExportController.ask(job.quiet, async () => ExportDialogs.mapPlace())
     const cart: string | undefined = place === undefined || map === undefined ? undefined : await this.cart(job)
     if (place === undefined || map === undefined || cart === undefined) return null
-    const tiles: Tic80Place = { ...place, section: 'TILES' }
-    Object.assign(job.properties, { 'warpengine.tic80.place': Tic80Carts.formatPlace(tiles), 'warpengine.tic80.map': `${String(map.x)},${String(map.y)}` })
-    const written: { tiles: number, hash: string } = await this.deps.exports.writeTic80Map(job.indexed, { ...tiles, map }, cart)
-    job.properties[TIC80_HASH] = written.hash
-    return t('Wrote {0} tiles from tile {1} and the map at {2},{3} into {4}. In the code: map({2}, {3}, {5}, {6})', written.tiles, tiles.tile, map.x, map.y, FilePath.basename(cart), job.indexed.width / 8, job.indexed.height / 8)
+    return new Tic80BackgroundExport(this.deps.exports).write({ sprite: job.indexed, properties: job.properties, folder: job.project.folder, path: job.uri.fsPath, quiet: job.quiet, place: { ...place, section: 'TILES' }, map, cart })
   }
 
   private async cart(job: Job): Promise<string | undefined> {

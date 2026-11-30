@@ -16,6 +16,8 @@ import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { Tic80Carts } from '../../model/paint/tic80-cart.model'
+import { Tic80Backgrounds } from '../../model/paint/tic80-background.model'
+import type { BackgroundCheck, MapArea } from '../../model/paint/tic80-background.model'
 import { Tic80Maps } from '../../model/paint/tic80-map.model'
 import { Tilemaps } from '../../model/paint/tilemap.model'
 import type { MapPlace } from '../../model/paint/tic80-map.model'
@@ -124,7 +126,7 @@ export class SpriteExportService {
   public async overlaps(folder: string, sprite: Sprite, path: string): Promise<string[]> {
     const place: Tic80Place | null = Tic80Carts.parsePlace(sprite.properties['warpengine.tic80.place'])
     if (place === null) return []
-    const mine: Set<number> = new Set<number>(Tic80Carts.ids(sprite, place))
+    const mine: Set<number> = new Set<number>(Tic80Backgrounds.occupied(sprite, place))
     const names: string[] = []
     for (const other of await this.files.find({ folder, include: '**/*.{aseprite,ase}', exclude: null, limit: 500 })) {
       if (other !== path && this.clashes(await this.read(other), place, mine)) names.push(FilePath.relative(folder, other))
@@ -148,13 +150,32 @@ export class SpriteExportService {
   }
 
   /**
+   * Reads the cart before a background export: the tiles and the map area it would take, and what of the cart it
+   * would overwrite or leave behind.
+   *
+   * @param sprite - The background, its properties as the last export left them.
+   * @param place - The first tile (and its section) and the map position.
+   * @param cart - The cart's absolute path.
+   * @returns The tiles, the area and the check.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the tiles do not fit from the first tile.
+   */
+  public async backgroundCheck(sprite: Sprite, place: Tic80Place & { readonly map: MapPlace }, cart: string): Promise<BackgroundPlan> {
+    const tilemap: Tilemap = Tilemaps.build(Composite.values(sprite, 0), sprite, 256 - place.tile)
+    const lua: string = (await this.files.readText(cart)) ?? ''
+    const tiles: number[] = Tic80Backgrounds.range(place.tile, tilemap.tiles.length)
+    const area: MapArea = { ...place.map, columns: tilemap.columns, rows: tilemap.rows }
+    const check: BackgroundCheck = Tic80Backgrounds.check({ properties: sprite.properties, tiles, area, tileRows: Tic80Carts.read(lua, Tic80Carts.section(place)), mapRows: Tic80Carts.read(lua, 'MAP', Tic80Maps.ROW_LENGTH) })
+    return { tiles, area, check }
+  }
+
+  /**
    * Writes a background into the cart: its distinct tiles into TILES from a first tile, its cells into MAP at a
    * position; the other rows and cells stay.
    *
    * @param sprite - The background.
    * @param place - The first tile (and its section) and the map position.
    * @param cart - The cart's absolute path.
-   * @returns How many tiles it took, and the hash of the written tile rows.
+   * @returns How many tiles it took, the map area, and the hashes of the written tiles and cells.
    * @throws {@link domain/model/shared/message.model!DomainError} When the tiles do not fit from the first tile, or the map does not fit.
    */
   public async writeTic80Map(sprite: Sprite, place: Tic80Place & { readonly map: MapPlace }, cart: string): Promise<MapWritten> {
@@ -164,7 +185,8 @@ export class SpriteExportService {
     const withTiles: string = Tic80Carts.write(lua, Tic80Carts.section(place), tiles)
     const mapRows: Map<number, string> = Tic80Maps.mapRows(Tic80Carts.read(withTiles, 'MAP', Tic80Maps.ROW_LENGTH), tilemap, { ...place.map, first: place.tile })
     await this.files.writeText(cart, Tic80Carts.write(withTiles, 'MAP', mapRows, Tic80Maps.ROW_LENGTH))
-    return { tiles: tilemap.tiles.length, hash: Tic80Carts.hash(tiles, [...tiles.keys()]) }
+    const area: MapArea = { ...place.map, columns: tilemap.columns, rows: tilemap.rows }
+    return { tiles: tilemap.tiles.length, hash: Tic80Backgrounds.tileHash(tiles, [...tiles.keys()]), area, mapHash: Tic80Backgrounds.mapHash(mapRows, area) }
   }
 
   /**
@@ -235,7 +257,7 @@ export class SpriteExportService {
     const other: Tic80Place | null = Tic80Carts.parsePlace(file.sprite.properties['warpengine.tic80.place'])
     if (other === null || Tic80Carts.section(other) !== Tic80Carts.section(place)) return false
     try {
-      return Tic80Carts.ids(file.sprite, other).some((id: number) => mine.has(id))
+      return Tic80Backgrounds.occupied(file.sprite, other).some((id: number) => mine.has(id))
     } catch {
       return false
     }
@@ -256,6 +278,20 @@ export interface MapWritten {
   readonly tiles: number
   /** The hash of the written tile rows. */
   readonly hash: string
+  /** The map cells it took. */
+  readonly area: MapArea
+  /** The hash of the written map cells. */
+  readonly mapHash: string
+}
+
+/** What a background export would take and find, before writing. */
+export interface BackgroundPlan {
+  /** The tiles it would take. */
+  readonly tiles: readonly number[]
+  /** The map cells it would take. */
+  readonly area: MapArea
+  /** What of the cart it would overwrite or leave behind. */
+  readonly check: BackgroundCheck
 }
 
 /** A sprite sheet export. */

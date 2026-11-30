@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **TIC-80 backgrounds check the cart**: a background's tiles (as many as it really takes) are checked against the
+  other sprites', Paint asks before overwriting tiles drawn in TIC-80 or tiles and map cells changed since the last
+  export, and tells when a moved background leaves its old cells on the map.
+
 ## 2.4.0
 
 - **RGB mode in Paint**, as in LibreSprite and Aseprite: an RGBA or grayscale `.aseprite` is edited with its own colors,

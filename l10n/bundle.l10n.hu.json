@@ -706,5 +706,11 @@
   "Convert to indexed…": "Konvertálás indexeltté…",
   "The colors it uses": "A használt színek",
   "The file's palette": "A fájl palettája",
-  "The palette of the indexed file": "Az indexelt fájl palettája"
+  "The palette of the indexed file": "Az indexelt fájl palettája",
+  "{0} tiles in its range hold something else (drawn in TIC-80?): {1}.": "A tartományában {0} csempén már van valami más (TIC-80-ban rajzolták?): {1}.",
+  "Its map cells changed in the cart since the last export (edited in TIC-80?).": "A térképcellái a legutóbbi export óta megváltoztak a cartban (TIC-80-ban szerkesztették?).",
+  "Its tiles changed in the cart since the last export.": "A csempéi a legutóbbi export óta megváltoztak a cartban.",
+  "The cells of its last export at {0},{1} ({2}×{3}) are still on the map.": "A legutóbbi export cellái a(z) {0},{1} helyen ({2}×{3}) a térképen maradtak.",
+  "The export would overwrite the cart:": "Az export felülírná a cartot:",
+  "The tiles of this background ({0}–{1}) overlap those of {2}: pick another first tile.": "Ennek a háttérnek a csempéi ({0}–{1}) átfednek ezzel: {2}. Válassz másik első csempét."
 }
