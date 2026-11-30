@@ -154,6 +154,29 @@ from the host's description of the platform, in three sections: *Build*, *Check*
 - A key the platform does not know stays in the file and is shown as a problem; remove it with
   **Open as text**.
 
+## WarpEngine Paint
+
+A pixel-art sprite editor for `.aseprite` and `.ase` files, inside a WarpEngine project whose
+platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it does not edit.
+
+- **WarpEngine: New Sprite…** offers the canvases of the platform's profile (a C64 hires or
+  multicolor sprite, a TIC-80 tile, sprite or bank, …) and, where there are several, its palettes;
+  the new file opens in Paint. An existing file opens with *Reopen Editor With… ▸ WarpEngine
+  Paint*, or make Paint the default for `*.aseprite` with VS Code's *Configure default editor*.
+- **Drawing**: pencil (B), eraser (E), fill (G; with Shift every pixel of that color on the
+  layer) and eyedropper (I, or Alt with any tool); left button the primary color, right button
+  the secondary one; brush size 1–16 (`[` and `]`), square or round. Ctrl+wheel zooms, Space+drag
+  pans; the pixel grid shows from 400%, the tile or cell grid of the profile always.
+- **Layers and frames**: add, delete, move, rename (double click), show, lock, preview opacity;
+  frames added empty or duplicated, deleted, each with its duration.
+- **Undo, save, revert** are VS Code's own (Ctrl+Z, Ctrl+S, *Revert File*); unsaved changes
+  survive a restart.
+- The file stays an indexed Aseprite file (Aseprite, LibreSprite open it). A true-color (RGBA)
+  file is converted into a new file next to it — `<name>.indexed.aseprite` — after Paint says how
+  many pixels change color; the original is not touched. What a save would not keep (group
+  layers, tilemaps, slices, blend modes) is listed when the file opens.
+- Exporting into the game's own format comes in a later version.
+
 ## Signing in
 
 **WarpEngine: Sign In** asks the host for an Admin API token through the device grant: a

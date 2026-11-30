@@ -1,10 +1,18 @@
 /**
- * The entry of the WarpEngine Paint webview, bundled by esbuild for the browser (`dist/webview/paint.js`): it tells
- * the extension host it is ready for the sprite. The canvas and the panels arrive with the editor.
+ * The entry of the WarpEngine Paint webview, bundled by esbuild for the browser (`dist/webview/paint.js`): it builds
+ * the canvas and the panels, tells the extension host it is ready, and follows the host's messages (the sprite, VS
+ * Code's undo and redo, a revert).
  *
  * @module
  */
-import type { WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import type { HostMessage, InitMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import { CanvasView } from './canvas.view'
+import { byId, element } from './dom'
+import { EditorState } from './editor.state'
+import { FramesPanel } from './frames.panel'
+import { LayersPanel } from './layers.panel'
+import { PalettePanel } from './palette.panel'
+import { ToolbarView } from './toolbar.view'
 
 /** The part of the VS Code webview API Paint uses. */
 interface VsCodeApi {
@@ -15,4 +23,32 @@ interface VsCodeApi {
 declare function acquireVsCodeApi(): VsCodeApi
 
 const vscode: VsCodeApi = acquireVsCodeApi()
+const state: EditorState = new EditorState((message: WebviewMessage) => { vscode.postMessage(message) })
+const canvasElement: HTMLElement = byId('canvas')
+if (!(canvasElement instanceof HTMLCanvasElement)) throw new Error('#canvas is not a canvas.')
+const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement)
+const views: { draw(): void }[] = [canvas, new ToolbarView(state, byId('toolbar')), new PalettePanel(state, byId('palette')), new LayersPanel(state, byId('layers')), new FramesPanel(state, byId('frames'))]
+state.onChange(() => { for (const view of views) view.draw() })
+
+function notice(init: InitMessage): void {
+  const box: HTMLElement = byId('notice')
+  const lines: HTMLElement[] = [
+    ...(init.notice === null ? [] : [element('p', { text: init.notice })]),
+    ...(init.sprite !== null && !init.editable ? [element('p', { className: 'muted', text: state.text('Read only') })] : []),
+    ...(init.warnings.length === 0 ? [] : [element('p', { text: state.text('Not kept when saved:') }), element('ul', {}, init.warnings.map((warning: string) => element('li', { text: warning })))]),
+    ...(init.convertible ? [element('button', { className: 'primary', text: state.text('Convert to the project palette…'), onClick: () => { state.send({ kind: 'convert' }) } })] : [])
+  ]
+  box.replaceChildren(...lines)
+  box.hidden = lines.length === 0
+}
+
+window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
+  const message: HostMessage = event.data
+  if (message.kind === 'init') {
+    state.load(message)
+    notice(message)
+  } else if (message.kind === 'applyEdit') state.replay(message.edit, message.direction)
+  else if (message.kind === 'replace') state.replace(message.sprite)
+})
+
 vscode.postMessage({ kind: 'ready' })

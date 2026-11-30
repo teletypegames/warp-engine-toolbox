@@ -1,0 +1,147 @@
+/**
+ * The state of the Paint webview: the sprite, the current layer, frame, tool, brush and colors, the zoom, and the
+ * edits that go to the extension host.
+ *
+ * @module
+ */
+import { SpriteEdits } from '../../domain/model/paint/sprite-edits.model'
+import type { Brush } from '../../domain/model/paint/pixel-tools.model'
+import type { Sprite } from '../../domain/model/paint/sprite.model'
+import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
+import type { InitMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+
+/** The drawing tools. */
+export type ToolName = 'pencil' | 'eraser' | 'fill' | 'eyedropper'
+
+/** Everything the panels draw from; they redraw on {@link EditorState.onChange}. */
+export class EditorState {
+  /** The sprite, or `null` before it arrives or for a file that has to be converted. */
+  public sprite: Sprite | null
+  /** `false` when the sprite can only be looked at. */
+  public editable: boolean
+  /** The layer drawn on. */
+  public layer: number
+  /** The frame drawn on. */
+  public frame: number
+  /** The tool. */
+  public tool: ToolName
+  /** The brush of the pencil and the eraser. */
+  public brush: Brush
+  /** The palette index the left button paints. */
+  public primary: number
+  /** The palette index the right button paints. */
+  public secondary: number
+  /** Screen pixels per sprite pixel. */
+  public zoom: number
+  private texts: Readonly<Record<string, string>>
+  private readonly listeners: (() => void)[]
+
+  /**
+   * Creates the state.
+   *
+   * @param post - Sends a message to the extension host.
+   */
+  public constructor(private readonly post: (message: WebviewMessage) => void) {
+    this.sprite = null
+    this.editable = false
+    this.layer = 0
+    this.frame = 0
+    this.tool = 'pencil'
+    this.brush = { size: 1, shape: 'square' }
+    this.primary = 1
+    this.secondary = 0
+    this.zoom = 8
+    this.texts = {}
+    this.listeners = []
+  }
+
+  /**
+   * A text in the editor's language.
+   *
+   * @param english - The English text.
+   * @returns The translation, or the English text.
+   */
+  public text(english: string): string {
+    return this.texts[english] ?? english
+  }
+
+  /**
+   * Calls a function after every change.
+   *
+   * @param listener - The function.
+   */
+  public onChange(listener: () => void): void {
+    this.listeners.push(listener)
+  }
+
+  /** Tells the listeners that something changed. */
+  public changed(): void {
+    for (const listener of this.listeners) listener()
+  }
+
+  /**
+   * Takes the sprite and the texts the host sent.
+   *
+   * @param init - The host's first message.
+   */
+  public load(init: InitMessage): void {
+    this.texts = init.texts
+    this.editable = init.editable
+    this.replace(init.sprite)
+  }
+
+  /**
+   * Replaces the sprite (first load, revert), keeping the layer and frame in range.
+   *
+   * @param sprite - The sprite.
+   */
+  public replace(sprite: Sprite | null): void {
+    this.sprite = sprite
+    this.clamp()
+    this.changed()
+  }
+
+  /**
+   * Sends a finished edit to the host, applying it here first unless the drawing already did.
+   *
+   * @param edit - The edit.
+   * @param appliedHere - `true` when the sprite here already shows it (a stroke drawn live).
+   */
+  public commit(edit: SpriteEdit, appliedHere: boolean): void {
+    if (this.sprite === null || !this.editable) return
+    if (!appliedHere) SpriteEdits.apply(this.sprite, edit)
+    this.post({ kind: 'edit', edit })
+    this.clamp()
+    this.changed()
+  }
+
+  /**
+   * Replays VS Code's undo or redo.
+   *
+   * @param edit - The edit.
+   * @param direction - `undo` reverts it, `redo` applies it again.
+   */
+  public replay(edit: SpriteEdit, direction: 'undo' | 'redo'): void {
+    if (this.sprite === null) return
+    if (direction === 'undo') SpriteEdits.revert(this.sprite, edit)
+    else SpriteEdits.apply(this.sprite, edit)
+    this.clamp()
+    this.changed()
+  }
+
+  /**
+   * Sends a message to the host.
+   *
+   * @param message - The message.
+   */
+  public send(message: WebviewMessage): void {
+    this.post(message)
+  }
+
+  private clamp(): void {
+    const sprite: Sprite | null = this.sprite
+    if (sprite === null) return
+    this.layer = Math.min(Math.max(0, this.layer), sprite.layers.length - 1)
+    this.frame = Math.min(Math.max(0, this.frame), sprite.frames.length - 1)
+  }
+}

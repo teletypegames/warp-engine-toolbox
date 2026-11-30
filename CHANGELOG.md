@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **WarpEngine Paint** (first version, no export yet): a pixel-art editor for indexed `.aseprite`
+  files in TIC-80 and C64 projects — *New Sprite…* from the platform's graphics profile, pencil,
+  eraser, fill and eyedropper, layers and frames, VS Code's undo, save, revert and hot exit; a
+  true-color file is converted into a new indexed file next to it.
+
 ## 2.2.0
 
 - **A saved host can be changed and removed**: in *WarpEngine: Set Host…* the pencil of a saved host changes its

@@ -224,6 +224,11 @@
         "icon": "$(settings-gear)"
       },
       {
+        "command": "warpengine.sprite.new",
+        "title": "%command.sprite.new%",
+        "category": "WarpEngine"
+      },
+      {
         "command": "warpengine.editMetadata",
         "title": "%command.editMetadata%",
         "category": "WarpEngine",
@@ -693,6 +698,10 @@
         {
           "command": "warpengine.ciSettings",
           "when": "warpengine.isProject"
+        },
+        {
+          "command": "warpengine.sprite.new",
+          "when": "warpengine.paint.available"
         }
       ],
       "editor/title": [
@@ -781,6 +790,19 @@
         "selector": [
           {
             "filenamePattern": "metadata.json"
+          }
+        ],
+        "priority": "option"
+      },
+      {
+        "viewType": "warpengine.spriteEditor",
+        "displayName": "%customEditor.sprite%",
+        "selector": [
+          {
+            "filenamePattern": "*.aseprite"
+          },
+          {
+            "filenamePattern": "*.ase"
           }
         ],
         "priority": "option"

@@ -74,5 +74,7 @@
   "command.cloneSoftware": "Clone…",
   "command.forkSoftware": "Fork…",
   "command.retryClone": "Try Clone Again…",
-  "command.pullUpstream": "Pull from Upstream"
+  "command.pullUpstream": "Pull from Upstream",
+  "command.sprite.new": "New Sprite…",
+  "customEditor.sprite": "WarpEngine Paint"
 }

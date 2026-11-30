@@ -130,5 +130,13 @@ export interface SpriteCanvas {
   readonly cels: readonly (readonly (SpriteCel<IndexedImage> | null)[])[]
 }
 
+/** Several edits as one step: applied in order, reverted in reverse (a layer moved, a frame duplicated). */
+export interface BatchEdit {
+  /** Tells the edits apart. */
+  readonly kind: 'batch'
+  /** The edits, in the order they apply. */
+  readonly edits: readonly SpriteEdit[]
+}
+
 /** Every edit of a sprite. */
-export type SpriteEdit = PixelPatch | LayerEdit | FrameEdit | CelEdit | LayerPropertiesEdit | FramePropertiesEdit | TagEdit | PaletteEdit | ResizeEdit
+export type SpriteEdit = PixelPatch | LayerEdit | FrameEdit | CelEdit | LayerPropertiesEdit | FramePropertiesEdit | TagEdit | PaletteEdit | ResizeEdit | BatchEdit

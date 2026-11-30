@@ -10,6 +10,9 @@ import type { FileSystemRepository } from '../../domain/repository/project/file-
 import type { SourceControlFactory } from '../../domain/repository/project/source-control.repository'
 import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
+import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
+import type { SpriteController } from '../controller/paint/sprite.controller'
+import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
 import { CloneService } from '../../domain/service/catalog/clone.service'
 import { ConnectService } from '../../domain/service/release/connect.service'
 import { ConnectionService } from '../../domain/service/host/connection.service'
@@ -129,6 +132,8 @@ export interface Services {
   readonly upstream: UpstreamService
   /** The CI settings form of a project's marker. */
   readonly ciSettings: CiSettingsService
+  /** The sprite files of WarpEngine Paint. */
+  readonly spriteFiles: SpriteFileService
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
@@ -173,6 +178,8 @@ export interface Controllers {
   readonly upstream: UpstreamController
   /** CI Settings…. */
   readonly ciSettings: CiSettingsController
+  /** WarpEngine Paint: New Sprite… and the conversion of a true-color file. */
+  readonly sprite: SpriteController
 }
 
 interface Infrastructure {
@@ -207,6 +214,7 @@ export function createServices(context: vscode.ExtensionContext): Services {
     hosts, localEngine, connection, platforms, projects, ...project, ...remote, ...forks,
     images: new ImageService(connection), sync, localCi, servers, hostInfo, devContainers,
     ciSettings: new CiSettingsService(infrastructure.files, platforms, connection),
+    spriteFiles: new SpriteFileService(infrastructure.files, new ZlibCompressionRepository()),
     repair: new RepairService({ hosts, discovery: new HttpDiscoveryRepository(), local: new VsCodeLocalEngineRepository(), runtime, inside: () => devContainers.inside() }),
     health: new HealthService({ hosts, hostInfo, connection, local: localEngine, servers, publishCheck: project.publishCheck, files: infrastructure.files })
   }

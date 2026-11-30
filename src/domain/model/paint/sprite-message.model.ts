@@ -17,10 +17,14 @@ export interface ReadyMessage {
 export interface InitMessage {
   /** Tells the messages apart. */
   readonly kind: 'init'
-  /** The sprite. */
-  readonly sprite: Sprite
+  /** The sprite, or `null` for a true-color file that has to be converted first. */
+  readonly sprite: Sprite | null
   /** `false` when the sprite can only be looked at (Paint not available for the project, or a read-only file). */
   readonly editable: boolean
+  /** Why the sprite cannot be edited, translated, or `null`. */
+  readonly notice: string | null
+  /** `true` when the file is true color and the editor offers to convert it into a new indexed file. */
+  readonly convertible: boolean
   /** The user-facing texts of the webview, translated, by their English text. */
   readonly texts: Readonly<Record<string, string>>
   /** What a save would not keep, translated. */
@@ -59,6 +63,12 @@ export interface ExportMessage {
   readonly kind: 'export'
 }
 
+/** The user asked to convert a true-color file into a new indexed file. */
+export interface ConvertMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'convert'
+}
+
 /** The user asked to pick a reference image. */
 export interface PickReferenceMessage {
   /** Tells the messages apart. */
@@ -76,7 +86,7 @@ export interface ReferenceMessage {
 }
 
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | PickReferenceMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | PickReferenceMessage
 
 /** What the host sends to the webview. */
 export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | ReferenceMessage

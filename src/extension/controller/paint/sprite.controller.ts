@@ -1,0 +1,94 @@
+/**
+ * The WarpEngine Paint flows: *New Sprite…* from the current project's graphics profile, and the conversion of a
+ * true-color Aseprite file into a new indexed one.
+ *
+ * @packageDocumentation
+ */
+import * as vscode from 'vscode'
+import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
+import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
+import { DomainError, msg } from '../../../domain/model/shared/message.model'
+import { FilePath } from '../../../domain/model/shared/path.model'
+import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
+import type { ConvertedSprite } from '../../../domain/model/paint/color-conversion.model'
+import type { TrueColorSprite } from '../../../domain/model/paint/sprite.model'
+import type { Project } from '../../../domain/model/project/project.model'
+import type { Message } from '../../../domain/model/shared/message.model'
+import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
+import { Dialogs } from '../../ui/shared/dialogs'
+import { t } from '../../ui/shared/l10n'
+import { SPRITE_EDITOR_VIEW } from '../../view/paint/sprite-editor.provider'
+import type { SpriteDocument } from '../../view/paint/sprite.document'
+import type { ProjectRegistry } from '../../workspace/project/project.registry'
+
+/** What {@link SpriteController} works with. */
+export interface SpriteDependencies {
+  /** Reads, writes and converts the sprite files. */
+  readonly files: SpriteFileService
+  /** The current project, and the project of a file. */
+  readonly projects: ProjectRegistry
+}
+
+/** Serves `warpengine.sprite.new` and the editor's conversion of a true-color file. */
+export class SpriteController {
+  /**
+   * Creates the controller.
+   *
+   * @param deps - The file service and the project registry.
+   */
+  public constructor(private readonly deps: SpriteDependencies) {}
+
+  /**
+   * `warpengine.sprite.new`: asks for a preset of the current project's graphics profile, a palette when it has more,
+   * and where to save; writes the new sprite and opens it in Paint.
+   *
+   * @throws {@link domain/model/shared/message.model!DomainError} When there is no project, or Paint is off for its platform.
+   */
+  public async newSprite(): Promise<void> {
+    const project: Project | null = this.deps.projects.current()
+    const profile: GraphicsDescription = SpriteController.profileOf(project)
+    const preset: GraphicsPresetDescription | undefined = await Dialogs.pick(profile.presets.map((item: GraphicsPresetDescription) => ({
+      label: item.label, description: `${String(item.width)}×${String(item.height)}`, value: item
+    })), { title: t('New Sprite'), placeHolder: t('The canvas to start from') })
+    if (preset === undefined || project === null) return
+    const palette: GraphicsPaletteDescription | undefined = await this.palette(profile)
+    if (palette === undefined) return
+    const target: vscode.Uri | undefined = await vscode.window.showSaveDialog({
+      defaultUri: vscode.Uri.file(FilePath.join(project.folder, `${preset.key}.aseprite`)), filters: { Aseprite: ['aseprite', 'ase'] }, title: t('New Sprite')
+    })
+    if (target === undefined) return
+    await this.deps.files.save(target.fsPath, NewSprites.fromPreset({ profile: profile.profile, preset, palette }))
+    await vscode.commands.executeCommand('vscode.openWith', target, SPRITE_EDITOR_VIEW)
+  }
+
+  /**
+   * Converts the true-color file of an editor to the project's default palette into a new file next to it, after
+   * saying how many pixels change color, and opens the new file.
+   *
+   * @param document - The editor's document.
+   */
+  public async convert(document: SpriteDocument): Promise<void> {
+    const sprite: TrueColorSprite | null = document.trueColor
+    const palette: GraphicsPaletteDescription | undefined = PaintAccess.profile(this.deps.projects.byFile(document.uri))?.palettes[0]
+    if (sprite === null || palette === undefined) return
+    const converted: ConvertedSprite = this.deps.files.convert(sprite, NewSprites.palette(palette))
+    const question: string = converted.changedPixels === 0
+      ? t('Convert {0} to the {1} palette into a new file?', FilePath.basename(document.uri.fsPath), palette.label)
+      : t('{0} pixels have no exact match in the {1} palette and change color. Convert into a new file?', converted.changedPixels, palette.label)
+    if (!(await Dialogs.confirm(question, t('Convert')))) return
+    const path: string = await this.deps.files.saveConverted(document.uri.fsPath, converted.sprite)
+    await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path), SPRITE_EDITOR_VIEW)
+  }
+
+  private async palette(profile: GraphicsDescription): Promise<GraphicsPaletteDescription | undefined> {
+    if (profile.palettes.length < 2) return profile.palettes[0]
+    return Dialogs.pick(profile.palettes.map((item: GraphicsPaletteDescription) => ({ label: item.label, value: item })), { title: t('New Sprite'), placeHolder: t('The palette') })
+  }
+
+  private static profileOf(project: Project | null): GraphicsDescription {
+    const refusal: Message | null = PaintAccess.refusal(project)
+    const profile: GraphicsDescription | null = PaintAccess.profile(project)
+    if (refusal !== null || profile === null) throw new DomainError(refusal ?? msg('WarpEngine Paint is not available here.'))
+    return profile
+  }
+}

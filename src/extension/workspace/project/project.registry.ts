@@ -80,6 +80,22 @@ export class ProjectRegistry implements vscode.Disposable {
   }
 
   /**
+   * Finds the project a file is in: the one whose folder holds it, the deepest when projects nest.
+   *
+   * @param uri - The file.
+   * @returns The project, or `null` when the file is in none.
+   */
+  public byFile(uri: vscode.Uri): Project | null {
+    const inside: Project[] = this.projects.filter((project: Project) => ProjectRegistry.holds(project.folder, uri.fsPath))
+    return inside.sort((a: Project, b: Project) => b.folder.length - a.folder.length)[0] ?? null
+  }
+
+  private static holds(folder: string, path: string): boolean {
+    const base: string = folder.replace(/[\\/]+$/, '')
+    return path.startsWith(base) && /^[\\/]/.test(path.slice(base.length))
+  }
+
+  /**
    * Finds the workspace folder of a project.
    *
    * @param project - The project.

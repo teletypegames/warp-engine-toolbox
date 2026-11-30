@@ -74,5 +74,7 @@
   "command.cloneSoftware": "Klónozás…",
   "command.forkSoftware": "Forkolás…",
   "command.retryClone": "Klónozás újra…",
-  "command.pullUpstream": "Frissítés az upstreamből"
+  "command.pullUpstream": "Frissítés az upstreamből",
+  "command.sprite.new": "Új sprite…",
+  "customEditor.sprite": "WarpEngine Paint"
 }

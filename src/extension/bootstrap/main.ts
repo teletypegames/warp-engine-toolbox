@@ -20,6 +20,7 @@ import type { TreeProvider } from '../view/shared/tree.provider'
 import { ViewOpener } from '../view/app/view.opener'
 import { HostWatcher } from '../workspace/host/host.watcher'
 import { PaintWatcher } from '../workspace/paint/paint.watcher'
+import { SPRITE_EDITOR_VIEW, SpriteEditorProvider } from '../view/paint/sprite-editor.provider'
 import { LateInstallHint } from '../workspace/host/late-install.hint'
 import { createServices, type Controllers, type Services } from './container'
 import { createControllers } from './controllers.factory'
@@ -56,7 +57,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<Toolbo
   context.subscriptions.push(
     hostWatcher, new PaintWatcher(workspace.projects), workspace.projects, workspace.states, workspace.auth, ...disposables(views), ...registrations(context, services, workspace, views),
     ...wireEvents({ workspace, views, controllers, hostWatcher, hostInfo: services.hostInfo }),
-    ...CommandRegistry.register(commandTable(controllers))
+    ...CommandRegistry.register(commandTable(controllers)),
+    paintEditor(context, services, workspace, controllers)
   )
   await workspace.projects.refresh()
   await controllers.localEngine.discover().catch(() => null)
@@ -75,6 +77,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<Toolbo
  */
 export async function deactivate(): Promise<void> {
   await stopDevContainers()
+}
+
+function paintEditor(context: vscode.ExtensionContext, services: Services, workspace: Workspace, controllers: Controllers): Disposer {
+  const provider: SpriteEditorProvider = new SpriteEditorProvider({
+    extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects,
+    convert: async (document): Promise<void> => { await controllers.sprite.convert(document) }
+  })
+  return vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false })
 }
 
 function disposables(views: Views): Disposer[] {
