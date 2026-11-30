@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Sprite sheet padding and extrude**: `warpengine.export.padding` (transparent pixels around and between the
+  frames) and `warpengine.export.extrude` (edge pixels repeated around every frame); the Aseprite JSON's `meta.size` is
+  the sheet's real size.
 - **C64 shared colors in the editor**: the palette marks the entries the project's sprites or cells share ($D021,
   $D022/$D023, $D025/$D026) with their registers, a multicolor sprite shows what its bit pairs mean, a sprite frame
   with too many own colors is framed in red while drawing (not only at the export), and a change of

@@ -150,8 +150,8 @@ export class SpriteExportController {
   }
 
   private async sheet(job: Job): Promise<string> {
-    const columns: SpriteProperty | undefined = job.properties['warpengine.export.columns']
-    const files: string[] = await this.deps.exports.writeSheet(job.sprite, { folder: job.project.folder, png: this.target(job, 'png'), columns: typeof columns === 'number' ? columns : 0, meta: job.meta })
+    const number = (key: string): number => { const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]; return typeof value === 'number' ? value : 0 }
+    const files: string[] = await this.deps.exports.writeSheet(job.sprite, { folder: job.project.folder, png: this.target(job, 'png'), columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta })
     return t('Wrote {0}.', files.map((file: string) => FilePath.relative(job.project.folder, file)).join(', '))
   }
 

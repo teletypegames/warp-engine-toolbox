@@ -236,7 +236,9 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
     background left its old cells on the map. On the C64 (*Background
     (characters)*, 320×200) the include file holds the character set, the screen and the color map.
   - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, or RGBA for an RGB sprite, the frames left to
-    right; `warpengine.export.columns` in the sprite's properties sets the frames per row) and the
+    right; `warpengine.export.columns` in the sprite's properties sets the frames per row,
+    `warpengine.export.padding` the transparent pixels between them and `warpengine.export.extrude` how
+    many times their edge pixels are repeated around them) and the
     engine's animation data next to it: Aseprite's JSON (Phaser `this.load.aseprite` +
     `this.anims.createFromAseprite`, Electron, Ebitengine), a Godot `SpriteFrames` `.tres` (an
     animation per tag, the texture by its `res://` path; set the PNG's filter to Nearest) or a LÖVE

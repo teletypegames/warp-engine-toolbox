@@ -22,6 +22,8 @@ export interface MetadataInput {
   readonly image: string
   /** Each frame's rectangle on the sheet. */
   readonly frames: readonly PixelRect[]
+  /** The sheet's size in pixels. */
+  readonly size: { readonly width: number, readonly height: number }
 }
 
 const ASEPRITE_DIRECTIONS: Readonly<Record<TagDirection, string>> = { forward: 'forward', reverse: 'reverse', pingPong: 'pingpong', pingPongReverse: 'pingpong_reverse' }
@@ -56,7 +58,7 @@ export class EngineMetadata {
       spriteSourceSize: { x: 0, y: 0, w: rect.width, h: rect.height }, sourceSize: { w: rect.width, h: rect.height }, duration: input.sprite.frames[index]?.duration ?? 100
     }]))
     const tags = input.sprite.tags.map((tag: SpriteTag) => ({ name: tag.name, from: tag.from, to: tag.to, direction: ASEPRITE_DIRECTIONS[tag.direction], color: `#${tag.color}` }))
-    const size = { w: Math.max(...input.frames.map((rect: PixelRect) => rect.x + rect.width)), h: Math.max(...input.frames.map((rect: PixelRect) => rect.y + rect.height)) }
+    const size = { w: input.size.width, h: input.size.height }
     return `${JSON.stringify({ frames, meta: { app: 'WarpEngine Paint', version: '1', image: input.image, format: 'I8', size, scale: '1', frameTags: tags, layers: [] } }, null, 2)}\n`
   }
 

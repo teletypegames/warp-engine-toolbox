@@ -225,12 +225,12 @@ export class SpriteExportService {
    * @returns The written files.
    */
   public async writeSheet(sprite: Sprite, job: SheetJob): Promise<string[]> {
-    const sheet: SpriteSheet = Sheets.of(sprite, job.columns)
+    const sheet: SpriteSheet = Sheets.of(sprite, job)
     await this.files.writeBytes(job.png, PngWriter.of(sprite, sheet.image, (bytes: Uint8Array) => this.compression.deflate(bytes)))
     if (job.meta === null) return [job.png]
     const metaPath: string = job.png.replace(/\.png$/i, `.${EngineMetadata.extension(job.meta)}`)
     const image: string = job.meta === 'godot_tres' ? await this.godotPath(job.png, job.folder) : FilePath.basename(job.png)
-    await this.files.writeText(metaPath, EngineMetadata.write(job.meta, { sprite, name: FilePath.basename(job.png).replace(/\.png$/i, ''), image, frames: sheet.frames }))
+    await this.files.writeText(metaPath, EngineMetadata.write(job.meta, { sprite, name: FilePath.basename(job.png).replace(/\.png$/i, ''), image, frames: sheet.frames, size: sheet.image }))
     return [job.png, metaPath]
   }
 
@@ -302,6 +302,10 @@ export interface SheetJob {
   readonly png: string
   /** Frames per row (0: all in one row). */
   readonly columns: number
+  /** Transparent pixels around and between the frames. */
+  readonly padding: number
+  /** How many times every frame's edge pixels are repeated around it. */
+  readonly extrude: number
   /** The animation data the engine reads, or `null` for the PNG alone. */
   readonly meta: EngineMeta | null
 }
