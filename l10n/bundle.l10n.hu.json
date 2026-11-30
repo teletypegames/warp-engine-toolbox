@@ -680,5 +680,12 @@
   "Frame {0} uses {1} colors of its own; a sprite has one (the multicolor sprite also the two shared ones).": "A(z) {0}. képkocka {1} saját színt használ; egy sprite-nak egy van (a multicolor sprite-nak a két közös is).",
   "The cell at {0},{1} has more colors than the mode allows.": "A(z) {0},{1} cellában több szín van, mint amennyit a mód enged.",
   "A TIC-80 sprite is a multiple of 8 pixels wide and tall; this one is {0}×{1}.": "A TIC-80 sprite szélessége és magassága 8 többszöröse; ez {0}×{1}.",
-  "{0} frames of {1}×{2} tiles do not fit in the bank from tile {3}: pick a tile further left or up.": "{0} képkocka {1}×{2} csempével nem fér el a bankban a(z) {3}. csempétől: válassz balrább vagy feljebb."
+  "{0} frames of {1}×{2} tiles do not fit in the bank from tile {3}: pick a tile further left or up.": "{0} képkocka {1}×{2} csempével nem fér el a bankban a(z) {3}. csempétől: válassz balrább vagy feljebb.",
+  "Swap colors": "Színek cseréje",
+  "Primary": "Elsődleges",
+  "Secondary": "Másodlagos",
+  "transparent": "átlátszó",
+  "Selection": "Kijelölés",
+  "Frame": "Képkocka",
+  "Layer": "Réteg"
 }

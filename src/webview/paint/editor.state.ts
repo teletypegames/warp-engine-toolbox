@@ -72,6 +72,8 @@ export class EditorState {
   public reference: HTMLImageElement | null
   /** The cell rule of the sprite's export, for the red frames, or `null`. */
   public cellRule: CellRule | null
+  /** The sprite pixel under the pointer, for the status bar, or `null`. */
+  public cursor: PixelPoint | null
   private texts: Readonly<Record<string, string>>
   private readonly listeners: (() => void)[]
 
@@ -92,7 +94,7 @@ export class EditorState {
     this.zoom = 8
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
-    ;[this.profilePalettes, this.paletteFixed, this.reference, this.cellRule] = [[], false, null, null]
+    ;[this.profilePalettes, this.paletteFixed, this.reference, this.cellRule, this.cursor] = [[], false, null, null, null]
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []

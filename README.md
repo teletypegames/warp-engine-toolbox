@@ -163,6 +163,12 @@ platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it 
   multicolor sprite, a TIC-80 tile, sprite or bank, …) and, where there are several, its palettes;
   the new file opens in Paint. An existing file opens with *Reopen Editor With… ▸ WarpEngine
   Paint*, or make Paint the default for `*.aseprite` with VS Code's *Configure default editor*.
+- **The editor** is laid out like LibreSprite and Pixelorama: the tools as icons on the left, the
+  current tool's settings in the bar on top (with the mirror, tile and snap switches and the zoom),
+  the colors, the palette and the preview on the right, the timeline at the bottom (a row per
+  layer with its visibility, lock and background switches, a cell per frame — filled for a cel
+  with pixels, a ring for a linked one — the tags as bars over their frames), and a status bar
+  with the pixel and color under the pointer. Every button has a tooltip with its key.
 - **WarpEngine: Import Image…** makes a new sprite of a PNG on the project's palette: the whole
   image as one frame, or a sprite sheet cut into frames (cell size, offset, gap; empty cells left
   out). The PNG is not touched; Paint says first how many pixels change color.

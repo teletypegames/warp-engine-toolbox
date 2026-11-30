@@ -1,23 +1,23 @@
 /**
  * The entry of the WarpEngine Paint webview, bundled by esbuild for the browser (`dist/webview/paint.js`): it builds
- * the canvas and the panels, tells the extension host it is ready, and follows the host's messages (the sprite, VS
+ * the context bar, the tool bar, the canvas, the side panels, the timeline and the status bar, tells the extension host it is ready, and follows the host's messages (the sprite, VS
  * Code's undo and redo, a revert).
  *
  * @module
  */
 import type { CellsMessage, HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { ActionsView } from './actions.view'
+import { ActionKeys } from './actions.view'
 import { CanvasView } from './canvas.view'
+import { ColorsPanel } from './colors.panel'
+import { ContextBar } from './context.bar'
 import { byId, element } from './dom'
 import { EditorState } from './editor.state'
-import { FramesPanel } from './frames.panel'
-import { LayersPanel } from './layers.panel'
-import { OptionsView } from './options.view'
 import { PalettePanel } from './palette.panel'
 import { PreviewPanel } from './preview.panel'
-import { TagsPanel } from './tags.panel'
-import { ToolbarView } from './toolbar.view'
+import { StatusBar } from './status.bar'
+import { TimelinePanel } from './timeline.panel'
+import { ToolsBar } from './tools.bar'
 
 /** The part of the VS Code webview API Paint uses. */
 interface VsCodeApi {
@@ -31,14 +31,15 @@ const vscode: VsCodeApi = acquireVsCodeApi()
 const state: EditorState = new EditorState((message: WebviewMessage) => { vscode.postMessage(message) })
 const canvasElement: HTMLElement = byId('canvas')
 if (!(canvasElement instanceof HTMLCanvasElement)) throw new Error('#canvas is not a canvas.')
-const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement)
+const status: StatusBar = new StatusBar(state, byId('status'))
+const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement, () => { status.draw() })
 const cancel = (): void => { canvas.cancel() }
 const palette: PalettePanel = new PalettePanel(state, byId('palette'))
 const views: { draw(): void }[] = [
-  canvas, new ToolbarView(state, byId('toolbar'), cancel), new OptionsView(state, byId('options')), new ActionsView(state, byId('actions'), cancel),
-  palette, new LayersPanel(state, byId('layers')), new PreviewPanel(state, byId('preview')),
-  new FramesPanel(state, byId('frames')), new TagsPanel(state, byId('tags'))
+  canvas, new ContextBar(state, byId('context')), new ToolsBar(state, byId('tools'), cancel), new ColorsPanel(state, byId('colors')), palette,
+  new PreviewPanel(state, byId('preview')), new TimelinePanel(state, byId('timeline')), status
 ]
+new ActionKeys(state, cancel)
 state.onChange(() => { for (const view of views) view.draw() })
 
 function notice(init: InitMessage): void {

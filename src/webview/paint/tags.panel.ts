@@ -1,18 +1,17 @@
 /**
- * The tags of the Paint webview: one chip per tag (a click selects it: the frame goes to its start, the arrow keys
- * and the preview stay inside it), a new tag on the current frame, and the selected tag's name, range, direction,
- * repeat and color.
+ * The tag editor of the Paint timeline: a new tag on the current frame, and the selected tag's name, range,
+ * direction, repeat and color (the tags themselves are bars in the timeline grid).
  *
  * @module
  */
 import { Animation } from '../../domain/model/paint/animation.model'
 import type { Sprite, SpriteTag, TagDirection } from '../../domain/model/paint/sprite.model'
-import { element } from './dom'
+import { element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
 
 const DIRECTIONS: readonly (readonly [TagDirection, string])[] = [['forward', 'Forward'], ['reverse', 'Reverse'], ['pingPong', 'Ping-pong'], ['pingPongReverse', 'Ping-pong reverse']]
 
-/** Draws the tag row. */
+/** Draws the tag editor. */
 export class TagsPanel {
   /**
    * Creates the panel.
@@ -22,26 +21,16 @@ export class TagsPanel {
    */
   public constructor(private readonly state: EditorState, private readonly root: HTMLElement) {}
 
-  /** Draws the panel again. */
+  /** Draws the panel again: New tag, and the selected tag's fields. */
   public draw(): void {
     const sprite: Sprite | null = this.state.sprite
     if (sprite === null) {
       this.root.replaceChildren()
       return
     }
-    const chips: HTMLElement[] = sprite.tags.map((tag: SpriteTag, index: number) => this.chip(tag, index))
     const selected: SpriteTag | undefined = this.state.animation.tag === null ? undefined : sprite.tags[this.state.animation.tag]
-    this.root.replaceChildren(element('span', { className: 'title', text: this.state.text('Tags') }), ...chips,
-      element('button', { text: this.state.text('New tag'), onClick: () => { this.add(sprite) } }), ...(selected === undefined ? [] : this.editor(sprite, selected)))
-  }
-
-  private chip(tag: SpriteTag, index: number): HTMLElement {
-    const chip: HTMLElement = element('button', {
-      className: index === this.state.animation.tag ? 'tag active' : 'tag', text: `${tag.name} ${String(tag.from + 1)}–${String(tag.to + 1)}`,
-      onClick: () => { this.select(index === this.state.animation.tag ? null : index, tag.from) }
-    })
-    chip.style.borderLeftColor = `#${tag.color}`
-    return chip
+    const add: HTMLButtonElement = iconButton({ icon: 'tag', title: this.state.text('New tag'), disabled: !this.state.editable, onClick: () => { this.add(sprite) } })
+    this.root.replaceChildren(add, ...(selected === undefined ? [] : this.editor(sprite, selected)))
   }
 
   private editor(sprite: Sprite, tag: SpriteTag): HTMLElement[] {
@@ -81,11 +70,5 @@ export class TagsPanel {
     const index: number | null = this.state.animation.tag
     this.state.animation = { ...this.state.animation, tag: null }
     this.state.commit(Animation.tags(sprite, sprite.tags.filter((_tag: SpriteTag, at: number) => at !== index)), false)
-  }
-
-  private select(index: number | null, frame: number): void {
-    this.state.animation = { ...this.state.animation, tag: index, loop: null }
-    if (index !== null) this.state.frame = frame
-    this.state.changed()
   }
 }

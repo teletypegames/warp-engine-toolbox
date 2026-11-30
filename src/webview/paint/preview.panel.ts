@@ -7,7 +7,7 @@
 import { Composite } from '../../domain/model/paint/composite.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { AnimationSettingsRules } from './animation-settings'
-import { element } from './dom'
+import { element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
 
 /** Draws and plays the preview. */
@@ -37,12 +37,12 @@ export class PreviewPanel {
       this.root.replaceChildren()
       return
     }
-    const play: HTMLElement = element('button', { text: this.state.text(this.timer === null ? 'Play' : 'Pause'), onClick: () => { this.toggle() } })
-    const step: HTMLElement = element('button', { text: this.state.text('Step'), onClick: () => { this.step(1) } })
+    const play: HTMLElement = iconButton({ icon: this.timer === null ? 'play' : 'pause', title: this.state.text(this.timer === null ? 'Play' : 'Pause'), onClick: () => { this.toggle() } })
+    const step: HTMLElement = iconButton({ icon: 'step', title: this.state.text('Step'), onClick: () => { this.step(1) } })
     const zoom: HTMLSelectElement = element('select', {}, [1, 2, 3, 4].map((value: number) => element('option', { text: `${String(value * 100)}%`, attributes: { value: String(value) } })))
     zoom.value = String(this.zoom)
     zoom.addEventListener('change', () => { this.zoom = Number(zoom.value); this.paint() })
-    const gif: HTMLElement = element('button', { text: this.state.text('Save as GIF…'), onClick: () => { this.state.send({ kind: 'exportGif', frames: AnimationSettingsRules.playOrder(this.state.animation, sprite), scale: this.zoom }) } })
+    const gif: HTMLElement = iconButton({ icon: 'gif', title: this.state.text('Save as GIF…'), onClick: () => { this.state.send({ kind: 'exportGif', frames: AnimationSettingsRules.playOrder(this.state.animation, sprite), scale: this.zoom }) } })
     this.root.replaceChildren(element('h2', { text: this.state.text('Preview') }), this.canvas, element('div', { className: 'buttons' }, [play, step, zoom, gif]))
     this.paint()
   }

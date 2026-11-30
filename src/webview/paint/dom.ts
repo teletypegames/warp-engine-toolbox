@@ -62,3 +62,39 @@ export function byId(id: string): HTMLElement {
 export function cssColor(color: { readonly red: number, readonly green: number, readonly blue: number, readonly alpha: number }): string {
   return `rgba(${String(color.red)}, ${String(color.green)}, ${String(color.blue)}, ${String(color.alpha / 255)})`
 }
+
+/** What {@link iconButton} draws. */
+export interface IconButtonOptions {
+  /** The icon's name (`media/webview/icons/<name>.svg`). */
+  readonly icon: string
+  /** The tooltip: the name and, where there is one, the key. */
+  readonly title: string
+  /** `true` draws it pressed (the active tool, an option that is on). */
+  readonly active?: boolean
+  /** `true` greys it out. */
+  readonly disabled?: boolean
+  /** The click handler. */
+  readonly onClick: (event: MouseEvent) => void
+}
+
+/**
+ * An icon of the Paint icon set.
+ *
+ * @param name - The icon's name.
+ * @returns The element (colored by the text color).
+ */
+export function icon(name: string): HTMLElement {
+  return element('span', { className: `icon i-${name}`, attributes: { 'aria-hidden': 'true' } })
+}
+
+/**
+ * A square button with an icon and a tooltip.
+ *
+ * @param options - The icon, the tooltip, the state and the click handler.
+ * @returns The button.
+ */
+export function iconButton(options: IconButtonOptions): HTMLButtonElement {
+  const button: HTMLButtonElement = element('button', { className: options.active === true ? 'ib active' : 'ib', title: options.title, attributes: { 'aria-label': options.title }, onClick: options.onClick }, [icon(options.icon)])
+  button.disabled = options.disabled === true
+  return button
+}

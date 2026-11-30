@@ -30,8 +30,9 @@ export class CanvasView {
    * @param state - The editor state.
    * @param stage - The scrolling area around the canvas.
    * @param canvas - The canvas.
+   * @param hover - Redraws what follows the pointer (the status bar).
    */
-  public constructor(private readonly state: EditorState, private readonly stage: HTMLElement, private readonly canvas: HTMLCanvasElement) {
+  public constructor(private readonly state: EditorState, private readonly stage: HTMLElement, private readonly canvas: HTMLCanvasElement, private readonly hover: () => void) {
     this.context = CanvasView.context2d(canvas)
     this.frame = document.createElement('canvas')
     this.scratch = document.createElement('canvas')
@@ -149,6 +150,8 @@ export class CanvasView {
   }
 
   private moved(event: PointerEvent): void {
+    this.state.cursor = this.pixel(event)
+    this.hover()
     if (event.buttons === 0) return
     if (this.panning) {
       this.stage.scrollBy(-event.movementX, -event.movementY)

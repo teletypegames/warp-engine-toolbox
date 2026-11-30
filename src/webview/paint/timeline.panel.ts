@@ -1,0 +1,47 @@
+/**
+ * The timeline of the Paint webview, at the bottom as in LibreSprite and Pixelorama: the button row, the grid of
+ * layers × frames with the tags, and the tag editor.
+ *
+ * @module
+ */
+import type { Sprite } from '../../domain/model/paint/sprite.model'
+import { element } from './dom'
+import type { EditorState } from './editor.state'
+import { TagsPanel } from './tags.panel'
+import { TimelineBar } from './timeline.bar'
+import { TimelineGrid } from './timeline.grid'
+
+/** Draws the timeline. */
+export class TimelinePanel {
+  private readonly bar: TimelineBar
+  private readonly grid: TimelineGrid
+  private readonly tags: TagsPanel
+  private readonly tagRoot: HTMLElement
+
+  /**
+   * Creates the timeline.
+   *
+   * @param state - The editor state.
+   * @param root - The timeline's element.
+   */
+  public constructor(private readonly state: EditorState, private readonly root: HTMLElement) {
+    this.tagRoot = element('div', { className: 'tag-editor' })
+    this.bar = new TimelineBar(state)
+    this.grid = new TimelineGrid(state)
+    this.tags = new TagsPanel(state, this.tagRoot)
+  }
+
+  /** Draws the timeline again, keeping the grid's scroll position. */
+  public draw(): void {
+    const sprite: Sprite | null = this.state.sprite
+    if (sprite === null) {
+      this.root.replaceChildren()
+      return
+    }
+    const scroll: number = this.root.querySelector('.scroll')?.scrollLeft ?? 0
+    const holder: HTMLElement = element('div', { className: 'scroll' }, [this.grid.draw(sprite)])
+    this.tags.draw()
+    this.root.replaceChildren(element('div', { className: 'bar' }, [...this.bar.draw(sprite), this.tagRoot]), holder)
+    holder.scrollLeft = scroll
+  }
+}

@@ -11,7 +11,7 @@ import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { ProfilePalette } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
-import { cssColor, element } from './dom'
+import { cssColor, element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
 
 const REFERENCE = 'warpengine.reference'
@@ -34,10 +34,10 @@ export class PaletteToolsView {
    */
   public tools(sprite: Sprite): HTMLElement[] {
     const files: HTMLElement = element('div', { className: 'buttons' }, [
-      this.button('Import palette…', () => { this.state.send({ kind: 'importPalette' }) }, this.state.paletteFixed),
-      this.button('Export palette…', () => { this.state.send({ kind: 'exportPalette', colors: sprite.palette.colors.slice(1) }) }, false),
-      this.button('Reference image…', () => { this.state.send({ kind: 'pickReference' }) }, false),
-      this.button('Clear reference', () => { this.reference(sprite, null) }, this.state.reference === null)
+      this.button(['import', 'Import palette…'], () => { this.state.send({ kind: 'importPalette' }) }, this.state.paletteFixed),
+      this.button(['export', 'Export palette…'], () => { this.state.send({ kind: 'exportPalette', colors: sprite.palette.colors.slice(1) }) }, false),
+      this.button(['reference', 'Reference image…'], () => { this.state.send({ kind: 'pickReference' }) }, false),
+      this.button(['deselect', 'Clear reference'], () => { this.reference(sprite, null) }, this.state.reference === null)
     ])
     return [...(this.state.paletteFixed ? this.fixed(sprite) : this.editable(sprite)), files]
   }
@@ -72,9 +72,9 @@ export class PaletteToolsView {
     const last: number = sprite.palette.colors.length - 1
     return [element('div', { className: 'buttons' }, [
       color,
-      this.button('Add color', () => { this.commit(PaletteEdits.set(sprite, last + 1, Palettes.color(sprite.palette, this.state.primary))) }, last + 1 >= Palettes.MAX_COLORS),
-      this.button('Remove last color', () => { this.commit({ kind: 'palette', before: sprite.palette, after: { colors: sprite.palette.colors.slice(0, -1) } }) }, last < 2),
-      this.button('Ramp', () => { this.ramp(sprite) }, Math.abs(this.state.primary - this.state.secondary) < 2 || this.state.secondary === 0)
+      this.button(['add', 'Add color'], () => { this.commit(PaletteEdits.set(sprite, last + 1, Palettes.color(sprite.palette, this.state.primary))) }, last + 1 >= Palettes.MAX_COLORS),
+      this.button(['remove', 'Remove last color'], () => { this.commit({ kind: 'palette', before: sprite.palette, after: { colors: sprite.palette.colors.slice(0, -1) } }) }, last < 2),
+      this.button(['ramp', 'Ramp'], () => { this.ramp(sprite) }, Math.abs(this.state.primary - this.state.secondary) < 2 || this.state.secondary === 0)
     ])]
   }
 
@@ -108,10 +108,8 @@ export class PaletteToolsView {
     ] })
   }
 
-  private button(label: string, run: () => void, disabled: boolean): HTMLButtonElement {
-    const button: HTMLButtonElement = element('button', { text: this.state.text(label), onClick: run })
-    button.disabled = disabled || !this.state.editable
-    return button
+  private button([name, label]: readonly [string, string], run: () => void, disabled: boolean): HTMLButtonElement {
+    return iconButton({ icon: name, title: this.state.text(label), disabled: disabled || !this.state.editable, onClick: run })
   }
 
   private commit(edit: SpriteEdit | null): void {

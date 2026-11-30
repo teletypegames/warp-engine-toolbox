@@ -43,9 +43,8 @@ export class PalettePanel {
       this.root.replaceChildren()
       return
     }
-    const current: HTMLElement = element('div', { className: 'current' }, [this.swatch(sprite, this.state.primary, 'primary'), this.swatch(sprite, this.state.secondary, 'secondary')])
     const swatches: HTMLElement[] = sprite.palette.colors.map((_color: PaletteColor, index: number) => this.entry(sprite, index))
-    this.root.replaceChildren(element('h2', { text: this.state.text('Palette') }), current, element('div', { className: 'swatches' }, swatches), ...this.tools.tools(sprite))
+    this.root.replaceChildren(element('h2', { text: this.state.text('Palette') }), element('div', { className: 'swatches' }, swatches), ...this.tools.tools(sprite))
   }
 
   private entry(sprite: Sprite, index: number): HTMLElement {

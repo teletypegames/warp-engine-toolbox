@@ -15,6 +15,8 @@
   bitmaps and Koala pictures into a generated include file, with the shared colors in
   `.warpengine/paint.json`; cells over the color limit framed in red; Import Image… with dither and
   cell limits; a background layer.
+- **A new Paint layout** after LibreSprite and Pixelorama: an icon tool bar on the left, a context bar with the
+  current tool's settings, a layers × frames timeline with tag bars, a color panel and a status bar.
 
 ## 2.2.0
 
