@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.1
 
 - **`.aseprite` and `.ase` files open in Paint** by default, no *Reopen Editor With…* needed; outside a WarpEngine
   project with Paint they open read-only, saying why.
