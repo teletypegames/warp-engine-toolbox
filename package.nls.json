@@ -76,5 +76,6 @@
   "command.retryClone": "Try Clone Again…",
   "command.pullUpstream": "Pull from Upstream",
   "command.sprite.new": "New Sprite…",
-  "customEditor.sprite": "WarpEngine Paint"
+  "customEditor.sprite": "WarpEngine Paint",
+  "command.sprite.importPalette": "Import Palette…"
 }

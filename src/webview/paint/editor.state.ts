@@ -8,7 +8,7 @@ import { SpriteEdits } from '../../domain/model/paint/sprite-edits.model'
 import type { Brush } from '../../domain/model/paint/pixel-tools.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
-import type { InitMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import type { InitMessage, ProfilePalette, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
 import type { IndexedImage } from '../../domain/model/paint/indexed-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
@@ -63,6 +63,12 @@ export class EditorState {
   public brushImage: IndexedImage | null
   /** The onion skin, the selected tag and the loop section. */
   public animation: AnimationSettings
+  /** The palettes of the project's profile the sprite may switch to. */
+  public profilePalettes: readonly ProfilePalette[]
+  /** `true` when the palette's colors cannot be edited, only switched. */
+  public paletteFixed: boolean
+  /** The reference image drawn under the canvas, or `null`. */
+  public reference: HTMLImageElement | null
   private texts: Readonly<Record<string, string>>
   private readonly listeners: (() => void)[]
 
@@ -83,6 +89,7 @@ export class EditorState {
     this.zoom = 8
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
+    ;[this.profilePalettes, this.paletteFixed, this.reference] = [[], false, null]
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []
@@ -120,6 +127,8 @@ export class EditorState {
   public load(init: InitMessage): void {
     this.texts = init.texts
     this.editable = init.editable
+    this.profilePalettes = init.palettes
+    this.paletteFixed = init.paletteFixed
     this.replace(init.sprite)
   }
 

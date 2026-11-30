@@ -5,7 +5,8 @@
  *
  * @module
  */
-import type { HostMessage, InitMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import type { HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
+import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { ActionsView } from './actions.view'
 import { CanvasView } from './canvas.view'
 import { byId, element } from './dom'
@@ -32,9 +33,10 @@ const canvasElement: HTMLElement = byId('canvas')
 if (!(canvasElement instanceof HTMLCanvasElement)) throw new Error('#canvas is not a canvas.')
 const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement)
 const cancel = (): void => { canvas.cancel() }
+const palette: PalettePanel = new PalettePanel(state, byId('palette'))
 const views: { draw(): void }[] = [
   canvas, new ToolbarView(state, byId('toolbar'), cancel), new OptionsView(state, byId('options')), new ActionsView(state, byId('actions'), cancel),
-  new PalettePanel(state, byId('palette')), new LayersPanel(state, byId('layers')), new PreviewPanel(state, byId('preview')),
+  palette, new LayersPanel(state, byId('layers')), new PreviewPanel(state, byId('preview')),
   new FramesPanel(state, byId('frames')), new TagsPanel(state, byId('tags'))
 ]
 state.onChange(() => { for (const view of views) view.draw() })
@@ -58,6 +60,21 @@ window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
     notice(message)
   } else if (message.kind === 'applyEdit') state.replay(message.edit, message.direction)
   else if (message.kind === 'replace') state.replace(message.sprite)
+  else received(message)
 })
+
+function received(message: PaletteMessage | ReferenceMessage): void {
+  const sprite: Sprite | null = state.sprite
+  if (sprite === null) return
+  if (message.kind === 'palette') {
+    palette.paletteTools.imported(sprite, message.colors)
+    return
+  }
+  const image: HTMLImageElement = new Image()
+  image.addEventListener('load', () => { state.changed() })
+  image.src = URL.createObjectURL(new Blob([message.bytes.slice().buffer], { type: message.mediaType }))
+  state.reference = image
+  if (message.path !== null) palette.paletteTools.reference(sprite, message.path)
+}
 
 vscode.postMessage({ kind: 'ready' })

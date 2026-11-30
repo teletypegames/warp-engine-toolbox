@@ -10,6 +10,9 @@ import { ColorConversion } from '../../model/paint/color-conversion.model'
 import { PngReader } from '../../model/paint/png-reader.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { FilePath } from '../../model/shared/path.model'
+import { DomainError, msg } from '../../model/shared/message.model'
+import { PaletteFormats } from '../../model/paint/palette-formats.model'
+import type { PaletteColor } from '../../model/paint/palette.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { ConvertedSprite } from '../../model/paint/color-conversion.model'
 import type { Zlib } from '../../model/paint/compression.model'
@@ -103,6 +106,40 @@ export class SpriteFileService {
    */
   public async writePng(path: string, image: IndexedImage, palette: Palette): Promise<void> {
     await this.files.writeBytes(path, PngWriter.indexed(image, palette, this.zlib.deflate))
+  }
+
+  /**
+   * Reads a palette file (JASC `.pal`, GIMP `.gpl`, Lospec `.hex`).
+   *
+   * @param path - The absolute path.
+   * @returns The colors.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the file is no palette Paint reads, or has no color.
+   */
+  public async readPalette(path: string): Promise<PaletteColor[]> {
+    const text: string | null = await this.files.readText(path)
+    if (text === null) throw new DomainError(msg('{0} cannot be read.', path))
+    return PaletteFormats.read(text, PaletteFormats.of(path))
+  }
+
+  /**
+   * Writes a palette file in the format its extension names.
+   *
+   * @param path - The absolute path.
+   * @param colors - The colors.
+   * @throws {@link domain/model/shared/message.model!DomainError} For an extension that is no palette format.
+   */
+  public async writePalette(path: string, colors: readonly PaletteColor[]): Promise<void> {
+    await this.files.writeText(path, PaletteFormats.write(colors, PaletteFormats.of(path)))
+  }
+
+  /**
+   * Reads an image file as it is (a reference image).
+   *
+   * @param path - The absolute path.
+   * @returns The bytes.
+   */
+  public async readImage(path: string): Promise<Uint8Array> {
+    return this.files.readBytes(path)
   }
 
   private async freePath(original: string): Promise<string> {

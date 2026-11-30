@@ -229,6 +229,11 @@
         "category": "WarpEngine"
       },
       {
+        "command": "warpengine.sprite.importPalette",
+        "title": "%command.sprite.importPalette%",
+        "category": "WarpEngine"
+      },
+      {
         "command": "warpengine.editMetadata",
         "title": "%command.editMetadata%",
         "category": "WarpEngine",
@@ -702,6 +707,10 @@
         {
           "command": "warpengine.sprite.new",
           "when": "warpengine.paint.available"
+        },
+        {
+          "command": "warpengine.sprite.importPalette",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
         }
       ],
       "editor/title": [

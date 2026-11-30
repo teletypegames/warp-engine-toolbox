@@ -4,21 +4,37 @@
  *
  * @module
  */
+import { PaletteEdits } from '../../domain/model/paint/palette-edits.model'
 import { Palettes } from '../../domain/model/paint/palette.model'
+import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { cssColor, element } from './dom'
 import type { EditorState } from './editor.state'
+import { PaletteToolsView } from './palette-tools.view'
 
 /** Draws the palette. */
 export class PalettePanel {
+  private readonly tools: PaletteToolsView
+
   /**
    * Creates the panel.
    *
    * @param state - The editor state.
    * @param root - The panel's element.
    */
-  public constructor(private readonly state: EditorState, private readonly root: HTMLElement) {}
+  public constructor(private readonly state: EditorState, private readonly root: HTMLElement) {
+    this.tools = new PaletteToolsView(state)
+  }
+
+  /**
+   * The palette tools, for the host's messages (an imported palette, a reference image).
+   *
+   * @returns The tools.
+   */
+  public get paletteTools(): PaletteToolsView {
+    return this.tools
+  }
 
   /** Draws the panel again. */
   public draw(): void {
@@ -29,18 +45,30 @@ export class PalettePanel {
     }
     const current: HTMLElement = element('div', { className: 'current' }, [this.swatch(sprite, this.state.primary, 'primary'), this.swatch(sprite, this.state.secondary, 'secondary')])
     const swatches: HTMLElement[] = sprite.palette.colors.map((_color: PaletteColor, index: number) => this.entry(sprite, index))
-    this.root.replaceChildren(element('h2', { text: this.state.text('Palette') }), current, element('div', { className: 'swatches' }, swatches))
+    this.root.replaceChildren(element('h2', { text: this.state.text('Palette') }), current, element('div', { className: 'swatches' }, swatches), ...this.tools.tools(sprite))
   }
 
   private entry(sprite: Sprite, index: number): HTMLElement {
     const marks: string = [index === this.state.primary ? 'primary' : '', index === this.state.secondary ? 'secondary' : ''].join(' ')
     const swatch: HTMLElement = this.swatch(sprite, index, `entry ${marks}`)
     swatch.addEventListener('click', () => { this.choose(index, false) })
+    if (index > 0 && this.state.editable && !this.state.paletteFixed) this.draggable(sprite, swatch, index)
     swatch.addEventListener('contextmenu', (event: MouseEvent) => {
       event.preventDefault()
       this.choose(index, true)
     })
     return swatch
+  }
+
+  private draggable(sprite: Sprite, swatch: HTMLElement, index: number): void {
+    swatch.draggable = true
+    swatch.addEventListener('dragstart', (event: DragEvent) => { event.dataTransfer?.setData('text/plain', String(index)) })
+    swatch.addEventListener('dragover', (event: DragEvent) => { event.preventDefault() })
+    swatch.addEventListener('drop', (event: DragEvent) => {
+      event.preventDefault()
+      const edit: SpriteEdit | null = PaletteEdits.move(sprite, Number(event.dataTransfer?.getData('text/plain')), index)
+      if (edit !== null) this.state.commit(edit, false)
+    })
   }
 
   private swatch(sprite: Sprite, index: number, className: string): HTMLElement {

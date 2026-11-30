@@ -621,5 +621,21 @@
   "Ping-pong reverse": "Vissza-oda",
   "Preview": "Előnézet",
   "Pause": "Szünet",
-  "Step": "Léptetés"
+  "Step": "Léptetés",
+  "Import palette…": "Paletta importálása…",
+  "Export palette…": "Paletta exportálása…",
+  "Reference image…": "Referenciakép…",
+  "Clear reference": "Referenciakép eltávolítása",
+  "Add color": "Szín hozzáadása",
+  "Remove last color": "Utolsó szín törlése",
+  "Ramp": "Rámpa",
+  "Nearest colors of a ramp": "Egy rámpa legközelebbi színei",
+  "Import Palette": "Paletta importálása",
+  "Export Palette": "Paletta exportálása",
+  "Image": "Kép",
+  "Reference image": "Referenciakép",
+  "Open a sprite in WarpEngine Paint first.": "Előbb nyiss meg egy sprite-ot a WarpEngine Paintben.",
+  "{0} is not a palette file Paint reads (.pal, .gpl, .hex).": "A(z) {0} nem olyan palettafájl, amit a Paint olvas (.pal, .gpl, .hex).",
+  "The palette file has no color.": "A palettafájlban nincs szín.",
+  "{0} cannot be read.": "A(z) {0} nem olvasható."
 }

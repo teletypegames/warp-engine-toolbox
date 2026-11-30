@@ -14,7 +14,7 @@ export class SpriteTexts {
    * @returns The translations, by their English text.
    */
   public static all(): Record<string, string> {
-    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation() }
+    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation(), ...SpriteTexts.palette() }
   }
 
   /**
@@ -89,6 +89,18 @@ export class SpriteTexts {
       'Repeat': t('Repeat'), 'Color': t('Color'), 'Forward': t('Forward'), 'Reverse': t('Reverse'),
       'Ping-pong': t('Ping-pong'), 'Ping-pong reverse': t('Ping-pong reverse'), 'Preview': t('Preview'), 'Play': t('Play'),
       'Pause': t('Pause'), 'Step': t('Step')
+    }
+  }
+
+  /**
+   * The palette tools and the reference image.
+   *
+   * @returns The translations, by their English text.
+   */
+  public static palette(): Record<string, string> {
+    return {
+      'Import palette…': t('Import palette…'), 'Export palette…': t('Export palette…'), 'Reference image…': t('Reference image…'), 'Clear reference': t('Clear reference'),
+      'Add color': t('Add color'), 'Remove last color': t('Remove last color'), 'Ramp': t('Ramp'), 'Nearest colors of a ramp': t('Nearest colors of a ramp')
     }
   }
 }

@@ -7,7 +7,9 @@
 import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
-import type { HostMessage, InitMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
+import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Message } from '../../../domain/model/shared/message.model'
@@ -30,10 +32,53 @@ export interface SpriteEditorDependencies {
   readonly files: SpriteFileService
   /** Finds the project of a file. */
   readonly projects: ProjectRegistry
-  /** Converts a true-color file into a new indexed one when the page asks. */
-  readonly convert: (document: SpriteDocument) => Promise<void>
-  /** Saves a sprite the page made (New Sprite from Selection) into a new file and opens it. */
-  readonly saveNew: (sprite: Sprite, near: vscode.Uri) => Promise<void>
+  /** The flows the page's requests start (they ask the user, read and write files). */
+  readonly flows: SpriteFlows
+}
+
+/** The flows behind the page's requests, served by the Paint controller. */
+export interface SpriteFlows {
+  /**
+   * Converts a true-color file into a new indexed one.
+   *
+   * @param document - The editor's document.
+   */
+  convert(document: SpriteDocument): Promise<void>
+  /**
+   * Saves a sprite the page made (New Sprite from Selection) into a new file and opens it.
+   *
+   * @param sprite - The sprite.
+   * @param near - The editor's file.
+   */
+  saveNew(sprite: Sprite, near: vscode.Uri): Promise<void>
+  /**
+   * Asks for a palette file and reads it.
+   *
+   * @returns The colors, or `null` when cancelled.
+   */
+  importPalette(): Promise<PaletteColor[] | null>
+  /**
+   * Asks where to save the palette and writes it.
+   *
+   * @param colors - The colors.
+   * @param near - The editor's file.
+   */
+  exportPalette(colors: readonly PaletteColor[], near: vscode.Uri): Promise<void>
+  /**
+   * Asks for a reference image and reads it.
+   *
+   * @param near - The editor's file.
+   * @returns The image and its path relative to the file, or `null` when cancelled.
+   */
+  pickReference(near: vscode.Uri): Promise<ReferenceMessage | null>
+  /**
+   * Reads the reference image a sprite names.
+   *
+   * @param sprite - The sprite.
+   * @param near - The editor's file.
+   * @returns The image, or `null` when the sprite names none or it cannot be read.
+   */
+  reference(sprite: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null>
 }
 
 /** The Paint editor provider. */
@@ -42,6 +87,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   /** Fires for every edit, with its undo and redo; VS Code marks the file dirty and records the step. */
   public readonly onDidChangeCustomDocument: vscode.Event<vscode.CustomDocumentEditEvent<SpriteDocument>> = this.changed.event
   private readonly panels: Map<SpriteDocument, vscode.WebviewPanel> = new Map<SpriteDocument, vscode.WebviewPanel>()
+  private active: SpriteDocument | null = null
 
   /**
    * Creates the provider.
@@ -79,7 +125,9 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
       script: panel.webview.asWebviewUri(script).toString(), style: panel.webview.asWebviewUri(style).toString()
     })
     this.panels.set(document, panel)
-    panel.onDidDispose(() => { this.panels.delete(document) })
+    this.active = document
+    panel.onDidChangeViewState(() => { if (panel.active) this.active = document })
+    panel.onDidDispose(() => { this.panels.delete(document); if (this.active === document) this.active = null })
     panel.webview.onDidReceiveMessage((message: WebviewMessage) => { void this.receive(document, message) })
   }
 
@@ -124,11 +172,43 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     return { id: context.destination.toString(), delete: (): void => { void vscode.workspace.fs.delete(context.destination).then(undefined, () => undefined) } }
   }
 
+  /**
+   * Sends the colors of a palette file to the active editor (the Import Palette… command).
+   *
+   * @param colors - The colors.
+   * @returns `false` when no Paint editor is active.
+   */
+  public paletteToActive(colors: readonly PaletteColor[]): boolean {
+    if (this.active === null) return false
+    this.post(this.active, { kind: 'palette', colors })
+    return true
+  }
+
   private async receive(document: SpriteDocument, message: WebviewMessage): Promise<void> {
-    if (message.kind === 'ready') this.post(document, this.init(document))
-    if (message.kind === 'edit' && document.editable) this.record(document, message.edit)
-    if (message.kind === 'convert') await this.deps.convert(document)
-    if (message.kind === 'newSprite') await this.deps.saveNew(message.sprite, document.uri)
+    const flows: SpriteFlows = this.deps.flows
+    if (message.kind === 'ready') await this.ready(document)
+    else if (message.kind === 'edit' && document.editable) this.record(document, message.edit)
+    else if (message.kind === 'convert') await flows.convert(document)
+    else if (message.kind === 'newSprite') await flows.saveNew(message.sprite, document.uri)
+    else if (message.kind === 'exportPalette') await flows.exportPalette(message.colors, document.uri)
+    else await this.request(document, message)
+  }
+
+  private async request(document: SpriteDocument, message: WebviewMessage): Promise<void> {
+    if (message.kind === 'importPalette') {
+      const colors: PaletteColor[] | null = await this.deps.flows.importPalette()
+      if (colors !== null) this.post(document, { kind: 'palette', colors })
+    }
+    if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
+  }
+
+  private async ready(document: SpriteDocument): Promise<void> {
+    this.post(document, this.init(document))
+    if (document.sprite !== null) this.postIf(document, await this.deps.flows.reference(document.sprite, document.uri))
+  }
+
+  private postIf(document: SpriteDocument, message: HostMessage | null): void {
+    if (message !== null) this.post(document, message)
   }
 
   private record(document: SpriteDocument, edit: SpriteEdit): void {
@@ -142,7 +222,9 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
 
   private init(document: SpriteDocument): InitMessage {
     const refusal: Message | null = document.refusal
+    const profile: GraphicsDescription | null = PaintAccess.profile(this.deps.projects.byFile(document.uri))
     return {
+      palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
       kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.trueColor !== null,
       notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
     }

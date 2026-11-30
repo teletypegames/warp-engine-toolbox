@@ -12,6 +12,7 @@ import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
 import type { SpriteController } from '../controller/paint/sprite.controller'
+import type { PaintFilesController } from '../controller/paint/paint-files.controller'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
 import { CloneService } from '../../domain/service/catalog/clone.service'
 import { ConnectService } from '../../domain/service/release/connect.service'
@@ -180,6 +181,8 @@ export interface Controllers {
   readonly ciSettings: CiSettingsController
   /** WarpEngine Paint: New Sprite… and the conversion of a true-color file. */
   readonly sprite: SpriteController
+  /** WarpEngine Paint: palette files and the reference image. */
+  readonly paintFiles: PaintFilesController
 }
 
 interface Infrastructure {

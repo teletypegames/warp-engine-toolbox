@@ -40,3 +40,5 @@ input[type=number]{width:56px}
 .tags label{display:flex;align-items:center;gap:4px}
 .tags input[type=text]{width:90px}
 canvas.preview{display:block;image-rendering:pixelated;margin:4px 0;max-width:100%;outline:1px solid var(--vscode-panel-border)}
+.swatches.nearest{margin:6px 0}
+.panel .buttons input[type=color]{width:32px;height:24px;padding:0}

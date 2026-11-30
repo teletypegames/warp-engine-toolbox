@@ -4,6 +4,7 @@
  *
  * @module
  */
+import type { PaletteColor } from './palette.model'
 import type { Sprite } from './sprite.model'
 import type { SpriteEdit } from './sprite-edit.model'
 
@@ -29,6 +30,20 @@ export interface InitMessage {
   readonly texts: Readonly<Record<string, string>>
   /** What a save would not keep, translated. */
   readonly warnings: readonly string[]
+  /** The other palettes of the profile the sprite may switch to, or empty. */
+  readonly palettes: readonly ProfilePalette[]
+  /** `true` when the sprite's palette is the hardware's: its colors cannot be edited, only switched. */
+  readonly paletteFixed: boolean
+}
+
+/** A palette of the project's graphics profile, for the palette switcher. */
+export interface ProfilePalette {
+  /** The palette's key. */
+  readonly key: string
+  /** The name shown. */
+  readonly label: string
+  /** The colors, the transparent entry at 0. */
+  readonly colors: readonly PaletteColor[]
 }
 
 /** A finished edit in the webview: the host applies it to its copy and records it for undo. */
@@ -77,16 +92,40 @@ export interface NewSpriteMessage {
   readonly sprite: Sprite
 }
 
+/** The user asked to import a palette file. */
+export interface ImportPaletteMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'importPalette'
+}
+
+/** The user asked to save the palette as a file. */
+export interface ExportPaletteMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'exportPalette'
+  /** The colors, without the transparent entry. */
+  readonly colors: readonly PaletteColor[]
+}
+
+/** The colors of an imported palette file, for the page to make the palette. */
+export interface PaletteMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'palette'
+  /** The colors. */
+  readonly colors: readonly PaletteColor[]
+}
+
 /** The user asked to pick a reference image. */
 export interface PickReferenceMessage {
   /** Tells the messages apart. */
   readonly kind: 'pickReference'
 }
 
-/** The reference image the user picked. */
+/** The reference image: picked by the user, or the one the sprite names. */
 export interface ReferenceMessage {
   /** Tells the messages apart. */
   readonly kind: 'reference'
+  /** The image's path relative to the sprite file, for the sprite's properties; `null` when it was already there. */
+  readonly path: string | null
   /** The image file's bytes, for a `blob:` URL. */
   readonly bytes: Uint8Array
   /** The image's media type, e.g. `image/png`. */
@@ -94,7 +133,7 @@ export interface ReferenceMessage {
 }
 
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | PickReferenceMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | PickReferenceMessage
 
 /** What the host sends to the webview. */
-export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | ReferenceMessage
+export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | PaletteMessage | ReferenceMessage

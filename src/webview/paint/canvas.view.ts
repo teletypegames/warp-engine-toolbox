@@ -55,6 +55,7 @@ export class CanvasView {
     this.composeFrame(sprite)
     this.context.imageSmoothingEnabled = false
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height)
+    this.reference(sprite, scale)
     for (let tx = 0; tx < tiles.x; tx++) {
       for (let ty = 0; ty < tiles.y; ty++) this.context.drawImage(this.frame, tx * sprite.width * scale.x, ty * sprite.height * scale.y, sprite.width * scale.x, sprite.height * scale.y)
     }
@@ -63,6 +64,15 @@ export class CanvasView {
     const place: OverlayPlace = { scale, origin: this.origin(sprite) }
     OverlayRenderer.preview(this.context, this.state, place)
     OverlayRenderer.selection(this.context, this.state.selection, place)
+  }
+
+  private reference(sprite: Sprite, scale: PixelPoint): void {
+    const image: HTMLImageElement | null = this.state.reference
+    if (!image?.complete) return
+    const origin: PixelPoint = this.origin(sprite)
+    this.context.globalAlpha = 0.5
+    this.context.drawImage(image, -origin.x * scale.x, -origin.y * scale.y, sprite.width * scale.x, sprite.height * scale.y)
+    this.context.globalAlpha = 1
   }
 
   private composeFrame(sprite: Sprite): void {

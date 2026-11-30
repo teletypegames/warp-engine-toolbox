@@ -6,7 +6,7 @@
  */
 import type { IndexedImage, PixelRect } from './indexed-image.model'
 import type { Palette } from './palette.model'
-import type { SpriteCel, SpriteFrame, SpriteLayer, SpriteTag } from './sprite.model'
+import type { SpriteCel, SpriteFrame, SpriteLayer, SpriteProperty, SpriteTag } from './sprite.model'
 
 /** Pixels changed in one rectangle of one cel: a brush stroke, a fill, a shape. */
 export interface PixelPatch {
@@ -140,6 +140,16 @@ export interface GridEdit {
   readonly after: PixelRect | null
 }
 
+/** The sprite's properties replaced (the reference image's path, the `warpengine.*` settings). */
+export interface PropertiesEdit {
+  /** Tells the edits apart. */
+  readonly kind: 'properties'
+  /** The properties before. */
+  readonly before: Readonly<Record<string, SpriteProperty>>
+  /** The properties after. */
+  readonly after: Readonly<Record<string, SpriteProperty>>
+}
+
 /** Several edits as one step: applied in order, reverted in reverse (a layer moved, a frame duplicated). */
 export interface BatchEdit {
   /** Tells the edits apart. */
@@ -149,4 +159,4 @@ export interface BatchEdit {
 }
 
 /** Every edit of a sprite. */
-export type SpriteEdit = PixelPatch | LayerEdit | FrameEdit | CelEdit | LayerPropertiesEdit | FramePropertiesEdit | TagEdit | PaletteEdit | ResizeEdit | GridEdit | BatchEdit
+export type SpriteEdit = PixelPatch | LayerEdit | FrameEdit | CelEdit | LayerPropertiesEdit | FramePropertiesEdit | TagEdit | PaletteEdit | ResizeEdit | GridEdit | PropertiesEdit | BatchEdit

@@ -21,6 +21,11 @@ import { ViewOpener } from '../view/app/view.opener'
 import { HostWatcher } from '../workspace/host/host.watcher'
 import { PaintWatcher } from '../workspace/paint/paint.watcher'
 import { SPRITE_EDITOR_VIEW, SpriteEditorProvider } from '../view/paint/sprite-editor.provider'
+import type { SpriteFlows } from '../view/paint/sprite-editor.provider'
+import type { SpriteDocument } from '../view/paint/sprite.document'
+import type { PaletteColor } from '../../domain/model/paint/palette.model'
+import type { ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
+import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { LateInstallHint } from '../workspace/host/late-install.hint'
 import { createServices, type Controllers, type Services } from './container'
 import { createControllers } from './controllers.factory'
@@ -80,11 +85,17 @@ export async function deactivate(): Promise<void> {
 }
 
 function paintEditor(context: vscode.ExtensionContext, services: Services, workspace: Workspace, controllers: Controllers): Disposer {
-  const provider: SpriteEditorProvider = new SpriteEditorProvider({
-    extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects,
-    convert: async (document): Promise<void> => { await controllers.sprite.convert(document) },
-    saveNew: async (sprite, near): Promise<void> => { await controllers.sprite.saveNew(sprite, near) }
-  })
+  const { sprite, paintFiles } = controllers
+  const flows: SpriteFlows = {
+    convert: async (document: SpriteDocument): Promise<void> => { await sprite.convert(document) },
+    saveNew: async (made: Sprite, near: vscode.Uri): Promise<void> => { await sprite.saveNew(made, near) },
+    importPalette: async (): Promise<PaletteColor[] | null> => paintFiles.importPalette(),
+    exportPalette: async (colors: readonly PaletteColor[], near: vscode.Uri): Promise<void> => { await paintFiles.exportPalette(colors, near) },
+    pickReference: async (near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.pickReference(near),
+    reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near)
+  }
+  const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows })
+  paintFiles.attach(provider)
   return vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false })
 }
 

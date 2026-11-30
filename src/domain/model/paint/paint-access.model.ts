@@ -5,7 +5,11 @@
  */
 import { msg } from '../shared/message.model'
 import type { Message } from '../shared/message.model'
-import type { GraphicsDescription } from '../host/graphics-description.model'
+import { NewSprites } from './new-sprite.model'
+import { Palettes } from './palette.model'
+import type { GraphicsDescription, GraphicsPaletteDescription } from '../host/graphics-description.model'
+import type { ProfilePalette } from './sprite-message.model'
+import type { Sprite, SpriteProperty } from './sprite.model'
 import type { Project } from '../project/project.model'
 
 /** Decides whether Paint may edit a file. */
@@ -18,6 +22,29 @@ export class PaintAccess {
    */
   public static profile(project: Project | null): GraphicsDescription | null {
     return project?.platform?.graphics ?? null
+  }
+
+  /**
+   * The palettes of a profile as sprite palettes (the transparent entry at 0), for the palette switcher.
+   *
+   * @param profile - The profile, or `null`.
+   * @returns The palettes, or none.
+   */
+  public static palettes(profile: GraphicsDescription | null): ProfilePalette[] {
+    return (profile?.palettes ?? []).map((palette: GraphicsPaletteDescription) => ({ key: palette.key, label: palette.label, colors: Palettes.fromHex(palette.colors).colors }))
+  }
+
+  /**
+   * Tells whether a sprite's palette is the hardware's (fixed): the profile palette its `warpengine.palette` names.
+   *
+   * @param profile - The profile, or `null`.
+   * @param sprite - The sprite, or `null`.
+   * @returns `true` when the palette's colors cannot be edited.
+   */
+  public static paletteFixed(profile: GraphicsDescription | null, sprite: Sprite | null): boolean {
+    const key: SpriteProperty | undefined = sprite?.properties[NewSprites.PALETTE]
+    const fixed: GraphicsPaletteDescription | undefined = profile?.palettes.find((palette: GraphicsPaletteDescription) => palette.key === key)
+    return fixed?.fixed ?? (profile?.palettes.every((palette: GraphicsPaletteDescription) => palette.fixed) === true && profile.palettes.length > 0)
   }
 
   /**
