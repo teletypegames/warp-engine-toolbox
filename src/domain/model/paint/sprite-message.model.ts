@@ -1,0 +1,82 @@
+/**
+ * The messages between the Paint webview and the extension host: one discriminated union both sides import, so a
+ * message the other side does not understand is a type error.
+ *
+ * @module
+ */
+import type { Sprite } from './sprite.model'
+import type { SpriteEdit } from './sprite-edit.model'
+
+/** The webview has loaded and waits for the sprite. */
+export interface ReadyMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'ready'
+}
+
+/** The sprite and everything the webview needs to show it. */
+export interface InitMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'init'
+  /** The sprite. */
+  readonly sprite: Sprite
+  /** `false` when the sprite can only be looked at (Paint not available for the project, or a read-only file). */
+  readonly editable: boolean
+  /** The user-facing texts of the webview, translated, by their English text. */
+  readonly texts: Readonly<Record<string, string>>
+  /** What a save would not keep, translated. */
+  readonly warnings: readonly string[]
+}
+
+/** A finished edit in the webview: the host applies it to its copy and records it for undo. */
+export interface EditMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'edit'
+  /** The edit. */
+  readonly edit: SpriteEdit
+}
+
+/** An undo or redo from VS Code, for the webview to replay. */
+export interface ApplyEditMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'applyEdit'
+  /** The edit. */
+  readonly edit: SpriteEdit
+  /** `undo` reverts it, `redo` applies it again. */
+  readonly direction: 'undo' | 'redo'
+}
+
+/** The whole sprite replaced: a revert, or the file changed outside the editor. */
+export interface ReplaceMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'replace'
+  /** The sprite. */
+  readonly sprite: Sprite
+}
+
+/** The user asked to export the sprite from the editor. */
+export interface ExportMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'export'
+}
+
+/** The user asked to pick a reference image. */
+export interface PickReferenceMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'pickReference'
+}
+
+/** The reference image the user picked. */
+export interface ReferenceMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'reference'
+  /** The image file's bytes, for a `blob:` URL. */
+  readonly bytes: Uint8Array
+  /** The image's media type, e.g. `image/png`. */
+  readonly mediaType: string
+}
+
+/** What the webview sends to the host. */
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | PickReferenceMessage
+
+/** What the host sends to the webview. */
+export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | ReferenceMessage

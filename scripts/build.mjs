@@ -19,6 +19,17 @@ const extension = {
   minify: production
 }
 
+const webview = {
+  entryPoints: ['src/webview/paint/main.ts'],
+  outfile: 'dist/webview/paint.js',
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+  target: 'es2022',
+  sourcemap: !production,
+  minify: production
+}
+
 if (tests) {
   await build({
     entryPoints: readdirSync('test/unit', { recursive: true }).filter((name) => name.endsWith('.test.ts')).map((name) => join('test/unit', name)),
@@ -33,11 +44,11 @@ if (tests) {
   })
 } else if (watch) {
   copyDevContainerCli()
-  const ctx = await context(extension)
-  await ctx.watch()
+  const contexts = await Promise.all([context(extension), context(webview)])
+  await Promise.all(contexts.map((ctx) => ctx.watch()))
 } else {
   copyDevContainerCli()
-  await build(extension)
+  await Promise.all([build(extension), build(webview)])
 }
 
 function copyDevContainerCli() {

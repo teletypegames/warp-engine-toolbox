@@ -28,7 +28,8 @@ const LAYERS = [
   { folder: 'src/domain/service', patterns: DOMAIN_FORBIDDEN },
   { folder: 'src/infrastructure/*', patterns: ['**/extension/**', '**/domain/service/**', 'vscode'], ignores: ['src/infrastructure/vscode/**'] },
   { folder: 'src/infrastructure/vscode', patterns: ['**/extension/**', '**/domain/service/**'] },
-  { folder: 'src/extension/*', patterns: ['**/infrastructure/**'], ignores: ['src/extension/bootstrap/**', 'src/extension/command/**'] }
+  { folder: 'src/extension/*', patterns: ['**/infrastructure/**'], ignores: ['src/extension/bootstrap/**', 'src/extension/command/**'] },
+  { folder: 'src/webview', patterns: [...DOMAIN_FORBIDDEN, '**/domain/repository/**', '**/domain/service/**'] }
 ]
 
 function restrict(files, groups, ignores = []) {

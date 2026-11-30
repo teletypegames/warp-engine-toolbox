@@ -509,5 +509,17 @@
   "WarpEngine host name": "WarpEngine host neve",
   "The name the toolbox shows for the host; empty: made of the address": "A név, amellyel a toolbox a hostot mutatja; üresen a címből készül",
   "The options of the pipeline marker {0}, as the host describes them. Not set: the host's default.": "A(z) {0} pipeline-marker opciói, ahogy a hoszt leírja őket. Ha nincs megadva: a hoszt alapértelmezése.",
-  "Remove {0} from the WarpEngine hosts?": "Törlöd a(z) {0} hostot a WarpEngine hostok közül?"
+  "Remove {0} from the WarpEngine hosts?": "Törlöd a(z) {0} hostot a WarpEngine hostok közül?",
+  "A frame of this Aseprite file is damaged.": "Az Aseprite-fájl egyik képkockája sérült.",
+  "Blend modes other than Normal are shown and saved as Normal.": "A Normaltól eltérő keverési módok Normalként látszanak és mentődnek.",
+  "Group layers are flattened when saved: their layers move to the top level.": "A csoportrétegek mentéskor kibomlanak: a rétegeik a legfelső szintre kerülnek.",
+  "Interlaced PNGs cannot be read: save the image without interlacing.": "Váltottsoros (interlaced) PNG nem olvasható: mentsd a képet váltottsorosság nélkül.",
+  "Slices are not kept when saved.": "A szeletek (slice-ok) mentéskor elvesznek.",
+  "The file ends before its data does: it is damaged or cut short.": "A fájl hamarabb ér véget, mint az adatai: sérült vagy csonka.",
+  "This Aseprite file has a color depth Paint cannot read ({0} bits).": "Ennek az Aseprite-fájlnak olyan a színmélysége, amit a Paint nem tud olvasni ({0} bit).",
+  "This is not a PNG file.": "Ez nem PNG-fájl.",
+  "This is not an Aseprite file.": "Ez nem Aseprite-fájl.",
+  "This PNG has no image header.": "Ennek a PNG-nek nincs képfejléce.",
+  "This PNG uses a color type Paint cannot read ({0}).": "Ez a PNG olyan színtípust használ, amit a Paint nem tud olvasni ({0}).",
+  "Tilemap layers and tilesets are not kept when saved: Paint does not edit tilemaps.": "A tilemap-rétegek és a tilesetek mentéskor elvesznek: a Paint nem szerkeszt tilemapet."
 }

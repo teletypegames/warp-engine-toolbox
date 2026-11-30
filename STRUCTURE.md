@@ -39,7 +39,7 @@ flowchart LR
 
 Every layer folder holds one folder per module, the same modules everywhere:
 `src/domain/{model,repository,service}/<module>/`, `src/infrastructure/<technology>/<module>/`
-(the technology folders `http`, `git`, `process`, `template`, `preview`, `vscode` stay),
+(the technology folders `http`, `git`, `process`, `template`, `preview`, `vscode`, `zlib` stay),
 `src/extension/{auth,controller,language,ui,view,workspace}/<module>/`. A layer folder has only the
 module folders it needs. There are no barrel files (`index.ts`): imports name the file.
 
@@ -52,7 +52,7 @@ module folders it needs. There are no barrel files (`index.ts`): imports name th
 | `catalog` | The softwares on the host, and what starts from one. | model: fork name; services catalog, clone, fork, upstream, image; extension: controllers catalog, clone, fork, upstream, image, link, new-game; the Catalog tree view, the fork and release nodes, the fork and game-answers dialogs. |
 | `local` | The local engine's machine: containers, local CI, sync, repair. | model: server, repair; repository: container runtime; services local-ci, server, sync, repair; infrastructure: the Docker container runtime; extension: controllers local-engine, local-ci, servers, sync, reset, repair; the Servers and Sync tree views, the host-machine dialog. |
 | `play` | Playing a release in the editor. | repository: preview; service play; infrastructure: the preview server; extension: the Play panel. |
-| `paint` | WarpEngine Paint. | Empty for now: its folders appear with its first file (the webview source goes to `src/webview/paint/`). |
+| `paint` | WarpEngine Paint, the sprite editor. | model: the sprite as plain data (`sprite`, `indexed-image`, `palette`), its edits (`sprite-edit`: the edit kinds; `sprite-edits`: applying and reverting them), the webview ↔ host messages (`sprite-message`), the file codecs (`aseprite-*`: header, chunks, user data, reader, writer; `png-*`: reader, writer, pixels; `byte-reader`, `byte-writer`, `crc32`), `color-conversion` (true color to a palette, ΔE in Lab) and `compression` (the zlib functions the codecs take); repository: `compression`; service `sprite-file` (open, save, convert into a new file, PNG); infrastructure: `zlib/paint` (`node:zlib`); webview: `src/webview/paint/`. |
 | `ci` | The CI settings form (the Woodpecker marker options). | model: `ci-field` (a marker key as a form field, its kinds and checks, the host's problems), `ci-form` (the sections and values), `marker-text` (writing values into the marker, comments and order kept); service `ci-settings` (reads the marker, builds the form from the host's platform description, saves, asks the host through `BuildRepository.markerProblems`); extension: controller `ci-settings`, the CI settings panel and page (`media/webview/ci-settings.{js,css}`), the marker diagnostics. |
 
 Above the modules sits the **app**, which wires them together: `extension/bootstrap/`,
@@ -121,6 +121,7 @@ the message and turns the remedy into a button. The Health checks carry remedies
 | `process/` | Running a command (`execFile`) and a shell line; `ContainerRuntime` with the `docker` CLI (the Servers view, the purge); `CliDevContainerRepository`: the dev containers through the bundled `@devcontainers/cli`, run on the editor's Electron as Node. |
 | `template/` | `TemplateRepository`: a repository's archive downloaded and unpacked. |
 | `preview/` | `PreviewServer`: the loopback HTTP server Play uses. |
+| `zlib/` | `ZlibCompressionRepository`: `node:zlib` for the image data of the Paint codecs. |
 | `vscode/` | The ports whose natural home is VS Code: the settings (hosts), the secret storage (sessions), the memento (platform cache), the workspace file system, the authentication session (token). The only infrastructure folder that may import `vscode`. |
 
 Infrastructure imports `domain/model` and `domain/repository`, never `domain/service` or
@@ -141,6 +142,15 @@ Infrastructure imports `domain/model` and `domain/repository`, never `domain/ser
 
 The extension may import every domain sub-layer. It does not import `infrastructure/`,
 except `bootstrap/container.ts`.
+
+### `src/webview/` — code that runs inside a webview
+
+TypeScript for a webview, bundled by esbuild for the browser (`scripts/build.mjs`: `platform: 'browser'`,
+`format: 'iife'`) into `dist/webview/<module>.js`, one folder per module (`webview/paint/main.ts` →
+`dist/webview/paint.js`). It shares the domain model with the extension host — the same sprite, edits and messages
+run on both sides — and may import only `domain/model/` (of its own module and `shared`): no `vscode`, no `node:*`,
+no repository, service, infrastructure or extension. The older webviews (Dashboard, metadata form, CI settings, Play)
+are hand-written scripts in `media/webview/`; their styles stay there too.
 
 ## Naming
 
