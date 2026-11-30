@@ -1,13 +1,15 @@
 /**
  * The palette of the Paint webview: the primary and secondary colors, and a swatch per entry (left click: primary,
  * right click: secondary; entry 0 is the transparent one). In an RGB sprite the swatches pick colors, the pixels do not
- * depend on them.
+ * depend on them. The entries the project's sprites or cells share (C64 $D021, $D022/$D023, $D025/$D026) are marked
+ * and listed with their registers, with what a multicolor sprite's bit pairs mean.
  *
  * @module
  */
 import { PaletteEdits } from '../../domain/model/paint/palette-edits.model'
 import { Palettes } from '../../domain/model/paint/palette.model'
 import { PixelValues } from '../../domain/model/paint/pixel-value.model'
+import type { SharedSlot } from '../../domain/model/paint/cell-check.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
@@ -46,13 +48,21 @@ export class PalettePanel {
       return
     }
     const swatches: HTMLElement[] = sprite.palette.colors.map((_color: PaletteColor, index: number) => this.entry(sprite, index))
-    this.root.replaceChildren(element('h2', { text: this.state.text('Palette') }), element('div', { className: 'swatches' }, swatches), ...this.tools.tools(sprite))
+    this.root.replaceChildren(element('h2', { text: this.state.text('Palette') }), element('div', { className: 'swatches' }, swatches), ...this.sharedList(sprite), ...this.tools.tools(sprite))
+  }
+
+  private sharedList(sprite: Sprite): HTMLElement[] {
+    const { slots, hint } = this.state.shared
+    const rows: HTMLElement[] = slots.map((slot: SharedSlot) => element('div', { className: 'slot' }, [this.swatch(sprite, slot.index, 'mini'), element('span', { text: `${slot.label} · ${this.state.text('shared')}` })]))
+    return [...(rows.length === 0 ? [] : [element('div', { className: 'slots' }, rows)]), ...(hint === null ? [] : [element('p', { className: 'hint', text: hint })])]
   }
 
   private entry(sprite: Sprite, index: number): HTMLElement {
     const value: number = PixelValues.ofEntry(sprite, index)
     const marks: string = [value === this.state.primary ? 'primary' : '', value === this.state.secondary ? 'secondary' : ''].join(' ')
-    const swatch: HTMLElement = this.swatch(sprite, index, `entry ${marks}`)
+    const slot: SharedSlot | undefined = this.state.shared.slots.find((item: SharedSlot) => item.index === index)
+    const swatch: HTMLElement = this.swatch(sprite, index, `entry ${marks}${slot === undefined ? '' : ' shared'}`)
+    if (slot !== undefined) swatch.title = `${swatch.title} · ${slot.label}`
     swatch.addEventListener('click', () => { this.choose(value, false) })
     if (index > 0 && this.state.editable && !this.state.paletteFixed) this.draggable(sprite, swatch, index)
     swatch.addEventListener('contextmenu', (event: MouseEvent) => {

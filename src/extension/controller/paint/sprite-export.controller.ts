@@ -23,7 +23,6 @@ import { TIC80_HASH } from '../../../domain/service/paint/sprite-export.service'
 import type { GraphicsDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
 import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
 import type { EngineMeta } from '../../../domain/model/paint/engine-metadata.model'
-import type { CellRule } from '../../../domain/model/paint/cell-check.model'
 import type { ExportSpec } from '../../../domain/model/paint/export-spec.model'
 import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
 import type { Tic80Place } from '../../../domain/model/paint/tic80-cart.model'
@@ -154,27 +153,6 @@ export class SpriteExportController {
     const columns: SpriteProperty | undefined = job.properties['warpengine.export.columns']
     const files: string[] = await this.deps.exports.writeSheet(job.sprite, { folder: job.project.folder, png: this.target(job, 'png'), columns: typeof columns === 'number' ? columns : 0, meta: job.meta })
     return t('Wrote {0}.', files.map((file: string) => FilePath.relative(job.project.folder, file)).join(', '))
-  }
-
-  /**
-   * The cell rule of a sprite's export: its preset's cell and the project's shared colors.
-   *
-   * @param sprite - The sprite.
-   * @param near - The sprite's file.
-   * @returns The rule, or `null` for a sprite without cells or outside a Paint project.
-   */
-  public async cellRule(sprite: Sprite, near: vscode.Uri): Promise<CellRule | null> {
-    const project: Project | null = this.deps.projects.byFile(near)
-    const profile: GraphicsDescription | null = PaintAccess.profile(project)
-    const preset: GraphicsPresetDescription | undefined = profile?.presets.find((item: GraphicsPresetDescription) => item.key === sprite.properties[NewSprites.PRESET])
-    if (project === null || profile === null || preset === undefined) return null
-    const colors: C64Colors | null = (await this.deps.exports.settings(project.folder)).c64[SpriteExportController.setOf(sprite)] ?? null
-    return C64Encoder.cellRule(sprite, ExportSpecs.parse(profile.exports[preset.export] ?? {}), preset.cell, colors)
-  }
-
-  private static setOf(sprite: Sprite): string {
-    const set: SpriteProperty | undefined = sprite.properties[PaintSettingsFiles.SET_PROPERTY]
-    return typeof set === 'string' ? set : PaintSettingsFiles.DEFAULT_SET
   }
 
   private async preset(sprite: Sprite, profile: GraphicsDescription, quiet: boolean): Promise<GraphicsPresetDescription | undefined> {

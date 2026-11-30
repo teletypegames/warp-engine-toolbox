@@ -712,5 +712,7 @@
   "Its tiles changed in the cart since the last export.": "A csempéi a legutóbbi export óta megváltoztak a cartban.",
   "The cells of its last export at {0},{1} ({2}×{3}) are still on the map.": "A legutóbbi export cellái a(z) {0},{1} helyen ({2}×{3}) a térképen maradtak.",
   "The export would overwrite the cart:": "Az export felülírná a cartot:",
-  "The tiles of this background ({0}–{1}) overlap those of {2}: pick another first tile.": "Ennek a háttérnek a csempéi ({0}–{1}) átfednek ezzel: {2}. Válassz másik első csempét."
+  "The tiles of this background ({0}–{1}) overlap those of {2}: pick another first tile.": "Ennek a háttérnek a csempéi ({0}–{1}) átfednek ezzel: {2}. Válassz másik első csempét.",
+  "Multicolor sprite: bit pair 01 is $D025, 10 the sprite's own color ($D027 + n), 11 $D026, 00 transparent.": "Multicolor sprite: a 01 bitpár a $D025, a 10 a sprite saját színe ($D027 + n), a 11 a $D026, a 00 átlátszó.",
+  "shared": "közös"
 }

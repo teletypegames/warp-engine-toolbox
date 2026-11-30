@@ -24,10 +24,9 @@ import { SPRITE_EDITOR_VIEW, SpriteEditorProvider } from '../view/paint/sprite-e
 import type { SpriteFlows } from '../view/paint/sprite-editor.provider'
 import type { SpriteDocument } from '../view/paint/sprite.document'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
-import type { ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
+import type { CellsMessage, ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { GifJob } from '../../domain/model/paint/gif-writer.model'
-import type { CellRule } from '../../domain/model/paint/cell-check.model'
 import { LateInstallHint } from '../workspace/host/late-install.hint'
 import { createServices, type Controllers, type Services } from './container'
 import { createControllers } from './controllers.factory'
@@ -95,7 +94,7 @@ function paintEditor(context: vscode.ExtensionContext, services: Services, works
     exportPalette: async (colors: readonly PaletteColor[], near: vscode.Uri): Promise<void> => { await paintFiles.exportPalette(colors, near) },
     pickReference: async (near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.pickReference(near),
     exportGif: async (shown: Sprite, job: GifJob, near: vscode.Uri): Promise<void> => { await paintFiles.exportGif(shown, job, near) },
-    cellRule: async (shown: Sprite, near: vscode.Uri): Promise<CellRule | null> => controllers.spriteExport.cellRule(shown, near),
+    cells: async (shown: Sprite, near: vscode.Uri): Promise<CellsMessage> => controllers.spriteCells.cells(shown, near),
     saved: async (document: SpriteDocument): Promise<void> => { await controllers.spriteBatch.saved(document) },
     reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near)
   }
@@ -103,7 +102,12 @@ function paintEditor(context: vscode.ExtensionContext, services: Services, works
   paintFiles.attach(provider)
   controllers.spriteExport.attach(provider)
   controllers.spriteBatch.attach(provider)
-  return vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false })
+  const settings: vscode.FileSystemWatcher = vscode.workspace.createFileSystemWatcher('**/.warpengine/paint.json')
+  const refresh = (): void => { void provider.refreshCells() }
+  settings.onDidChange(refresh)
+  settings.onDidCreate(refresh)
+  settings.onDidDelete(refresh)
+  return vscode.Disposable.from(vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false }), settings)
 }
 
 function disposables(views: Views): Disposer[] {

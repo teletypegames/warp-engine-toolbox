@@ -74,3 +74,8 @@ canvas.preview{display:block;max-width:100%;image-rendering:pixelated;margin:0 a
 .grid .cel.linked .dot{border:2px solid currentColor;box-sizing:border-box}
 .grid .cel.empty .dot{width:4px;height:4px;background:var(--muted);opacity:.5}
 .status{grid-area:status;display:flex;align-items:center;gap:16px;padding:0 10px;font-size:11px;color:var(--vscode-statusBar-foreground,var(--muted));background:var(--vscode-statusBar-background,var(--bar));border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.swatch.shared{box-shadow:inset 0 0 0 2px var(--vscode-editor-background),inset 0 0 0 3px var(--accent)}
+.swatch.mini{width:12px;height:12px;cursor:default}
+.slots{display:flex;flex-direction:column;gap:3px;margin-top:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slots .slot{display:flex;align-items:center;gap:6px}
+.panel .hint{margin:6px 0 0;color:var(--muted);line-height:1.35}

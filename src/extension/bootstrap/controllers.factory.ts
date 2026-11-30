@@ -11,6 +11,7 @@ import { SpriteController } from '../controller/paint/sprite.controller'
 import { PaintFilesController } from '../controller/paint/paint-files.controller'
 import { SpriteExportController } from '../controller/paint/sprite-export.controller'
 import { SpriteBatchController } from '../controller/paint/sprite-batch.controller'
+import { SpriteCellsController } from '../controller/paint/sprite-cells.controller'
 import { CloneController } from '../controller/catalog/clone.controller'
 import { ConnectController } from '../controller/release/connect.controller'
 import { ForkController } from '../controller/catalog/fork.controller'
@@ -82,13 +83,16 @@ export interface PaintControllers {
   readonly spriteExport: SpriteExportController
   /** Export All Sprites, export on save, Canvas Size. */
   readonly spriteBatch: SpriteBatchController
+  /** The color limits the editor shows. */
+  readonly spriteCells: SpriteCellsController
 }
 
 function paintControllers(services: Services, projects: ProjectRegistry): PaintControllers {
   const exporter: SpriteExportController = new SpriteExportController({ exports: services.spriteExports, files: services.spriteFiles, projects })
   return {
     sprite: new SpriteController({ files: services.spriteFiles, exports: services.spriteExports, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
-    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects })
+    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects }),
+    spriteCells: new SpriteCellsController({ exports: services.spriteExports, projects })
   }
 }
 

@@ -13,7 +13,7 @@ import type { InitMessage, ProfilePalette, WebviewMessage } from '../../domain/m
 import type { PixelImage } from '../../domain/model/paint/pixel-image.model'
 import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
-import type { CellRule } from '../../domain/model/paint/cell-check.model'
+import type { CellRule, SharedSlot } from '../../domain/model/paint/cell-check.model'
 import type { CelPosition } from '../../domain/model/paint/sprite.model'
 import type { FloatingPixels } from '../../domain/model/paint/transform.model'
 import { AnimationSettingsRules } from './animation-settings'
@@ -75,6 +75,8 @@ export class EditorState {
   public reference: HTMLImageElement | null
   /** The cell rule of the sprite's export, for the red frames, or `null`. */
   public cellRule: CellRule | null
+  /** The palette entries the project's sprites or cells share, and what the mode's color slots mean. */
+  public shared: SharedColors
   /** The sprite pixel under the pointer, for the status bar, or `null`. */
   public cursor: PixelPoint | null
   private texts: Readonly<Record<string, string>>
@@ -98,6 +100,7 @@ export class EditorState {
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
     ;[this.profilePalettes, this.paletteFixed, this.convertible, this.reference, this.cellRule, this.cursor] = [[], false, false, null, null, null]
+    this.shared = { slots: [], hint: null }
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []
@@ -196,4 +199,12 @@ export class EditorState {
     this.layer = Math.min(Math.max(0, this.layer), sprite.layers.length - 1)
     this.frame = Math.min(Math.max(0, this.frame), sprite.frames.length - 1)
   }
+}
+
+/** The shared palette entries of a sprite's export, as the host sent them. */
+export interface SharedColors {
+  /** The shared entries with their registers. */
+  readonly slots: readonly SharedSlot[]
+  /** What the mode's color slots mean, or `null`. */
+  readonly hint: string | null
 }

@@ -218,8 +218,10 @@ platform the host gives a graphics profile (TIC-80, C64, Phaser, Electron, Godot
   - **C64**: hires and multicolor sprites (64 bytes a frame), character sets, hires bitmaps and
     Koala pictures into a generated include file (`gfx/<name>.asm`, `.c` or `.bin`) the game pulls
     in with `!src`; Paint never writes into a file with code. The colors every multicolor sprite or
-    cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once. Cells with more
-    colors than the mode allows are framed in red in the editor, and the export refuses them.
+    cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once; the palette marks
+    them with their registers (a multicolor sprite with its bit pairs) and follows
+    `.warpengine/paint.json` when it changes. Cells — and sprite frames — with more colors than the
+    mode allows are framed in red while you draw, and the export refuses them.
   - An **RGB sprite** goes to TIC-80 and the C64 as TIC-80 imports an image: every pixel takes the
     nearest color of the palette (the hardware's, or on TIC-80 the sprite's swatches — the cart's
     colors), and the message says how many pixels did.

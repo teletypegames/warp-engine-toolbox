@@ -16,6 +16,16 @@ export interface CellRule {
   readonly max: number
   /** The palette indexes every cell may use besides its own (the shared background and the like). */
   readonly shared: readonly number[]
+  /** The shared background's index (what the eraser paints on a background layer), or `null`. */
+  readonly background: number | null
+}
+
+/** A palette entry every sprite or cell of the project shares, as the palette panel marks it. */
+export interface SharedSlot {
+  /** The palette index. */
+  readonly index: number
+  /** Its register, and in a multicolor sprite its bit pair (`$D025 · 01`). */
+  readonly label: string
 }
 
 /** Checks cells. */

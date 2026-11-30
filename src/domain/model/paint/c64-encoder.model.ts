@@ -12,10 +12,13 @@ import { Composite } from './composite.model'
 import { ExportSpecs } from './export-spec.model'
 import { Tilemaps } from './tilemap.model'
 import type { Tilemap } from './tilemap.model'
-import type { CellRule } from './cell-check.model'
+import type { CellRule, SharedSlot } from './cell-check.model'
 import type { ExportSpec } from './export-spec.model'
 import type { PixelImage, PixelRect } from './pixel-image.model'
 import type { Sprite } from './sprite.model'
+
+
+const SLOT_LABELS: Readonly<Record<keyof C64Colors, string>> = { background: '$D021', d022: '$D022', d023: '$D023', d025: '$D025 · 01', d026: '$D026 · 11' }
 
 /** The shared C64 colors, hardware numbers 0–15. */
 export interface C64Colors {
@@ -47,18 +50,55 @@ export class C64Encoder {
   }
 
   /**
-   * The cell rule of a cell-based export, the shared colors as palette indexes.
+   * The cell rule of an export, the shared colors as palette indexes: the preset's cells, or for a hardware sprite the
+   * whole frame (hires: one color; multicolor: one own color besides $D025 and $D026).
    *
    * @param sprite - The sprite.
    * @param spec - The export.
    * @param cell - The preset's cell (size and color limit), or `null`.
    * @param colors - The project's shared colors, or `null` when unknown yet.
-   * @returns The rule, or `null` for an export without cells.
+   * @returns The rule, or `null` for an export without a color limit.
    */
   public static cellRule(sprite: Sprite, spec: ExportSpec, cell: { readonly width: number, readonly height: number, readonly max: number } | null, colors: C64Colors | null): CellRule | null {
-    if (cell === null) return null
-    const keys: (keyof C64Colors)[] = spec.encoder === 'cell_attributes' && spec.layout.kind === 'koala' ? ['background'] : spec.layout.kind === 'tiles' && sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : []
-    return { width: cell.width, height: cell.height, max: cell.max, shared: colors === null ? [] : keys.map((key: keyof C64Colors) => colors[key] + 1) }
+    if (cell === null) return C64Encoder.spriteRule(sprite, spec, colors)
+    const keys: (keyof C64Colors)[] = C64Encoder.cellKeys(sprite, spec)
+    const shared: number[] = colors === null ? [] : keys.map((key: keyof C64Colors) => colors[key] + 1)
+    return { width: cell.width, height: cell.height, max: cell.max, shared, background: keys[0] === 'background' ? shared[0] ?? null : null }
+  }
+
+  /**
+   * The palette entries an export shares with the project's other sprites or cells, labelled by register.
+   *
+   * @param sprite - The sprite.
+   * @param spec - The export.
+   * @param colors - The project's shared colors, or `null` when unknown yet.
+   * @returns The shared entries; none for a hires sprite or before the colors are known.
+   */
+  public static slots(sprite: Sprite, spec: ExportSpec, colors: C64Colors | null): SharedSlot[] {
+    if (colors === null) return []
+    return C64Encoder.needs(sprite, spec).map((key: keyof C64Colors) => ({ index: colors[key] + 1, label: SLOT_LABELS[key] }))
+  }
+
+  /**
+   * Tells a hardware sprite export apart: rows of 1 bit (hires) or 2 bits (multicolor) a pixel, no encoder.
+   *
+   * @param spec - The export.
+   * @returns `true` for a sprite.
+   */
+  public static isSprite(spec: ExportSpec): boolean {
+    return spec.layout.kind === 'rows' && spec.encoder === null && (spec.bpp === 1 || spec.bpp === 2)
+  }
+
+  private static cellKeys(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
+    if (spec.encoder === 'cell_attributes' && spec.layout.kind === 'koala') return ['background']
+    return spec.layout.kind === 'tiles' && sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : []
+  }
+
+  private static spriteRule(sprite: Sprite, spec: ExportSpec, colors: C64Colors | null): CellRule | null {
+    if (!C64Encoder.isSprite(spec)) return null
+    if (spec.bpp === 1) return { width: sprite.width, height: sprite.height, max: 2, shared: [], background: null }
+    const shared: number[] = colors === null ? [] : [colors.d025 + 1, colors.d026 + 1]
+    return { width: sprite.width, height: sprite.height, max: shared.length === 0 ? 4 : 3, shared, background: null }
   }
 
   /**
@@ -94,7 +134,7 @@ export class C64Encoder {
     const multicolor: boolean = sprite.pixelRatio.width === 2
     const shared: number[] = multicolor ? [colors.background + 1, colors.d022 + 1, colors.d023 + 1] : []
     const image: PixelImage = { width: sprite.width, height: sprite.height, pixels: Composite.values(sprite, 0) }
-    C64Encoder.refuseCells(image, { width: multicolor ? 4 : 8, height: 8, max: multicolor ? 4 : 2, shared })
+    C64Encoder.refuseCells(image, { width: multicolor ? 4 : 8, height: 8, max: multicolor ? 4 : 2, shared, background: null })
     const value = (index: number): number => {
       if (!multicolor) return index === 0 || index === colors.background + 1 ? 0 : 1
       return [0, colors.background + 1].includes(index) ? 0 : index === colors.d022 + 1 ? 1 : index === colors.d023 + 1 ? 2 : 3
@@ -118,7 +158,7 @@ export class C64Encoder {
     const pixels: Uint32Array = Composite.values(sprite, 0).map((index: number) => (index === 0 ? colors.background + 1 : index))
     const image: PixelImage = { width: sprite.width, height: sprite.height, pixels }
     const shared: number[] = koala ? [colors.background + 1] : []
-    C64Encoder.refuseCells(image, { width: cellWidth, height: 8, max: koala ? 4 : 2, shared })
+    C64Encoder.refuseCells(image, { width: cellWidth, height: 8, max: koala ? 4 : 2, shared, background: null })
     const [bitmap, screen, color] = [new Uint8Array(8000), new Uint8Array(1000), new Uint8Array(1000)]
     for (let cell = 0; cell < columns * rows; cell++) {
       const rect: PixelRect = { x: (cell % columns) * cellWidth, y: Math.floor(cell / columns) * 8, width: cellWidth, height: 8 }
@@ -143,7 +183,7 @@ export class C64Encoder {
     const background: number = colors.background + 1
     const pixels: Uint32Array = Composite.values(sprite, 0).map((index: number) => (index === 0 ? background : index))
     const image: PixelImage = { width: sprite.width, height: sprite.height, pixels }
-    C64Encoder.refuseCells(image, { width: 8, height: 8, max: 2, shared: [background] })
+    C64Encoder.refuseCells(image, { width: 8, height: 8, max: 2, shared: [background], background })
     const tilemap: Tilemap = Tilemaps.build(Uint32Array.from(pixels, (index: number) => (index === background ? 0 : 1)), image, 256)
     const chars: Uint8Array = Uint8Array.from(tilemap.tiles.flatMap((tile: Uint32Array) => Array.from({ length: 8 }, (_unused: unknown, row: number) => tile.subarray(row * 8, row * 8 + 8).reduce((byte: number, bit: number) => (byte << 1) | bit, 0))))
     const foreground: number[] = tilemap.map.map((_tile: number, cell: number) => {
@@ -175,7 +215,7 @@ export class C64Encoder {
     return index === colors.d026 + 1 ? 3 : 2
   }
 
-  private static refuseCells(image: PixelImage, rule: { readonly width: number, readonly height: number, readonly max: number, readonly shared: readonly number[] }): void {
+  private static refuseCells(image: PixelImage, rule: CellRule): void {
     const [first] = CellChecks.over(image.pixels, image, rule)
     if (first !== undefined) throw new DomainError(msg('The cell at {0},{1} has more colors than the mode allows.', first.x, first.y))
   }

@@ -7,11 +7,10 @@
 import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
-import type { HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { CellsMessage, HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
-import type { CellRule } from '../../../domain/model/paint/cell-check.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Message } from '../../../domain/model/shared/message.model'
@@ -96,13 +95,13 @@ export interface SpriteFlows {
    */
   saved(document: SpriteDocument): Promise<void>
   /**
-   * The cell rule of a sprite's export.
+   * The color limits of a sprite's export: the cell rule, the shared palette entries and their meaning.
    *
    * @param sprite - The sprite.
    * @param near - The editor's file.
-   * @returns The rule, or `null` for a sprite without cells.
+   * @returns The message for the page.
    */
-  cellRule(sprite: Sprite, near: vscode.Uri): Promise<CellRule | null>
+  cells(sprite: Sprite, near: vscode.Uri): Promise<CellsMessage>
 }
 
 /** The Paint editor provider. */
@@ -243,6 +242,13 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     return true
   }
 
+  /**
+   * Sends every open page its color limits again (the project's shared colors changed in `.warpengine/paint.json`).
+   */
+  public async refreshCells(): Promise<void> {
+    for (const document of this.panels.keys()) this.post(document, await this.deps.flows.cells(document.sprite, document.uri))
+  }
+
   private async recheck(): Promise<void> {
     for (const document of this.panels.keys()) {
       if (document.recheck(PaintAccess.refusal(this.deps.projects.byFile(document.uri)))) await this.ready(document)
@@ -270,7 +276,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
 
   private async ready(document: SpriteDocument): Promise<void> {
     this.post(document, this.init(document))
-    this.post(document, { kind: 'cells', rule: document.sprite.colorMode === 'rgb' ? null : await this.deps.flows.cellRule(document.sprite, document.uri) })
+    this.post(document, await this.deps.flows.cells(document.sprite, document.uri))
     this.postIf(document, await this.deps.flows.reference(document.sprite, document.uri))
   }
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **C64 shared colors in the editor**: the palette marks the entries the project's sprites or cells share ($D021,
+  $D022/$D023, $D025/$D026) with their registers, a multicolor sprite shows what its bit pairs mean, a sprite frame
+  with too many own colors is framed in red while drawing (not only at the export), and a change of
+  `.warpengine/paint.json` reaches the open sprites.
 - **TIC-80 backgrounds check the cart**: a background's tiles (as many as it really takes) are checked against the
   other sprites', Paint asks before overwriting tiles drawn in TIC-80 or tiles and map cells changed since the last
   export, and tells when a moved background leaves its old cells on the map.

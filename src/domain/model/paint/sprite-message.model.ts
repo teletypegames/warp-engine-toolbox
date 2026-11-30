@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { CellRule } from './cell-check.model'
+import type { CellRule, SharedSlot } from './cell-check.model'
 import type { PaletteColor } from './palette.model'
 import type { Sprite } from './sprite.model'
 import type { SpriteEdit } from './sprite-edit.model'
@@ -150,8 +150,12 @@ export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | Conver
 export interface CellsMessage {
   /** Tells the messages apart. */
   readonly kind: 'cells'
-  /** The rule, or `null` for a sprite without cells. */
+  /** The rule, or `null` for a sprite without a color limit. */
   readonly rule: CellRule | null
+  /** The palette entries the project's sprites or cells share, for the palette panel's marks. */
+  readonly slots: readonly SharedSlot[]
+  /** What the color slots of the mode mean (a multicolor sprite's bit pairs), or `null`. */
+  readonly hint: string | null
 }
 
 /** What the host sends to the webview. */

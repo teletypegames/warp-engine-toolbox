@@ -68,6 +68,7 @@ function received(message: PaletteMessage | ReferenceMessage | CellsMessage): vo
   if (sprite === null) return
   if (message.kind === 'cells') {
     state.cellRule = message.rule
+    state.shared = { slots: message.slots, hint: message.hint }
     state.changed()
     return
   }
