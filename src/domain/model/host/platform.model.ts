@@ -4,6 +4,7 @@
  * @module
  */
 import { LuaHeader } from './lua-header.model'
+import type { GraphicsDescription } from './graphics-description.model'
 import type { AppDescription, KindDescription, MarkerOptionDescription, MetadataFormat, PlatformDescription, WebBindingDescription } from './platform-description.model'
 
 const DEFAULT_MARKER = '.woodpecker.yaml'
@@ -62,6 +63,11 @@ export class Platform {
   public get recommendedExtensions(): readonly unknown[] {
     const extensions: unknown = this.description.tooling['extensions']
     return Array.isArray(extensions) ? extensions as readonly unknown[] : []
+  }
+
+  /** The WarpEngine Paint profile of the platform, or `null` when Paint is off for it (or the host is older). */
+  public get graphics(): GraphicsDescription | null {
+    return this.description.graphics ?? null
   }
 
   /** The Lua file that holds the metadata header, taken from the version command, or `null`. */

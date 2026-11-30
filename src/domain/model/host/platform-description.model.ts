@@ -3,6 +3,8 @@
  *
  * @module
  */
+import type { GraphicsDescription } from './graphics-description.model'
+
 /** A build kind of a platform: one artifact a release can carry. */
 export interface KindDescription {
   /** The kind's name. */
@@ -128,4 +130,6 @@ export interface PlatformDescription {
   }
   /** Free-form tooling links and settings: `docs`, `template`, `demo`, `ref`, `extensions`. */
   readonly tooling: Readonly<Record<string, unknown>>
+  /** The WarpEngine Paint profile; `null` where Paint is off, missing from an older host. */
+  readonly graphics?: GraphicsDescription | null
 }
