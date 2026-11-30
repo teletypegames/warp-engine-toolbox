@@ -15,6 +15,7 @@ import type { Message } from '../../../domain/model/shared/message.model'
 export class SpriteDocument implements vscode.CustomDocument {
   private file: AsepriteFile
   private disposed: boolean
+  private why: Message | null
 
   /**
    * Creates the document.
@@ -23,9 +24,27 @@ export class SpriteDocument implements vscode.CustomDocument {
    * @param file - The file as read.
    * @param refusal - Why Paint does not edit it (not a WarpEngine project, no Paint for the platform), or `null`.
    */
-  public constructor(public readonly uri: vscode.Uri, file: AsepriteFile, public readonly refusal: Message | null) {
+  public constructor(public readonly uri: vscode.Uri, file: AsepriteFile, refusal: Message | null) {
     this.file = file
+    this.why = refusal
     this.disposed = false
+  }
+
+  /** Why Paint does not edit the file (not a WarpEngine project, no Paint for the platform), or `null`. */
+  public get refusal(): Message | null {
+    return this.why
+  }
+
+  /**
+   * Sets why Paint does not edit the file, after the projects were read again.
+   *
+   * @param refusal - The reason, or `null`.
+   * @returns `true` when it changed.
+   */
+  public recheck(refusal: Message | null): boolean {
+    const changed: boolean = JSON.stringify(refusal) !== JSON.stringify(this.why)
+    this.why = refusal
+    return changed
   }
 
   /** The indexed sprite, or `null` for a true-color file. */

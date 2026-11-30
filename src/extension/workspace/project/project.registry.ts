@@ -91,8 +91,8 @@ export class ProjectRegistry implements vscode.Disposable {
   }
 
   private static holds(folder: string, path: string): boolean {
-    const base: string = folder.replace(/[\\/]+$/, '')
-    return path.startsWith(base) && /^[\\/]/.test(path.slice(base.length))
+    const [base, file] = [folder.replace(/[\\/]+$/, '').toLowerCase(), path.toLowerCase()]
+    return file.startsWith(base) && /^[\\/]/.test(file.slice(base.length))
   }
 
   /**

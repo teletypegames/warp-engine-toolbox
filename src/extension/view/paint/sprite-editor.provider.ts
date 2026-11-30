@@ -114,11 +114,14 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   private active: SpriteDocument | null = null
 
   /**
-   * Creates the provider.
+   * Creates the provider; when the projects are read again (at start-up, after a host change), the open files are
+   * checked again, so a file opened before its project was known becomes editable.
    *
    * @param deps - The extension folder, the file service, the projects and the conversion flow.
    */
-  public constructor(private readonly deps: SpriteEditorDependencies) {}
+  public constructor(private readonly deps: SpriteEditorDependencies) {
+    deps.projects.onDidChange(() => { void this.recheck() })
+  }
 
   /**
    * Opens a sprite file: from the hot-exit backup when there is one, else from the file.
@@ -238,6 +241,12 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     if (this.active === null) return false
     this.post(this.active, { kind: 'palette', colors })
     return true
+  }
+
+  private async recheck(): Promise<void> {
+    for (const document of this.panels.keys()) {
+      if (document.recheck(PaintAccess.refusal(this.deps.projects.byFile(document.uri)))) await this.ready(document)
+    }
   }
 
   private async receive(document: SpriteDocument, message: WebviewMessage): Promise<void> {
