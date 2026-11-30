@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.5.0
 
 - **Paint on the Plus/4 and DOS** (warp_engine 9.4.0): Plus/4 character sets and hires and multicolor bitmaps with
   their TED screen and attribute tables (the 128 TED colors, shared $FF15/$FF16/$FF17 under `plus4` in
