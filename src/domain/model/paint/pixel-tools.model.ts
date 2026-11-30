@@ -76,6 +76,29 @@ export class PixelTools {
   }
 
   /**
+   * Stamps a brush whose every pixel gets the index a function gives it (an ink).
+   *
+   * @param image - The image, changed.
+   * @param at - The brush's centre.
+   * @param brush - The brush.
+   * @param pick - The index for a pixel, from its position and its current index.
+   * @returns The brush's rectangle, clipped to the image.
+   */
+  public static stampWith(image: IndexedImage, at: PixelPoint, brush: Brush, pick: (point: PixelPoint, current: number) => number): PixelRect {
+    const size: number = Math.min(Math.max(1, Math.round(brush.size)), PixelTools.MAX_BRUSH)
+    const start: PixelPoint = { x: at.x - Math.floor((size - 1) / 2), y: at.y - Math.floor((size - 1) / 2) }
+    for (let row = 0; row < size; row++) {
+      for (let column = 0; column < size; column++) {
+        const point: PixelPoint = { x: start.x + column, y: start.y + row }
+        if (IndexedImages.inside(image, point.x, point.y) && (brush.shape === 'square' || PixelTools.inCircle(column, row, size))) {
+          IndexedImages.set(image, point.x, point.y, pick(point, IndexedImages.get(image, point.x, point.y)))
+        }
+      }
+    }
+    return IndexedImages.clip(image, { x: start.x, y: start.y, width: size, height: size })
+  }
+
+  /**
    * Fills the 4-connected area of one index with another, starting from a pixel.
    *
    * @param image - The image, changed.
