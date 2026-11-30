@@ -14,7 +14,7 @@ export class SpriteTexts {
    * @returns The translations, by their English text.
    */
   public static all(): Record<string, string> {
-    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels() }
+    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation() }
   }
 
   /**
@@ -72,6 +72,23 @@ export class SpriteTexts {
       'Locked': t('Locked'), 'Opacity': t('Opacity'), 'Frames': t('Frames'), 'New frame': t('New frame'),
       'Duplicate frame': t('Duplicate frame'), 'Delete frame': t('Delete frame'), 'Duration (ms)': t('Duration (ms)'), 'Layer name': t('Layer name'),
       'Convert to the project palette…': t('Convert to the project palette…'), 'Not kept when saved:': t('Not kept when saved:'), 'Read only': t('Read only')
+    }
+  }
+
+  /**
+   * The timeline, the tags and the preview.
+   *
+   * @returns The translations, by their English text.
+   */
+  public static animation(): Record<string, string> {
+    return {
+      'Link to previous frame': t('Link to previous frame'), 'Unlink': t('Unlink'), 'Reverse frames': t('Reverse frames'), 'Loop from here': t('Loop from here'),
+      'Loop to here': t('Loop to here'), 'No loop': t('No loop'), 'Onion before': t('Onion before'), 'Onion after': t('Onion after'),
+      'Onion opacity': t('Onion opacity'), 'Tags': t('Tags'), 'New tag': t('New tag'), 'Delete tag': t('Delete tag'),
+      'Name': t('Name'), 'From': t('From'), 'To': t('To'), 'Direction': t('Direction'),
+      'Repeat': t('Repeat'), 'Color': t('Color'), 'Forward': t('Forward'), 'Reverse': t('Reverse'),
+      'Ping-pong': t('Ping-pong'), 'Ping-pong reverse': t('Ping-pong reverse'), 'Preview': t('Preview'), 'Play': t('Play'),
+      'Pause': t('Pause'), 'Step': t('Step')
     }
   }
 }

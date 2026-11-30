@@ -20,6 +20,7 @@ const PIXEL_GRID_ZOOM = 4
 export class CanvasView {
   private readonly context: CanvasRenderingContext2D
   private readonly frame: HTMLCanvasElement
+  private readonly scratch: HTMLCanvasElement
   private readonly tools: ToolEngine
   private panning: boolean
 
@@ -33,6 +34,7 @@ export class CanvasView {
   public constructor(private readonly state: EditorState, private readonly stage: HTMLElement, private readonly canvas: HTMLCanvasElement) {
     this.context = CanvasView.context2d(canvas)
     this.frame = document.createElement('canvas')
+    this.scratch = document.createElement('canvas')
     this.tools = new ToolEngine(state, () => { this.draw() })
     this.panning = false
     this.listen()
@@ -67,8 +69,28 @@ export class CanvasView {
     this.frame.width = sprite.width
     this.frame.height = sprite.height
     const context: CanvasRenderingContext2D = CanvasView.context2d(this.frame)
-    context.putImageData(new ImageData(Composite.frame(sprite, this.state.frame), sprite.width, sprite.height), 0, 0)
+    context.clearRect(0, 0, sprite.width, sprite.height)
+    const { onionBefore, onionAfter, onionOpacity } = this.state.animation
+    for (let step: number = onionBefore; step >= 1; step--) this.onion(sprite, { frame: this.state.frame - step, tint: [255, 64, 64], alpha: onionOpacity / step })
+    for (let step: number = onionAfter; step >= 1; step--) this.onion(sprite, { frame: this.state.frame + step, tint: [64, 128, 255], alpha: onionOpacity / step })
+    this.layer(context, Composite.frame(sprite, this.state.frame), 1)
     OverlayRenderer.floating(context, this.state, sprite)
+  }
+
+  private onion(sprite: Sprite, look: { readonly frame: number, readonly tint: readonly [number, number, number], readonly alpha: number }): void {
+    if (look.frame < 0 || look.frame >= sprite.frames.length) return
+    const rgba: Uint8ClampedArray<ArrayBuffer> = Composite.frame(sprite, look.frame)
+    Composite.tint(rgba, look.tint, 0.5)
+    this.layer(CanvasView.context2d(this.frame), rgba, look.alpha)
+  }
+
+  private layer(context: CanvasRenderingContext2D, rgba: Uint8ClampedArray<ArrayBuffer>, alpha: number): void {
+    this.scratch.width = this.frame.width
+    this.scratch.height = this.frame.height
+    CanvasView.context2d(this.scratch).putImageData(new ImageData(rgba, this.frame.width, this.frame.height), 0, 0)
+    context.globalAlpha = alpha
+    context.drawImage(this.scratch, 0, 0)
+    context.globalAlpha = 1
   }
 
   private tiles(): PixelPoint {

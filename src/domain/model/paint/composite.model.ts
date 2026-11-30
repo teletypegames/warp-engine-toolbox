@@ -28,6 +28,19 @@ export class Composite {
     return out
   }
 
+  /**
+   * Tints composited pixels toward a color (the onion skin: earlier frames red, later ones blue).
+   *
+   * @param rgba - The pixels, changed.
+   * @param color - The tint, red, green and blue 0–255.
+   * @param amount - How far toward the tint, 0–1.
+   */
+  public static tint(rgba: Uint8ClampedArray, color: readonly [number, number, number], amount: number): void {
+    for (let at = 0; at < rgba.length; at += 4) {
+      for (let channel = 0; channel < 3; channel++) rgba[at + channel] = (rgba[at + channel] ?? 0) * (1 - amount) + (color[channel] ?? 0) * amount
+    }
+  }
+
   private static layer(out: Uint8ClampedArray, cel: ImageCel<IndexedImage>, look: { readonly palette: readonly PaletteColor[], readonly opacity: number }): void {
     cel.image.pixels.forEach((index: number, pixel: number) => {
       const color: PaletteColor | undefined = index === 0 ? undefined : look.palette[index]

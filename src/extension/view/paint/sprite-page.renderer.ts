@@ -32,8 +32,9 @@ export class SpritePage {
 <div id="options" class="toolbar options"></div>
 <div id="actions" class="toolbar actions"></div>
 <main class="main"><section id="stage" class="stage"><canvas id="canvas"></canvas></section>
-<aside class="side"><section id="palette" class="panel"></section><section id="layers" class="panel"></section></aside></main>
+<aside class="side"><section id="palette" class="panel"></section><section id="layers" class="panel"></section><section id="preview" class="panel"></section></aside></main>
 <footer id="frames" class="frames"></footer>
+<div id="tags" class="frames tags"></div>
 <script nonce="${assets.nonce}" src="${assets.script}"></script>
 </body></html>`
   }

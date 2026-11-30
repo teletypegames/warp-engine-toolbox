@@ -14,6 +14,8 @@ import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '../../domain/model/paint/selection.model'
 import type { CelPosition } from '../../domain/model/paint/sprite.model'
 import type { FloatingPixels } from '../../domain/model/paint/transform.model'
+import { AnimationSettingsRules } from './animation-settings'
+import type { AnimationSettings } from './animation-settings'
 import { ToolSettings } from './tool-options'
 import type { ToolName, ToolOptions } from './tool-options'
 
@@ -59,6 +61,8 @@ export class EditorState {
   public clipboard: IndexedImage | null
   /** The custom brush made from the selection, or `null` for the round or square one. */
   public brushImage: IndexedImage | null
+  /** The onion skin, the selected tag and the loop section. */
+  public animation: AnimationSettings
   private texts: Readonly<Record<string, string>>
   private readonly listeners: (() => void)[]
 
@@ -78,6 +82,7 @@ export class EditorState {
     this.secondary = 0
     this.zoom = 8
     this.options = ToolSettings.defaults()
+    this.animation = AnimationSettingsRules.defaults()
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
     this.listeners = []

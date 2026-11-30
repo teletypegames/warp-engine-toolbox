@@ -14,6 +14,8 @@ import { FramesPanel } from './frames.panel'
 import { LayersPanel } from './layers.panel'
 import { OptionsView } from './options.view'
 import { PalettePanel } from './palette.panel'
+import { PreviewPanel } from './preview.panel'
+import { TagsPanel } from './tags.panel'
 import { ToolbarView } from './toolbar.view'
 
 /** The part of the VS Code webview API Paint uses. */
@@ -32,7 +34,8 @@ const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement)
 const cancel = (): void => { canvas.cancel() }
 const views: { draw(): void }[] = [
   canvas, new ToolbarView(state, byId('toolbar'), cancel), new OptionsView(state, byId('options')), new ActionsView(state, byId('actions'), cancel),
-  new PalettePanel(state, byId('palette')), new LayersPanel(state, byId('layers')), new FramesPanel(state, byId('frames'))
+  new PalettePanel(state, byId('palette')), new LayersPanel(state, byId('layers')), new PreviewPanel(state, byId('preview')),
+  new FramesPanel(state, byId('frames')), new TagsPanel(state, byId('tags'))
 ]
 state.onChange(() => { for (const view of views) view.draw() })
 

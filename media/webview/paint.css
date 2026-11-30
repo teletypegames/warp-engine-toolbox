@@ -34,3 +34,9 @@ input[type=number]{width:56px}
 .toolbar.options,.toolbar.actions{padding:3px 10px;font-size:12px}
 .toolbar.actions button{padding:2px 8px}
 .toolbar.options label{gap:3px}
+.frames .frame.looped{box-shadow:inset 0 -3px 0 var(--vscode-focusBorder)}
+.frames .frame.linked{font-style:italic;text-decoration:underline dotted}
+.tags .tag{border-left:6px solid transparent}
+.tags label{display:flex;align-items:center;gap:4px}
+.tags input[type=text]{width:90px}
+canvas.preview{display:block;image-rendering:pixelated;margin:4px 0;max-width:100%;outline:1px solid var(--vscode-panel-border)}
