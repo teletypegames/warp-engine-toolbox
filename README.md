@@ -199,10 +199,12 @@ platform the host gives a graphics profile (today TIC-80 and C64). Elsewhere it 
   never exported.
 - **Undo, save, revert** are VS Code's own (Ctrl+Z, Ctrl+S, *Revert File*); unsaved changes
   survive a restart.
-- The file stays an indexed Aseprite file (Aseprite, LibreSprite open it). A true-color (RGBA)
-  file is converted into a new file next to it — `<name>.indexed.aseprite` — after Paint says how
-  many pixels change color; the original is not touched. What a save would not keep (group
-  layers, tilemaps, slices, blend modes) is listed when the file opens.
+- The file keeps its format (Aseprite, LibreSprite open it). An indexed file stays indexed; a
+  true-color (RGBA or grayscale) file is edited on its own colors — the palette is the colors it
+  uses, the file's own palette first — and saved back as true-color, every pixel unchanged. Only a
+  file of more than 255 colors opens read-only, with *Convert to the project palette…*: a new file
+  next to it, `<name>.indexed.aseprite`, after Paint says how many pixels change color. What a save
+  would not keep (group layers, tilemaps, slices, blend modes) is listed when the file opens.
 - **WarpEngine: Export Sprite** (the editor's title bar or the command palette) writes the sprite in
   the game's own format, as the platform's profile says; what it asks the first time is kept in the
   sprite (undoable) or in the project's `.warpengine/paint.json`:

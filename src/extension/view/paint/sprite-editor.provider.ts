@@ -170,13 +170,13 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   }
 
   /**
-   * Saves the sprite to another file (an indexed Aseprite file).
+   * Saves the sprite to another file, in the color depth the file was in (indexed, or RGBA or grayscale).
    *
    * @param document - The document.
    * @param destination - The file to write.
    */
   public async saveCustomDocumentAs(document: SpriteDocument, destination: vscode.Uri): Promise<void> {
-    if (document.sprite !== null) await this.deps.files.save(destination.fsPath, document.sprite)
+    if (document.sprite !== null) await this.deps.files.save(destination.fsPath, document.sprite, document.depth)
   }
 
   /**

@@ -1,13 +1,16 @@
 /**
- * Writing a WarpEngine Paint sprite as an indexed Aseprite file (color depth 8, transparent index 0): the header, the
- * color profile, palette, sprite user data, layers and tags in the first frame, then the cels of every frame.
+ * Writing a WarpEngine Paint sprite as an Aseprite file: indexed (color depth 8, transparent index 0), or RGBA or
+ * grayscale for a true-color file edited on its own colors; the header, the color profile, palette, sprite user data,
+ * layers and tags in the first frame, then the cels of every frame.
  *
  * @module
  */
 import { AsepriteHeaders } from './aseprite-header.model'
 import { AsepriteUserDatas } from './aseprite-user-data.model'
+import { OwnColors } from './own-colors.model'
 import { ByteWriter } from './byte-writer.model'
 import { Sprites } from './sprite.model'
+import type { AsepriteDepth } from './aseprite-header.model'
 import type { Deflate } from './compression.model'
 import type { IndexedImage } from './indexed-image.model'
 import type { PaletteColor } from './palette.model'
@@ -17,38 +20,41 @@ const DIRECTIONS: readonly TagDirection[] = ['forward', 'reverse', 'pingPong', '
 
 const CHUNK = { colorProfile: 0x2007, palette: 0x2019, userData: 0x2020, layer: 0x2004, tags: 0x2018, cel: 0x2005 } as const
 
-/** Writes indexed Aseprite files. */
+/** Writes Aseprite files. */
 export class AsepriteWriter {
   /**
    * Writes a sprite.
    *
    * @param sprite - The sprite.
    * @param deflate - Compresses the cels.
+   * @param depth - The color depth: 8 indexed; 32 (RGBA) or 16 (grayscale) turn the indexes back into colors and keep
+   * the palette without its transparent entry.
    * @returns The file's content.
    */
-  public static write(sprite: Sprite, deflate: Deflate): Uint8Array {
+  public static write(sprite: Sprite, deflate: Deflate, depth: AsepriteDepth = 8): Uint8Array {
     const writer: ByteWriter = new ByteWriter()
+    const colors: readonly PaletteColor[] = depth === 8 ? sprite.palette.colors : sprite.palette.colors.slice(1)
     AsepriteHeaders.write(writer, {
-      frames: sprite.frames.length, width: sprite.width, height: sprite.height, depth: 8, flags: 1,
+      frames: sprite.frames.length, width: sprite.width, height: sprite.height, depth, flags: 1,
       transparentIndex: 0, pixelRatio: sprite.pixelRatio, grid: sprite.grid
-    }, sprite.palette.colors.length)
+    }, colors.length)
     sprite.frames.forEach((frame: { duration: number }, index: number) => {
       const start: number = AsepriteHeaders.startFrame(writer, frame.duration)
-      const chunks: number = (index === 0 ? AsepriteWriter.firstFrame(writer, sprite) : 0) + AsepriteWriter.cels(writer, sprite, { frame: index, deflate })
+      const chunks: number = (index === 0 ? AsepriteWriter.firstFrame(writer, sprite, colors) : 0) + AsepriteWriter.cels(writer, sprite, { frame: index, deflate, depth })
       AsepriteHeaders.endFrame(writer, start, chunks)
     })
     AsepriteHeaders.finish(writer)
     return writer.bytes()
   }
 
-  private static firstFrame(writer: ByteWriter, sprite: Sprite): number {
+  private static firstFrame(writer: ByteWriter, sprite: Sprite, colors: readonly PaletteColor[]): number {
     AsepriteWriter.chunk(writer, CHUNK.colorProfile, () => {
       writer.word(1)
       writer.word(0)
       writer.dword(0)
       writer.zeros(8)
     })
-    AsepriteWriter.chunk(writer, CHUNK.palette, () => { AsepriteWriter.palette(writer, sprite.palette.colors) })
+    AsepriteWriter.chunk(writer, CHUNK.palette, () => { AsepriteWriter.palette(writer, colors) })
     AsepriteWriter.chunk(writer, CHUNK.userData, () => { AsepriteUserDatas.write(writer, { color: null, properties: sprite.properties }) })
     for (const layer of sprite.layers) AsepriteWriter.chunk(writer, CHUNK.layer, () => { AsepriteWriter.layer(writer, layer) })
     return 3 + sprite.layers.length + AsepriteWriter.tags(writer, sprite.tags)
@@ -95,18 +101,19 @@ export class AsepriteWriter {
     writer.string(tag.name)
   }
 
-  private static cels(writer: ByteWriter, sprite: Sprite, at: { readonly frame: number, readonly deflate: Deflate }): number {
+  private static cels(writer: ByteWriter, sprite: Sprite, at: CelTarget): number {
     let count = 0
     sprite.layers.forEach((_layer: SpriteLayer, layer: number) => {
       const cel: SpriteCel<IndexedImage> | null = Sprites.cel(sprite, layer, at.frame)
       if (cel === null) return
-      AsepriteWriter.chunk(writer, CHUNK.cel, () => { AsepriteWriter.cel(writer, { layer, cel, deflate: at.deflate }) })
+      const pixels = (image: IndexedImage): Uint8Array => (at.depth === 8 ? image.pixels : OwnColors.expand(image, sprite.palette, at.depth === 32 ? 4 : 2))
+      AsepriteWriter.chunk(writer, CHUNK.cel, () => { AsepriteWriter.cel(writer, { layer, cel, deflate: (image: IndexedImage) => at.deflate(pixels(image)) }) })
       count++
     })
     return count
   }
 
-  private static cel(writer: ByteWriter, input: { readonly layer: number, readonly cel: SpriteCel<IndexedImage>, readonly deflate: Deflate }): void {
+  private static cel(writer: ByteWriter, input: { readonly layer: number, readonly cel: SpriteCel<IndexedImage>, readonly deflate: (image: IndexedImage) => Uint8Array }): void {
     writer.word(input.layer)
     writer.short(0)
     writer.short(0)
@@ -119,7 +126,7 @@ export class AsepriteWriter {
     }
     writer.word(input.cel.image.width)
     writer.word(input.cel.image.height)
-    writer.put(input.deflate(input.cel.image.pixels))
+    writer.put(input.deflate(input.cel.image))
   }
 
   private static chunk(writer: ByteWriter, type: number, body: () => void): void {
@@ -129,4 +136,11 @@ export class AsepriteWriter {
     body()
     writer.patchDword(start, writer.position - start)
   }
+}
+
+/** Which frame's cels to write, and how. */
+interface CelTarget {
+  readonly frame: number
+  readonly deflate: Deflate
+  readonly depth: AsepriteDepth
 }

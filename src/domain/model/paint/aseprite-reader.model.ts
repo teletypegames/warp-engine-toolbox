@@ -10,26 +10,30 @@ import { AsepriteHeaders } from './aseprite-header.model'
 import { ByteReader } from './byte-reader.model'
 import type { Message } from '../shared/message.model'
 import type { AsepriteReadState } from './aseprite-chunks.model'
-import type { AsepriteFrameHeader, AsepriteHeader } from './aseprite-header.model'
+import type { AsepriteDepth, AsepriteFrameHeader, AsepriteHeader } from './aseprite-header.model'
 import type { Inflate } from './compression.model'
 import type { Sprite, TrueColorSprite } from './sprite.model'
 
-/** An indexed Aseprite file as read: a sprite Paint can edit. */
+/** An indexed Aseprite file as read, or a true-color one on its own colors: a sprite Paint can edit. */
 export interface IndexedAsepriteFile {
   /** Tells the file kinds apart. */
   readonly kind: 'indexed'
   /** The sprite. */
   readonly sprite: Sprite
+  /** The file's color depth, which a save keeps. */
+  readonly depth: AsepriteDepth
   /** What a save would not keep (group layers, tilemaps, slices, blend modes). */
   readonly warnings: readonly Message[]
 }
 
-/** An RGBA or grayscale Aseprite file as read: a sprite to convert to a palette before Paint edits it. */
+/** An RGBA or grayscale Aseprite file as read. */
 export interface TrueColorAsepriteFile {
   /** Tells the file kinds apart. */
   readonly kind: 'trueColor'
   /** The sprite, in RGBA. */
   readonly sprite: TrueColorSprite
+  /** The file's color depth. */
+  readonly depth: AsepriteDepth
   /** What a conversion and save would not keep. */
   readonly warnings: readonly Message[]
 }
@@ -57,8 +61,8 @@ export class AsepriteReader {
     }
     const warnings: Message[] = AsepriteAssembly.warnings(state)
     return header.depth === 8
-      ? { kind: 'indexed', sprite: AsepriteAssembly.indexed(state), warnings }
-      : { kind: 'trueColor', sprite: AsepriteAssembly.trueColor(state), warnings }
+      ? { kind: 'indexed', sprite: AsepriteAssembly.indexed(state), depth: 8, warnings }
+      : { kind: 'trueColor', sprite: AsepriteAssembly.trueColor(state), depth: header.depth, warnings }
   }
 
   private static state(header: AsepriteHeader, inflate: Inflate): AsepriteReadState {

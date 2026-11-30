@@ -90,7 +90,7 @@ export class SpriteBatchController {
   public async saved(document: SpriteDocument): Promise<void> {
     if (document.sprite === null || vscode.workspace.getConfiguration('warpengine.sprite').get<boolean>('exportOnSave') !== true) return
     try {
-      const done: string | null = await this.deps.exporter.exportSprite({ sprite: document.sprite, uri: document.uri, document }, true)
+      const done: string | null = await this.deps.exporter.exportSprite({ sprite: document.sprite, uri: document.uri, document, depth: document.depth }, true)
       vscode.window.setStatusBarMessage(done ?? t('Not exported: export the sprite once by hand.'), 4000)
     } catch (error: unknown) {
       Dialogs.error(errorText(error))
@@ -128,13 +128,9 @@ export class SpriteBatchController {
   private async exportFile(path: string): Promise<string | null> {
     const uri: vscode.Uri = vscode.Uri.file(path)
     const document: SpriteDocument | null = this.editor?.documentFor(uri) ?? null
-    const sprite: Sprite | null = document === null ? await this.read(path) : document.sprite
-    return sprite === null ? null : this.deps.exporter.exportSprite({ sprite, uri, document }, true)
-  }
-
-  private async read(path: string): Promise<Sprite | null> {
+    if (document !== null) return document.sprite === null ? null : this.deps.exporter.exportSprite({ sprite: document.sprite, uri, document, depth: document.depth }, true)
     const file: AsepriteFile = await this.deps.files.open(path)
-    return file.kind === 'indexed' ? file.sprite : null
+    return file.kind === 'indexed' ? this.deps.exporter.exportSprite({ sprite: file.sprite, uri, document, depth: file.depth }, true) : null
   }
 
   private static size(text: string, limit: { readonly maxWidth: number, readonly maxHeight: number }): Size | null {

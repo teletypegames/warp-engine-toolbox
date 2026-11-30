@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- **Paint shows a true-color file**: an RGBA or grayscale `.aseprite` opens read-only on the project's first palette
-  instead of an empty canvas, with *Convert to the project palette…* above it.
+- **Paint edits true-color files on their own colors**: an RGBA or grayscale `.aseprite` opens for drawing with a
+  palette of the colors it uses (the file's own palette first), every pixel unchanged, and is saved back in its own
+  depth; no conversion, no new file. Only a file of more than 255 colors opens read-only on the project's first palette,
+  with *Convert to the project palette…* above it.
 
 ## 2.3.0
 

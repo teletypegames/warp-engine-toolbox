@@ -7,6 +7,7 @@
 import { AsepriteReader } from '../../model/paint/aseprite-reader.model'
 import { AsepriteWriter } from '../../model/paint/aseprite-writer.model'
 import { ColorConversion } from '../../model/paint/color-conversion.model'
+import { OwnColors } from '../../model/paint/own-colors.model'
 import { PngReader } from '../../model/paint/png-reader.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { FilePath } from '../../model/shared/path.model'
@@ -22,6 +23,7 @@ import type { GifJob } from '../../model/paint/gif-writer.model'
 import type { SheetLayout } from '../../model/paint/sprite-sheet.model'
 import type { RgbaImage } from '../../model/paint/indexed-image.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
+import type { AsepriteDepth } from '../../model/paint/aseprite-header.model'
 import type { ConvertedSprite } from '../../model/paint/color-conversion.model'
 import type { Zlib } from '../../model/paint/compression.model'
 import type { IndexedImage } from '../../model/paint/indexed-image.model'
@@ -52,21 +54,26 @@ export class SpriteFileService {
    * Reads an Aseprite file.
    *
    * @param path - The absolute path of the `.aseprite` or `.ase` file.
-   * @returns The indexed sprite to edit, or the true-color sprite to convert, with what a save would not keep.
+   * @returns The sprite to edit (an RGBA or grayscale file indexed on its own colors, its depth kept for the save), or
+   * the true-color sprite to convert when it uses more colors than a palette holds, with what a save would not keep.
    * @throws {@link domain/model/shared/message.model!DomainError} When the file is not an Aseprite file Paint can read; any error of reading the file.
    */
   public async open(path: string): Promise<AsepriteFile> {
-    return AsepriteReader.read(await this.files.readBytes(path), this.zlib.inflate)
+    const file: AsepriteFile = AsepriteReader.read(await this.files.readBytes(path), this.zlib.inflate)
+    if (file.kind === 'indexed') return file
+    const own: Sprite | null = OwnColors.sprite(file.sprite)
+    return own === null ? file : { kind: 'indexed', sprite: own, depth: file.depth, warnings: file.warnings }
   }
 
   /**
-   * Writes a sprite as an indexed Aseprite file, replacing the file.
+   * Writes a sprite as an Aseprite file, replacing the file.
    *
    * @param path - The absolute path.
    * @param sprite - The sprite.
+   * @param depth - The color depth: 8 indexed, 32 RGBA or 16 grayscale (a true-color file stays true-color).
    */
-  public async save(path: string, sprite: Sprite): Promise<void> {
-    await this.files.writeBytes(path, AsepriteWriter.write(sprite, this.zlib.deflate))
+  public async save(path: string, sprite: Sprite, depth: AsepriteDepth = 8): Promise<void> {
+    await this.files.writeBytes(path, AsepriteWriter.write(sprite, this.zlib.deflate, depth))
   }
 
   /**

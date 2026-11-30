@@ -6,6 +6,7 @@
  * @packageDocumentation
  */
 import * as vscode from 'vscode'
+import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
 import { C64Encoder } from '../../../domain/model/paint/c64-encoder.model'
 import { ExportSpecs } from '../../../domain/model/paint/export-spec.model'
 import { NewSprites } from '../../../domain/model/paint/new-sprite.model'
@@ -52,6 +53,8 @@ export interface ExportTarget {
   readonly uri: vscode.Uri
   /** Its editor's document, or `null` when it is not open. */
   readonly document: SpriteDocument | null
+  /** The file's color depth, kept when the answers are written into the file. */
+  readonly depth: AsepriteDepth
 }
 
 /** One export in progress. */
@@ -92,7 +95,7 @@ export class SpriteExportController {
    */
   public async export(): Promise<void> {
     const document: SpriteDocument = this.active()
-    const done: string | null = await this.exportSprite({ sprite: document.sprite ?? this.refuse(), uri: document.uri, document }, false)
+    const done: string | null = await this.exportSprite({ sprite: document.sprite ?? this.refuse(), uri: document.uri, document, depth: document.depth }, false)
     if (done !== null) Dialogs.info(done)
   }
 
@@ -259,6 +262,6 @@ export class SpriteExportController {
   private async remember(job: Job): Promise<void> {
     if (JSON.stringify(job.properties) === JSON.stringify(job.sprite.properties)) return
     if (job.document !== null) this.editor?.applyHostEdit(job.document, { kind: 'properties', before: { ...job.sprite.properties }, after: job.properties })
-    else await this.deps.files.save(job.uri.fsPath, { ...job.sprite, properties: job.properties })
+    else await this.deps.files.save(job.uri.fsPath, { ...job.sprite, properties: job.properties }, job.depth)
   }
 }

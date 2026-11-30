@@ -6,6 +6,7 @@
  */
 import type * as vscode from 'vscode'
 import { SpriteEdits } from '../../../domain/model/paint/sprite-edits.model'
+import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
 import type { Sprite, TrueColorSprite } from '../../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
@@ -50,6 +51,11 @@ export class SpriteDocument implements vscode.CustomDocument {
   /** The indexed sprite, or `null` for a true-color file. */
   public get sprite(): Sprite | null {
     return this.file.kind === 'indexed' ? this.file.sprite : null
+  }
+
+  /** The file's color depth, which a save keeps: 8 indexed, 32 RGBA, 16 grayscale. */
+  public get depth(): AsepriteDepth {
+    return this.file.depth
   }
 
   /** The true-color sprite to convert, or `null` for an indexed file. */
