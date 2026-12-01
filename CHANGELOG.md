@@ -2,6 +2,9 @@
 
 ## 2.8.0
 
+- **`we.metadata.json`** (warp_engine 9.8): the project's software descriptor has a new name. Projects are found by
+  either name, `we.metadata.json` first; the metadata form, the schema validation and the edit action take both, and
+  New Game writes the file the host names.
 - **`we.paint.json`**: the project's Paint file at the project root replaces `.warpengine/paint.json`. It keeps the
   shared colors under `colors` and every sprite's export settings (target path, file form, a sheet's columns, padding
   and extrude) under `exports`, by the source's path; the export settings are no longer kept in the `.aseprite`. The
