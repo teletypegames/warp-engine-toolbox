@@ -2,7 +2,7 @@
  * `WarpEngine: Export Sprite`: the active Paint sprite into the game's own format, as the platform's graphics
  * profile says — TIC-80 tiles into a text cart, C64 data into a generated include file, an indexed PNG. The export
  * itself is {@link domain/service/paint/paint-export.service!PaintExportService}; this flow asks once for what it
- * needs and keeps the answers in the sprite (undoable) or the project's `.warpengine/paint.json`.
+ * needs and keeps the answers in the sprite (undoable) or the project's `we.paint.json` (the shared colors and the export settings).
  *
  * @packageDocumentation
  */

@@ -1,6 +1,6 @@
 /**
  * The entry of the WarpEngine Paint webview, bundled by esbuild for the browser (`dist/webview/paint.js`): it builds
- * the context bar, the tool bar, the canvas, the side panels, the timeline and the status bar, tells the extension host it is ready, and follows the host's messages (the sprite, VS
+ * the context bar, the tool bar, the canvas, the side panels (colors, palette, preview, info), the timeline and the status bar, tells the extension host it is ready, and follows the host's messages (the sprite, VS
  * Code's undo and redo, a revert).
  *
  * @module
@@ -13,6 +13,7 @@ import { ColorsPanel } from './colors.panel'
 import { ContextBar } from './context.bar'
 import { byId, element } from './dom'
 import { EditorState } from './editor.state'
+import { InfoPanel } from './info.panel'
 import { PalettePanel } from './palette.panel'
 import { PreviewPanel } from './preview.panel'
 import { StatusBar } from './status.bar'
@@ -35,9 +36,10 @@ const status: StatusBar = new StatusBar(state, byId('status'))
 const canvas: CanvasView = new CanvasView(state, byId('stage'), canvasElement, () => { status.draw() })
 const cancel = (): void => { canvas.cancel() }
 const palette: PalettePanel = new PalettePanel(state, byId('palette'))
+const info: InfoPanel = new InfoPanel(state, byId('info'))
 const views: { draw(): void }[] = [
   canvas, new ContextBar(state, byId('context')), new ToolsBar(state, byId('tools'), cancel), new ColorsPanel(state, byId('colors')), palette,
-  new PreviewPanel(state, byId('preview')), new TimelinePanel(state, byId('timeline')), status
+  new PreviewPanel(state, byId('preview')), info, new TimelinePanel(state, byId('timeline')), status
 ]
 new ActionKeys(state, cancel)
 state.onChange(() => { for (const view of views) view.draw() })
@@ -60,6 +62,7 @@ window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
     notice(message)
   } else if (message.kind === 'applyEdit') state.replay(message.edit, message.direction)
   else if (message.kind === 'replace') state.replace(message.sprite)
+  else if (message.kind === 'info') info.show(message)
   else received(message)
 })
 

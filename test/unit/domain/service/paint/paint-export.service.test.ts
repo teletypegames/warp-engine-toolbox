@@ -32,7 +32,7 @@ function sprite(preset: string, art: string): Sprite {
 }
 
 describe('PaintExportService', () => {
-  it('asks for the file form once, then writes the include file and keeps the default path', async () => {
+  it('asks for the file form once, then writes the include file and keeps the settings in we.paint.json', async () => {
     const files = new MemoryFiles()
     const service = new PaintExportService(new SpriteExportService(files, ZLIB))
     const star: Sprite = sprite('sprite_hires', '.1.\n111\n.1.')
@@ -40,11 +40,43 @@ describe('PaintExportService', () => {
     assert.deepEqual(asked, { kind: 'question', question: { kind: 'wrapper', wrappers: ['bin', 'acme', 'c'] } })
     const done = await service.export({ sprite: { ...star, properties: { ...star.properties, 'warpengine.export.wrapper': 'acme' } }, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false })
     if (done.kind !== 'done') throw new Error(done.kind)
-    assert.equal(done.properties['warpengine.export.path'], 'gfx/star.asm')
+    assert.equal(Object.keys(done.properties).some((key: string) => key.startsWith('warpengine.export.')), false)
+    assert.deepEqual(JSON.parse(files.files.get('/game/we.paint.json') ?? '{}'), { colors: { c64: {} }, exports: { 'assets_src/star.aseprite': { wrapper: 'acme', path: 'gfx/star.asm' } } })
     assert.match(files.files.get('/game/gfx/star.asm') ?? '', /^star0:\n {4}!byte \$40, \$00, \$00, \$e0/m)
+    const again = await service.export({ sprite: star, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false })
+    assert.equal(again.kind, 'done')
   })
 
-  it('asks for the shared background before a charset, and uses it from .warpengine/paint.json', async () => {
+  it('takes we.paint.json over the export settings left in the sprite, and moves them out', async () => {
+    const files = new MemoryFiles({ '/game/we.paint.json': JSON.stringify({ colors: {}, exports: { 'assets_src/star.aseprite': { path: 'gfx/new.asm', wrapper: 'acme' } } }) })
+    const service = new PaintExportService(new SpriteExportService(files, ZLIB))
+    const star: Sprite = sprite('sprite_hires', '1')
+    const done = await service.export({ sprite: { ...star, properties: { ...star.properties, 'warpengine.export.path': 'gfx/old.asm', 'warpengine.export.wrapper': 'bin' } }, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false })
+    if (done.kind !== 'done') throw new Error(done.kind)
+    assert.ok(files.files.has('/game/gfx/new.asm'))
+    assert.ok(!files.files.has('/game/gfx/old.bin'))
+    assert.deepEqual(done.properties, { 'warpengine.profile': 'c64', 'warpengine.preset': 'sprite_hires', 'warpengine.palette': 'pepto' })
+  })
+
+  it('keeps the settings in the sprite for a check of a project without we.paint.json', async () => {
+    const files = new MemoryFiles()
+    const service = new PaintExportService(new SpriteExportService(files, ZLIB))
+    const star: Sprite = sprite('sprite_hires', '1')
+    const properties = { ...star.properties, 'warpengine.export.path': 'gfx/star.asm', 'warpengine.export.wrapper': 'acme' }
+    const done = await service.export({ sprite: { ...star, properties }, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false, check: true })
+    if (done.kind !== 'done') throw new Error(done.kind)
+    assert.deepEqual(done.properties, properties)
+    assert.ok(!files.files.has('/game/we.paint.json'))
+  })
+
+  it('tells the export settings the Info panel changes, with the default target', async () => {
+    const service = new PaintExportService(new SpriteExportService(new MemoryFiles(), ZLIB))
+    const star: Sprite = sprite('sprite_hires', '1')
+    const settings = await service.settingsOf({ sprite: star, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false })
+    assert.deepEqual(settings, { source: 'assets_src/star.aseprite', entry: {}, path: 'gfx/star.asm', wrappers: ['bin', 'acme', 'c'] })
+  })
+
+  it('asks for the shared background before a charset, and uses it from the older .warpengine/paint.json', async () => {
     const files = new MemoryFiles()
     const service = new PaintExportService(new SpriteExportService(files, ZLIB))
     const tile: Sprite = sprite('charset_hires', '11111111')

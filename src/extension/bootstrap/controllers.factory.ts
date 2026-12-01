@@ -12,6 +12,7 @@ import { PaintFilesController } from '../controller/paint/paint-files.controller
 import { SpriteExportController } from '../controller/paint/sprite-export.controller'
 import { SpriteBatchController } from '../controller/paint/sprite-batch.controller'
 import { SpriteCellsController } from '../controller/paint/sprite-cells.controller'
+import { SpriteInfoController } from '../controller/paint/sprite-info.controller'
 import { CloneController } from '../controller/catalog/clone.controller'
 import { ConnectController } from '../controller/release/connect.controller'
 import { ForkController } from '../controller/catalog/fork.controller'
@@ -85,6 +86,8 @@ export interface PaintControllers {
   readonly spriteBatch: SpriteBatchController
   /** The color limits the editor shows. */
   readonly spriteCells: SpriteCellsController
+  /** The Info panel: what it shows, and Change export…. */
+  readonly spriteInfo: SpriteInfoController
 }
 
 function paintControllers(services: Services, projects: ProjectRegistry): PaintControllers {
@@ -92,7 +95,8 @@ function paintControllers(services: Services, projects: ProjectRegistry): PaintC
   return {
     sprite: new SpriteController({ files: services.spriteFiles, exports: services.spriteExports, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
     spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects }),
-    spriteCells: new SpriteCellsController({ exports: services.spriteExports, projects })
+    spriteCells: new SpriteCellsController({ exports: services.spriteExports, projects }),
+    spriteInfo: new SpriteInfoController({ paint: services.paintExport, projects })
   }
 }
 

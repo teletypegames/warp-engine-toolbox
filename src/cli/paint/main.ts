@@ -11,6 +11,7 @@ import { Marker } from '../../domain/model/project/marker.model'
 import { DomainError } from '../../domain/model/shared/message.model'
 import { PaintBatchService } from '../../domain/service/paint/paint-batch.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
+import { PaintMigrationService } from '../../domain/service/paint/paint-migration.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
 import { HttpBuildRepository } from '../../infrastructure/http/host/build.http-repository'
@@ -33,6 +34,8 @@ const USAGE = `warpengine-paint: WarpEngine Paint without the editor
   warpengine-paint new <sprite.aseprite> --preset <key> [--palette <key>]
                    [--pixels <art.txt> | --png <image.png>] [--set warpengine.<key>=<value> …]
   warpengine-paint presets                       the platform's presets and palettes
+  warpengine-paint migrate [folder]              move .warpengine/paint.json and the sprites' export settings
+                                                 into we.paint.json (needs no host)
 
 options: --project <folder> (default: .)  --platform <name> (default: .woodpecker.yaml)
          --host <url> (default: $WARPENGINE_HOST or https://teletypegames.org)  --platforms <platforms.json>
@@ -42,6 +45,11 @@ function batchOn(files: FileSystemRepository): PaintBatchService {
   const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
   const exports: SpriteExportService = new SpriteExportService(files, compression)
   return new PaintBatchService({ files: new SpriteFileService(files, compression), exports, paint: new PaintExportService(exports) })
+}
+
+function migrationOn(files: FileSystemRepository): PaintMigrationService {
+  const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
+  return new PaintMigrationService({ files: new SpriteFileService(files, compression), exports: new SpriteExportService(files, compression) })
 }
 
 async function platformOf(args: CliArgs, folder: string): Promise<string> {
@@ -72,20 +80,25 @@ async function source(args: CliArgs, folder: string): Promise<SpriteSource> {
 }
 
 async function run(args: CliArgs): Promise<number> {
+  const out = (line: string): void => { console.log(line) }
+  if (args.command === 'migrate') return PaintCli.migrate(migrationOn(new NodeFileSystemRepository()), resolve(args.args[0] ?? CliArgsParser.option(args, 'project') ?? '.'), out)
   const folder: string = resolve(CliArgsParser.option(args, 'project') ?? '.')
   const profile: GraphicsDescription = await profileOf(args, folder)
-  const cli: PaintCli = new PaintCli({ folder, profile, out: (line: string): void => { console.log(line) } })
+  const cli: PaintCli = new PaintCli({ folder, profile, out })
   const disk: NodeFileSystemRepository = new NodeFileSystemRepository()
   if (args.command === 'export') return cli.export(batchOn(disk), args.args)
   if (args.command === 'check') {
     const overlay: OverlayFileSystemRepository = new OverlayFileSystemRepository(disk)
     return cli.check(batchOn(overlay), async () => overlay.changes())
   }
-  if (args.command === 'presets') return cli.presets()
+  return args.command === 'presets' ? cli.presets() : create(args, { cli, folder, profile, disk })
+}
+
+async function create(args: CliArgs, on: { readonly cli: PaintCli, readonly folder: string, readonly profile: GraphicsDescription, readonly disk: NodeFileSystemRepository }): Promise<number> {
   const [path] = args.args
   const preset: string | null = CliArgsParser.option(args, 'preset')
   if (args.command !== 'new' || path === undefined || preset === null) throw new Error(USAGE)
-  return cli.create(batchOn(disk), { path: resolve(folder, path), profile, preset, palette: CliArgsParser.option(args, 'palette'), source: await source(args, folder), properties: CliArgsParser.properties(args) })
+  return on.cli.create(batchOn(on.disk), { path: resolve(on.folder, path), folder: on.folder, profile: on.profile, preset, palette: CliArgsParser.option(args, 'palette'), source: await source(args, on.folder), properties: CliArgsParser.properties(args) })
 }
 
 async function main(): Promise<void> {

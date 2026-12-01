@@ -24,7 +24,7 @@ import { SPRITE_EDITOR_VIEW, SpriteEditorProvider } from '../view/paint/sprite-e
 import type { SpriteFlows } from '../view/paint/sprite-editor.provider'
 import type { SpriteDocument } from '../view/paint/sprite.document'
 import type { PaletteColor } from '../../domain/model/paint/palette.model'
-import type { CellsMessage, ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
+import type { CellsMessage, InfoMessage, ReferenceMessage } from '../../domain/model/paint/sprite-message.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { GifJob } from '../../domain/model/paint/gif-writer.model'
 import { LateInstallHint } from '../workspace/host/late-install.hint'
@@ -86,8 +86,21 @@ export async function deactivate(): Promise<void> {
 }
 
 function paintEditor(context: vscode.ExtensionContext, services: Services, workspace: Workspace, controllers: Controllers): Disposer {
+  const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows: spriteFlows(controllers) })
+  controllers.paintFiles.attach(provider)
+  controllers.spriteExport.attach(provider)
+  controllers.spriteBatch.attach(provider)
+  const settings: vscode.FileSystemWatcher = vscode.workspace.createFileSystemWatcher('**/{we.paint.json,.warpengine/paint.json}')
+  const refresh = (): void => { void provider.refreshProject() }
+  settings.onDidChange(refresh)
+  settings.onDidCreate(refresh)
+  settings.onDidDelete(refresh)
+  return vscode.Disposable.from(vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false }), settings)
+}
+
+function spriteFlows(controllers: Controllers): SpriteFlows {
   const { sprite, paintFiles } = controllers
-  const flows: SpriteFlows = {
+  return {
     convert: async (document: SpriteDocument): Promise<void> => { await sprite.convert(document) },
     saveNew: async (made: Sprite, near: vscode.Uri): Promise<void> => { await sprite.saveNew(made, near) },
     importPalette: async (): Promise<PaletteColor[] | null> => paintFiles.importPalette(),
@@ -96,18 +109,10 @@ function paintEditor(context: vscode.ExtensionContext, services: Services, works
     exportGif: async (shown: Sprite, job: GifJob, near: vscode.Uri): Promise<void> => { await paintFiles.exportGif(shown, job, near) },
     cells: async (shown: Sprite, near: vscode.Uri): Promise<CellsMessage> => controllers.spriteCells.cells(shown, near),
     saved: async (document: SpriteDocument): Promise<void> => { await controllers.spriteBatch.saved(document) },
-    reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near)
+    reference: async (shown: Sprite, near: vscode.Uri): Promise<ReferenceMessage | null> => paintFiles.reference(shown, near),
+    info: async (shown: Sprite, near: vscode.Uri): Promise<InfoMessage> => controllers.spriteInfo.info(shown, near),
+    changeExport: async (shown: Sprite, near: vscode.Uri): Promise<void> => { await controllers.spriteInfo.changeExport(shown, near) }
   }
-  const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows })
-  paintFiles.attach(provider)
-  controllers.spriteExport.attach(provider)
-  controllers.spriteBatch.attach(provider)
-  const settings: vscode.FileSystemWatcher = vscode.workspace.createFileSystemWatcher('**/.warpengine/paint.json')
-  const refresh = (): void => { void provider.refreshCells() }
-  settings.onDidChange(refresh)
-  settings.onDidCreate(refresh)
-  settings.onDidDelete(refresh)
-  return vscode.Disposable.from(vscode.window.registerCustomEditorProvider(SPRITE_EDITOR_VIEW, provider, { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false }), settings)
 }
 
 function disposables(views: Views): Disposer[] {

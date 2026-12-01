@@ -2,7 +2,7 @@
  * The C64 encoders of WarpEngine Paint: hires and multicolor sprites (64 bytes a frame), hires and multicolor
  * character sets, the hires bitmap (bitmap + screen) and the Koala multicolor bitmap (load address, bitmap, screen,
  * color RAM, background). A palette index is a hardware color plus one (index 0 is transparent); the colors every
- * sprite or cell shares come from the project (`.warpengine/paint.json`).
+ * sprite or cell shares come from the project (`we.paint.json`).
  *
  * @module
  */

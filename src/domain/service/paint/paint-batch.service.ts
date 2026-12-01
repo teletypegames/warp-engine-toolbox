@@ -5,11 +5,13 @@
  * @module
  */
 import { NewSprites } from '../../model/paint/new-sprite.model'
+import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
 import { PixelTexts } from '../../model/paint/pixel-text.model'
 import { DomainError, msg } from '../../model/shared/message.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../model/host/graphics-description.model'
 import type { ExportOutcome } from '../../model/paint/paint-export.model'
+import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
 import type { Sprite, SpriteProperty } from '../../model/paint/sprite.model'
 import type { PaintExportService } from './paint-export.service'
 import type { SpriteExportService } from './sprite-export.service'
@@ -56,6 +58,8 @@ export type SpriteSource =
 export interface NewSpriteRequest {
   /** The `.aseprite` file to write. */
   readonly path: string
+  /** The project folder (its `we.paint.json` keeps the export answers). */
+  readonly folder: string
   /** The platform's graphics profile. */
   readonly profile: GraphicsDescription
   /** The preset's key (`free` for any size on a profile with a free size). */
@@ -83,14 +87,15 @@ export class PaintBatchService {
    * @param folder - The project folder.
    * @param profile - The platform's graphics profile.
    * @param paths - The sprites, or `null` for every `.aseprite` and `.ase` of the project.
+   * @param check - `true` for a check: a project without `we.paint.json` keeps its export settings in the sprites.
    * @returns Every sprite with its outcome, in path order.
    * @throws {@link domain/model/shared/message.model!DomainError} When a sprite cannot be read or does not fit its format.
    */
-  public async exportAll(folder: string, profile: GraphicsDescription, paths: readonly string[] | null): Promise<BatchItem[]> {
+  public async exportAll(folder: string, profile: GraphicsDescription, paths: readonly string[] | null, check: boolean = false): Promise<BatchItem[]> {
     const items: BatchItem[] = []
     for (const path of paths ?? await this.deps.exports.sprites(folder)) {
       const file: AsepriteFile = await this.deps.files.open(path)
-      const outcome: ExportOutcome = await this.deps.paint.export({ sprite: file.sprite, path, folder, profile, force: false })
+      const outcome: ExportOutcome = await this.deps.paint.export({ sprite: file.sprite, path, folder, profile, force: false, check })
       if (outcome.kind === 'done' && JSON.stringify(outcome.properties) !== JSON.stringify(file.sprite.properties)) {
         await this.deps.files.save(path, { ...file.sprite, properties: { ...outcome.properties } }, file.depth)
       }
@@ -100,7 +105,8 @@ export class PaintBatchService {
   }
 
   /**
-   * Makes a sprite from a preset of the profile, empty or with pixels from text pixel art or a PNG, and writes it.
+   * Makes a sprite from a preset of the profile, empty or with pixels from text pixel art or a PNG, and writes it;
+   * the `warpengine.export.*` answers go into the project's `we.paint.json`, the others into the sprite.
    *
    * @param request - The file, the profile, the preset, the palette, the pixels and the answers to store.
    * @throws {@link domain/model/shared/message.model!DomainError} When the preset or the palette is not the profile's, or the pixel art is not valid.
@@ -110,7 +116,9 @@ export class PaintBatchService {
     const palette: GraphicsPaletteDescription = PaintBatchService.palette(request)
     const blank: Sprite = NewSprites.fromPreset({ profile: request.profile.profile, preset, palette })
     const sprite: Sprite = await this.pixels(blank, request.source, request.preset !== 'free')
-    await this.deps.files.save(request.path, { ...sprite, properties: { ...sprite.properties, ...request.properties } })
+    await this.deps.files.save(request.path, { ...sprite, properties: { ...sprite.properties, ...PaintExportEntries.without(request.properties) } })
+    const entry: PaintExportEntry = PaintExportEntries.of(request.properties)
+    if (Object.keys(entry).length > 0) await this.deps.exports.saveExport(request.folder, PaintExportEntries.key(request.folder, request.path), entry)
   }
 
   private async pixels(blank: Sprite, source: SpriteSource, fixedSize: boolean): Promise<Sprite> {

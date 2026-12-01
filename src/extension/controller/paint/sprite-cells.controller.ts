@@ -1,7 +1,7 @@
 /**
  * The color limits WarpEngine Paint shows while drawing: the cells of a cell-based export (or a hardware sprite's
  * frame) for the red frames, the palette entries the project's sprites or cells share (C64 $D021, $D022/$D023,
- * $D025/$D026, from `.warpengine/paint.json`) and what a multicolor sprite's bit pairs mean.
+ * $D025/$D026, from `we.paint.json`) and what a multicolor sprite's bit pairs mean.
  *
  * @packageDocumentation
  */

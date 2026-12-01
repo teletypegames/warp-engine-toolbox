@@ -723,5 +723,18 @@
   "Multicolor 2": "Multicolor 2",
   "Shared colors: {0}": "Közös színek: {0}",
   "Sprite multicolor 1": "Sprite multicolor 1",
-  "Sprite multicolor 2": "Sprite multicolor 2"
+  "Sprite multicolor 2": "Sprite multicolor 2",
+  "A path relative to the project folder": "Egy útvonal a projekt mappájához képest",
+  "Change export": "Export módosítása",
+  "Change export…": "Export módosítása…",
+  "Color set": "Színkészlet",
+  "Columns": "Oszlopok",
+  "Export": "Export",
+  "Extrude": "Kiterjesztés",
+  "No export yet": "Még nincs export",
+  "Padding": "Térköz",
+  "Preset": "Előbeállítás",
+  "Profile": "Profil",
+  "The target file, relative to the project folder": "A célfájl a projekt mappájához képest",
+  "This sprite has no export settings to change here: export it once first.": "Ennek a sprite-nak itt nincs módosítható export-beállítása: előbb exportáld egyszer."
 }

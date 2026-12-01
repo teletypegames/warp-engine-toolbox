@@ -7,7 +7,7 @@
 import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
-import type { CellsMessage, HostMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { CellsMessage, HostMessage, InfoMessage, InitMessage, ReferenceMessage, WebviewMessage } from '../../../domain/model/paint/sprite-message.model'
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { PaletteColor } from '../../../domain/model/paint/palette.model'
 import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
@@ -102,6 +102,21 @@ export interface SpriteFlows {
    * @returns The message for the page.
    */
   cells(sprite: Sprite, near: vscode.Uri): Promise<CellsMessage>
+  /**
+   * What the Info panel shows of a sprite: its profile, preset, palette, color set and export settings.
+   *
+   * @param sprite - The sprite.
+   * @param near - The editor's file.
+   * @returns The message for the page.
+   */
+  info(sprite: Sprite, near: vscode.Uri): Promise<InfoMessage>
+  /**
+   * Asks the export target and form of a sprite and saves them into the project's `we.paint.json`.
+   *
+   * @param sprite - The sprite.
+   * @param near - The editor's file.
+   */
+  changeExport(sprite: Sprite, near: vscode.Uri): Promise<void>
 }
 
 /** The Paint editor provider. */
@@ -243,10 +258,14 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   }
 
   /**
-   * Sends every open page its color limits again (the project's shared colors changed in `.warpengine/paint.json`).
+   * Sends every open page its color limits and its Info panel again (the project's `we.paint.json` changed: the
+   * shared colors or the export settings).
    */
-  public async refreshCells(): Promise<void> {
-    for (const document of this.panels.keys()) this.post(document, await this.deps.flows.cells(document.sprite, document.uri))
+  public async refreshProject(): Promise<void> {
+    for (const document of this.panels.keys()) {
+      this.post(document, await this.deps.flows.cells(document.sprite, document.uri))
+      this.post(document, await this.deps.flows.info(document.sprite, document.uri))
+    }
   }
 
   private async recheck(): Promise<void> {
@@ -272,11 +291,16 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     }
     if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
     if (message.kind === 'exportGif') await this.deps.flows.exportGif(document.sprite, message, document.uri)
+    if (message.kind === 'changeExport') {
+      await this.deps.flows.changeExport(document.sprite, document.uri)
+      this.post(document, await this.deps.flows.info(document.sprite, document.uri))
+    }
   }
 
   private async ready(document: SpriteDocument): Promise<void> {
     this.post(document, this.init(document))
     this.post(document, await this.deps.flows.cells(document.sprite, document.uri))
+    this.post(document, await this.deps.flows.info(document.sprite, document.uri))
     this.postIf(document, await this.deps.flows.reference(document.sprite, document.uri))
   }
 
@@ -286,6 +310,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
 
   private record(document: SpriteDocument, edit: SpriteEdit): void {
     document.apply(edit)
+    if (edit.kind === 'properties' || edit.kind === 'batch') void this.deps.flows.info(document.sprite, document.uri).then((info: InfoMessage) => { this.post(document, info) })
     this.changed.fire({
       document, label: t('Paint edit'),
       undo: (): void => { document.revert(edit); this.post(document, { kind: 'applyEdit', edit, direction: 'undo' }) },

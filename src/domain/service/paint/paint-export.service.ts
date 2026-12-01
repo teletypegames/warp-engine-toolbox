@@ -9,6 +9,7 @@ import { ColorConversion } from '../../model/paint/color-conversion.model'
 import { ExportSpecs } from '../../model/paint/export-spec.model'
 import { NewSprites } from '../../model/paint/new-sprite.model'
 import { PaintAccess } from '../../model/paint/paint-access.model'
+import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
 import { FilePath } from '../../model/shared/path.model'
 import { Tic80ExportService } from './tic80-export.service'
@@ -16,8 +17,10 @@ import type { GraphicsPresetDescription } from '../../model/host/graphics-descri
 import type { C64Colors } from '../../model/paint/c64-encoder.model'
 import type { ConvertedSprite } from '../../model/paint/color-conversion.model'
 import type { EngineMeta } from '../../model/paint/engine-metadata.model'
-import type { ExportJob, ExportOutcome, ExportRequest } from '../../model/paint/paint-export.model'
+import type { ExportJob, ExportOutcome, ExportRequest, ExportSettings } from '../../model/paint/paint-export.model'
+import type { ExportSpec } from '../../model/paint/export-spec.model'
 import type { ColorFamily } from '../../model/paint/paint-settings.model'
+import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
 import type { SpriteProperty } from '../../model/paint/sprite.model'
 import type { SpriteExportService } from './sprite-export.service'
 
@@ -38,8 +41,10 @@ export class PaintExportService {
   }
 
   /**
-   * Exports a sprite with its stored answers (its properties and the project's `.warpengine/paint.json`). Writes the
-   * export's files or the TIC-80 cart; the sprite's file is not touched, its new properties come back in the outcome.
+   * Exports a sprite with its stored answers: its properties, and the project's `we.paint.json` (the shared colors,
+   * and the sprite's export settings, which win over `warpengine.export.*` properties still in the sprite). Writes
+   * the export's files or the TIC-80 cart and the sprite's export settings into `we.paint.json`; the sprite's file
+   * is not touched, its new properties — without any `warpengine.export.*` key — come back in the outcome.
    *
    * @param request - The sprite, its file, the project and the profile.
    * @returns What it wrote, or the question or conflict it stopped at.
@@ -52,8 +57,54 @@ export class PaintExportService {
     const spec = ExportSpecs.parse(request.profile.exports[chosen.export] ?? {})
     const indexed: ConvertedSprite = spec.format === 'png_sheet' ? { sprite: request.sprite, changedPixels: 0 } : ColorConversion.indexed(request.sprite, PaintAccess.hardwarePalette(request.profile, request.sprite))
     const meta: EngineMeta | null = METAS.find((item: EngineMeta) => item === request.profile.meta) ?? null
-    const properties: Record<string, SpriteProperty> = { ...request.sprite.properties, [NewSprites.PRESET]: chosen.key }
-    return this.run({ request, indexed: indexed.sprite, changedPixels: indexed.changedPixels, spec, meta, properties })
+    const source: string = PaintExportEntries.key(request.folder, request.path)
+    const stored: PaintExportEntry = (await this.exports.settings(request.folder)).exports[source] ?? {}
+    const properties: Record<string, SpriteProperty> = { ...request.sprite.properties, ...PaintExportEntries.properties(stored), [NewSprites.PRESET]: chosen.key }
+    const outcome: ExportOutcome = await this.run({ request, indexed: indexed.sprite, changedPixels: indexed.changedPixels, spec, meta, properties })
+    return outcome.kind === 'done' ? this.keep(request, { source, stored, outcome }) : outcome
+  }
+
+  /**
+   * A sprite's export settings as the next export would take them, for the Info panel's *Change export…*.
+   *
+   * @param request - The sprite, its file, the project and the profile.
+   * @returns The settings, the target path and the forms to choose from; `null` when the sprite's preset is not
+   * known yet or its export goes into a TIC-80 cart.
+   */
+  public async settingsOf(request: ExportRequest): Promise<ExportSettings | null> {
+    const preset: GraphicsPresetDescription | readonly GraphicsPresetDescription[] = PaintExportService.preset(request)
+    if (Array.isArray(preset)) return null
+    const spec: ExportSpec = ExportSpecs.parse(request.profile.exports[(preset as GraphicsPresetDescription).export] ?? {})
+    if (spec.wrappers.includes('tic80_lua')) return null
+    const source: string = PaintExportEntries.key(request.folder, request.path)
+    const entry: PaintExportEntry = { ...PaintExportEntries.of(request.sprite.properties), ...(await this.exports.settings(request.folder)).exports[source] }
+    return PaintExportService.settings(spec, { source, entry, path: request.path })
+  }
+
+  private static settings(spec: ExportSpec, of: { readonly source: string, readonly entry: PaintExportEntry, readonly path: string }): ExportSettings {
+    const png: boolean = spec.format === 'png_sheet' || spec.format === 'png_indexed'
+    const wrappers: readonly string[] = png ? [] : spec.wrappers.length > 0 ? spec.wrappers : ['acme']
+    const named: string | number | undefined = of.entry['path']
+    const path: string = typeof named === 'string' && named !== '' ? named : PaintExportService.defaultPath(spec, of.path, png ? 'png' : PaintExportService.extension(of.entry['wrapper']))
+    return { source: of.source, entry: of.entry, path, wrappers }
+  }
+
+  /**
+   * Saves a sprite's export settings into the project's `we.paint.json`.
+   *
+   * @param folder - The project folder.
+   * @param source - The source's key ({@link ExportSettings.source}).
+   * @param entry - The settings.
+   */
+  public async saveSettings(folder: string, source: string, entry: PaintExportEntry): Promise<void> {
+    await this.exports.saveExport(folder, source, entry)
+  }
+
+  private async keep(request: ExportRequest, done: { readonly source: string, readonly stored: PaintExportEntry, readonly outcome: ExportOutcome & { readonly kind: 'done' } }): Promise<ExportOutcome> {
+    if (request.check === true && !(await this.exports.hasSettingsFile(request.folder))) return done.outcome
+    const entry: PaintExportEntry = PaintExportEntries.of(done.outcome.properties)
+    if (!PaintExportEntries.same(entry, done.stored)) await this.exports.saveExport(request.folder, done.source, entry)
+    return { ...done.outcome, properties: PaintExportEntries.without(done.outcome.properties) }
   }
 
   private async run(job: ExportJob): Promise<ExportOutcome> {
@@ -67,7 +118,7 @@ export class PaintExportService {
     if (typeof stored !== 'string') return { kind: 'question', question: { kind: 'wrapper', wrappers: job.spec.wrappers.length > 0 ? job.spec.wrappers : ['acme'] } }
     const colors: C64Colors | ExportOutcome = await this.colors(job)
     if ('kind' in colors) return colors
-    const path: string = PaintExportService.target(job, { acme: 'asm', c: 'c', bin: 'bin' }[stored] ?? 'asm')
+    const path: string = PaintExportService.target(job, PaintExportService.extension(stored))
     const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path })
     return PaintExportService.done(job, files)
   }
@@ -104,9 +155,17 @@ export class PaintExportService {
     return fitting.length === 1 && only !== undefined ? only : fitting.length > 0 ? fitting : profile.presets
   }
 
+  private static extension(wrapper: SpriteProperty | undefined): string {
+    return { acme: 'asm', c: 'c', bin: 'bin' }[typeof wrapper === 'string' ? wrapper : 'acme'] ?? 'asm'
+  }
+
+  private static defaultPath(spec: ExportSpec, source: string, extension: string): string {
+    return `${spec.dir ?? 'gfx'}/${FilePath.basename(source).replace(/\.[^.]+$/, '')}.${extension}`
+  }
+
   private static target(job: ExportJob, extension: string): string {
     const named: SpriteProperty | undefined = job.properties['warpengine.export.path']
-    const relative: string = typeof named === 'string' && named !== '' ? named.replace(/\.[^.]+$/, `.${extension}`) : `${job.spec.dir ?? 'gfx'}/${FilePath.basename(job.request.path).replace(/\.[^.]+$/, '')}.${extension}`
+    const relative: string = typeof named === 'string' && named !== '' ? named.replace(/\.[^.]+$/, `.${extension}`) : PaintExportService.defaultPath(job.spec, job.request.path, extension)
     job.properties['warpengine.export.path'] = relative
     return FilePath.join(job.request.folder, relative)
   }

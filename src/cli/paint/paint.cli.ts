@@ -1,6 +1,6 @@
 /**
  * The commands of `warpengine-paint`: export the project's sprites, check that the committed exports are what Paint
- * writes, make a sprite from a preset, list the presets. Each command reports in plain lines and returns the exit
+ * writes, make a sprite from a preset, list the presets, move a project onto `we.paint.json`. Each command reports in plain lines and returns the exit
  * code.
  *
  * @module
@@ -9,6 +9,7 @@ import { FilePath } from '../../domain/model/shared/path.model'
 import type { GraphicsDescription, GraphicsPresetDescription } from '../../domain/model/host/graphics-description.model'
 import type { ExportOutcome, ExportResult } from '../../domain/model/paint/paint-export.model'
 import type { BatchItem, NewSpriteRequest, PaintBatchService } from '../../domain/service/paint/paint-batch.service'
+import type { PaintMigration, PaintMigrationService } from '../../domain/service/paint/paint-migration.service'
 import type { OverlayChange } from '../../infrastructure/node/project/overlay.file-system-repository'
 
 /** What a command works with. */
@@ -61,7 +62,7 @@ export class PaintCli {
    * @returns {@link EXIT.ok} when everything is what Paint writes, else {@link EXIT.differs}.
    */
   public async check(batch: PaintBatchService, changes: () => Promise<OverlayChange[]>): Promise<number> {
-    const complete: boolean = this.report(await batch.exportAll(this.context.folder, this.context.profile, null), false)
+    const complete: boolean = this.report(await batch.exportAll(this.context.folder, this.context.profile, null, true), false)
     const differences: OverlayChange[] = await changes()
     for (const change of differences) this.context.out(`${change.kind === 'new' ? 'missing' : 'differs'}: ${FilePath.relative(this.context.folder, change.path)}`)
     if (complete && differences.length === 0) this.context.out('Every export is what Paint writes from its source.')
@@ -93,6 +94,24 @@ export class PaintCli {
     if (profile.freeSize !== null) this.context.out(`free\tany size up to ${String(profile.freeSize.maxWidth)}x${String(profile.freeSize.maxHeight)}`)
     this.context.out(`palettes: ${profile.palettes.map((palette) => `${palette.key}${palette.fixed ? ' (fixed)' : ''}`).join(', ')}`)
     return EXIT.ok
+  }
+
+  /**
+   * `migrate [folder]`: moves the project onto `we.paint.json` (the older `.warpengine/paint.json` colors and the
+   * sprites' in-file export settings) and says what it did; the older file is left for the caller to delete.
+   *
+   * @param migration - The migration service on the real file system.
+   * @param folder - The project folder.
+   * @param out - Writes one line of the report.
+   * @returns {@link EXIT.ok}, or {@link EXIT.differs} when a sprite was skipped.
+   */
+  public static async migrate(migration: PaintMigrationService, folder: string, out: (line: string) => void): Promise<number> {
+    const done: PaintMigration = await migration.migrate(folder)
+    for (const key of done.moved) out(`moved the export settings of ${key} into we.paint.json`)
+    for (const key of done.skipped) out(`skipped ${key}: a save would lose something of it (group layers, tilemaps, …); move its warpengine.export.* settings by hand`)
+    out(done.written ? 'Wrote we.paint.json.' : 'we.paint.json is up to date.')
+    if (done.legacy) out('Delete .warpengine/paint.json now (git rm .warpengine/paint.json): its colors are in we.paint.json.')
+    return done.skipped.length === 0 ? EXIT.ok : EXIT.differs
   }
 
   private report(items: readonly BatchItem[], all: boolean): boolean {

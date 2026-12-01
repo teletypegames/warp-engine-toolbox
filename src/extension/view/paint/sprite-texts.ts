@@ -14,7 +14,7 @@ export class SpriteTexts {
    * @returns The translations, by their English text.
    */
   public static all(): Record<string, string> {
-    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation(), ...SpriteTexts.palette() }
+    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation(), ...SpriteTexts.palette(), ...SpriteTexts.info() }
   }
 
   /**
@@ -105,6 +105,19 @@ export class SpriteTexts {
       'Background': t('Background'),
       'Swap colors': t('Swap colors'), 'Primary': t('Primary'), 'Secondary': t('Secondary'), 'transparent': t('transparent'),
       'Selection': t('Selection'), 'Frame': t('Frame'), 'Layer': t('Layer')
+    }
+  }
+
+  /**
+   * The Info panel.
+   *
+   * @returns The translations, by their English text.
+   */
+  public static info(): Record<string, string> {
+    return {
+      'Info': t('Info'), 'Profile': t('Profile'), 'Preset': t('Preset'), 'Color set': t('Color set'),
+      'Export': t('Export'), 'No export yet': t('No export yet'), 'Columns': t('Columns'), 'Padding': t('Padding'),
+      'Extrude': t('Extrude'), 'Change export…': t('Change export…')
     }
   }
 }

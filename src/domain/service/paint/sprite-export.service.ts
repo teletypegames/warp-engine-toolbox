@@ -32,6 +32,7 @@ import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { ExportSpec } from '../../model/paint/export-spec.model'
 import type { LabeledBytes } from '../../model/paint/export-wrapper.model'
 import type { ColorFamily, PaintSettings } from '../../model/paint/paint-settings.model'
+import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
 import type { Sprite } from '../../model/paint/sprite.model'
 import type { Tic80Place } from '../../model/paint/tic80-cart.model'
 import type { CompressionRepository } from '../../repository/paint/compression.repository'
@@ -59,17 +60,45 @@ export class SpriteExportService {
   public constructor(private readonly files: FileSystemRepository, private readonly compression: CompressionRepository) {}
 
   /**
-   * Reads the project's Paint settings.
+   * Reads the project's Paint settings: `we.paint.json`, else the older `.warpengine/paint.json`.
    *
    * @param folder - The project folder.
-   * @returns The settings (none when the file is missing).
+   * @returns The settings (none when neither file is there).
    */
   public async settings(folder: string): Promise<PaintSettings> {
-    return PaintSettingsFiles.parse(await this.files.readText(FilePath.join(folder, PaintSettingsFiles.PATH)))
+    const text: string | null = await this.files.readText(FilePath.join(folder, PaintSettingsFiles.PATH))
+    return PaintSettingsFiles.parse(text ?? await this.files.readText(FilePath.join(folder, PaintSettingsFiles.LEGACY_PATH)))
   }
 
   /**
-   * Saves a shared color set into the project's Paint settings.
+   * Tells whether the project has its `we.paint.json`, or the older `.warpengine/paint.json`.
+   *
+   * @param folder - The project folder.
+   * @param legacy - `true` asks about the older file.
+   * @returns `true` when the file is there.
+   */
+  public async hasSettingsFile(folder: string, legacy: boolean = false): Promise<boolean> {
+    return this.files.exists(FilePath.join(folder, legacy ? PaintSettingsFiles.LEGACY_PATH : PaintSettingsFiles.PATH))
+  }
+
+  /**
+   * Writes the project's `we.paint.json` when its text changes (or the file is not there yet); the older
+   * `.warpengine/paint.json` is never written.
+   *
+   * @param folder - The project folder.
+   * @param settings - The settings.
+   * @returns `true` when the file was written.
+   */
+  public async saveSettings(folder: string, settings: PaintSettings): Promise<boolean> {
+    const path: string = FilePath.join(folder, PaintSettingsFiles.PATH)
+    const text: string = PaintSettingsFiles.serialize(settings)
+    if ((await this.files.readText(path)) === text) return false
+    await this.files.writeText(path, text)
+    return true
+  }
+
+  /**
+   * Saves a shared color set into the project's `we.paint.json`.
    *
    * @param folder - The project folder.
    * @param family - The machine (`c64` or `plus4`).
@@ -77,8 +106,18 @@ export class SpriteExportService {
    * @param colors - The colors.
    */
   public async saveColors(folder: string, family: ColorFamily, name: string, colors: C64Colors): Promise<void> {
-    const settings: PaintSettings = PaintSettingsFiles.withSet(await this.settings(folder), family, name, colors)
-    await this.files.writeText(FilePath.join(folder, PaintSettingsFiles.PATH), PaintSettingsFiles.serialize(settings))
+    await this.saveSettings(folder, PaintSettingsFiles.withSet(await this.settings(folder), family, name, colors))
+  }
+
+  /**
+   * Saves one sprite's export settings into the project's `we.paint.json`.
+   *
+   * @param folder - The project folder.
+   * @param source - The source's key ({@link domain/model/paint/paint-export-entry.model!PaintExportEntries.key}).
+   * @param entry - The export settings; an empty entry removes the source.
+   */
+  public async saveExport(folder: string, source: string, entry: PaintExportEntry): Promise<void> {
+    await this.saveSettings(folder, PaintSettingsFiles.withExport(await this.settings(folder), source, entry))
   }
 
   /**

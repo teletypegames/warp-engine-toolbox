@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.8.0
+
+- **`we.paint.json`**: the project's Paint file at the project root replaces `.warpengine/paint.json`. It keeps the
+  shared colors under `colors` and every sprite's export settings (target path, file form, a sheet's columns, padding
+  and extrude) under `exports`, by the source's path; the export settings are no longer kept in the `.aseprite`. The
+  older file is still read while there is no `we.paint.json` (never written), and a sprite's next export moves its
+  in-file `warpengine.export.*` settings out. `warpengine-paint check` checks a project not migrated yet as before.
+- **`warpengine-paint migrate [folder]`** moves a whole project at once: `we.paint.json` from the old colors and every
+  sprite's in-file export settings, the sprites written again without them; it leaves deleting
+  `.warpengine/paint.json` to you. Running it again changes nothing.
+- **Info panel** in the Paint editor's sidebar: the sprite's profile, preset, palette, color set and export settings,
+  with *Change export…* (target path and form, saved into `we.paint.json`).
+
 ## 2.7.0
 
 - **Paint on the command line**: `warpengine-paint` (`warpengine-paint.cjs`, attached to the release and in

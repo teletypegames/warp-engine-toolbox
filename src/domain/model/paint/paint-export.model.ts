@@ -1,7 +1,7 @@
 /**
  * What an export of a WarpEngine Paint sprite needs and gives back: the request, the question it stops at when an
  * answer is missing, the conflict it stops at when the target changed under it, and the result with the answers to
- * keep in the sprite.
+ * keep in the sprite (the export settings are kept in the project's `we.paint.json`).
  *
  * @module
  */
@@ -9,6 +9,7 @@ import type { GraphicsDescription, GraphicsPresetDescription } from '../host/gra
 import type { C64Colors } from './c64-encoder.model'
 import type { EngineMeta } from './engine-metadata.model'
 import type { ExportSpec } from './export-spec.model'
+import type { PaintExportEntry } from './paint-export-entry.model'
 import type { ColorFamily } from './paint-settings.model'
 import type { Sprite, SpriteProperty } from './sprite.model'
 import type { BackgroundCheck, MapArea } from './tic80-background.model'
@@ -27,6 +28,11 @@ export interface ExportRequest {
   readonly profile: GraphicsDescription
   /** `true` overwrites what was changed in the target since the last export (a TIC-80 cart edited in TIC-80). */
   readonly force: boolean
+  /**
+   * `true` for a check (`warpengine-paint check`): a project without `we.paint.json` keeps its export settings in the
+   * sprites, so a project not migrated yet checks as it did.
+   */
+  readonly check?: boolean
 }
 
 /** One export in progress, shared by the export services. */
@@ -70,7 +76,7 @@ export type ExportQuestion =
     readonly wrappers: readonly string[]
   }
   | {
-    /** The project's shared C64 or Plus/4 colors (`.warpengine/paint.json`). */
+    /** The project's shared C64 or Plus/4 colors (`we.paint.json`). */
     readonly kind: 'colors'
     /** The colors to know. */
     readonly keys: readonly (keyof C64Colors)[]
@@ -156,8 +162,20 @@ export type ExportOutcome =
     readonly kind: 'done'
     /** What it wrote. */
     readonly result: ExportResult
-    /** The sprite's properties with the answers and hashes to keep. */
+    /** The sprite's properties with the answers and hashes to keep; the export settings are in `we.paint.json`, not here. */
     readonly properties: Readonly<Record<string, SpriteProperty>>
     /** How many pixels of an RGB sprite took the nearest palette color. */
     readonly changedPixels: number
   }
+
+/** A sprite's export settings as the next export would take them, for changing them. */
+export interface ExportSettings {
+  /** The source's key in `we.paint.json`. */
+  readonly source: string
+  /** The stored settings: `we.paint.json` over the sprite's own `warpengine.export.*` properties. */
+  readonly entry: PaintExportEntry
+  /** The target path relative to the project folder: the stored one, else the default. */
+  readonly path: string
+  /** The file forms the format offers (`acme`, `c`, `bin`), empty for a PNG. */
+  readonly wrappers: readonly string[]
+}

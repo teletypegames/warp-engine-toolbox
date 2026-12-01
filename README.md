@@ -210,7 +210,8 @@ it does not edit.
   slices, blend modes) is listed when the file opens.
 - **WarpEngine: Export Sprite** (the editor's title bar or the command palette) writes the sprite in
   the game's own format, as the platform's profile says; what it asks the first time is kept in the
-  sprite (undoable) or in the project's `.warpengine/paint.json`:
+  sprite (undoable: the preset, the palette, the color set, the TIC-80 place) or in the project's
+  `we.paint.json` (the shared colors and the export settings, see below):
   - **TIC-80**: the frames go into the text cart's `-- <TILES>` or `-- <SPRITES>` section side by
     side from the first tile you choose; only the sprite's own tiles are written, a sprite whose
     tiles overlap another's is refused, and when the cart's tiles changed since the last export
@@ -222,13 +223,13 @@ it does not edit.
     in with `!src`; Paint never writes into a file with code. The colors every multicolor sprite or
     cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once; the palette marks
     them with their registers (a multicolor sprite with its bit pairs) and follows
-    `.warpengine/paint.json` when it changes. Cells — and sprite frames — with more colors than the
+    `we.paint.json` when it changes. Cells — and sprite frames — with more colors than the
     mode allows are framed in red while you draw, and the export refuses them.
   - **Plus/4**: hires and multicolor character sets, and hires (320×200) and multicolor (160×200)
     bitmaps as the TED shows them: `<name>_bitmap` (8000 bytes), `<name>_screen` (the cells' color
     codes) and `<name>_attributes` (their luminances), 1000 bytes each; a palette index is a TED
     attribute plus one (luminance in the high nibble). The shared colors ($FF15, $FF16, $FF17) are
-    asked once from the 128 TED colors and kept under `plus4` in `.warpengine/paint.json`.
+    asked once from the 128 TED colors and kept under `plus4` in `we.paint.json`.
   - **DOS**: linear 8-bit pixels (VGA mode 13h, every frame after the other; a transparent pixel is
     color 0) as a binary or a C array, and the palette next to it as a 768-byte `.pal` of 6-bit
     values; the canvas shows the 320×200 screen's 5:6 pixels.
@@ -246,9 +247,9 @@ it does not edit.
     background left its old cells on the map. On the C64 (*Background
     (characters)*, 320×200) the include file holds the character set, the screen and the color map.
   - **Phaser, Electron, Godot, LÖVE, Ebitengine**: a sprite sheet (an indexed PNG, or RGBA for an RGB sprite, the frames left to
-    right; `warpengine.export.columns` in the sprite's properties sets the frames per row,
-    `warpengine.export.padding` the transparent pixels between them and `warpengine.export.extrude` how
-    many times their edge pixels are repeated around them) and the
+    right; `columns` in the sprite's `we.paint.json` export entry sets the frames per row,
+    `padding` the transparent pixels between them and `extrude` how many times their edge pixels are
+    repeated around them) and the
     engine's animation data next to it: Aseprite's JSON (Phaser `this.load.aseprite` +
     `this.anims.createFromAseprite`, Electron, Ebitengine), a Godot `SpriteFrames` `.tres` (an
     animation per tag, the texture by its `res://` path; set the PNG's filter to Nearest) or a LÖVE
@@ -258,6 +259,31 @@ it does not edit.
 - **WarpEngine: Export All Sprites** exports every sprite of the project that was exported once
   (with the answers it keeps); the others are named. With `warpengine.sprite.exportOnSave` on, a
   sprite is exported each time it is saved.
+- The **Info** panel (right sidebar) shows the sprite's profile, preset, palette, shared color set
+  (C64, Plus/4) and its export: the target file and form, a sheet's columns, padding and extrusion,
+  or *No export yet*. **Change export…** asks the target path and the form and saves them into
+  `we.paint.json`.
+
+#### `we.paint.json`
+
+The project's Paint file, at the project root and committed with it: the colors every sprite or cell
+shares, in named sets, and every sprite's export settings by its source path (relative to the project,
+`/` separators). The keys of an export entry are `path`, `wrapper` and, for a PNG sheet, `columns`,
+`padding` and `extrude`.
+
+```json
+{
+  "colors": { "c64": { "default": { "background": 0, "d022": 11, "d023": 12, "d025": 1, "d026": 2 } } },
+  "exports": {
+    "assets_src/bigfont.aseprite": { "path": "gfx/bigfont.asm", "wrapper": "acme" }
+  }
+}
+```
+
+It replaces `.warpengine/paint.json` and the `warpengine.export.*` properties sprites kept in the
+`.aseprite` before: the older file is still read while there is no `we.paint.json` (and never
+written), and the next export of a sprite moves its export settings out of the file.
+`warpengine-paint migrate` moves a whole project at once.
 
 ### Paint on the command line
 
@@ -273,17 +299,24 @@ node warpengine-paint.cjs check                  # exit 1 when an export is not 
 node warpengine-paint.cjs presets                # the platform's presets and palettes
 node warpengine-paint.cjs new assets_src/hero.aseprite --preset sprite_hires \
      --pixels hero.txt --set warpengine.export.wrapper=acme
+node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no host)
 ```
 
 - **check** exports everything into memory and fails (exit 1) when a committed export differs or is
   missing, when a sprite's stored answers would change, or when a sprite needs an answer; nothing is
-  written. Exit 2 is a wrong call or an unreachable host.
+  written. A project without `we.paint.json` is checked with the export settings its sprites keep,
+  as before. Exit 2 is a wrong call or an unreachable host.
 - **new** makes a sprite from a preset, empty, from a PNG (`--png`, the nearest palette colors) or
   from text pixel art (`--pixels`): one character a pixel, `.` see-through, `0`–`9` `a`–`z` `A`–`Z`
   the palette's colors (on the C64 its color numbers), `---` the next frame, `#` a comment line; the
   art is drawn from the canvas's top-left corner. `--set key=value` stores the answers an export
   needs (`warpengine.export.wrapper`, `warpengine.export.path`, `warpengine.tic80.place`, …), so the
-  export asks nothing.
+  export asks nothing; the `warpengine.export.*` ones go into `we.paint.json`.
+- **migrate** (`migrate [folder]`, default the current folder or `--project`) writes `we.paint.json`
+  from the colors of `.warpengine/paint.json` and the `warpengine.export.*` properties of every
+  `.aseprite`, and writes those sprites again without them (nothing else changes; a sprite a save
+  would lose something of — group layers, tilemaps — is skipped and named). It does not delete
+  `.warpengine/paint.json`: it tells you to (`git rm`). Running it again changes nothing.
 - Options: `--project <folder>`, `--platform <name>`, `--host <url>` (or `WARPENGINE_HOST`, default
   teletypegames.org), `--platforms <file.json>` (a saved `GET /build/platforms`, offline).
 - A sprite that needs an answer, or whose TIC-80 tiles were edited in the cart, is reported and left

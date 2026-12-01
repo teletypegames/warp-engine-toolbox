@@ -22,6 +22,26 @@ export class MemoryFiles implements FileSystemRepository {
   }
 }
 
+export class MemoryBytes implements FileSystemRepository {
+  public readonly files: Map<string, Uint8Array> = new Map<string, Uint8Array>()
+  public readonly writes: string[] = []
+
+  public text(path: string): string | null { const bytes = this.files.get(path); return bytes === undefined ? null : new TextDecoder().decode(bytes) }
+  public async readText(path: string): Promise<string | null> { return Promise.resolve(this.text(path)) }
+  public async writeText(path: string, text: string): Promise<void> { this.writes.push(path); this.files.set(path, new TextEncoder().encode(text)); return Promise.resolve() }
+  public async readBytes(path: string): Promise<Uint8Array> {
+    const bytes = this.files.get(path)
+    return bytes === undefined ? Promise.reject(new Error(`no ${path}`)) : Promise.resolve(bytes)
+  }
+  public async writeBytes(path: string, bytes: Uint8Array): Promise<void> { this.writes.push(path); this.files.set(path, Uint8Array.from(bytes)); return Promise.resolve() }
+  public async exists(path: string): Promise<boolean> { return Promise.resolve(this.files.has(path)) }
+  public async modifiedAt(): Promise<number> { return Promise.resolve(0) }
+  public async find(query: FileQuery): Promise<string[]> {
+    const suffixes: string[] = /\{(.+)\}$/.exec(query.include)?.[1]?.split(',').map((ext: string) => `.${ext}`) ?? [query.include.replace(/^\*\*\/\*/, '')]
+    return Promise.resolve([...this.files.keys()].filter((path: string) => path.startsWith(query.folder) && suffixes.some((suffix: string) => path.endsWith(suffix))).sort())
+  }
+}
+
 export class FakeGit implements SourceControl {
   public readonly calls: string[] = []
   public repository = true

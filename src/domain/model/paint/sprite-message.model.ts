@@ -5,6 +5,7 @@
  * @module
  */
 import type { CellRule, SharedSlot } from './cell-check.model'
+import type { PaintExportEntry } from './paint-export-entry.model'
 import type { PaletteColor } from './palette.model'
 import type { Sprite } from './sprite.model'
 import type { SpriteEdit } from './sprite-edit.model'
@@ -143,8 +144,32 @@ export interface ReferenceMessage {
   readonly mediaType: string
 }
 
+/** The user asked to change the sprite's export target and form (the Info panel's *Change export…*). */
+export interface ChangeExportMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'changeExport'
+}
+
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage | ChangeExportMessage
+
+/** What the Info panel shows of the sprite: its profile, preset, palette, color set and export settings. */
+export interface InfoMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'info'
+  /** The graphics profile's name, or `null` outside a Paint project. */
+  readonly profile: string | null
+  /** The preset's name, or `null` when the sprite names none. */
+  readonly preset: string | null
+  /** The palette's name, or `null` when the sprite names none. */
+  readonly palette: string | null
+  /** The shared color set the sprite uses, or `null` when the profile has no shared colors. */
+  readonly colorSet: string | null
+  /** The export settings (`path`, `wrapper`, `columns`, `padding`, `extrude`) from `we.paint.json`, or `null` before the first export. */
+  readonly export: PaintExportEntry | null
+  /** `true` when the export settings can be changed (*Change export…*). */
+  readonly changeable: boolean
+}
 
 /** The cell rule of the sprite's export, for the editor's red frames around cells with too many colors. */
 export interface CellsMessage {
@@ -159,4 +184,4 @@ export interface CellsMessage {
 }
 
 /** What the host sends to the webview. */
-export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | PaletteMessage | ReferenceMessage | CellsMessage
+export type HostMessage = InitMessage | ApplyEditMessage | ReplaceMessage | PaletteMessage | ReferenceMessage | CellsMessage | InfoMessage
