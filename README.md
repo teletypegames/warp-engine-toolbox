@@ -238,6 +238,22 @@ it does not edit.
     colors), and the message says how many pixels did.
 - **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the
   same size, keeps each cell to the colors the mode allows.
+- **WarpEngine: Import from File…** makes an indexed `.aseprite` source from graphics data a game already
+  loads — an ACME include (`gfx/*.asm`), a `.bin` or a `.prg` (its load address skipped) — so Paint can export
+  it from then on. Pick the file, the preset (what the data is) and, when the source has several labels, which
+  of them (one sprite each, or all the data as one sprite). The data is read back with the inverse of the
+  preset's export: C64 hires and multicolor sprites (64 or 63 bytes a frame, several frames are the
+  animation), character sets, hires bitmaps and Koala pictures, packed pictures, cell figures and character
+  backgrounds; Plus/4 character sets and TED bitmaps (TIC-80, PNG sheets and DOS are not supported yet). The
+  ACME reader takes `!byte`/`!by`/`!8`, `!word`/`!wo`/`!16`, `!fill`, `!bin` (relative to the source),
+  `$hex`, `%binary` (also with `.` and `#`), decimals, `NAME = value` symbols and simple expressions
+  (`+ - * /`, shifts, `&`, `|`, and `<`/`>` with ACME's priority, below the arithmetic); a value it cannot
+  evaluate fails the import of its label with the line, code lines in a label are skipped and named. What
+  the data does not hold — a sprite's own color, a character's color RAM — becomes the first color the shared
+  ones leave free. The shared colors come from `we.paint.json` (asked when missing). The original is never
+  written: a trial export in memory tells whether Paint reproduces it byte for byte; only then is the pair
+  registered in `we.paint.json` (the original as the export's target), else it says from which line or byte
+  it differs (a hand-written source with several labels or constants never matches Paint's file).
 - The bottom layer can be the **background**: there the eraser paints the background color.
   - **Backgrounds** are cut into 8×8 tiles, each distinct tile once: on TIC-80 (*Background (map)*,
     240×136) the tiles go into TILES from the first tile you choose and the cells into the cart's MAP
@@ -299,6 +315,8 @@ node warpengine-paint.cjs check                  # exit 1 when an export is not 
 node warpengine-paint.cjs presets                # the platform's presets and palettes
 node warpengine-paint.cjs new assets_src/hero.aseprite --preset sprite_hires \
      --pixels hero.txt --set warpengine.export.wrapper=acme
+node warpengine-paint.cjs import gfx/hero.asm --preset sprite_multicolor [--label hero] \
+     [--out assets_src/hero.aseprite] [--wrapper acme|c|bin] [--colors background=0,d022=11,d023=12,d025=1,d026=2]
 node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no host)
 ```
 
@@ -312,6 +330,9 @@ node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no 
   art is drawn from the canvas's top-left corner. `--set key=value` stores the answers an export
   needs (`warpengine.export.wrapper`, `warpengine.export.path`, `warpengine.tic80.place`, …), so the
   export asks nothing; the `warpengine.export.*` ones go into `we.paint.json`.
+- **import** is *Import from File…* on the command line: one sprite for all the data of the file, or the
+  data of `--label`; `--colors` gives the shared colors when `we.paint.json` has none (they are kept there).
+  Exit 0 when every new sprite's export reproduces the original (and was registered), 1 when not.
 - **migrate** (`migrate [folder]`, default the current folder or `--project`) writes `we.paint.json`
   from the colors of `.warpengine/paint.json` and the `warpengine.export.*` properties of every
   `.aseprite`, and writes those sprites again without them (nothing else changes; a sprite a save

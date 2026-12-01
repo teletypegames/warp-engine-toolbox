@@ -80,6 +80,38 @@ export class ExportSpecs {
     return Uint8Array.from({ length: padded }, (_unused: unknown, at: number) => bytes[at] ?? 0)
   }
 
+  /**
+   * Unpacks bytes into an image: the inverse of {@link ExportSpecs.pack} (the padding is not read).
+   *
+   * @param bytes - The bytes, from the first block on.
+   * @param spec - The bits per pixel, the order and the walk.
+   * @param size - The image's size.
+   * @returns The bit values of the pixels, row by row; bytes missing at the end read as zero.
+   */
+  public static unpack(bytes: Uint8Array, spec: ExportSpec, size: { readonly width: number, readonly height: number }): Uint32Array {
+    const pixels: Uint32Array = new Uint32Array(size.width * size.height)
+    const tiles: boolean = spec.layout.kind === 'tiles' && spec.layout.width > 0 && spec.layout.height > 0
+    const [tileWidth, tileHeight] = tiles ? [spec.layout.width, spec.layout.height] : [size.width, size.height]
+    const rowBytes: number = Math.ceil(tileWidth * spec.bpp / 8)
+    let at = 0
+    for (let top = 0; top + tileHeight <= size.height; top += tileHeight) {
+      for (let left = 0; left + tileWidth <= size.width; left += tileWidth) {
+        for (let y = 0; y < tileHeight; y++, at += rowBytes) ExportSpecs.unpackRow(bytes.subarray(at, at + rowBytes), spec, pixels.subarray((top + y) * size.width + left, (top + y) * size.width + left + tileWidth))
+      }
+    }
+    return pixels
+  }
+
+  private static unpackRow(bytes: Uint8Array, spec: ExportSpec, out: Uint32Array): void {
+    const perByte: number = 8 / spec.bpp
+    const mask: number = (1 << spec.bpp) - 1
+    for (let x = 0; x < out.length; x++) {
+      const slot: number = x % perByte
+      const shift: number = spec.order === 'msb' ? 8 - spec.bpp * (slot + 1) : spec.bpp * slot
+      out[x] = ((bytes[Math.floor(x / perByte)] ?? 0) >> shift) & mask
+    }
+  }
+
   private static packRow(values: readonly number[], spec: ExportSpec): number[] {
     const perByte: number = 8 / spec.bpp
     const mask: number = (1 << spec.bpp) - 1

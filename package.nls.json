@@ -79,6 +79,7 @@
   "customEditor.sprite": "WarpEngine Paint",
   "command.sprite.importPalette": "Import Palette…",
   "command.sprite.importImage": "Import Image…",
+  "command.sprite.importFile": "Import from File…",
   "command.sprite.export": "Export Sprite",
   "command.sprite.exportAll": "Export All Sprites",
   "command.sprite.canvasSize": "Canvas Size…",

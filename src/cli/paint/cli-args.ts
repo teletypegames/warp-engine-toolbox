@@ -3,10 +3,11 @@
  *
  * @module
  */
+import type { C64Colors } from '../../domain/model/paint/c64-encoder.model'
 
 /** The parsed command line. */
 export interface CliArgs {
-  /** The command: `export`, `check`, `new`, `presets`, `help`. */
+  /** The command: `export`, `check`, `new`, `import`, `presets`, `migrate`, `help`. */
   readonly command: string
   /** The command's arguments (sprite files). */
   readonly args: readonly string[]
@@ -46,6 +47,25 @@ export class CliArgsParser {
    */
   public static option(args: CliArgs, name: string): string | null {
     return args.options.get(name)?.at(-1) ?? null
+  }
+
+  /**
+   * The `--colors background=0,d022=11,…` option: the shared colors of an import (a key left out is 0).
+   *
+   * @param args - The parsed command line.
+   * @returns The colors, or `null` when the option is not given.
+   * @throws Error When a pair is not `key=number` of the five keys.
+   */
+  public static colors(args: CliArgs): C64Colors | null {
+    const text: string | null = CliArgsParser.option(args, 'colors')
+    if (text === null) return null
+    const colors: Record<keyof C64Colors, number> = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+    for (const pair of text.split(',')) {
+      const [key = '', value = ''] = pair.split('=').map((part: string) => part.trim())
+      if (!(key in colors) || !/^\d+$/.test(value)) throw new Error(`--colors takes background=, d022=, d023=, d025=, d026= with numbers, not "${pair}".`)
+      colors[key as keyof C64Colors] = Number(value)
+    }
+    return colors
   }
 
   /**

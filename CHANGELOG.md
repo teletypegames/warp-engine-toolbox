@@ -12,6 +12,13 @@
   `.warpengine/paint.json` to you. Running it again changes nothing.
 - **Info panel** in the Paint editor's sidebar: the sprite's profile, preset, palette, color set and export settings,
   with *Change export…* (target path and form, saved into `we.paint.json`).
+- **Import from File…** (`warpengine.sprite.importFile`, and `warpengine-paint import <file> --preset <key>`): an
+  indexed `.aseprite` source from the graphics data a game already loads — ACME includes (`!byte`, `!word`, `!fill`,
+  `!bin`, labels, symbols, simple expressions with ACME's `<`/`>` priority), `.bin` and `.prg` — read back with the
+  inverse of the preset's export: C64 sprites, charsets, hires and Koala bitmaps, packed pictures, cell figures and
+  character backgrounds, Plus/4 charsets and TED bitmaps. A trial export in memory compares with the original; only
+  a byte-identical one is registered in `we.paint.json` as the sprite's export target, else the first differing line
+  or byte is named. The original is never written.
 
 ## 2.7.0
 

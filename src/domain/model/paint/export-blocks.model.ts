@@ -1,0 +1,68 @@
+/**
+ * The content of a C64, Plus/4 or DOS export: the labelled blocks of bytes every encoder writes (sprite frames, a
+ * character set, a bitmap with its tables, a character background, cells, linear pixels) and the file they make in
+ * a form (an ACME source, a C source or binary). The export writes it; the import renders it in memory to compare it
+ * with the original.
+ *
+ * @module
+ */
+import { C64Cells } from './c64-cells.model'
+import { C64Encoder } from './c64-encoder.model'
+import { ExportWrappers } from './export-wrapper.model'
+import { Plus4Encoder } from './plus4-encoder.model'
+import { VgaEncoder } from './vga-encoder.model'
+import type { C64Colors } from './c64-encoder.model'
+import type { ExportSpec } from './export-spec.model'
+import type { LabeledBytes } from './export-wrapper.model'
+import type { TedBitmap } from './plus4-encoder.model'
+import type { Sprite } from './sprite.model'
+
+/** What an export's blocks are made with. */
+export interface BlocksJob {
+  /** The export's parameters. */
+  readonly spec: ExportSpec
+  /** The shared colors. */
+  readonly colors: C64Colors
+}
+
+/** Makes the blocks and the file of an export. */
+export class ExportBlocks {
+  /**
+   * The labelled blocks of a sprite's export.
+   *
+   * @param sprite - The sprite.
+   * @param job - The export's parameters and the shared colors.
+   * @param label - The label the blocks are named after (the target file's name).
+   * @returns The blocks, in file order.
+   * @throws {@link domain/model/shared/message.model!DomainError} When a frame or a cell has too many colors.
+   */
+  public static of(sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] {
+    const { spec, colors } = job
+    if (spec.encoder === 'tilemap') {
+      const background = C64Encoder.charscreen(sprite, colors)
+      return [{ label: `${label}_chars`, bytes: background.chars }, { label: `${label}_screen`, bytes: background.screen }, { label: `${label}_colors`, bytes: background.colors }]
+    }
+    if (spec.encoder === 'vga_linear') return [{ label, bytes: VgaEncoder.pixels(sprite) }]
+    if (spec.encoder === 'ted_attributes') {
+      const ted: TedBitmap = Plus4Encoder.bitmap(sprite, spec, colors)
+      return [{ label: `${label}_bitmap`, bytes: ted.bitmap }, { label: `${label}_screen`, bytes: ted.screen }, { label: `${label}_attributes`, bytes: ted.attributes }]
+    }
+    if (spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, spec, colors) }]
+    if (spec.encoder === 'cell_dictionary') return [{ label, bytes: C64Cells.packed(sprite, colors) }]
+    if (spec.encoder === 'cell_figure') return [{ label, bytes: C64Cells.figure(sprite) }]
+    if (spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, spec, colors) }]
+    return C64Encoder.sprites(sprite, spec, colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
+  }
+
+  /**
+   * The file of an export's blocks.
+   *
+   * @param blocks - The blocks.
+   * @param wrapper - The form: `acme`, `c` or `bin`.
+   * @returns The text of a source, or the bytes of a binary (the blocks one after the other).
+   */
+  public static render(blocks: readonly LabeledBytes[], wrapper: string): string | Uint8Array {
+    if (wrapper === 'bin') return Uint8Array.from(blocks.flatMap((block: LabeledBytes) => Array.from(block.bytes)))
+    return wrapper === 'c' ? ExportWrappers.c(blocks) : ExportWrappers.acme(blocks)
+  }
+}

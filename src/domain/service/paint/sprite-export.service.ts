@@ -6,20 +6,17 @@
  * @module
  */
 import { AsepriteReader } from '../../model/paint/aseprite-reader.model'
-import { C64Cells } from '../../model/paint/c64-cells.model'
-import { C64Encoder } from '../../model/paint/c64-encoder.model'
 import { Composite } from '../../model/paint/composite.model'
 import { EngineMetadata } from '../../model/paint/engine-metadata.model'
 import { Sheets } from '../../model/paint/sheet.model'
 import type { EngineMeta } from '../../model/paint/engine-metadata.model'
 import type { SpriteSheet } from '../../model/paint/sheet.model'
+import { ExportBlocks } from '../../model/paint/export-blocks.model'
 import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
 import { PngWriter } from '../../model/paint/png-writer.model'
 import { Tic80Carts } from '../../model/paint/tic80-cart.model'
 import { VgaEncoder } from '../../model/paint/vga-encoder.model'
-import { Plus4Encoder } from '../../model/paint/plus4-encoder.model'
-import type { TedBitmap } from '../../model/paint/plus4-encoder.model'
 import { Tic80Backgrounds } from '../../model/paint/tic80-background.model'
 import type { BackgroundCheck, MapArea } from '../../model/paint/tic80-background.model'
 import { Tic80Maps } from '../../model/paint/tic80-map.model'
@@ -30,7 +27,6 @@ import { FilePath } from '../../model/shared/path.model'
 import type { C64Colors } from '../../model/paint/c64-encoder.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { ExportSpec } from '../../model/paint/export-spec.model'
-import type { LabeledBytes } from '../../model/paint/export-wrapper.model'
 import type { ColorFamily, PaintSettings } from '../../model/paint/paint-settings.model'
 import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
 import type { Sprite } from '../../model/paint/sprite.model'
@@ -243,10 +239,9 @@ export class SpriteExportService {
    * @throws {@link domain/model/shared/message.model!DomainError} When a frame or a cell has too many colors.
    */
   public async writeC64(sprite: Sprite, job: C64Job): Promise<string[]> {
-    const label: string = ExportWrappers.label(FilePath.basename(job.path))
-    const blocks: LabeledBytes[] = SpriteExportService.c64Blocks(sprite, job, label)
-    if (job.wrapper === 'bin') await this.files.writeBytes(job.path, Uint8Array.from(blocks.flatMap((block: LabeledBytes) => Array.from(block.bytes))))
-    else await this.files.writeText(job.path, job.wrapper === 'c' ? ExportWrappers.c(blocks) : ExportWrappers.acme(blocks))
+    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, job, ExportWrappers.label(FilePath.basename(job.path))), job.wrapper)
+    if (typeof content === 'string') await this.files.writeText(job.path, content)
+    else await this.files.writeBytes(job.path, content)
     if (job.spec.encoder !== 'vga_linear') return [job.path]
     const pal: string = job.path.replace(/\.[^./]+$/, '.pal')
     await this.files.writeBytes(pal, VgaEncoder.palette(sprite))
@@ -287,23 +282,6 @@ export class SpriteExportService {
       if (dir === FilePath.dirname(dir)) break
     }
     return `res://${FilePath.relative(folder, png)}`
-  }
-
-  private static c64Blocks(sprite: Sprite, job: C64Job, label: string): LabeledBytes[] {
-    if (job.spec.encoder === 'tilemap') {
-      const background = C64Encoder.charscreen(sprite, job.colors)
-      return [{ label: `${label}_chars`, bytes: background.chars }, { label: `${label}_screen`, bytes: background.screen }, { label: `${label}_colors`, bytes: background.colors }]
-    }
-    if (job.spec.encoder === 'vga_linear') return [{ label, bytes: VgaEncoder.pixels(sprite) }]
-    if (job.spec.encoder === 'ted_attributes') {
-      const ted: TedBitmap = Plus4Encoder.bitmap(sprite, job.spec, job.colors)
-      return [{ label: `${label}_bitmap`, bytes: ted.bitmap }, { label: `${label}_screen`, bytes: ted.screen }, { label: `${label}_attributes`, bytes: ted.attributes }]
-    }
-    if (job.spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]
-    if (job.spec.encoder === 'cell_dictionary') return [{ label, bytes: C64Cells.packed(sprite, job.colors) }]
-    if (job.spec.encoder === 'cell_figure') return [{ label, bytes: C64Cells.figure(sprite) }]
-    if (job.spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, job.spec, job.colors) }]
-    return C64Encoder.sprites(sprite, job.spec, job.colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
   }
 
   private clashes(file: AsepriteFile | null, place: Tic80Place, mine: ReadonlySet<number>): boolean {

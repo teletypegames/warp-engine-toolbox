@@ -11,6 +11,7 @@ import { Marker } from '../../domain/model/project/marker.model'
 import { DomainError } from '../../domain/model/shared/message.model'
 import { PaintBatchService } from '../../domain/service/paint/paint-batch.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
+import { PaintImportService } from '../../domain/service/paint/paint-import.service'
 import { PaintMigrationService } from '../../domain/service/paint/paint-migration.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
@@ -22,6 +23,7 @@ import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compr
 import { CliArgsParser } from './cli-args'
 import { EXIT, PaintCli } from './paint.cli'
 import type { GraphicsDescription } from '../../domain/model/host/graphics-description.model'
+import type { ImportRequest } from '../../domain/model/paint/paint-import.model'
 import type { PlatformDescription } from '../../domain/model/host/platform-description.model'
 import type { FileSystemRepository } from '../../domain/repository/project/file-system.repository'
 import type { CliArgs } from './cli-args'
@@ -33,6 +35,9 @@ const USAGE = `warpengine-paint: WarpEngine Paint without the editor
   warpengine-paint check                         fail when an export is not what Paint writes from its source
   warpengine-paint new <sprite.aseprite> --preset <key> [--palette <key>]
                    [--pixels <art.txt> | --png <image.png>] [--set warpengine.<key>=<value> …]
+  warpengine-paint import <file> --preset <key> [--label <label>] [--out <sprite.aseprite>]
+                   [--wrapper acme|c|bin] [--colors background=<n>,d022=<n>,…] [--palette <key>]
+                                                 a new sprite from a game's graphics data (gfx/*.asm, .bin, .prg)
   warpengine-paint presets                       the platform's presets and palettes
   warpengine-paint migrate [folder]              move .warpengine/paint.json and the sprites' export settings
                                                  into we.paint.json (needs no host)
@@ -45,6 +50,11 @@ function batchOn(files: FileSystemRepository): PaintBatchService {
   const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
   const exports: SpriteExportService = new SpriteExportService(files, compression)
   return new PaintBatchService({ files: new SpriteFileService(files, compression), exports, paint: new PaintExportService(exports) })
+}
+
+function importOn(files: FileSystemRepository): PaintImportService {
+  const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
+  return new PaintImportService({ files, sprites: new SpriteFileService(files, compression), exports: new SpriteExportService(files, compression) })
 }
 
 function migrationOn(files: FileSystemRepository): PaintMigrationService {
@@ -84,21 +94,44 @@ async function run(args: CliArgs): Promise<number> {
   if (args.command === 'migrate') return PaintCli.migrate(migrationOn(new NodeFileSystemRepository()), resolve(args.args[0] ?? CliArgsParser.option(args, 'project') ?? '.'), out)
   const folder: string = resolve(CliArgsParser.option(args, 'project') ?? '.')
   const profile: GraphicsDescription = await profileOf(args, folder)
-  const cli: PaintCli = new PaintCli({ folder, profile, out })
-  const disk: NodeFileSystemRepository = new NodeFileSystemRepository()
-  if (args.command === 'export') return cli.export(batchOn(disk), args.args)
-  if (args.command === 'check') {
-    const overlay: OverlayFileSystemRepository = new OverlayFileSystemRepository(disk)
-    return cli.check(batchOn(overlay), async () => overlay.changes())
-  }
-  return args.command === 'presets' ? cli.presets() : create(args, { cli, folder, profile, disk })
+  return onProject(args, { cli: new PaintCli({ folder, profile, out }), folder, profile, disk: new NodeFileSystemRepository() })
 }
 
-async function create(args: CliArgs, on: { readonly cli: PaintCli, readonly folder: string, readonly profile: GraphicsDescription, readonly disk: NodeFileSystemRepository }): Promise<number> {
+async function onProject(args: CliArgs, on: Command): Promise<number> {
+  if (args.command === 'export') return on.cli.export(batchOn(on.disk), args.args)
+  if (args.command === 'check') {
+    const overlay: OverlayFileSystemRepository = new OverlayFileSystemRepository(on.disk)
+    return on.cli.check(batchOn(overlay), async () => overlay.changes())
+  }
+  if (args.command === 'import') return importFile(args, on)
+  return args.command === 'presets' ? on.cli.presets() : create(args, on)
+}
+
+async function importFile(args: CliArgs, on: Command): Promise<number> {
+  const [file] = args.args
+  const preset: string | null = CliArgsParser.option(args, 'preset')
+  if (file === undefined || preset === null) throw new Error(USAGE)
+  const [label, out] = [CliArgsParser.option(args, 'label'), CliArgsParser.option(args, 'out')]
+  const request: ImportRequest = {
+    folder: on.folder, file: resolve(on.folder, file), profile: on.profile, preset, palette: CliArgsParser.option(args, 'palette'),
+    labels: label === null ? null : [label], out: out === null ? null : resolve(on.folder, out), wrapper: CliArgsParser.option(args, 'wrapper'), colors: CliArgsParser.colors(args)
+  }
+  return on.cli.import(importOn(on.disk), request)
+}
+
+async function create(args: CliArgs, on: Command): Promise<number> {
   const [path] = args.args
   const preset: string | null = CliArgsParser.option(args, 'preset')
   if (args.command !== 'new' || path === undefined || preset === null) throw new Error(USAGE)
   return on.cli.create(batchOn(on.disk), { path: resolve(on.folder, path), folder: on.folder, profile: on.profile, preset, palette: CliArgsParser.option(args, 'palette'), source: await source(args, on.folder), properties: CliArgsParser.properties(args) })
+}
+
+/** What a command of a project runs with. */
+interface Command {
+  readonly cli: PaintCli
+  readonly folder: string
+  readonly profile: GraphicsDescription
+  readonly disk: NodeFileSystemRepository
 }
 
 async function main(): Promise<void> {

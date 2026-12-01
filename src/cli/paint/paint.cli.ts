@@ -1,6 +1,7 @@
 /**
  * The commands of `warpengine-paint`: export the project's sprites, check that the committed exports are what Paint
- * writes, make a sprite from a preset, list the presets, move a project onto `we.paint.json`. Each command reports in plain lines and returns the exit
+ * writes, make a sprite from a preset, import a game's graphics data, list the presets, move a project onto
+ * `we.paint.json`. Each command reports in plain lines and returns the exit
  * code.
  *
  * @module
@@ -10,6 +11,8 @@ import type { GraphicsDescription, GraphicsPresetDescription } from '../../domai
 import type { ExportOutcome, ExportResult } from '../../domain/model/paint/paint-export.model'
 import type { BatchItem, NewSpriteRequest, PaintBatchService } from '../../domain/service/paint/paint-batch.service'
 import type { PaintMigration, PaintMigrationService } from '../../domain/service/paint/paint-migration.service'
+import type { ImportOutcome, ImportRequest, ImportedSprite } from '../../domain/model/paint/paint-import.model'
+import type { PaintImportService } from '../../domain/service/paint/paint-import.service'
 import type { OverlayChange } from '../../infrastructure/node/project/overlay.file-system-repository'
 
 /** What a command works with. */
@@ -84,6 +87,24 @@ export class PaintCli {
   }
 
   /**
+   * `import <file>`: makes new sprites from a game's graphics data and says, for each, whether Paint's export
+   * reproduces the original (then it is registered in `we.paint.json`) or where it differs.
+   *
+   * @param imports - The import service on the real file system.
+   * @param request - The import.
+   * @returns {@link EXIT.ok} when every sprite reproduces the original, else {@link EXIT.differs}.
+   */
+  public async import(imports: PaintImportService, request: ImportRequest): Promise<number> {
+    const outcome: ImportOutcome = await imports.import(request)
+    if (outcome.kind === 'colors') {
+      this.context.out(`The format needs the project's shared colors (${outcome.keys.join(', ')}): give them with --colors ${outcome.keys.map((key: string) => `${key}=<0-15>`).join(',')}.`)
+      return EXIT.differs
+    }
+    for (const made of outcome.sprites) this.imported(made)
+    return outcome.sprites.every((made: ImportedSprite) => made.registered) ? EXIT.ok : EXIT.differs
+  }
+
+  /**
    * `presets`: lists the profile's presets and palettes.
    *
    * @returns {@link EXIT.ok}.
@@ -112,6 +133,15 @@ export class PaintCli {
     out(done.written ? 'Wrote we.paint.json.' : 'we.paint.json is up to date.')
     if (done.legacy) out('Delete .warpengine/paint.json now (git rm .warpengine/paint.json): its colors are in we.paint.json.')
     return done.skipped.length === 0 ? EXIT.ok : EXIT.differs
+  }
+
+  private imported(made: ImportedSprite): void {
+    const name: string = FilePath.relative(this.context.folder, made.path)
+    this.context.out(`wrote ${name} (${String(made.frames)} frames)`)
+    if (made.skipped.length > 0) this.context.out(`  skipped code on lines ${made.skipped.join(', ')}`)
+    if (made.difference === null) this.context.out('  the export reproduces the original byte for byte: registered in we.paint.json')
+    else if (made.difference.kind === 'extension') this.context.out(`  not registered: the export would write ${made.difference.path}, not the original`)
+    else this.context.out(`  not registered: the export differs from the original ${made.difference.kind === 'line' ? 'from line' : 'at byte'} ${String(made.difference.at)}`)
   }
 
   private report(items: readonly BatchItem[], all: boolean): boolean {

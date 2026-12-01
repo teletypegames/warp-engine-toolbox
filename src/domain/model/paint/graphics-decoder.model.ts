@@ -1,0 +1,42 @@
+/**
+ * The import's choice of decoder: the export description of the host's profile picks the inverse of the encoder
+ * that writes it (the same choice the export makes), so the Toolbox has no platform branches of its own.
+ *
+ * @module
+ */
+import { DomainError, msg } from '../shared/message.model'
+import { C64CellsDecoder } from './c64-cells-decoder.model'
+import { C64Decoder } from './c64-decoder.model'
+import { C64Encoder } from './c64-encoder.model'
+import { Plus4Decoder } from './plus4-decoder.model'
+import type { DecodeJob } from './c64-decoder.model'
+import type { PixelImage } from './pixel-image.model'
+
+const ENCODERS: ReadonlyMap<string, (job: DecodeJob) => PixelImage> = new Map<string, (job: DecodeJob) => PixelImage>([
+  ['tilemap', (job: DecodeJob): PixelImage => C64Decoder.charscreen(job)],
+  ['ted_attributes', (job: DecodeJob): PixelImage => Plus4Decoder.bitmap(job)],
+  ['cell_attributes', (job: DecodeJob): PixelImage => C64Decoder.bitmap(job)],
+  ['cell_dictionary', (job: DecodeJob): PixelImage => C64CellsDecoder.packed(job)],
+  ['cell_figure', (job: DecodeJob): PixelImage => C64CellsDecoder.figure(job)]
+])
+
+/** Reads exported data back into pictures. */
+export class GraphicsDecoders {
+  /**
+   * Reads data as the export of a preset would have written it.
+   *
+   * @param job - The data, the export, the shared colors and the preset's canvas.
+   * @returns The frames (one, except for hardware sprites).
+   * @throws {@link domain/model/shared/message.model!DomainError} When the export has no import yet (TIC-80, PNG, DOS), or the data does not fit the format.
+   */
+  public static decode(job: DecodeJob): PixelImage[] {
+    const spec = job.spec
+    const encoder: ((job: DecodeJob) => PixelImage) | undefined = ENCODERS.get(spec.encoder ?? '')
+    if (encoder !== undefined) return [encoder(job)]
+    if (spec.encoder === null && spec.format === null && !spec.wrappers.includes('tic80_lua')) {
+      if (spec.layout.kind === 'tiles') return [C64Decoder.charset(job)]
+      if (C64Encoder.isSprite(spec)) return C64Decoder.sprites(job)
+    }
+    throw new DomainError(msg('Importing this format is not supported yet.'))
+  }
+}

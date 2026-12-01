@@ -45,11 +45,12 @@ function projectCommands({ newGame, connect, project, release, clone, fork, upst
   ]
 }
 
-function paintCommands({ sprite, paintFiles, spriteExport, spriteBatch }: Controllers): CommandRow[] {
+function paintCommands({ sprite, paintFiles, spriteExport, spriteBatch, spriteImport }: Controllers): CommandRow[] {
   return [
     ['warpengine.sprite.new', async (): Promise<void> => { await sprite.newSprite() }],
     ['warpengine.sprite.importPalette', async (): Promise<void> => { await paintFiles.importPaletteCommand() }],
     ['warpengine.sprite.importImage', async (): Promise<void> => { await sprite.importImage() }],
+    ['warpengine.sprite.importFile', async (): Promise<void> => { await spriteImport.importFile() }],
     ['warpengine.sprite.export', async (): Promise<void> => { await spriteExport.export() }],
     ['warpengine.sprite.exportAll', async (): Promise<void> => { await spriteBatch.exportAll() }],
     ['warpengine.sprite.canvasSize', async (): Promise<void> => { await spriteBatch.canvasSize() }]

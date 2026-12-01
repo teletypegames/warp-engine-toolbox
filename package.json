@@ -240,6 +240,11 @@
         "category": "WarpEngine"
       },
       {
+        "command": "warpengine.sprite.importFile",
+        "title": "%command.sprite.importFile%",
+        "category": "WarpEngine"
+      },
+      {
         "command": "warpengine.sprite.export",
         "title": "%command.sprite.export%",
         "category": "WarpEngine",
@@ -736,6 +741,10 @@
         },
         {
           "command": "warpengine.sprite.importImage",
+          "when": "warpengine.paint.available"
+        },
+        {
+          "command": "warpengine.sprite.importFile",
           "when": "warpengine.paint.available"
         },
         {

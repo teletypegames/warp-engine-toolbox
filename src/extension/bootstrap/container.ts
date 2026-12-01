@@ -12,6 +12,7 @@ import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
+import { PaintImportService } from '../../domain/service/paint/paint-import.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import type { PaintControllers } from './controllers.factory'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
@@ -140,6 +141,8 @@ export interface Services {
   readonly spriteExports: SpriteExportService
   /** A sprite's export with its stored answers. */
   readonly paintExport: PaintExportService
+  /** Import from File: new sprites from the graphics data a game loads. */
+  readonly paintImport: PaintImportService
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
@@ -224,9 +227,9 @@ export function createServices(context: vscode.ExtensionContext): Services {
   }
 }
 
-function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport'> {
-  const spriteExports: SpriteExportService = new SpriteExportService(files, compression)
-  return { spriteFiles: new SpriteFileService(files, compression), spriteExports, paintExport: new PaintExportService(spriteExports) }
+function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport' | 'paintImport'> {
+  const [spriteExports, spriteFiles] = [new SpriteExportService(files, compression), new SpriteFileService(files, compression)]
+  return { spriteFiles, spriteExports, paintExport: new PaintExportService(spriteExports), paintImport: new PaintImportService({ files, sprites: spriteFiles, exports: spriteExports }) }
 }
 
 const DEV_CONTAINER_CLI = 'dist/devcontainer-cli/devcontainer.js'
