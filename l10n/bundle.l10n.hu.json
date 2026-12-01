@@ -790,5 +790,7 @@
   "The schema uses the keyword \"{0}\" (at {1}), which the WarpEngine validator does not support.": "A séma a(z) „{0}” kulcsszót használja (itt: {1}), amelyet a WarpEngine validátora nem támogat.",
   "Too long: at most {0} characters.": "Túl hosszú: legfeljebb {0} karakter lehet.",
   "Too short: at least {0} characters.": "Túl rövid: legalább {0} karakter kell.",
-  "Unknown WarpEngine file {0}; the known ones are {1}.": "Ismeretlen WarpEngine-fájl: {0}; az ismertek: {1}."
+  "Unknown WarpEngine file {0}; the known ones are {1}.": "Ismeretlen WarpEngine-fájl: {0}; az ismertek: {1}.",
+  "{0} has {1} colors; a sprite with its own palette takes at most {2}: reduce the image first.": "A(z) {0} {1} színű; a saját palettás sprite legfeljebb {2} színt kaphat: előbb csökkentsd a kép színeit.",
+  "The palette \"image\" takes its colors from a PNG: give one with --png.": "Az „image” paletta a színeit egy PNG-ből veszi: adj meg egyet a --png-vel."
 }

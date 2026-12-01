@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0
+
+- **`warpengine-paint new --png … --palette image`**: the PNG's own colors (at most 255) become the sprite's
+  palette instead of the nearest colors of the profile's palette, for pictures already reduced to 256 colors.
+
 ## 2.9.0
 
 - **The WarpEngine project files are validated**: every `we.<name>.json` at a project's root is checked against its

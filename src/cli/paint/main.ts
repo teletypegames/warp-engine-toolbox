@@ -37,7 +37,7 @@ const USAGE = `warpengine-paint: WarpEngine Paint without the editor
 
   warpengine-paint export [sprite.aseprite …]   export the sprites (all of the project by default)
   warpengine-paint check                         fail when an export is not what Paint writes from its source
-  warpengine-paint new <sprite.aseprite> --preset <key> [--palette <key>]
+  warpengine-paint new <sprite.aseprite> --preset <key> [--palette <key>|image]
                    [--pixels <art.txt> | --png <image.png>] [--set warpengine.<key>=<value> …]
   warpengine-paint import <file> --preset <key> [--label <label>] [--out <sprite.aseprite>]
                    [--wrapper acme|c|bin] [--colors background=<n>,d022=<n>,…] [--palette <key>]

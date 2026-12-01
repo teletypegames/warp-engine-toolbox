@@ -337,7 +337,8 @@ node warpengine-paint.cjs validate               # exit 1 when a we.*.json file 
   missing, when a sprite's stored answers would change, when a sprite needs an answer, or when an entry
   of `we.paint.json` has no source file (`orphan entry: <key>`); nothing is written. A project without `we.paint.json` is checked with the export settings its sprites keep,
   as before. Exit 2 is a wrong call or an unreachable host.
-- **new** makes a sprite from a preset, empty, from a PNG (`--png`, the nearest palette colors) or
+- **new** makes a sprite from a preset, empty, from a PNG (`--png`, the nearest palette colors; with `--palette image` the PNG's own colors become
+  the sprite's palette, at most 255 — on a profile whose palette is not fixed) or
   from text pixel art (`--pixels`): one character a pixel, `.` see-through, `0`–`9` `a`–`z` `A`–`Z`
   the palette's colors (on the C64 its color numbers), `---` the next frame, `#` a comment line; the
   art is drawn from the canvas's top-left corner. `--set key=value` stores the answers an export

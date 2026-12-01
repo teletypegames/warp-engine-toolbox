@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { ImagePalettes } from '../../model/paint/image-palette.model'
 import { NewSprites } from '../../model/paint/new-sprite.model'
 import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
 import { PixelTexts } from '../../model/paint/pixel-text.model'
@@ -65,7 +66,7 @@ export interface NewSpriteRequest {
   readonly profile: GraphicsDescription
   /** The preset's key (`free` for any size on a profile with a free size). */
   readonly preset: string
-  /** The palette's key, or `null` for the profile's first. */
+  /** The palette's key, `image` for the PNG's own colors (at most 255), or `null` for the profile's first. */
   readonly palette: string | null
   /** Where the pixels come from: an empty canvas, text pixel art ({@link domain/model/paint/pixel-text.model!PixelTexts}) or a PNG (its colors taken to the nearest of the palette). */
   readonly source: SpriteSource
@@ -125,16 +126,22 @@ export class PaintBatchService {
    * the `warpengine.export.*` answers go into the project's `we.paint.json`, the others into the sprite.
    *
    * @param request - The file, the profile, the preset, the palette, the pixels and the answers to store.
-   * @throws {@link domain/model/shared/message.model!DomainError} When the preset or the palette is not the profile's, or the pixel art is not valid.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the preset or the palette is not the profile's (or `image` without a PNG, or a PNG of more than 255 colors), or the pixel art is not valid.
    */
   public async create(request: NewSpriteRequest): Promise<void> {
     const preset: GraphicsPresetDescription = PaintBatchService.preset(request)
-    const palette: GraphicsPaletteDescription = PaintBatchService.palette(request)
+    const palette: GraphicsPaletteDescription = await this.paletteOf(request)
     const blank: Sprite = NewSprites.fromPreset({ profile: request.profile.profile, preset, palette })
     const sprite: Sprite = await this.pixels(blank, request.source, request.preset !== 'free')
     await this.deps.files.save(request.path, { ...sprite, properties: { ...sprite.properties, ...PaintExportEntries.without(request.properties) } })
     const entry: PaintExportEntry = PaintExportEntries.of(request.properties)
     if (Object.keys(entry).length > 0) await this.deps.exports.saveExport(request.folder, PaintExportEntries.key(request.folder, request.path), entry)
+  }
+
+  private async paletteOf(request: NewSpriteRequest): Promise<GraphicsPaletteDescription> {
+    if (request.palette !== ImagePalettes.KEY) return PaintBatchService.palette(request)
+    if (request.source.kind !== 'png') throw new DomainError(msg('The palette "image" takes its colors from a PNG: give one with --png.'))
+    return ImagePalettes.of((await this.deps.files.readPng(request.source.path)).rgba, FilePath.basename(request.source.path))
   }
 
   private async pixels(blank: Sprite, source: SpriteSource, fixedSize: boolean): Promise<Sprite> {
