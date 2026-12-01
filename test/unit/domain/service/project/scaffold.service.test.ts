@@ -26,7 +26,7 @@ describe('ScaffoldService', () => {
     const service: ScaffoldService = new ScaffoldService(TEMPLATE, files, new FakeGitFactory())
     const result: WriteResult = await service.write({ folder: '/new/rabbit', platform: C64, answers: ANSWERS, host: 'https://h', withDemo: false, overwrite: false, report: () => undefined })
     assert.deepEqual(result.skipped, ['README.md'])
-    assert.ok(result.written.includes('Makefile') && result.written.includes('metadata.json'))
+    assert.ok(result.written.includes('Makefile') && result.written.includes('we.metadata.json'))
     assert.equal(files.files.get('/new/rabbit/Makefile'), 'PROJECT = rabbit\nbuild:\n')
   })
 
@@ -64,13 +64,13 @@ describe('ScaffoldService', () => {
   })
 
   it('adds the dev container to a project, keeping its files and metadata', async () => {
-    const files: MemoryFiles = new MemoryFiles({ '/games/rabbit/.devcontainer/Dockerfile': 'mine', '/games/rabbit/metadata.json': '{"name":"rabbit","version":"1.2.0"}' })
+    const files: MemoryFiles = new MemoryFiles({ '/games/rabbit/.devcontainer/Dockerfile': 'mine', '/games/rabbit/we.metadata.json': '{"name":"rabbit","version":"1.2.0"}' })
     const result: WriteResult = await new ScaffoldService(devTemplate(), files, new FakeGitFactory()).addDevContainer({ project: project(), host: 'h', report: () => undefined })
     assert.deepEqual(result.written.sort(), ['.devcontainer/devcontainer.json', '.vscode/tasks.json'])
     assert.deepEqual(result.skipped, ['.devcontainer/Dockerfile'])
     assert.deepEqual(result.tasks, ['play'])
     assert.equal(files.files.get('/games/rabbit/.devcontainer/Dockerfile'), 'mine')
-    assert.equal(files.files.get('/games/rabbit/metadata.json'), '{"name":"rabbit","version":"1.2.0"}')
+    assert.equal(files.files.get('/games/rabbit/we.metadata.json'), '{"name":"rabbit","version":"1.2.0"}')
     assert.equal(files.files.has('/games/rabbit/Makefile'), false)
   })
 
@@ -82,7 +82,7 @@ describe('ScaffoldService', () => {
 function project(): Project {
   return new Project({
     folder: '/games/rabbit', folderName: 'rabbit', markerPath: '/games/rabbit/.woodpecker.yaml', marker: Marker.parse('platform: c64\n'),
-    platform: C64, metadataPath: '/games/rabbit/metadata.json', metadataFormat: 'json', metadata: Metadata.parse('{"name":"rabbit","title":"Rabbit","version":"1.2.0"}', 'json')
+    platform: C64, metadataPath: '/games/rabbit/we.metadata.json', metadataFormat: 'json', metadata: Metadata.parse('{"name":"rabbit","title":"Rabbit","version":"1.2.0"}', 'json')
   })
 }
 

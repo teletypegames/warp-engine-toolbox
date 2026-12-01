@@ -95,8 +95,8 @@ async function newGamePhase(): Promise<void> {
     assert.deepEqual(errors, [])
     assert.ok(existsSync(join(folder, '.woodpecker.yaml')), 'the marker is written')
     assert.match(readFileSync(join(folder, '.woodpecker.yaml'), 'utf8'), new RegExp(`platform: ${PLATFORM}`))
-    if (existsSync(join(folder, 'metadata.json'))) {
-      const metadata = JSON.parse(readFileSync(join(folder, 'metadata.json'), 'utf8')) as { name: string; author: string }
+    if (existsSync(join(folder, 'we.metadata.json'))) {
+      const metadata = JSON.parse(readFileSync(join(folder, 'we.metadata.json'), 'utf8')) as { name: string; author: string }
       assert.equal(metadata.name, NAME)
       assert.equal(metadata.author, 'Walkthrough Studio')
     }

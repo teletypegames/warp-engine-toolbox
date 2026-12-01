@@ -1,5 +1,5 @@
 /**
- * The JSON schema of `metadata.json`, served from the host as a virtual document.
+ * The JSON schema of `we.metadata.json`, served from the host as a virtual document.
  *
  * @module
  */
@@ -9,14 +9,14 @@ import type { ConnectionService } from '../../../domain/service/host/connection.
 import type { HostService } from '../../../domain/service/host/host.service'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
 
-/** The URI scheme of the schema documents, `warpengine-schema`; `package.json` maps `metadata.json` to `warpengine-schema://current/metadata.schema.json`. */
+/** The URI scheme of the schema documents, `warpengine-schema`; `package.json` maps `we.metadata.json` to `warpengine-schema://current/metadata.schema.json`. */
 export const SCHEMA_SCHEME = 'warpengine-schema'
 const CURRENT = `${SCHEMA_SCHEME}://current/metadata.schema.json`
 const EMPTY: string = JSON.stringify({ $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object' })
 
 /**
  * Serves the metadata schema of the current project's platform as the `warpengine-schema:`
- * document, so the JSON language service validates and completes `metadata.json`.
+ * document, so the JSON language service validates and completes `we.metadata.json`.
  *
  * Schemas are fetched from the host's build API and cached per host and platform; an
  * open-ended object schema stands in when there is no host or the request fails.

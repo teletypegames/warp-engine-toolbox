@@ -12,7 +12,7 @@ import type { MetadataValues } from '../../model/host/metadata.model'
 export interface PublishCheckRequest {
   /** The platform id the project builds for, e.g. `tic80`. */
   readonly platform: string
-  /** The project's metadata values as `metadata.json` holds them. */
+  /** The project's metadata values as `we.metadata.json` holds them. */
   readonly metadata: MetadataValues
   /** The version about to be released, or `null` to check without one. */
   readonly version: string | null
@@ -65,7 +65,7 @@ export interface BuildRepository {
    */
   categories(): Promise<Category[]>
   /**
-   * Fetches the JSON schema of `metadata.json` for one platform.
+   * Fetches the JSON schema of `we.metadata.json` for one platform.
    *
    * @param platform - The platform id.
    * @returns The schema as the host sends it.

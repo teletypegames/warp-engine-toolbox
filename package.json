@@ -42,6 +42,7 @@
   "main": "./dist/extension.js",
   "l10n": "./l10n",
   "activationEvents": [
+    "workspaceContains:we.metadata.json",
     "workspaceContains:metadata.json",
     "workspaceContains:.woodpecker.yaml",
     "workspaceContains:.gitlab-ci.yml",
@@ -758,7 +759,7 @@
         },
         {
           "command": "warpengine.editMetadata",
-          "when": "resourceFilename == metadata.json",
+          "when": "resourceFilename == we.metadata.json || resourceFilename == metadata.json",
           "group": "navigation"
         }
       ]
@@ -840,6 +841,9 @@
         "displayName": "%customEditor.metadata%",
         "selector": [
           {
+            "filenamePattern": "we.metadata.json"
+          },
+          {
             "filenamePattern": "metadata.json"
           }
         ],
@@ -861,7 +865,10 @@
     ],
     "jsonValidation": [
       {
-        "fileMatch": "metadata.json",
+        "fileMatch": [
+          "we.metadata.json",
+          "metadata.json"
+        ],
         "url": "warpengine-schema://current/metadata.schema.json"
       }
     ],

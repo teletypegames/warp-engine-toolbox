@@ -81,10 +81,10 @@ export interface PlanInput {
 }
 
 const DEMO_SKIPPED: readonly RegExp[] = [
-  /^\.git\//, /^\.woodpecker\.ya?ml$/, /^\.woodpecker\//, /^\.gitlab-ci\.yml$/, /^metadata\.json$/, /^README(\.md)?$/i, /^LICEN[CS]E/i
+  /^\.git\//, /^\.woodpecker\.ya?ml$/, /^\.woodpecker\//, /^\.gitlab-ci\.yml$/, /^(we\.)?metadata\.json$/, /^README(\.md)?$/i, /^LICEN[CS]E/i
 ]
 const LICENSE_FILE = /^LICEN[CS]E(\.[A-Za-z]+)?$/i
-const GENERATED_EXAMPLES: ReadonlySet<string> = new Set(['woodpecker.yaml', 'gitlab-ci.yml', 'metadata.json'])
+const GENERATED_EXAMPLES: ReadonlySet<string> = new Set(['woodpecker.yaml', 'gitlab-ci.yml', 'metadata.json', 'we.metadata.json'])
 const EXAMPLE_TARGETS: Readonly<Record<string, string>> = { 'makefile.make': 'Makefile', 'tasks.json': '.vscode/tasks.json', 'launch.json': '.vscode/launch.json' }
 const EXAMPLE_PREFIX = 'example-'
 /** The placeholder in a template target path that becomes the game's name. */

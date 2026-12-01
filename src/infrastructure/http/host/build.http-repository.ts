@@ -50,7 +50,7 @@ export class HttpBuildRepository implements BuildRepository {
   }
 
   /**
-   * Fetches the JSON schema of a platform's `metadata.json` (`GET /build/platforms/:platform/metadata-schema`).
+   * Fetches the JSON schema of a platform's `we.metadata.json` (`GET /build/platforms/:platform/metadata-schema`).
    *
    * @param platform - The platform name.
    * @returns The schema as parsed JSON.

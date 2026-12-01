@@ -94,7 +94,7 @@ export interface PlatformDescription {
   readonly metadata: {
     /** How the file is written. */
     readonly format: MetadataFormat
-    /** The file's path in the project, or `null` for `metadata.json`. */
+    /** The file's path in the project, or `null` for `we.metadata.json`. */
     readonly file: string | null
     /** The keys the file holds. */
     readonly keys: readonly string[]

@@ -7,7 +7,7 @@ import { LuaHeader } from '../../model/host/lua-header.model'
 import { Marker } from '../../model/project/marker.model'
 import { Metadata } from '../../model/host/metadata.model'
 import type { MetadataFormat } from '../../model/host/platform-description.model'
-import type { Platform } from '../../model/host/platform.model'
+import { LEGACY_METADATA_FILE, METADATA_FILE, type Platform } from '../../model/host/platform.model'
 import { FilePath } from '../../model/shared/path.model'
 import { MARKER_FILES, Project } from '../../model/project/project.model'
 import type { FileSystemRepository } from '../../repository/project/file-system.repository'
@@ -46,7 +46,7 @@ export class ProjectService {
 
   /**
    * Reads the first marker file of a folder that is a WarpEngine marker and builds the project
-   * from it: the platform (when the host knows it), and the metadata from `metadata.json`, the
+   * from it: the platform (when the host knows it), and the metadata from `we.metadata.json`, the
    * platform's metadata file or the Lua header, as the platform says.
    *
    * @param folder - The folder.
@@ -97,9 +97,16 @@ export class ProjectService {
   }
 
   private async metadata(folder: string, platform: Platform | null, format: MetadataFormat): Promise<MetadataSource> {
-    if (format === 'json') return this.jsonMetadata(FilePath.join(folder, platform?.metadataFile ?? 'metadata.json'))
+    if (format === 'json') return this.jsonMetadata(await this.jsonMetadataPath(folder, platform))
     if (format === 'lua') return this.luaMetadata(folder, platform)
     return { path: null, metadata: Metadata.empty() }
+  }
+
+  private async jsonMetadataPath(folder: string, platform: Platform | null): Promise<string> {
+    const names: string[] = [...new Set([platform?.metadataFile ?? METADATA_FILE, METADATA_FILE, LEGACY_METADATA_FILE])]
+    const paths: string[] = names.map((name: string) => FilePath.join(folder, name))
+    for (const path of paths) if (await this.files.exists(path)) return path
+    return paths[0] ?? FilePath.join(folder, METADATA_FILE)
   }
 
   private async jsonMetadata(path: string): Promise<MetadataSource> {

@@ -107,13 +107,13 @@ export async function run(): Promise<void> {
     assert.equal(project.name, 'rabbit')
   })
 
-  await step('serves the host schema for metadata.json', async () => {
+  await step('serves the host schema for we.metadata.json', async () => {
     const schema = JSON.parse((await vscode.workspace.openTextDocument(vscode.Uri.parse('warpengine-schema://current/metadata.schema.json'))).getText()) as { required: string[] }
     assert.deepEqual(schema.required, ['name', 'title', 'version'])
   })
 
-  await step('VS Code validates metadata.json against it', async () => {
-    const uri: vscode.Uri = vscode.Uri.joinPath(folder, 'metadata.json')
+  await step('VS Code validates we.metadata.json against it', async () => {
+    const uri: vscode.Uri = vscode.Uri.joinPath(folder, 'we.metadata.json')
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri))
     const messages: string = await until('JSON schema diagnostics', () => {
       const found: string = vscode.languages.getDiagnostics(uri).map((item: vscode.Diagnostic) => item.message).join(' | ')
@@ -188,7 +188,7 @@ export async function run(): Promise<void> {
       folder: target, platform, host: api.hosts.require().url, withDemo: false, overwrite: true, report: () => undefined,
       answers: { name: 'hopper', title: 'Hopper', author: 'Test', license: 'MIT', category: null, description: 'Hops', version: '0.1.0' }
     })
-    assert.ok(result.written.includes('Makefile') && result.written.includes('metadata.json') && result.written.includes('.woodpecker.yaml'), result.written.join(', '))
+    assert.ok(result.written.includes('Makefile') && result.written.includes('we.metadata.json') && result.written.includes('.woodpecker.yaml'), result.written.join(', '))
     assert.ok(readdirSync(target).includes('Makefile'))
   })
 

@@ -27,12 +27,12 @@ describe('ProjectPlan', () => {
       platform: C64, answers: ANSWERS, host: 'https://h/',
       templateFiles: ['README.md', 'builder.Dockerfile', 'example-makefile.make', 'example-metadata.json', 'example-tasks.json', 'example-woodpecker.yaml'],
       manifest: null,
-      demoFiles: ['.git/HEAD', '.woodpecker.yaml', 'LICENSE', 'Makefile', 'README.md', 'main.asm', 'metadata.json']
+      demoFiles: ['.git/HEAD', '.woodpecker.yaml', 'LICENSE', 'Makefile', 'README.md', 'main.asm', 'we.metadata.json']
     }).list()
-    assert.deepEqual(plan.map((file: PlannedFile) => file.target), ['.gitignore', '.vscode/extensions.json', '.vscode/tasks.json', '.woodpecker.yaml', 'LICENSE', 'main.asm', 'Makefile', 'metadata.json', 'README.md'])
+    assert.deepEqual(plan.map((file: PlannedFile) => file.target), ['.gitignore', '.vscode/extensions.json', '.vscode/tasks.json', '.woodpecker.yaml', 'LICENSE', 'main.asm', 'Makefile', 'README.md', 'we.metadata.json'])
     assert.deepEqual(find(plan, 'Makefile')?.source, { root: 'demo', path: 'Makefile' })
     assert.equal(find(plan, 'Makefile')?.transform, 'makefile')
-    const metadata = JSON.parse(find(plan, 'metadata.json')?.content ?? '{}') as Record<string, unknown>
+    const metadata = JSON.parse(find(plan, 'we.metadata.json')?.content ?? '{}') as Record<string, unknown>
     assert.deepEqual(metadata, { name: 'rabbit', title: 'Rabbit', author: 'Teletype', desc: 'Hops', license: 'MIT', category: 'game', version: '0.1.0' })
     assert.match(find(plan, '.woodpecker.yaml')?.content ?? '', /platform: c64\n$/)
   })

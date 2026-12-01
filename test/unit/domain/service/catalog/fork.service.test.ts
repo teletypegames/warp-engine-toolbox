@@ -54,7 +54,7 @@ function setup(taken: readonly string[] = []): { service: ForkService, files: Me
   const factory: FakeGitFactory = new FakeGitFactory(git)
   factory.onClone = (request): void => {
     files.files.set(`${request.folder}/.woodpecker.yaml`, 'platform: c64\n')
-    files.files.set(`${request.folder}/metadata.json`, JSON.stringify({ name: 'rabbit', title: 'Rabbit', author: 'Ann', repo: 'https://git.example/games/rabbit' }))
+    files.files.set(`${request.folder}/we.metadata.json`, JSON.stringify({ name: 'rabbit', title: 'Rabbit', author: 'Ann', repo: 'https://git.example/games/rabbit' }))
   }
   git.origin = 'https://git.example/games/rabbit.git'
   const platforms: PlatformService = { find: async (name: string | null): Promise<Platform | null> => Promise.resolve(name === 'c64' ? C64 : null) } as unknown as PlatformService
@@ -93,7 +93,7 @@ describe('ForkService', () => {
     assert.deepEqual(git.calls, ['rename origin upstream', 'add', 'commit Fork of Rabbit from teletypegames.org'])
     assert.equal(git.origin, null)
     assert.equal(git.named.get('upstream'), 'https://git.example/games/rabbit.git')
-    assert.deepEqual(JSON.parse(files.files.get('/w/rabbit-bob/metadata.json') ?? '{}'), {
+    assert.deepEqual(JSON.parse(files.files.get('/w/rabbit-bob/we.metadata.json') ?? '{}'), {
       name: 'rabbit-bob', title: 'Rabbit Bob', author: 'Ann', fork_of_engine: 'https://teletypegames.org', fork_of_name: 'rabbit',
       fork_of_version: '1.2.0', fork_of_repo: 'https://git.example/games/rabbit.git'
     })
@@ -103,6 +103,6 @@ describe('ForkService', () => {
     const { service, files } = setup()
     const project: Project = await service.fork({ original: ORIGINAL, engine: 'https://teletypegames.org', name: 'rabbit-bob', title: 'Rabbit Bob', parent: '/w', report: () => undefined })
     await service.setLicense(project, 'MIT')
-    assert.equal((JSON.parse(files.files.get('/w/rabbit-bob/metadata.json') ?? '{}') as { license?: string }).license, 'MIT')
+    assert.equal((JSON.parse(files.files.get('/w/rabbit-bob/we.metadata.json') ?? '{}') as { license?: string }).license, 'MIT')
   })
 })

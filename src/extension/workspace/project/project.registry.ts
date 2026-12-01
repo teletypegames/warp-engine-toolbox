@@ -9,13 +9,13 @@ import type { Project } from '../../../domain/model/project/project.model'
 import type { ProjectService } from '../../../domain/service/project/project.service'
 import { Dialogs } from '../../ui/shared/dialogs'
 
-const WATCHED = '**/{.woodpecker.yaml,.woodpecker.yml,.woodpecker/warp.yaml,.gitlab-ci.yml,metadata.json,*.lua}'
+const WATCHED = '**/{.woodpecker.yaml,.woodpecker.yml,.woodpecker/warp.yaml,.gitlab-ci.yml,we.metadata.json,metadata.json,*.lua}'
 const DEBOUNCE_MS = 300
 
 /**
  * Knows the WarpEngine projects of the workspace folders and which one is current.
  *
- * It detects them again (debounced) when a pipeline file, `metadata.json` or a `.lua` file
+ * It detects them again (debounced) when a pipeline file, `we.metadata.json` (or the older `metadata.json`) or a `.lua` file
  * changes or the workspace folders change, and keeps the `warpengine.isProject` context key.
  */
 export class ProjectRegistry implements vscode.Disposable {
@@ -70,7 +70,7 @@ export class ProjectRegistry implements vscode.Disposable {
   }
 
   /**
-   * Finds the project a `metadata.json` belongs to.
+   * Finds the project a `we.metadata.json` (or older `metadata.json`) belongs to.
    *
    * @param uri - The file.
    * @returns The project, or `null` when the file is no project's metadata.

@@ -9,7 +9,7 @@ export const C64_DESCRIPTION: PlatformDescription = {
     { name: 'win_x64', upload: 'NAME-VERSION-win-x64.zip', required: false, optional: false, built: true, always: false },
     { name: 'mac_arm64', upload: 'NAME-VERSION-mac-arm64.zip', required: false, optional: false, built: false, always: false }
   ],
-  metadata: { format: 'json', file: 'metadata.json', keys: ['name', 'title'] },
+  metadata: { format: 'json', file: 'we.metadata.json', keys: ['name', 'title'] },
   version: { source: 'metadata', command: null },
   releaseRule: null,
   web: [{ key: 'emulatorjs', runtime: 'emulatorjs', label: 'EmulatorJS', payload: 'package', default: true, params: [] }],

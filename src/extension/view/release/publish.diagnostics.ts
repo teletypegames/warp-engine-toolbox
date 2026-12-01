@@ -16,7 +16,7 @@ import { RemedyDialog } from '../../ui/shared/remedy.dialog'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
 
 /**
- * Shows what the host would refuse on a publish as diagnostics on the metadata file (`metadata.json` or the TIC-80 Lua header), checked on every save while `warpengine.checkOnSave` is on.
+ * Shows what the host would refuse on a publish as diagnostics on the metadata file (`we.metadata.json` or the TIC-80 Lua header), checked on every save while `warpengine.checkOnSave` is on.
  */
 export class PublishDiagnostics implements vscode.Disposable {
   private readonly collection: vscode.DiagnosticCollection = vscode.languages.createDiagnosticCollection('warpengine')

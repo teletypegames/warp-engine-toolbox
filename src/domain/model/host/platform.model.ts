@@ -8,7 +8,11 @@ import type { GraphicsDescription } from './graphics-description.model'
 import type { AppDescription, KindDescription, MarkerOptionDescription, MetadataFormat, PlatformDescription, WebBindingDescription } from './platform-description.model'
 
 const DEFAULT_MARKER = '.woodpecker.yaml'
-const DEFAULT_METADATA = 'metadata.json'
+
+/** The software descriptor of a project, `we.metadata.json`. */
+export const METADATA_FILE = 'we.metadata.json'
+/** The descriptor's older name, still read when a project has no {@link METADATA_FILE}. */
+export const LEGACY_METADATA_FILE = 'metadata.json'
 
 /** A platform the host builds for (TIC-80, C64, DOS, …), with defaults applied to its {@link PlatformDescription}. */
 export class Platform {
@@ -35,8 +39,8 @@ export class Platform {
   public get web(): readonly WebBindingDescription[] { return this.description.web }
   /** How the project's metadata file is written. */
   public get metadataFormat(): MetadataFormat { return this.description.metadata.format }
-  /** The metadata file's path in the project; `metadata.json` unless the platform says otherwise. */
-  public get metadataFile(): string { return this.description.metadata.file ?? DEFAULT_METADATA }
+  /** The metadata file's path in the project; {@link METADATA_FILE} unless the platform says otherwise. */
+  public get metadataFile(): string { return this.description.metadata.file ?? METADATA_FILE }
   /** The command the CI runs to read the version, if the platform has one. */
   public get versionCommand(): string | null { return this.description.version.command }
   /** Whether the version comes from {@link Platform.versionCommand} instead of the metadata. */

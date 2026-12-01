@@ -46,7 +46,7 @@ class Providers implements LocalProviderRepository {
 function project(): Project {
   return new Project({
     folder: '/games/rabbit', folderName: 'rabbit', markerPath: '/games/rabbit/.woodpecker.yaml', marker: Marker.parse('platform: c64\n'),
-    platform: C64, metadataPath: '/games/rabbit/metadata.json', metadataFormat: 'json', metadata: Metadata.parse('{"name":"rabbit","version":"0.1.0"}', 'json')
+    platform: C64, metadataPath: '/games/rabbit/we.metadata.json', metadataFormat: 'json', metadata: Metadata.parse('{"name":"rabbit","version":"0.1.0"}', 'json')
   })
 }
 

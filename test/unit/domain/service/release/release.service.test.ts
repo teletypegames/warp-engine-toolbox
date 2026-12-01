@@ -9,7 +9,7 @@ import { ReleaseService } from '../../../../../src/domain/service/release/releas
 import { FakeGitFactory, MemoryFiles } from '../../../fakes'
 import { C64, ELECTRON } from '../../../fixtures'
 
-const METADATA = '/games/rabbit/metadata.json'
+const METADATA = '/games/rabbit/we.metadata.json'
 
 function project(): Project {
   return new Project({
@@ -64,10 +64,10 @@ describe('ReleaseService', () => {
     const files: MemoryFiles = new MemoryFiles({ [pkg]: '{\n  "name": "store",\n  "version": "3.4.0",\n  "main": "main.js"\n}\n' })
     const electron: Project = new Project({
       folder: '/apps/store', folderName: 'store', markerPath: '/apps/store/.woodpecker.yaml', marker: Marker.parse('platform: electron\n'),
-      platform: ELECTRON, metadataPath: '/apps/store/metadata.json', metadataFormat: 'json', metadata: Metadata.parse('{"name":"store"}', 'json')
+      platform: ELECTRON, metadataPath: '/apps/store/we.metadata.json', metadataFormat: 'json', metadata: Metadata.parse('{"name":"store"}', 'json')
     })
     await service(files, new FakeGitFactory()).release({ project: electron, version: '3.5.0', remote: 'origin', report: () => undefined })
     assert.equal(files.files.get(pkg), '{\n  "name": "store",\n  "version": "3.5.0",\n  "main": "main.js"\n}\n')
-    assert.equal(files.files.get('/apps/store/metadata.json'), undefined)
+    assert.equal(files.files.get('/apps/store/we.metadata.json'), undefined)
   })
 })

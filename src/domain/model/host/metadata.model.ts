@@ -10,7 +10,7 @@ import type { MetadataFormat } from './platform-description.model'
 export type MetadataValues = Record<string, unknown>
 
 /**
- * A project's metadata, read from its metadata file (`metadata.json`) or its Lua
+ * A project's metadata, read from its metadata file (`we.metadata.json`) or its Lua
  * header, depending on the platform's {@link MetadataFormat}. Immutable.
  */
 export class Metadata {

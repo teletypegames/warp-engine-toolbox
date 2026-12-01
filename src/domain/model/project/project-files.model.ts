@@ -35,7 +35,7 @@ const MIT_LICENSE: string = [
 /** The contents of the files New Game generates rather than copies from the template. */
 export class ProjectFiles {
   /**
-   * Renders `metadata.json` for a new game.
+   * Renders `we.metadata.json` for a new game.
    * @param answers - The New Game answers.
    * @param platform - The game's platform; the version is left out when the platform reads it from a command.
    * @returns The JSON text.

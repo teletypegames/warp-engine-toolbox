@@ -16,13 +16,27 @@ const SHELL: ShellRepository = { run: async () => Promise.resolve({ code: 0, std
 
 describe('ProjectService', () => {
   it('detects a project from its marker and reads its JSON metadata', async () => {
-    const files: MemoryFiles = new MemoryFiles({ '/w/rabbit/.woodpecker.yaml': 'platform: c64\n', '/w/rabbit/metadata.json': '{"name":"bunny","version":"1.0.0"}' })
+    const files: MemoryFiles = new MemoryFiles({ '/w/rabbit/.woodpecker.yaml': 'platform: c64\n', '/w/rabbit/we.metadata.json': '{"name":"bunny","version":"1.0.0"}' })
     const service: ProjectService = new ProjectService(files, platforms(C64), SHELL)
     const project: Project | null = await service.detect({ path: '/w/rabbit', name: 'rabbit' })
     assert.ok(project)
     assert.equal(project.name, 'bunny')
     assert.equal(project.platform?.label, 'C64')
     assert.equal(await service.version(project), '1.0.0')
+  })
+
+  it('still reads the older metadata.json of a project not renamed yet', async () => {
+    const files: MemoryFiles = new MemoryFiles({ '/w/old/.woodpecker.yaml': 'platform: c64\n', '/w/old/metadata.json': '{"name":"oldie","version":"0.9.0"}' })
+    const project: Project | null = await new ProjectService(files, platforms(C64), SHELL).detect({ path: '/w/old', name: 'old' })
+    assert.ok(project)
+    assert.equal(project.metadataPath, '/w/old/metadata.json')
+    assert.equal(project.name, 'oldie')
+  })
+
+  it('prefers we.metadata.json when both names are there', async () => {
+    const files: MemoryFiles = new MemoryFiles({ '/w/b/.woodpecker.yaml': 'platform: c64\n', '/w/b/metadata.json': '{"name":"old"}', '/w/b/we.metadata.json': '{"name":"new"}' })
+    const project: Project | null = await new ProjectService(files, platforms(C64), SHELL).detect({ path: '/w/b', name: 'b' })
+    assert.equal(project?.name, 'new')
   })
 
   it('reads a Lua header and the version by the platform command', async () => {

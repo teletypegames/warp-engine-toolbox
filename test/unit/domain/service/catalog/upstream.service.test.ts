@@ -10,7 +10,7 @@ import { C64 } from '../../../fixtures'
 
 const PROJECT: Project = new Project({
   folder: '/w/rabbit-bob', folderName: 'rabbit-bob', markerPath: '/w/rabbit-bob/.woodpecker.yaml', marker: Marker.parse('platform: c64\n'), platform: C64,
-  metadataPath: '/w/rabbit-bob/metadata.json', metadataFormat: 'json', metadata: new Metadata({ name: 'rabbit-bob', title: 'Rabbit Bob' })
+  metadataPath: '/w/rabbit-bob/we.metadata.json', metadataFormat: 'json', metadata: new Metadata({ name: 'rabbit-bob', title: 'Rabbit Bob' })
 })
 
 function fork(): FakeGit {

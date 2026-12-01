@@ -131,7 +131,7 @@ export class MetadataDocument {
    */
   public withPath(path: readonly string[], value: unknown): string {
     const values: MetadataValues | null = Metadata.parseJson(this.text || '{}')
-    if (!values) throw new DomainError(msg('metadata.json is not valid JSON; fix it in the text editor first.'))
+    if (!values) throw new DomainError(msg('The metadata file is not valid JSON; fix it in the text editor first.'))
     MetadataDocument.setPath(values, path, value)
     return Metadata.stringify(values)
   }

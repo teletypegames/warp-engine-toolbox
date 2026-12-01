@@ -1,5 +1,5 @@
 /**
- * The metadata form: `metadata.json` edited in a webview form built from the host's schema.
+ * The metadata form: `we.metadata.json` edited in a webview form built from the host's schema.
  *
  * @packageDocumentation
  */
@@ -25,7 +25,7 @@ interface FieldMessage {
 type FormMessage = FieldMessage | { readonly type: 'ready' } | { readonly type: 'source' }
 
 /**
- * The custom text editor that shows `metadata.json` as a form built from the platform's JSON schema; every change in the form is written into the document.
+ * The custom text editor that shows `we.metadata.json` as a form built from the platform's JSON schema; every change in the form is written into the document.
  */
 export class MetadataEditor implements vscode.CustomTextEditorProvider {
   private readonly assets: vscode.Uri
@@ -46,7 +46,7 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
    *
    * An edit that cannot be applied is shown as an error notification.
    *
-   * @param document - The `metadata.json` document.
+   * @param document - The `we.metadata.json` document.
    * @param panel - The webview panel to fill.
    */
   public async resolveCustomTextEditor(document: vscode.TextDocument, panel: vscode.WebviewPanel): Promise<void> {
@@ -97,7 +97,7 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
   private static texts(): Record<string, string> {
     return {
       notSet: t('(not set)'), byDefault: t('(default)'), webPlay: t('Web play'),
-      notJson: t('not JSON'), invalidJson: t('metadata.json is not valid JSON')
+      notJson: t('not JSON'), invalidJson: t('The metadata file is not valid JSON')
     }
   }
 }
