@@ -92,7 +92,7 @@ export class JsonSchemaValidator {
 
   private static object(schema: JsonSchema, value: Record<string, unknown>, at: Visit): void {
     for (const name of schema.required ?? []) {
-      if (!(name in value)) JsonSchemaValidator.error(at, msg('The member "{0}" is missing.', name))
+      if (!Object.hasOwn(value, name)) JsonSchemaValidator.error(at, msg('The member "{0}" is missing.', name))
     }
     for (const [name, member] of Object.entries(value)) JsonSchemaValidator.member(schema, name, member, { pointer: JsonPointers.child(at.pointer, name), problems: at.problems })
   }
