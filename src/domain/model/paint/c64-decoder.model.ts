@@ -53,8 +53,8 @@ export class C64Decoder {
   }
 
   /**
-   * Reads a character set, 8 bytes a character, into a canvas as wide as the preset's (or narrower, so that the
-   * characters fill whole rows: a set of 5 characters is one row of 5).
+   * Reads a character set, 8 bytes a character, into a canvas as wide as the preset's (16 characters a row), as many
+   * rows as the characters take; the cells after the last character stay transparent.
    *
    * @param job - The data, the export and the shared colors.
    * @returns The picture.
@@ -65,12 +65,24 @@ export class C64Decoder {
     const perRow: number = job.size.width / cellWidth
     C64Decoder.refuseLonger(job.bytes, perRow * (job.size.height / 8) * 8)
     const chars: number = Math.max(1, Math.ceil(job.bytes.length / 8))
-    const columns: number = Array.from({ length: perRow }, (_unused: unknown, at: number) => perRow - at).find((count: number) => chars % count === 0) ?? 1
-    const size: { readonly width: number, readonly height: number } = { width: columns * cellWidth, height: (chars / columns) * 8 }
+    const size: { readonly width: number, readonly height: number } = { width: perRow * cellWidth, height: Math.ceil(chars / perRow) * 8 }
     const { background, d022, d023 } = job.colors
     const values: readonly number[] = job.multicolor ? [0, d022 + 1, d023 + 1, C64Decoder.free([background, d022, d023]) + 1] : [0, C64Decoder.free([background]) + 1]
     const spec: ExportSpec = { ...job.spec, bpp, layout: { kind: 'tiles', width: cellWidth, height: 8 } }
     return C64Decoder.image(size, ExportSpecs.unpack(job.bytes, spec, size).map((bits: number) => values[bits] ?? 0))
+  }
+
+  /**
+   * How many characters a character set holds when they do not fill the last row of the canvas
+   * {@link C64Decoder.charset} makes.
+   *
+   * @param job - The data and the preset's canvas.
+   * @returns The number of characters, or `null` when they fill whole rows.
+   */
+  public static charCount(job: DecodeJob): number | null {
+    const perRow: number = job.size.width / (job.multicolor ? 4 : 8)
+    const chars: number = Math.max(1, Math.ceil(job.bytes.length / 8))
+    return chars % perRow === 0 ? null : chars
   }
 
   /**

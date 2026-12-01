@@ -19,6 +19,7 @@ import type { TreeNode } from '../view/shared/tree.node'
 import type { TreeProvider } from '../view/shared/tree.provider'
 import { ViewOpener } from '../view/app/view.opener'
 import { HostWatcher } from '../workspace/host/host.watcher'
+import { PaintSourcesWatcher } from '../workspace/paint/paint-sources.watcher'
 import { PaintWatcher } from '../workspace/paint/paint.watcher'
 import { SPRITE_EDITOR_VIEW, SpriteEditorProvider } from '../view/paint/sprite-editor.provider'
 import type { SpriteFlows } from '../view/paint/sprite-editor.provider'
@@ -45,7 +46,8 @@ let stopDevContainers: () => Promise<void> = async (): Promise<void> => Promise.
  * (`warpengine.project`, `warpengine.catalog`, `warpengine.servers`, `warpengine.health`, `warpengine.sync`) with the
  * {@link extension/view/app/view.opener!ViewOpener} that opens the collapsed ones when due, the metadata editor,
  * the Makefile task provider, the marker completion, hover and lens, the MCP server definition, the pipeline
- * status bar, the commands and the event wiring, all as subscriptions of the context. Then reads the projects,
+ * status bar, the commands, the event wiring and the watcher that keeps `we.paint.json` with renamed and deleted
+ * sources, all as subscriptions of the context. Then reads the projects,
  * looks for a local engine, sets the `warpengine.signedIn` and `warpengine.inDevContainer` context keys (`warpengine.paint.available` follows the current
  * project's platform) and, at the first start after the install, opens
  * the Dashboard; in a dev container the toolbox was installed into after the window opened, it offers to reload the window.
@@ -61,7 +63,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Toolbo
   const hostWatcher: HostWatcher = new HostWatcher(services.hosts)
   stopDevContainers = async (): Promise<void> => services.devContainers.stopStarted()
   context.subscriptions.push(
-    hostWatcher, new PaintWatcher(workspace.projects), workspace.projects, workspace.states, workspace.auth, ...disposables(views), ...registrations(context, services, workspace, views),
+    hostWatcher, new PaintWatcher(workspace.projects), new PaintSourcesWatcher(workspace.projects, services.spriteExports), workspace.projects, workspace.states, workspace.auth, ...disposables(views), ...registrations(context, services, workspace, views),
     ...wireEvents({ workspace, views, controllers, hostWatcher, hostInfo: services.hostInfo }),
     ...CommandRegistry.register(commandTable(controllers)),
     paintEditor(context, services, workspace, controllers)

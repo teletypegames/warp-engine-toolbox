@@ -14,6 +14,7 @@ export class MemoryFiles implements FileSystemRepository {
   public async readBytes(path: string): Promise<Uint8Array> { return Promise.resolve(new TextEncoder().encode(this.files.get(path) ?? '')) }
   public async writeBytes(path: string, bytes: Uint8Array): Promise<void> { this.files.set(path, new TextDecoder().decode(bytes)); return Promise.resolve() }
   public async exists(path: string): Promise<boolean> { return Promise.resolve(this.files.has(path)) }
+  public async delete(path: string): Promise<void> { this.files.delete(path); return Promise.resolve() }
   public async modifiedAt(): Promise<number> { return Promise.resolve(0) }
 
   public async find(query: FileQuery): Promise<string[]> {
@@ -35,6 +36,7 @@ export class MemoryBytes implements FileSystemRepository {
   }
   public async writeBytes(path: string, bytes: Uint8Array): Promise<void> { this.writes.push(path); this.files.set(path, Uint8Array.from(bytes)); return Promise.resolve() }
   public async exists(path: string): Promise<boolean> { return Promise.resolve(this.files.has(path)) }
+  public async delete(path: string): Promise<void> { this.files.delete(path); return Promise.resolve() }
   public async modifiedAt(): Promise<number> { return Promise.resolve(0) }
   public async find(query: FileQuery): Promise<string[]> {
     const suffixes: string[] = /\{(.+)\}$/.exec(query.include)?.[1]?.split(',').map((ext: string) => `.${ext}`) ?? [query.include.replace(/^\*\*\/\*/, '')]

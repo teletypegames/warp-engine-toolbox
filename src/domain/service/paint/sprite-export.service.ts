@@ -117,6 +117,54 @@ export class SpriteExportService {
   }
 
   /**
+   * Moves the export settings of a renamed or moved source, or of every source under a renamed or moved folder, to
+   * the new key in the project's `we.paint.json`; writes only when an entry moved.
+   *
+   * @param folder - The project folder.
+   * @param from - The old key: a source or a folder relative to the project (`/` separators).
+   * @param to - The new key.
+   * @returns `true` when the file was written.
+   */
+  public async moveSource(folder: string, from: string, to: string): Promise<boolean> {
+    const settings: PaintSettings = await this.settings(folder)
+    const moved: PaintSettings = PaintSettingsFiles.renamed(settings, from, to)
+    return moved !== settings && this.saveSettings(folder, moved)
+  }
+
+  /**
+   * Removes the export settings of a deleted source, or of every source under a deleted folder, from the project's
+   * `we.paint.json`; writes only when an entry was removed.
+   *
+   * @param folder - The project folder.
+   * @param key - The deleted source or folder relative to the project (`/` separators).
+   * @returns `true` when the file was written.
+   */
+  public async removeSource(folder: string, key: string): Promise<boolean> {
+    const settings: PaintSettings = await this.settings(folder)
+    const kept: PaintSettings = PaintSettingsFiles.removed(settings, key)
+    return kept !== settings && this.saveSettings(folder, kept)
+  }
+
+  /**
+   * Tells whether a file of the project exists.
+   *
+   * @param path - The absolute path.
+   * @returns `true` when it is there.
+   */
+  public async exists(path: string): Promise<boolean> {
+    return this.files.exists(path)
+  }
+
+  /**
+   * Deletes a file of the project (an export's old target).
+   *
+   * @param path - The absolute path.
+   */
+  public async delete(path: string): Promise<void> {
+    await this.files.delete(path)
+  }
+
+  /**
    * The project's text carts: the `.lua` files with a section of tiles, sprites or palette.
    *
    * @param folder - The project folder.
@@ -234,7 +282,8 @@ export class SpriteExportService {
    * pixels, as an ACME source, a C source or binary; for DOS also the palette as a `.pal` next to it.
    *
    * @param sprite - The sprite.
-   * @param job - The export's parameters, the shared colors, the form (`acme`, `c`, `bin`) and the target file.
+   * @param job - The export's parameters, the shared colors, the form (`acme`, `c`, `bin`), the target file and how
+   * many tiles of a tile layout to write.
    * @returns The written files.
    * @throws {@link domain/model/shared/message.model!DomainError} When a frame or a cell has too many colors.
    */
@@ -352,5 +401,7 @@ export interface C64Job {
   readonly wrapper: string
   /** The target file's absolute path. */
   readonly path: string
+  /** How many tiles a tile layout (a character set) writes, from the first, or `null` for all of them. */
+  readonly count: number | null
 }
 

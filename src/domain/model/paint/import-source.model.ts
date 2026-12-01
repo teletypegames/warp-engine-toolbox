@@ -6,6 +6,7 @@
  */
 import { DomainError, msg } from '../shared/message.model'
 import type { Message } from '../shared/message.model'
+import type { C64Colors } from './c64-encoder.model'
 import type { PixelImage } from './pixel-image.model'
 
 /** A section of a source with its data resolved (the `!bin` includes read). */
@@ -50,6 +51,8 @@ export type ImportDifference =
     /** The file the export would write, relative to the project. */
     readonly path: string
   }
+
+const NO_COLORS: C64Colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
 
 const SOURCE_EXTENSIONS: Readonly<Record<string, string>> = { asm: 'acme', s: 'acme', a: 'acme', inc: 'acme', src: 'acme', c: 'c', h: 'c' }
 
@@ -104,6 +107,44 @@ export class ImportSources {
     }
     const at: number = Array.from({ length: Math.max(original.length, trial.length) }, (_unused: unknown, index: number) => index).find((index: number) => original[index] !== trial[index]) ?? -1
     return at < 0 ? null : { kind: 'offset', at }
+  }
+
+  /**
+   * Checks the shared colors given for an import.
+   *
+   * @param given - The colors given (some keys may be left out).
+   * @param keys - The colors the format needs.
+   * @param limit - The highest color number of the profile.
+   * @returns The colors, a key left out (and not needed) 0.
+   * @throws {@link domain/model/shared/message.model!DomainError} When a needed key is missing or a value is not a whole number from 0 to the limit.
+   */
+  public static colors(given: Partial<C64Colors>, keys: readonly (keyof C64Colors)[], limit: number): C64Colors {
+    const missing: (keyof C64Colors)[] = keys.filter((key: keyof C64Colors) => given[key] === undefined)
+    if (missing.length > 0) throw new DomainError(msg('The format needs the shared colors {0}; missing: {1}.', keys.join(', '), missing.join(', ')))
+    const wrong: [string, number] | undefined = Object.entries(given).find((pair): pair is [string, number] => typeof pair[1] === 'number' && (!Number.isInteger(pair[1]) || pair[1] < 0 || pair[1] > limit))
+    if (wrong !== undefined) throw new DomainError(msg('The shared color {0}={1} is out of range: the colors are 0–{2}.', wrong[0], wrong[1], limit))
+    return { ...NO_COLORS, ...given }
+  }
+
+  /**
+   * Tells whether given shared colors differ from the stored ones.
+   *
+   * @param given - The colors given (only these keys are compared).
+   * @param stored - The colors of `we.paint.json`.
+   * @returns `true` when a given color is not the stored one.
+   */
+  public static differ(given: Partial<C64Colors>, stored: C64Colors): boolean {
+    return (Object.keys(given) as (keyof C64Colors)[]).some((key: keyof C64Colors) => given[key] !== undefined && given[key] !== stored[key])
+  }
+
+  /**
+   * Shared colors as text.
+   *
+   * @param colors - The colors.
+   * @returns `key=value` pairs, comma separated (`background=6, d022=11`).
+   */
+  public static colorText(colors: Partial<C64Colors>): string {
+    return Object.entries(colors).map(([key, value]) => `${key}=${String(value)}`).join(', ')
   }
 
   /**

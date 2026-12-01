@@ -50,8 +50,8 @@ export class SpriteCellsController {
   public async cells(sprite: Sprite, near: vscode.Uri): Promise<CellsMessage> {
     const found: PresetOf | null = sprite.colorMode === 'rgb' ? null : this.presetOf(sprite, near)
     if (found === null) return { kind: 'cells', rule: null, slots: [], hint: null }
-    const family: ColorFamily = PaintSettingsFiles.family(found.profile.profile)
-    const colors: C64Colors | null = (await this.deps.exports.settings(found.project.folder))[family][PaintSettingsFiles.setOf(sprite.properties)] ?? null
+    const family: ColorFamily = PaintSettingsFiles.family(found.profile)
+    const colors: C64Colors | null = PaintSettingsFiles.colorsOf(await this.deps.exports.settings(found.project.folder), found.profile, PaintSettingsFiles.setOf(sprite.properties)) ?? null
     const spec: ExportSpec = ExportSpecs.parse(found.profile.exports[found.preset.export] ?? {})
     const multicolor: boolean = C64Encoder.isSprite(spec) && spec.bpp === 2
     return {

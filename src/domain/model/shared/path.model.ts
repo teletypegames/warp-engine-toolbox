@@ -47,6 +47,18 @@ export class FilePath {
     return path.startsWith(base) ? path.slice(base.length).replace(/^[\\/]+/, '').split('\\').join('/') : path
   }
 
+  /**
+   * Tells whether a path is inside a folder (below it, not the folder itself).
+   *
+   * @param folder - The folder.
+   * @param path - The path.
+   * @returns `true` when the path starts with the folder and a separator.
+   */
+  public static isInside(folder: string, path: string): boolean {
+    const base: string = folder.replace(/[\\/]+$/, '')
+    return path.length > base.length + 1 && path.startsWith(base) && /[\\/]/.test(path.charAt(base.length))
+  }
+
   private static separatorOf(folder: string): string {
     return folder.includes('\\') && !folder.includes('/') ? '\\' : '/'
   }

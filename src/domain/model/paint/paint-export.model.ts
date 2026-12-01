@@ -82,8 +82,10 @@ export type ExportQuestion =
     readonly keys: readonly (keyof C64Colors)[]
     /** The color set the sprite uses. */
     readonly set: string
-    /** C64 or Plus/4. */
+    /** The profile's name the colors are kept under (`c64`, `plus4`). */
     readonly family: ColorFamily
+    /** The highest color number (the first palette's size less one). */
+    readonly limit: number
   }
 
 /** Something in the target changed since the last export: the export overwrites it only when forced. */
@@ -178,4 +180,6 @@ export interface ExportSettings {
   readonly path: string
   /** The file forms the format offers (`acme`, `c`, `bin`), empty for a PNG. */
   readonly wrappers: readonly string[]
+  /** The extensions of the files the export writes next to its target (`pal`, a sheet's `json`), without the dot. */
+  readonly siblings: readonly string[]
 }

@@ -8,6 +8,7 @@
 import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { Marker } from '../../domain/model/project/marker.model'
+import { PaintSettingsFiles } from '../../domain/model/paint/paint-settings.model'
 import { DomainError } from '../../domain/model/shared/message.model'
 import { PaintBatchService } from '../../domain/service/paint/paint-batch.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
@@ -114,7 +115,7 @@ async function importFile(args: CliArgs, on: Command): Promise<number> {
   const [label, out] = [CliArgsParser.option(args, 'label'), CliArgsParser.option(args, 'out')]
   const request: ImportRequest = {
     folder: on.folder, file: resolve(on.folder, file), profile: on.profile, preset, palette: CliArgsParser.option(args, 'palette'),
-    labels: label === null ? null : [label], out: out === null ? null : resolve(on.folder, out), wrapper: CliArgsParser.option(args, 'wrapper'), colors: CliArgsParser.colors(args)
+    labels: label === null ? null : [label], out: out === null ? null : resolve(on.folder, out), wrapper: CliArgsParser.option(args, 'wrapper'), colors: CliArgsParser.colors(args, PaintSettingsFiles.limit(on.profile))
   }
   return on.cli.import(importOn(on.disk), request)
 }

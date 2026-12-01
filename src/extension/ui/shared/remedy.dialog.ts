@@ -94,4 +94,18 @@ export class RemedyDialog {
     const label: string = RemedyDialog.label(remedy)
     if ((await Dialogs.alert(text, label)) === label) await vscode.commands.executeCommand(COMMANDS[remedy])
   }
+
+  /**
+   * Runs a flow the user started and shows its failure the way a command's failure is shown: `WarpEngine: <message>`
+   * with the remedy's button ({@link RemedyDialog.report}); a `vscode.CancellationError` is ignored.
+   *
+   * @param flow - The flow.
+   */
+  public static async guard(flow: () => Promise<void>): Promise<void> {
+    try {
+      await flow()
+    } catch (error: unknown) {
+      if (!(error instanceof vscode.CancellationError)) void RemedyDialog.report(error, 'WarpEngine: ')
+    }
+  }
 }

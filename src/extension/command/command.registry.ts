@@ -27,12 +27,6 @@ export class CommandRegistry {
   }
 
   private static guarded(handler: CommandHandler): CommandHandler {
-    return async (...args: never[]): Promise<void> => {
-      try {
-        await handler(...args)
-      } catch (error: unknown) {
-        if (!(error instanceof vscode.CancellationError)) void RemedyDialog.report(error, 'WarpEngine: ')
-      }
-    }
+    return async (...args: never[]): Promise<void> => RemedyDialog.guard(async () => handler(...args))
   }
 }

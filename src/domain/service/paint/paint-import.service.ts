@@ -22,10 +22,10 @@ import { FilePath } from '../../model/shared/path.model'
 import type { AcmeItem, AcmeSection } from '../../model/paint/acme-source.model'
 import type { C64Colors } from '../../model/paint/c64-encoder.model'
 import type { GraphicsPaletteDescription, GraphicsPresetDescription } from '../../model/host/graphics-description.model'
-import type { ColorFamily } from '../../model/paint/paint-settings.model'
 import type { ExportSpec } from '../../model/paint/export-spec.model'
 import type { ImportChoice, ImportDifference, ResolvedSection } from '../../model/paint/import-source.model'
 import type { ImportJob, ImportOutcome, ImportRequest, ImportedSprite } from '../../model/paint/paint-import.model'
+import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
 import type { PixelImage } from '../../model/paint/pixel-image.model'
 import type { Sprite } from '../../model/paint/sprite.model'
 import type { FileSystemRepository } from '../../repository/project/file-system.repository'
@@ -42,8 +42,13 @@ export interface PaintImportDependencies {
   readonly exports: SpriteExportService
 }
 
-const EXTENSIONS: Readonly<Record<string, string>> = { acme: 'asm', c: 'c', bin: 'bin' }
 const NO_COLORS: C64Colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+
+/** The pictures decoded from one choice, and how many tiles of them the export keeps. */
+interface Decoded {
+  readonly images: PixelImage[]
+  readonly count: number | null
+}
 
 /** Imports graphics data into new sprites. */
 export class PaintImportService {
@@ -57,12 +62,13 @@ export class PaintImportService {
   /**
    * The labelled sections of a source and how many bytes each holds, for choosing what to import.
    *
+   * @param folder - The project folder (a `!bin` path is read from it first, as ACME run there does).
    * @param file - The source's absolute path.
    * @returns The sections with data, in order (a binary is one section without a label).
    * @throws {@link domain/model/shared/message.model!DomainError} When the file cannot be read or a value cannot be evaluated.
    */
-  public async sections(file: string): Promise<ResolvedSection[]> {
-    return (await this.read(file, null)).filter((section: ResolvedSection) => section.bytes.length > 0 || section.error !== null)
+  public async sections(folder: string, file: string): Promise<ResolvedSection[]> {
+    return (await this.read({ folder, file }, null)).filter((section: ResolvedSection) => section.bytes.length > 0 || section.error !== null)
   }
 
   /**
@@ -71,12 +77,13 @@ export class PaintImportService {
    *
    * @param request - The file, the profile, the preset, the labels, the new file, the form and the shared colors.
    * @returns The shared colors it needs first, or what it wrote.
-   * @throws {@link domain/model/shared/message.model!DomainError} When the preset is not the profile's, the format has no import, the data does not fit it, or a new file would overwrite one.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the file is outside the project folder, the preset is not the profile's, the format has no import, the data does not fit it, a new file would overwrite one, or the given shared colors lack one the format needs, are out of range or differ from the ones `we.paint.json` keeps.
    */
   public async import(request: ImportRequest): Promise<ImportOutcome> {
+    if (!FilePath.isInside(request.folder, request.file)) throw new DomainError(msg('{0} is outside the project folder: copy it into the project first, the import registers it by its path in the project.', request.file))
     const job: ImportJob | ImportOutcome = await this.job(request)
     if ('kind' in job) return job
-    const choices: ImportChoice[] = ImportSources.choose(await this.read(request.file, job.spec), request.labels)
+    const choices: ImportChoice[] = ImportSources.choose(await this.read(request, job.spec), request.labels)
     if (choices.length > 1 && request.out !== null) throw new DomainError(msg('Several labels make several sprites: leave the new file\'s name out.'))
     const sprites: ImportedSprite[] = []
     for (const choice of choices) sprites.push(await this.one(job, choice))
@@ -92,13 +99,20 @@ export class PaintImportService {
   }
 
   private async colors(request: ImportRequest, keys: readonly (keyof C64Colors)[]): Promise<C64Colors | ImportOutcome> {
-    const family: ColorFamily = PaintSettingsFiles.family(request.profile.profile)
-    const stored: C64Colors | undefined = (await this.deps.exports.settings(request.folder))[family][PaintSettingsFiles.DEFAULT_SET]
-    if (keys.length === 0) return request.colors ?? stored ?? NO_COLORS
-    const colors: C64Colors | null = request.colors ?? stored ?? null
-    if (colors === null) return { kind: 'colors', keys, set: PaintSettingsFiles.DEFAULT_SET, family }
-    if (stored === undefined) await this.deps.exports.saveColors(request.folder, family, PaintSettingsFiles.DEFAULT_SET, colors)
-    return colors
+    const { profile, colors: given } = request
+    const [family, limit] = [PaintSettingsFiles.family(profile), PaintSettingsFiles.limit(profile)]
+    const stored: C64Colors | undefined = PaintSettingsFiles.colorsOf(await this.deps.exports.settings(request.folder), profile, PaintSettingsFiles.DEFAULT_SET)
+    const checked: C64Colors | null = given === null ? null : ImportSources.colors(given, keys, limit)
+    PaintImportService.refuseOther(given, stored)
+    if (stored !== undefined || keys.length === 0) return stored ?? checked ?? NO_COLORS
+    if (checked === null) return { kind: 'colors', keys, set: PaintSettingsFiles.DEFAULT_SET, family, limit }
+    await this.deps.exports.saveColors(request.folder, family, PaintSettingsFiles.DEFAULT_SET, checked)
+    return checked
+  }
+
+  private static refuseOther(given: Partial<C64Colors> | null, stored: C64Colors | undefined): void {
+    if (stored === undefined || given === null || !ImportSources.differ(given, stored)) return
+    throw new DomainError(msg('we.paint.json already has the shared colors {0}, and every export uses them: change them in we.paint.json to import with {1}.', ImportSources.colorText(stored), ImportSources.colorText(given)))
   }
 
   private static preset(request: ImportRequest): GraphicsPresetDescription {
@@ -117,23 +131,30 @@ export class PaintImportService {
   private async one(job: ImportJob, choice: ImportChoice): Promise<ImportedSprite> {
     const path: string = job.request.out ?? FilePath.join(job.request.folder, 'assets_src', `${ExportWrappers.label(choice.label ?? FilePath.basename(job.request.file))}.aseprite`)
     if (await this.deps.files.exists(path)) throw new DomainError(msg('{0} is already there; the import does not overwrite a file.', FilePath.relative(job.request.folder, path)))
-    const multicolor: boolean = job.blank.pixelRatio.width === 2
-    const images: PixelImage[] = GraphicsDecoders.decode({ bytes: choice.bytes, spec: job.spec, colors: job.colors, size: { width: job.blank.width, height: job.blank.height }, multicolor })
-    const sprite: Sprite = PixelTexts.fill(job.blank, images.map((image: PixelImage) => ImportSources.rows(image)), false)
+    const decoded: Decoded = PaintImportService.decode(job, choice)
+    const sprite: Sprite = PixelTexts.fill(job.blank, decoded.images.map((image: PixelImage) => ImportSources.rows(image)), false)
     await this.deps.sprites.save(path, sprite)
-    const difference: ImportDifference | null = await this.trial(job, sprite)
-    if (difference === null) await this.deps.exports.saveExport(job.request.folder, PaintExportEntries.key(job.request.folder, path), { path: PaintExportEntries.key(job.request.folder, job.request.file), wrapper: job.wrapper })
-    return { path, label: choice.label, frames: images.length, skipped: choice.skipped, difference, registered: difference === null }
+    const difference: ImportDifference | null = await this.trial(job, sprite, decoded.count)
+    const { folder, file } = job.request
+    const entry: PaintExportEntry = { path: PaintExportEntries.key(folder, file), wrapper: job.wrapper, ...(decoded.count === null ? {} : { count: decoded.count }) }
+    if (difference === null) await this.deps.exports.saveExport(folder, PaintExportEntries.key(folder, path), entry)
+    return { path, label: choice.label, frames: decoded.images.length, skipped: choice.skipped, difference, registered: difference === null }
   }
 
-  private async trial(job: ImportJob, sprite: Sprite): Promise<ImportedSprite['difference']> {
-    const target: string = job.request.file.replace(/\.[^./\\]+$/, `.${EXTENSIONS[job.wrapper] ?? 'bin'}`)
+  private static decode(job: ImportJob, choice: ImportChoice): Decoded {
+    const decode = { bytes: choice.bytes, spec: job.spec, colors: job.colors, size: { width: job.blank.width, height: job.blank.height }, multicolor: job.blank.pixelRatio.width === 2 }
+    return { images: GraphicsDecoders.decode(decode), count: GraphicsDecoders.count(decode) }
+  }
+
+  private async trial(job: ImportJob, sprite: Sprite, count: number | null): Promise<ImportedSprite['difference']> {
+    const target: string = ExportWrappers.target(job.request.file, job.wrapper)
     if (target !== job.request.file) return { kind: 'extension', path: FilePath.relative(job.request.folder, target) }
-    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, job, ExportWrappers.label(FilePath.basename(target))), job.wrapper)
+    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, { ...job, count }, ExportWrappers.label(FilePath.basename(target))), job.wrapper)
     return ImportSources.difference(await this.deps.files.readBytes(job.request.file), content)
   }
 
-  private async read(file: string, spec: ExportSpec | null): Promise<ResolvedSection[]> {
+  private async read(where: Where, spec: ExportSpec | null): Promise<ResolvedSection[]> {
+    const file: string = where.file
     const form: string = ImportSources.formOf(file)
     if (form === 'c') throw new DomainError(msg('Reading C sources is not supported yet: import the ACME source or the binary.'))
     if (form === 'bin') {
@@ -143,29 +164,40 @@ export class PaintImportService {
     }
     const sections: AcmeSection[] = AcmeSources.parse((await this.deps.files.readText(file)) ?? '')
     const resolved: ResolvedSection[] = []
-    for (const section of sections) resolved.push(await this.resolve(file, section))
+    for (const section of sections) resolved.push(await this.resolve(where, section))
     return resolved
   }
 
-  private async resolve(file: string, section: AcmeSection): Promise<ResolvedSection> {
+  private async resolve(where: Where, section: AcmeSection): Promise<ResolvedSection> {
     try {
-      return { label: section.label, bytes: await this.bytes(file, section.items), code: section.code, error: null }
+      return { label: section.label, bytes: await this.bytes(where, section.items), code: section.code, error: null }
     } catch (error: unknown) {
       if (error instanceof DomainError) return { label: section.label, bytes: [], code: section.code, error: error.detail }
       throw error
     }
   }
 
-  private async bytes(file: string, items: readonly AcmeItem[]): Promise<number[]> {
+  private async bytes(where: Where, items: readonly AcmeItem[]): Promise<number[]> {
     const out: number[] = []
     for (const item of items) {
       if (item.kind === 'error') throw new DomainError(item.detail)
       if (item.kind === 'bytes') out.push(...item.bytes)
       else {
-        const included: Uint8Array = await this.deps.files.readBytes(FilePath.join(FilePath.dirname(file), item.path)).catch(() => { throw new DomainError(msg('Line {0}: the import cannot read {1}.', item.line, item.path)) })
+        const included: Uint8Array = await this.included(where, item.path).catch(() => { throw new DomainError(msg('Line {0}: the import cannot read {1}.', item.line, item.path)) })
         out.push(...Array.from(included.subarray(item.skip, item.size === null ? undefined : item.skip + item.size)))
       }
     }
     return out
   }
+
+  private async included(where: Where, path: string): Promise<Uint8Array> {
+    const fromProject: string = FilePath.join(where.folder, path)
+    return this.deps.files.readBytes(await this.deps.files.exists(fromProject) ? fromProject : FilePath.join(FilePath.dirname(where.file), path))
+  }
+}
+
+/** The project folder and the file an import reads. */
+interface Where {
+  readonly folder: string
+  readonly file: string
 }

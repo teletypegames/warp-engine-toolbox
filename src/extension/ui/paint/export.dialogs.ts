@@ -20,6 +20,23 @@ const TED_COLORS: readonly string[] = ['black', 'white', 'red', 'cyan', 'purple'
 /** What a C64 export needs of the shared colors. */
 export type C64ColorKey = keyof C64Colors
 
+/** The shared colors to ask. */
+export interface ColorsQuestion {
+  /** The colors needed. */
+  readonly keys: readonly C64ColorKey[]
+  /** The set's name, for the title. */
+  readonly set: string
+  /** The profile's name: its registers and the names of its colors. */
+  readonly family: ColorFamily
+  /** The highest color number. */
+  readonly limit: number
+}
+
+const COLOR_NAMES: Readonly<Record<string, (value: number) => string>> = {
+  c64: (value: number): string => C64_COLORS[value] ?? '',
+  plus4: (value: number): string => `${TED_COLORS[value & 0x0f] ?? ''} · ${t('luminance {0}', value >> 4)}`
+}
+
 /** The questions of an export. */
 export class ExportDialogs {
   /**
@@ -80,18 +97,17 @@ export class ExportDialogs {
   }
 
   /**
-   * Asks the shared colors an export needs: the C64's 16 hardware colors, or the Plus/4's 128 TED attributes.
+   * Asks the shared colors an export needs: a color number from 0 to the profile's limit for each (the C64's 16
+   * hardware colors, the Plus/4's 128 TED attributes), named when the profile's colors have names here.
    *
-   * @param keys - The colors needed.
-   * @param set - The set's name, for the title.
-   * @param family - The machine: its registers and colors.
+   * @param question - The colors needed, the set, the profile's name and the highest color number.
    * @returns The colors (the others 0), or `undefined` when cancelled.
    */
-  public static async colors(keys: readonly C64ColorKey[], set: string, family: ColorFamily): Promise<C64Colors | undefined> {
+  public static async colors(question: ColorsQuestion): Promise<C64Colors | undefined> {
+    const { keys, set, family, limit } = question
     const names: Readonly<Record<C64ColorKey, string>> = { background: t('Background'), d022: t('Multicolor 1'), d023: t('Multicolor 2'), d025: t('Sprite multicolor 1'), d026: t('Sprite multicolor 2') }
-    const choices: { label: string, value: number }[] = family === 'plus4'
-      ? Array.from({ length: 128 }, (_unused: unknown, value: number) => ({ label: `${String(value)} ${TED_COLORS[value & 0x0f] ?? ''} · ${t('luminance {0}', value >> 4)}`, value }))
-      : C64_COLORS.map((name: string, index: number) => ({ label: `${String(index)} ${name}`, value: index }))
+    const name: (value: number) => string = COLOR_NAMES[family] ?? ((): string => '')
+    const choices: { label: string, value: number }[] = Array.from({ length: limit + 1 }, (_unused: unknown, value: number) => ({ label: `${String(value)} ${name(value)}`.trim(), value }))
     const colors: Record<C64ColorKey, number> = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
     for (const key of keys) {
       const value: number | undefined = await Dialogs.pick(choices, { title: t('Shared colors: {0}', set), placeHolder: `${names[key]} (${C64Encoder.register(key, family)})` })

@@ -117,7 +117,7 @@ export class SpriteTexts {
     return {
       'Info': t('Info'), 'Profile': t('Profile'), 'Preset': t('Preset'), 'Color set': t('Color set'),
       'Export': t('Export'), 'No export yet': t('No export yet'), 'Columns': t('Columns'), 'Padding': t('Padding'),
-      'Extrude': t('Extrude'), 'Change export…': t('Change export…')
+      'Extrude': t('Extrude'), 'Tiles': t('Tiles'), 'Change export…': t('Change export…')
     }
   }
 }

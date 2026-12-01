@@ -17,6 +17,8 @@ export interface CliArgs {
 
 const FLAGS: ReadonlySet<string> = new Set(['help'])
 
+const KEYS: readonly string[] = ['background', 'd022', 'd023', 'd025', 'd026']
+
 /** Reads `warpengine-paint` command lines. */
 export class CliArgsParser {
   /**
@@ -50,19 +52,22 @@ export class CliArgsParser {
   }
 
   /**
-   * The `--colors background=0,d022=11,…` option: the shared colors of an import (a key left out is 0).
+   * The `--colors background=0,d022=11,…` option: the shared colors of an import, only the keys given (the import
+   * fails when one the format needs is left out).
    *
    * @param args - The parsed command line.
-   * @returns The colors, or `null` when the option is not given.
-   * @throws Error When a pair is not `key=number` of the five keys.
+   * @param limit - The highest color number of the profile (its first palette's size less one).
+   * @returns The colors given, or `null` when the option is not given.
+   * @throws Error When a pair is not `key=number` of the five keys, or a number is above the limit.
    */
-  public static colors(args: CliArgs): C64Colors | null {
+  public static colors(args: CliArgs, limit: number): Partial<C64Colors> | null {
     const text: string | null = CliArgsParser.option(args, 'colors')
     if (text === null) return null
-    const colors: Record<keyof C64Colors, number> = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+    const colors: Partial<Record<keyof C64Colors, number>> = {}
     for (const pair of text.split(',')) {
       const [key = '', value = ''] = pair.split('=').map((part: string) => part.trim())
-      if (!(key in colors) || !/^\d+$/.test(value)) throw new Error(`--colors takes background=, d022=, d023=, d025=, d026= with numbers, not "${pair}".`)
+      if (!KEYS.includes(key) || !/^\d+$/.test(value)) throw new Error(`--colors takes background=, d022=, d023=, d025=, d026= with numbers, not "${pair}".`)
+      if (Number(value) > limit) throw new Error(`--colors: ${key}=${value} is out of range, the colors are 0-${String(limit)}.`)
       colors[key as keyof C64Colors] = Number(value)
     }
     return colors

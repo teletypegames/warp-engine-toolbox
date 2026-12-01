@@ -47,6 +47,12 @@ export interface FileSystemRepository {
    */
   writeBytes(path: string, bytes: Uint8Array): Promise<void>
   /**
+   * Deletes a file; a file that is not there is no error.
+   *
+   * @param path - The absolute path.
+   */
+  delete(path: string): Promise<void>
+  /**
    * Tells whether a file or folder exists.
    *
    * @param path - The absolute path.

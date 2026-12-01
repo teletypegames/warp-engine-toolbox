@@ -16,6 +16,7 @@ import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Message } from '../../../domain/model/shared/message.model'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
 import { t, translate } from '../../ui/shared/l10n'
+import { RemedyDialog } from '../../ui/shared/remedy.dialog'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
 import { WebviewHtml } from '../shared/webview.html'
 import { SpriteDocument } from './sprite.document'
@@ -152,7 +153,8 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   }
 
   /**
-   * Fills the editor panel: the page, and the answers to its messages (ready, edit, convert).
+   * Fills the editor panel: the page, and the answers to its messages (ready, edit, convert); a request that fails
+   * shows its error with its remedy, as a command's failure does.
    *
    * @param document - The document.
    * @param panel - The panel.
@@ -169,7 +171,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     this.active = document
     panel.onDidChangeViewState(() => { if (panel.active) this.active = document })
     panel.onDidDispose(() => { this.panels.delete(document); if (this.active === document) this.active = null })
-    panel.webview.onDidReceiveMessage((message: WebviewMessage) => { void this.receive(document, message) })
+    panel.webview.onDidReceiveMessage((message: WebviewMessage) => { void RemedyDialog.guard(async () => this.receive(document, message)) })
   }
 
   /**

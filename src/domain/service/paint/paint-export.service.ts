@@ -6,7 +6,9 @@
  */
 import { C64Encoder } from '../../model/paint/c64-encoder.model'
 import { ColorConversion } from '../../model/paint/color-conversion.model'
+import { EngineMetadata } from '../../model/paint/engine-metadata.model'
 import { ExportSpecs } from '../../model/paint/export-spec.model'
+import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { NewSprites } from '../../model/paint/new-sprite.model'
 import { PaintAccess } from '../../model/paint/paint-access.model'
 import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
@@ -19,7 +21,6 @@ import type { ConvertedSprite } from '../../model/paint/color-conversion.model'
 import type { EngineMeta } from '../../model/paint/engine-metadata.model'
 import type { ExportJob, ExportOutcome, ExportRequest, ExportSettings } from '../../model/paint/paint-export.model'
 import type { ExportSpec } from '../../model/paint/export-spec.model'
-import type { ColorFamily } from '../../model/paint/paint-settings.model'
 import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
 import type { SpriteProperty } from '../../model/paint/sprite.model'
 import type { SpriteExportService } from './sprite-export.service'
@@ -78,15 +79,47 @@ export class PaintExportService {
     if (spec.wrappers.includes('tic80_lua')) return null
     const source: string = PaintExportEntries.key(request.folder, request.path)
     const entry: PaintExportEntry = { ...PaintExportEntries.of(request.sprite.properties), ...(await this.exports.settings(request.folder)).exports[source] }
-    return PaintExportService.settings(spec, { source, entry, path: request.path })
+    return PaintExportService.settings(spec, { source, entry, path: request.path, meta: request.profile.meta })
   }
 
-  private static settings(spec: ExportSpec, of: { readonly source: string, readonly entry: PaintExportEntry, readonly path: string }): ExportSettings {
+  /**
+   * The files an export wrote at its old target that a changed target leaves behind: the main file and the files it
+   * writes next to it (a DOS `.pal`, a sheet's animation data).
+   *
+   * @param folder - The project folder.
+   * @param before - The settings before the change ({@link PaintExportService.settingsOf}).
+   * @param path - The new target, relative to the project folder.
+   * @returns The absolute paths of those files that exist; none when the target did not change.
+   */
+  public async leftBehind(folder: string, before: ExportSettings, path: string): Promise<string[]> {
+    if (path === before.path) return []
+    const old: string[] = [before.path, ...before.siblings.map((extension: string) => ExportWrappers.withExtension(before.path, extension))]
+    const found: string[] = []
+    for (const file of old.map((relative: string) => FilePath.join(folder, relative))) if (await this.exports.exists(file)) found.push(file)
+    return found
+  }
+
+  /**
+   * Deletes files an export wrote.
+   *
+   * @param paths - Their absolute paths.
+   */
+  public async remove(paths: readonly string[]): Promise<void> {
+    for (const path of paths) await this.exports.delete(path)
+  }
+
+  private static settings(spec: ExportSpec, of: { readonly source: string, readonly entry: PaintExportEntry, readonly path: string, readonly meta: string | null }): ExportSettings {
     const png: boolean = spec.format === 'png_sheet' || spec.format === 'png_indexed'
     const wrappers: readonly string[] = png ? [] : spec.wrappers.length > 0 ? spec.wrappers : ['acme']
     const named: string | number | undefined = of.entry['path']
     const path: string = typeof named === 'string' && named !== '' ? named : PaintExportService.defaultPath(spec, of.path, png ? 'png' : PaintExportService.extension(of.entry['wrapper']))
-    return { source: of.source, entry: of.entry, path, wrappers }
+    return { source: of.source, entry: of.entry, path, wrappers, siblings: PaintExportService.siblings(spec, of.meta) }
+  }
+
+  private static siblings(spec: ExportSpec, meta: string | null): string[] {
+    const engine: EngineMeta | undefined = METAS.find((item: EngineMeta) => item === meta)
+    if (spec.encoder === 'vga_linear') return ['pal']
+    return spec.format === 'png_sheet' && engine !== undefined ? [EngineMetadata.extension(engine)] : []
   }
 
   /**
@@ -118,29 +151,30 @@ export class PaintExportService {
     if (typeof stored !== 'string') return { kind: 'question', question: { kind: 'wrapper', wrappers: job.spec.wrappers.length > 0 ? job.spec.wrappers : ['acme'] } }
     const colors: C64Colors | ExportOutcome = await this.colors(job)
     if ('kind' in colors) return colors
-    const path: string = PaintExportService.target(job, PaintExportService.extension(stored))
-    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path })
+    const path: string = PaintExportService.target(job, (named: string) => ExportWrappers.target(named, stored), PaintExportService.extension(stored))
+    const count: SpriteProperty | undefined = job.properties['warpengine.export.count']
+    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null })
     return PaintExportService.done(job, files)
   }
 
   private async colors(job: ExportJob): Promise<C64Colors | ExportOutcome> {
     const keys: (keyof C64Colors)[] = C64Encoder.needs(job.indexed, job.spec)
     const set: string = PaintSettingsFiles.setOf(job.properties)
-    const family: ColorFamily = PaintSettingsFiles.family(job.request.profile.profile)
-    const known: C64Colors | undefined = (await this.exports.settings(job.request.folder))[family][set]
+    const profile = job.request.profile
+    const known: C64Colors | undefined = PaintSettingsFiles.colorsOf(await this.exports.settings(job.request.folder), profile, set)
     if (keys.length === 0 || known !== undefined) return known ?? NO_COLORS
-    return { kind: 'question', question: { kind: 'colors', keys, set, family } }
+    return { kind: 'question', question: { kind: 'colors', keys, set, family: PaintSettingsFiles.family(profile), limit: PaintSettingsFiles.limit(profile) } }
   }
 
   private async sheet(job: ExportJob): Promise<ExportOutcome> {
     const number = (key: string): number => { const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]; return typeof value === 'number' ? value : 0 }
-    const png: string = PaintExportService.target(job, 'png')
+    const png: string = PaintExportService.target(job, (named: string) => ExportWrappers.withExtension(named, 'png'), 'png')
     const files: string[] = await this.exports.writeSheet(job.request.sprite, { folder: job.request.folder, png, columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta })
     return PaintExportService.done(job, files)
   }
 
   private async png(job: ExportJob): Promise<ExportOutcome> {
-    const path: string = PaintExportService.target(job, 'png')
+    const path: string = PaintExportService.target(job, (named: string) => ExportWrappers.withExtension(named, 'png'), 'png')
     await this.exports.writePng(job.indexed, path)
     return PaintExportService.done(job, [path])
   }
@@ -163,9 +197,9 @@ export class PaintExportService {
     return `${spec.dir ?? 'gfx'}/${FilePath.basename(source).replace(/\.[^.]+$/, '')}.${extension}`
   }
 
-  private static target(job: ExportJob, extension: string): string {
+  private static target(job: ExportJob, shape: (path: string) => string, extension: string): string {
     const named: SpriteProperty | undefined = job.properties['warpengine.export.path']
-    const relative: string = typeof named === 'string' && named !== '' ? named.replace(/\.[^.]+$/, `.${extension}`) : PaintExportService.defaultPath(job.spec, job.request.path, extension)
+    const relative: string = typeof named === 'string' && named !== '' ? shape(named) : PaintExportService.defaultPath(job.spec, job.request.path, extension)
     job.properties['warpengine.export.path'] = relative
     return FilePath.join(job.request.folder, relative)
   }

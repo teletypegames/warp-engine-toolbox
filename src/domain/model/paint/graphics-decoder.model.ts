@@ -39,4 +39,16 @@ export class GraphicsDecoders {
     }
     throw new DomainError(msg('Importing this format is not supported yet.'))
   }
+
+  /**
+   * How many tiles the export of decoded data writes, when that is fewer than the canvas {@link GraphicsDecoders.decode}
+   * made holds (a character set that does not fill its last row).
+   *
+   * @param job - The data, the export and the preset's canvas.
+   * @returns The number of tiles to keep as the export's `count`, or `null` for all of them.
+   */
+  public static count(job: DecodeJob): number | null {
+    const spec = job.spec
+    return spec.encoder === null && spec.format === null && spec.layout.kind === 'tiles' ? C64Decoder.charCount(job) : null
+  }
 }

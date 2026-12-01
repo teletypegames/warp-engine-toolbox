@@ -41,7 +41,7 @@ export class SpriteInfos {
   }
 
   private static colorSet(sprite: Sprite, profile: GraphicsDescription | null): string | null {
-    return profile !== null && PaintSettingsFiles.hasSharedColors(profile.profile) ? PaintSettingsFiles.setOf(sprite.properties) : null
+    return profile !== null && PaintSettingsFiles.hasSharedColors(profile) ? PaintSettingsFiles.setOf(sprite.properties) : null
   }
 
   private static name(key: SpriteProperty | undefined, known: readonly Named[]): string | null {

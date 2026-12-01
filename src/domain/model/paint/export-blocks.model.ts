@@ -23,7 +23,11 @@ export interface BlocksJob {
   readonly spec: ExportSpec
   /** The shared colors. */
   readonly colors: C64Colors
+  /** How many tiles a tile layout (a character set) writes, from the first; `null` or left out for all of them. */
+  readonly count?: number | null
 }
+
+const TILE_BYTES = 8
 
 /** Makes the blocks and the file of an export. */
 export class ExportBlocks {
@@ -50,8 +54,19 @@ export class ExportBlocks {
     if (spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, spec, colors) }]
     if (spec.encoder === 'cell_dictionary') return [{ label, bytes: C64Cells.packed(sprite, colors) }]
     if (spec.encoder === 'cell_figure') return [{ label, bytes: C64Cells.figure(sprite) }]
-    if (spec.layout.kind === 'tiles') return [{ label, bytes: C64Encoder.charset(sprite, spec, colors) }]
+    if (spec.layout.kind === 'tiles') return [{ label, bytes: ExportBlocks.first(C64Encoder.charset(sprite, spec, colors), job.count) }]
     return C64Encoder.sprites(sprite, spec, colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
+  }
+
+  /**
+   * The first tiles of a character set's bytes.
+   *
+   * @param bytes - Every tile of the canvas, 8 bytes each.
+   * @param count - How many tiles to keep, or `null` (or nothing) for all.
+   * @returns The bytes of the first `count` tiles (all of them when the canvas holds fewer).
+   */
+  public static first(bytes: Uint8Array, count: number | null | undefined): Uint8Array {
+    return count === null || count === undefined || count < 0 ? bytes : bytes.subarray(0, count * TILE_BYTES)
   }
 
   /**

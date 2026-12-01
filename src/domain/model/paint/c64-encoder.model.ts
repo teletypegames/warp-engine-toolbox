@@ -19,7 +19,7 @@ import type { ColorFamily } from './paint-settings.model'
 import type { Sprite } from './sprite.model'
 
 
-const SLOT_LABELS: Readonly<Record<ColorFamily, Readonly<Record<keyof C64Colors, string>>>> = {
+const SLOT_LABELS: Readonly<Record<string, Readonly<Record<keyof C64Colors, string>>>> = {
   c64: { background: '$D021', d022: '$D022', d023: '$D023', d025: '$D025 · 01', d026: '$D026 · 11' },
   plus4: { background: '$FF15', d022: '$FF16', d023: '$FF17', d025: '', d026: '' }
 }
@@ -92,11 +92,12 @@ export class C64Encoder {
    * The register that holds a shared color.
    *
    * @param key - The shared color.
-   * @param family - The machine.
-   * @returns The register (`$D021`, `$FF15`, …), with a multicolor sprite's bit pair.
+   * @param family - The profile's name.
+   * @returns The register (`$D021`, `$FF15`, …), with a multicolor sprite's bit pair; the key itself for a profile
+   * whose registers are not known.
    */
   public static register(key: keyof C64Colors, family: ColorFamily): string {
-    return SLOT_LABELS[family][key]
+    return SLOT_LABELS[family]?.[key] ?? key
   }
 
   /**

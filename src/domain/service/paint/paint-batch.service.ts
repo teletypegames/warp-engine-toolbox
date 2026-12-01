@@ -8,6 +8,7 @@ import { NewSprites } from '../../model/paint/new-sprite.model'
 import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
 import { PixelTexts } from '../../model/paint/pixel-text.model'
 import { DomainError, msg } from '../../model/shared/message.model'
+import { FilePath } from '../../model/shared/path.model'
 import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
 import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../model/host/graphics-description.model'
 import type { ExportOutcome } from '../../model/paint/paint-export.model'
@@ -102,6 +103,21 @@ export class PaintBatchService {
       items.push({ path, outcome })
     }
     return items
+  }
+
+  /**
+   * The entries of the project's `we.paint.json` whose source file is not there (renamed, moved or deleted outside
+   * the editor).
+   *
+   * @param folder - The project folder.
+   * @returns Their keys, sorted.
+   */
+  public async orphans(folder: string): Promise<string[]> {
+    const found: string[] = []
+    for (const key of Object.keys((await this.deps.exports.settings(folder)).exports).sort()) {
+      if (!(await this.deps.exports.exists(FilePath.join(folder, key)))) found.push(key)
+    }
+    return found
   }
 
   /**

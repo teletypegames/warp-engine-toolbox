@@ -1,14 +1,16 @@
 /**
  * The Info panel of WarpEngine Paint: what it shows of a sprite (its profile, preset, palette, shared color set and
- * the export settings the project's `we.paint.json` keeps for it) and *Change export…*, which asks the target path
- * and the file form and saves them into `we.paint.json`.
+ * the export settings the project's `we.paint.json` keeps for it) and *Change export…*, which asks the file form and
+ * the target path, saves them into `we.paint.json` and offers to delete what the export left at the old target.
  *
  * @packageDocumentation
  */
 import type * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
+import { ExportWrappers } from '../../../domain/model/paint/export-wrapper.model'
 import { SpriteInfos } from '../../../domain/model/paint/sprite-info.model'
 import { DomainError, msg } from '../../../domain/model/shared/message.model'
+import { FilePath } from '../../../domain/model/shared/path.model'
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { ExportRequest, ExportSettings } from '../../../domain/model/paint/paint-export.model'
 import type { InfoMessage } from '../../../domain/model/paint/sprite-message.model'
@@ -50,8 +52,9 @@ export class SpriteInfoController {
   }
 
   /**
-   * *Change export…*: asks the target path (prefilled) and, when the format has forms, the form, then saves them
-   * into the project's `we.paint.json`.
+   * *Change export…*: asks the form when the format has forms, then the target path (prefilled with the form's
+   * extension, refused when the export would write another file), saves them into the project's `we.paint.json`,
+   * and when the old target's files are there asks (a modal) whether to delete them.
    *
    * @param sprite - The sprite.
    * @param near - The sprite's file.
@@ -61,14 +64,33 @@ export class SpriteInfoController {
     const request: ExportRequest | null = this.request(sprite, near)
     const settings: ExportSettings | null = request === null ? null : await this.deps.paint.settingsOf(request)
     if (request === null || settings === null) throw new DomainError(msg('This sprite has no export settings to change here: export it once first.'))
-    const path: string | undefined = await Dialogs.input({ title: t('Change export'), prompt: t('The target file, relative to the project folder'), value: settings.path, validateInput: (value: string) => (value.trim() === '' ? t('A path relative to the project folder') : null) })
-    const wrapper: string | null | undefined = path === undefined ? undefined : await SpriteInfoController.wrapper(settings.wrappers)
-    if (path === undefined || wrapper === undefined) return
-    await this.deps.paint.saveSettings(request.folder, settings.source, { ...settings.entry, path: path.trim(), ...(wrapper === null ? {} : { wrapper }) })
+    const wrapper: string | null | undefined = await SpriteInfoController.wrapper(settings.wrappers)
+    const path: string | undefined = wrapper === undefined ? undefined : await SpriteInfoController.path(settings.path, wrapper)
+    if (wrapper === undefined || path === undefined) return
+    await this.deps.paint.saveSettings(request.folder, settings.source, { ...settings.entry, path, ...(wrapper === null ? {} : { wrapper }) })
+    await this.offerDelete(request.folder, settings, path)
+  }
+
+  private async offerDelete(folder: string, before: ExportSettings, path: string): Promise<void> {
+    const old: string[] = await this.deps.paint.leftBehind(folder, before, path)
+    if (old.length === 0) return
+    const names: string = old.map((file: string) => FilePath.relative(folder, file)).join(', ')
+    if (await Dialogs.confirm(t('The export now writes {0}. Delete what it wrote at the old target ({1})?', path, names), t('Delete'))) await this.deps.paint.remove(old)
   }
 
   private static async wrapper(wrappers: readonly string[]): Promise<string | null | undefined> {
     return wrappers.length === 0 ? null : ExportDialogs.wrapper(wrappers)
+  }
+
+  private static async path(current: string, wrapper: string | null): Promise<string | undefined> {
+    const value: string = wrapper === null ? ExportWrappers.withExtension(current, 'png') : ExportWrappers.target(current, wrapper)
+    const path: string | undefined = await Dialogs.input({ title: t('Change export'), prompt: t('The target file, relative to the project folder'), value, validateInput: (text: string) => SpriteInfoController.invalid(text, wrapper) })
+    return path?.trim()
+  }
+
+  private static invalid(text: string, wrapper: string | null): string | null {
+    if (text.trim() === '') return t('A path relative to the project folder')
+    return ExportWrappers.accepts(text.trim(), wrapper) ? null : t('This form writes a file ending in {0}.', ExportWrappers.extensions(wrapper).join(', '))
   }
 
   private request(sprite: Sprite, near: vscode.Uri): ExportRequest | null {

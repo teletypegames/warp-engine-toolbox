@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, sep } from 'node:path'
 import type { FileQuery, FileSystemRepository } from '../../../domain/repository/project/file-system.repository'
 
@@ -51,6 +51,15 @@ export class NodeFileSystemRepository implements FileSystemRepository {
   public async writeBytes(path: string, bytes: Uint8Array): Promise<void> {
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, bytes)
+  }
+
+  /**
+   * Deletes a file with `rm`; a missing file is no error.
+   *
+   * @param path - The absolute path.
+   */
+  public async delete(path: string): Promise<void> {
+    await rm(path, { force: true })
   }
 
   /**

@@ -133,7 +133,7 @@ export class SpriteExportController {
     if (question.kind === 'cart') return set('warpengine.tic80.cart', SpriteExportController.relative(folder, await ExportDialogs.cart(folder, question.carts)))
     if (question.kind === 'place') return set('warpengine.tic80.place', SpriteExportController.place(await ExportDialogs.place()))
     if (question.kind !== 'colors') return set('warpengine.tic80.map', SpriteExportController.mapPlace(await ExportDialogs.mapPlace()))
-    const colors = await ExportDialogs.colors(question.keys, question.set, question.family)
+    const colors = await ExportDialogs.colors(question)
     if (colors === undefined) return null
     await this.deps.exports.saveColors(folder, question.family, question.set, colors)
     return answer

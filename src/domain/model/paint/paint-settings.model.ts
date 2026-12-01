@@ -1,33 +1,35 @@
 /**
  * The project's WarpEngine Paint file, `we.paint.json` at the project root (committed with the project): under
- * `colors` the colors every sprite and cell shares, in named sets (`default`, and others for games that change them
- * with raster tricks) — the C64's hardware colors (0–15) under `c64`, the Plus/4's TED attributes (0–127, luminance
- * and color) under `plus4`; under `exports` every sprite's export settings by its source path. The older
+ * `colors` the colors every sprite and cell shares, by the graphics profile's name (`c64`: the C64's hardware colors
+ * 0–15; `plus4`: the Plus/4's TED attributes 0–127) and then in named sets (`default`, and others for games that change
+ * them with raster tricks); under `exports` every sprite's export settings by its source path. The older
  * `.warpengine/paint.json` (the color sets at its root) is still read when there is no `we.paint.json`.
  *
  * @module
  */
 import { PaintExportEntries } from './paint-export-entry.model'
+import type { GraphicsDescription, GraphicsPresetDescription } from '../host/graphics-description.model'
 import type { C64Colors } from './c64-encoder.model'
 import type { PaintExportEntry } from './paint-export-entry.model'
 import type { SpriteProperty } from './sprite.model'
 
-/** The machines whose shared colors the settings keep. */
-export type ColorFamily = 'c64' | 'plus4'
+/** The key the shared colors of a profile are kept under: the graphics profile's name (`c64`, `plus4`, …). */
+export type ColorFamily = string
+
+/** The color sets of one profile, by name. */
+export type ColorSets = Readonly<Record<string, C64Colors>>
 
 /** The project's Paint settings. */
 export interface PaintSettings {
-  /** The C64 color sets by name. */
-  readonly c64: Readonly<Record<string, C64Colors>>
-  /** The Plus/4 color sets by name (the `d022` and `d023` keys stand for $FF16 and $FF17). */
-  readonly plus4: Readonly<Record<string, C64Colors>>
+  /** The color sets by profile name (`c64`, `plus4`: the `d022` and `d023` keys stand for $FF16 and $FF17). */
+  readonly colors: Readonly<Record<ColorFamily, ColorSets>>
   /** The export settings by the source's path relative to the project folder (`/` separators). */
   readonly exports: Readonly<Record<string, PaintExportEntry>>
 }
 
 const KEYS: readonly (keyof C64Colors)[] = ['background', 'd022', 'd023', 'd025', 'd026']
 
-const LIMITS: Readonly<Record<ColorFamily, number>> = { c64: 15, plus4: 127 }
+const BYTE = 255
 
 /** Reads and writes the settings file. */
 export class PaintSettingsFiles {
@@ -39,25 +41,51 @@ export class PaintSettingsFiles {
   public static readonly SET_PROPERTY: string = 'warpengine.c64.colors'
   /** The set a sprite uses when it names none. */
   public static readonly DEFAULT_SET: string = 'default'
+  /** The settings of a project without a file. */
+  public static readonly EMPTY: PaintSettings = { colors: {}, exports: {} }
 
   /**
-   * The machine whose shared colors a graphics profile uses.
+   * The key a graphics profile's shared colors are kept under.
    *
-   * @param profile - The profile's name (`c64`, `plus4`, …).
-   * @returns `plus4` for the Plus/4, else `c64`.
+   * @param profile - The profile.
+   * @returns Its name (a platform such as `c16` that uses the `plus4` profile keeps them under `plus4`).
    */
-  public static family(profile: string): ColorFamily {
-    return profile === 'plus4' ? 'plus4' : 'c64'
+  public static family(profile: GraphicsDescription): ColorFamily {
+    return profile.profile
   }
 
   /**
-   * Tells whether a graphics profile has colors every sprite or cell shares.
+   * Tells whether a graphics profile has colors every sprite or cell shares, from its presets.
    *
-   * @param profile - The profile's name (`c64`, `plus4`, …).
-   * @returns `true` for the C64 and the Plus/4.
+   * @param profile - The profile.
+   * @returns `true` when a preset has a `shared_*` color slot or cells that share colors.
    */
-  public static hasSharedColors(profile: string): boolean {
-    return profile === 'c64' || profile === 'plus4'
+  public static hasSharedColors(profile: GraphicsDescription): boolean {
+    return profile.presets.some((preset: GraphicsPresetDescription) => (preset.colors?.slots ?? []).some((slot: string) => slot.startsWith('shared_')) || (preset.cell?.global ?? 0) > 0)
+  }
+
+  /**
+   * The highest hardware color a shared color of a profile may be.
+   *
+   * @param profile - The profile.
+   * @returns The size of its first palette less one (15 for 16 colors).
+   */
+  public static limit(profile: GraphicsDescription): number {
+    return Math.max(0, (profile.palettes[0]?.colors.length ?? 1) - 1)
+  }
+
+  /**
+   * A color set of a profile.
+   *
+   * @param settings - The settings.
+   * @param profile - The profile.
+   * @param set - The set's name.
+   * @returns The set, or `undefined` when it is missing or a color is above the profile's {@link PaintSettingsFiles.limit}.
+   */
+  public static colorsOf(settings: PaintSettings, profile: GraphicsDescription, set: string): C64Colors | undefined {
+    const colors: C64Colors | undefined = settings.colors[PaintSettingsFiles.family(profile)]?.[set]
+    const limit: number = PaintSettingsFiles.limit(profile)
+    return colors !== undefined && KEYS.every((key: keyof C64Colors) => colors[key] <= limit) ? colors : undefined
   }
 
   /**
@@ -81,19 +109,21 @@ export class PaintSettingsFiles {
    */
   public static parse(text: string | null): PaintSettings {
     const root: Record<string, unknown> = PaintSettingsFiles.object(PaintSettingsFiles.json(text))
-    const colors: Record<string, unknown> = 'colors' in root ? PaintSettingsFiles.object(root['colors']) : root
-    return { c64: PaintSettingsFiles.sets(colors['c64'], 'c64'), plus4: PaintSettingsFiles.sets(colors['plus4'], 'plus4'), exports: PaintSettingsFiles.exports(root['exports']) }
+    const colors: Record<string, unknown> = 'colors' in root ? PaintSettingsFiles.object(root['colors']) : { c64: root['c64'], plus4: root['plus4'] }
+    const families = Object.entries(colors).map(([family, sets]) => [family, PaintSettingsFiles.sets(sets)] as const).filter(([, sets]) => Object.keys(sets).length > 0)
+    return { colors: Object.fromEntries(families), exports: PaintSettingsFiles.exports(root['exports']) }
   }
 
   /**
    * Writes the settings as `we.paint.json`.
    *
    * @param settings - The settings.
-   * @returns The file's text: two-space indent, a trailing newline, the exports sorted by source; an empty `plus4` is
-   * left out.
+   * @returns The file's text: two-space indent, a trailing newline, `c64` first (always, even empty) and the other
+   * profiles' sets when they have any, the exports sorted by source.
    */
   public static serialize(settings: PaintSettings): string {
-    const colors = { c64: settings.c64, ...(Object.keys(settings.plus4).length === 0 ? {} : { plus4: settings.plus4 }) }
+    const others: string[] = Object.keys(settings.colors).filter((family: string) => family !== 'c64' && Object.keys(settings.colors[family] ?? {}).length > 0).sort()
+    const colors: Record<string, ColorSets> = Object.fromEntries([['c64', settings.colors['c64'] ?? {}], ...others.map((family: string) => [family, settings.colors[family] ?? {}])] as [string, ColorSets][])
     const exports = Object.fromEntries(Object.keys(settings.exports).sort().map((key: string) => [key, settings.exports[key]]))
     return `${JSON.stringify({ colors, exports }, null, 2)}\n`
   }
@@ -115,19 +145,46 @@ export class PaintSettingsFiles {
    * The settings with one set replaced.
    *
    * @param settings - The settings.
-   * @param family - The machine.
+   * @param family - The profile's name ({@link PaintSettingsFiles.family}).
    * @param name - The set's name.
    * @param colors - The colors.
    * @returns The new settings.
    */
   public static withSet(settings: PaintSettings, family: ColorFamily, name: string, colors: C64Colors): PaintSettings {
-    return { ...settings, [family]: { ...settings[family], [name]: colors } }
+    return { ...settings, colors: { ...settings.colors, [family]: { ...settings.colors[family], [name]: colors } } }
   }
 
-  private static sets(value: unknown, family: ColorFamily): Record<string, C64Colors> {
-    if (typeof value !== 'object' || value === null) return {}
-    return Object.fromEntries(Object.entries(value as Record<string, unknown>).flatMap(([name, set]) => {
-      const colors: C64Colors | null = PaintSettingsFiles.colors(set, LIMITS[family])
+  /**
+   * The settings after a source file or a folder was renamed or moved: its entry, or the entries of every source
+   * under the folder, move to the new key.
+   *
+   * @param settings - The settings.
+   * @param from - The old key: a source, or a folder (relative to the project, `/` separators).
+   * @param to - The new key.
+   * @returns The new settings; the same object when no entry moved.
+   */
+  public static renamed(settings: PaintSettings, from: string, to: string): PaintSettings {
+    const moved = (key: string): string => (key === from ? to : key.startsWith(`${from}/`) ? `${to}${key.slice(from.length)}` : key)
+    if (!Object.keys(settings.exports).some((key: string) => moved(key) !== key)) return settings
+    return { ...settings, exports: Object.fromEntries(Object.entries(settings.exports).map(([key, entry]) => [moved(key), entry])) }
+  }
+
+  /**
+   * The settings after a source file or a folder was deleted: its entry, or the entries of every source under the
+   * folder, removed.
+   *
+   * @param settings - The settings.
+   * @param key - The deleted source or folder (relative to the project, `/` separators).
+   * @returns The new settings; the same object when no entry was removed.
+   */
+  public static removed(settings: PaintSettings, key: string): PaintSettings {
+    const kept = Object.entries(settings.exports).filter(([source]) => source !== key && !source.startsWith(`${key}/`))
+    return kept.length === Object.keys(settings.exports).length ? settings : { ...settings, exports: Object.fromEntries(kept) }
+  }
+
+  private static sets(value: unknown): Record<string, C64Colors> {
+    return Object.fromEntries(Object.entries(PaintSettingsFiles.object(value)).flatMap(([name, set]) => {
+      const colors: C64Colors | null = PaintSettingsFiles.colors(set)
       return colors === null ? [] : [[name, colors] as [string, C64Colors]]
     }))
   }
@@ -143,10 +200,10 @@ export class PaintSettingsFiles {
     return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
   }
 
-  private static colors(value: unknown, limit: number): C64Colors | null {
+  private static colors(value: unknown): C64Colors | null {
     if (typeof value !== 'object' || value === null) return null
     const record: Record<string, unknown> = value as Record<string, unknown>
-    const valid: boolean = KEYS.every((key: string) => typeof record[key] === 'number' && Number.isInteger(record[key]) && record[key] >= 0 && record[key] <= limit)
+    const valid: boolean = KEYS.every((key: string) => typeof record[key] === 'number' && Number.isInteger(record[key]) && record[key] >= 0 && record[key] <= BYTE)
     return valid ? { background: Number(record['background']), d022: Number(record['d022']), d023: Number(record['d023']), d025: Number(record['d025']), d026: Number(record['d026']) } : null
   }
 

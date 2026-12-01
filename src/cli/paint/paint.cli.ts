@@ -58,19 +58,21 @@ export class PaintCli {
 
   /**
    * `check`: exports every sprite into memory and compares the result with the files: a committed export Paint would
-   * write differently, a missing one, a sprite whose stored answers would change, or one that needs an answer fails.
+   * write differently, a missing one, a sprite whose stored answers would change, one that needs an answer, or an
+   * entry of `we.paint.json` whose source is not there (`orphan entry: <key>`) fails.
    *
    * @param batch - The batch service on the overlay file system.
    * @param changes - Reads the overlay's differences after the run.
    * @returns {@link EXIT.ok} when everything is what Paint writes, else {@link EXIT.differs}.
    */
   public async check(batch: PaintBatchService, changes: () => Promise<OverlayChange[]>): Promise<number> {
+    const orphans: string[] = await batch.orphans(this.context.folder)
     const complete: boolean = this.report(await batch.exportAll(this.context.folder, this.context.profile, null, true), false)
-    const differences: OverlayChange[] = await changes()
-    for (const change of differences) this.context.out(`${change.kind === 'new' ? 'missing' : 'differs'}: ${FilePath.relative(this.context.folder, change.path)}`)
-    if (complete && differences.length === 0) this.context.out('Every export is what Paint writes from its source.')
-    else this.context.out('Export again from the .aseprite sources (WarpEngine: Export All Sprites, or warpengine-paint export) and commit the result.')
-    return complete && differences.length === 0 ? EXIT.ok : EXIT.differs
+    const exported: boolean = this.differences(await changes()) && complete
+    if (!exported) this.context.out('Export again from the .aseprite sources (WarpEngine: Export All Sprites, or warpengine-paint export) and commit the result.')
+    this.orphans(orphans)
+    if (exported && orphans.length === 0) this.context.out('Every export is what Paint writes from its source.')
+    return exported && orphans.length === 0 ? EXIT.ok : EXIT.differs
   }
 
   /**
@@ -97,7 +99,7 @@ export class PaintCli {
   public async import(imports: PaintImportService, request: ImportRequest): Promise<number> {
     const outcome: ImportOutcome = await imports.import(request)
     if (outcome.kind === 'colors') {
-      this.context.out(`The format needs the project's shared colors (${outcome.keys.join(', ')}): give them with --colors ${outcome.keys.map((key: string) => `${key}=<0-15>`).join(',')}.`)
+      this.context.out(`The format needs the project's shared colors (${outcome.keys.join(', ')}): give them with --colors ${outcome.keys.map((key: string) => `${key}=<0-${String(outcome.limit)}>`).join(',')}.`)
       return EXIT.differs
     }
     for (const made of outcome.sprites) this.imported(made)
@@ -133,6 +135,16 @@ export class PaintCli {
     out(done.written ? 'Wrote we.paint.json.' : 'we.paint.json is up to date.')
     if (done.legacy) out('Delete .warpengine/paint.json now (git rm .warpengine/paint.json): its colors are in we.paint.json.')
     return done.skipped.length === 0 ? EXIT.ok : EXIT.differs
+  }
+
+  private differences(changes: readonly OverlayChange[]): boolean {
+    for (const change of changes) this.context.out(`${change.kind === 'new' ? 'missing' : 'differs'}: ${FilePath.relative(this.context.folder, change.path)}`)
+    return changes.length === 0
+  }
+
+  private orphans(keys: readonly string[]): void {
+    for (const key of keys) this.context.out(`orphan entry: ${key}`)
+    if (keys.length > 0) this.context.out('Move each orphan entry of we.paint.json to its source\'s new path, or remove it.')
   }
 
   private imported(made: ImportedSprite): void {

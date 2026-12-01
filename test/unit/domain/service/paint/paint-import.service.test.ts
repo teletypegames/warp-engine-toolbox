@@ -65,8 +65,8 @@ interface Trip {
 async function roundTrip(trip: Trip): Promise<{ readonly files: MemoryBytes, readonly outcome: ImportOutcome }> {
   const wrapper: string = trip.wrapper ?? 'acme'
   const files = new MemoryBytes()
-  const family = PaintSettingsFiles.family(trip.profile.profile)
-  await files.writeText('/game/we.paint.json', PaintSettingsFiles.serialize(PaintSettingsFiles.withSet({ c64: {}, plus4: {}, exports: {} }, family, 'default', trip.colors)))
+  const family = PaintSettingsFiles.family(trip.profile)
+  await files.writeText('/game/we.paint.json', PaintSettingsFiles.serialize(PaintSettingsFiles.withSet(PaintSettingsFiles.EMPTY, family, 'default', trip.colors)))
   const content: string | Uint8Array = exported(trip.profile, trip.sprite, { colors: trip.colors, wrapper, name: 'art' })
   const file = `/game/gfx/art.${wrapper === 'acme' ? 'asm' : 'bin'}`
   if (typeof content === 'string') await files.writeText(file, content)
@@ -175,21 +175,98 @@ describe('PaintImportService', () => {
     assert.equal(outcome.kind, 'done')
   })
 
-  it('reads a .prg without its load address, and says the export would write another file', async () => {
+  it('reads a .prg without its load address; the binary export keeps .prg and honestly differs at byte 0', async () => {
     const files = new MemoryBytes()
     await files.writeBytes('/game/gfx/hero.prg', Uint8Array.from([0x00, 0x20, ...bytes(64, 20)]))
     const outcome = await service(files).import(request('/game/gfx/hero.prg'))
     if (outcome.kind !== 'done') throw new Error(outcome.kind)
-    assert.deepEqual(outcome.sprites[0]?.difference, { kind: 'extension', path: 'gfx/hero.bin' })
+    assert.deepEqual(outcome.sprites[0]?.difference, { kind: 'offset', at: 0 })
+  })
+
+  it('registers a .kla imported with the binary form under its own name', async () => {
+    const files = new MemoryBytes()
+    const sprite: Sprite = picture(C64, 'sprite_hires', bytes(64, 22), C64_SET)
+    await files.writeBytes('/game/gfx/hero.kla', exported(C64, sprite, { colors: C64_SET, wrapper: 'bin', name: 'hero' }) as Uint8Array)
+    const outcome = await service(files).import(request('/game/gfx/hero.kla', { wrapper: 'bin' }))
+    if (outcome.kind !== 'done') throw new Error(outcome.kind)
+    assert.equal(outcome.sprites[0]?.difference, null)
+    assert.deepEqual(PaintSettingsFiles.parse(files.text('/game/we.paint.json')).exports['assets_src/hero.aseprite'], { path: 'gfx/hero.kla', wrapper: 'bin' })
+  })
+
+  it('refuses a file outside the project folder', async () => {
+    const files = new MemoryBytes()
+    await files.writeBytes('/elsewhere/hero.bin', bytes(64, 23))
+    await files.writeBytes('/game2/hero.bin', bytes(64, 23))
+    await assert.rejects(service(files).import(request('/elsewhere/hero.bin')), /outside the project folder/)
+    await assert.rejects(service(files).import(request('/game2/hero.bin')), /outside the project folder/)
+  })
+
+  it('reads a !bin include from the project folder first, then from the source\'s folder', async () => {
+    const files = new MemoryBytes()
+    await files.writeBytes('/game/gfx/data/hero.raw', Uint8Array.from({ length: 64 }, () => 0xff))
+    await files.writeText('/game/gfx/hero.asm', 'hero:\n  !bin "gfx/data/hero.raw"\n')
+    const outcome = await service(files).import(request('/game/gfx/hero.asm'))
+    assert.equal(outcome.kind, 'done')
+    await files.writeBytes('/game/gfx/near.raw', Uint8Array.from({ length: 64 }, () => 0x81))
+    await files.writeText('/game/gfx/near.asm', 'near:\n  !bin "near.raw"\n')
+    assert.equal((await service(files).import(request('/game/gfx/near.asm'))).kind, 'done')
+    await files.writeBytes('/game/hero.raw', Uint8Array.from({ length: 64 }, () => 0x18))
+    await files.writeText('/game/gfx/both.asm', 'both:\n  !bin "hero.raw"\n')
+    await files.writeBytes('/game/gfx/hero.raw', Uint8Array.from({ length: 10 }, () => 0))
+    assert.deepEqual((await service(files).sections('/game', '/game/gfx/both.asm')).map((section) => section.bytes.length), [64])
+  })
+
+  it('takes the colors of we.paint.json, refuses different given ones and accepts equal ones', async () => {
+    const files = new MemoryBytes()
+    await files.writeText('/game/we.paint.json', PaintSettingsFiles.serialize(PaintSettingsFiles.withSet(PaintSettingsFiles.EMPTY, 'c64', 'default', C64_SET)))
+    await files.writeBytes('/game/gfx/chars.bin', bytes(2048, 24))
+    await assert.rejects(service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_hires', colors: { background: 3 } })), /already has the shared colors background=6, d022=11, d023=12, d025=1, d026=2.*background=3/)
+    const outcome = await service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_hires', colors: { background: 6 } }))
+    assert.equal(outcome.kind, 'done')
+  })
+
+  it('refuses given colors missing one the format needs, or out of the profile\'s range', async () => {
+    const files = new MemoryBytes()
+    await files.writeBytes('/game/gfx/chars.bin', bytes(2048, 25))
+    await assert.rejects(service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_multicolor', colors: { background: 0, d022: 1 } })), /needs the shared colors background, d022, d023; missing: d023/)
+    await assert.rejects(service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_hires', colors: { background: 16 } })), /background=16 is out of range: the colors are 0–15/)
+    const plus4 = await service(files).import(request('/game/gfx/chars.bin', { profile: PLUS4, preset: 'charset_hires', colors: { background: 100 } }))
+    assert.equal(plus4.kind, 'done')
+    assert.deepEqual(PaintSettingsFiles.parse(files.text('/game/we.paint.json')).colors['plus4']?.['default'], { background: 100, d022: 0, d023: 0, d025: 0, d026: 0 })
+  })
+
+  it('lays 146 characters out 16 a row, keeps count 146 and reproduces the original', async () => {
+    const files = new MemoryBytes()
+    await files.writeText('/game/we.paint.json', PaintSettingsFiles.serialize(PaintSettingsFiles.withSet(PaintSettingsFiles.EMPTY, 'c64', 'default', C64_SET)))
+    const original: Uint8Array = bytes(146 * 8, 26)
+    await files.writeBytes('/game/gfx/font.bin', original)
+    const outcome = await service(files).import(request('/game/gfx/font.bin', { preset: 'charset_hires' }))
+    if (outcome.kind !== 'done') throw new Error(outcome.kind)
+    assert.equal(outcome.sprites[0]?.difference, null)
+    assert.deepEqual(PaintSettingsFiles.parse(files.text('/game/we.paint.json')).exports['assets_src/font.aseprite'], { path: 'gfx/font.bin', wrapper: 'bin', count: 146 })
+    const sprite = (await new SpriteFileService(files, ZLIB).open('/game/assets_src/font.aseprite')).sprite
+    assert.deepEqual([sprite.width, sprite.height], [128, 80])
+    const spec = ExportSpecs.parse(C64.exports['charset'] ?? {})
+    assert.deepEqual(ExportBlocks.render(ExportBlocks.of(sprite, { spec, colors: C64_SET, count: 146 }, 'font'), 'bin'), original)
+    assert.equal((ExportBlocks.render(ExportBlocks.of(sprite, { spec, colors: C64_SET }, 'font'), 'bin') as Uint8Array).length, 160 * 8)
+  })
+
+  it('stores no count when the characters fill whole rows', async () => {
+    const files = new MemoryBytes()
+    await files.writeText('/game/we.paint.json', PaintSettingsFiles.serialize(PaintSettingsFiles.withSet(PaintSettingsFiles.EMPTY, 'c64', 'default', C64_SET)))
+    await files.writeBytes('/game/gfx/font.bin', bytes(32 * 8, 27))
+    const outcome = await service(files).import(request('/game/gfx/font.bin', { preset: 'charset_hires' }))
+    if (outcome.kind !== 'done') throw new Error(outcome.kind)
+    assert.deepEqual(PaintSettingsFiles.parse(files.text('/game/we.paint.json')).exports['assets_src/font.aseprite'], { path: 'gfx/font.bin', wrapper: 'bin' })
   })
 
   it('asks for the shared colors a format needs, takes given ones and keeps them', async () => {
     const files = new MemoryBytes()
     await files.writeBytes('/game/gfx/chars.bin', bytes(2048, 21))
-    assert.deepEqual(await service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_hires' })), { kind: 'colors', keys: ['background'], set: 'default', family: 'c64' })
+    assert.deepEqual(await service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_hires' })), { kind: 'colors', keys: ['background'], set: 'default', family: 'c64', limit: 15 })
     const outcome = await service(files).import(request('/game/gfx/chars.bin', { preset: 'charset_hires', colors: C64_SET }))
     assert.equal(outcome.kind, 'done')
-    assert.deepEqual(PaintSettingsFiles.parse(files.text('/game/we.paint.json')).c64['default'], C64_SET)
+    assert.deepEqual(PaintSettingsFiles.parse(files.text('/game/we.paint.json')).colors['c64']?.['default'], C64_SET)
   })
 
   it('refuses a label without data, a missing label, a format without import and an existing file', async () => {

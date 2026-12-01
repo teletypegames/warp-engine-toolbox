@@ -59,6 +59,16 @@ export class VsCodeFileSystemRepository implements FileSystemRepository {
   }
 
   /**
+   * Deletes a file through `vscode.workspace.fs`; a missing file is no error.
+   *
+   * @param path - The absolute path.
+   * @throws When VS Code cannot delete an existing file.
+   */
+  public async delete(path: string): Promise<void> {
+    if (await this.exists(path)) await vscode.workspace.fs.delete(vscode.Uri.file(path))
+  }
+
+  /**
    * Tells whether a file or folder exists.
    *
    * @param path - The absolute path.

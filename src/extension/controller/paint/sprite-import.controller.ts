@@ -68,12 +68,12 @@ export class SpriteImportController {
     const [file] = await vscode.window.showOpenDialog({ canSelectMany: false, defaultUri: vscode.Uri.file(project.folder), title: t('Import from File'), filters: { [t('Graphics data')]: ['asm', 's', 'a', 'inc', 'bin', 'prg', 'kla'] } }) ?? []
     if (file === undefined) return null
     const preset: GraphicsPresetDescription | undefined = await Dialogs.pick(profile.presets.map((item: GraphicsPresetDescription) => ({ label: item.label, description: `${String(item.width)}×${String(item.height)}`, value: item })), { title: t('Import from File'), placeHolder: t('What the data is') })
-    const labels: readonly string[] | null | undefined = preset === undefined ? undefined : await this.labels(file.fsPath)
+    const labels: readonly string[] | null | undefined = preset === undefined ? undefined : await this.labels(project.folder, file.fsPath)
     return preset === undefined || labels === undefined ? null : { file: file.fsPath, preset: preset.key, labels }
   }
 
-  private async labels(file: string): Promise<readonly string[] | null | undefined> {
-    const sections: ResolvedSection[] = await this.deps.imports.sections(file)
+  private async labels(folder: string, file: string): Promise<readonly string[] | null | undefined> {
+    const sections: ResolvedSection[] = await this.deps.imports.sections(folder, file)
     const named: ResolvedSection[] = sections.filter((section: ResolvedSection) => section.label !== null)
     if (named.length <= 1) return null
     const total: number = sections.reduce((sum: number, section: ResolvedSection) => sum + section.bytes.length, 0)
@@ -86,7 +86,7 @@ export class SpriteImportController {
   private async run(request: ImportRequest): Promise<ImportOutcome | null> {
     const outcome: ImportOutcome = await this.deps.imports.import(request)
     if (outcome.kind === 'done') return outcome
-    const colors = await ExportDialogs.colors(outcome.keys, outcome.set, outcome.family)
+    const colors = await ExportDialogs.colors(outcome)
     return colors === undefined ? null : this.deps.imports.import({ ...request, colors })
   }
 

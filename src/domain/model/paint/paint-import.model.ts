@@ -29,8 +29,11 @@ export interface ImportRequest {
   readonly out: string | null
   /** The export's form to register (`acme`, `c`, `bin`), or `null` for the original's own. */
   readonly wrapper: string | null
-  /** The shared colors to use (and keep when the project has none), or `null` for the project's. */
-  readonly colors: C64Colors | null
+  /**
+   * The shared colors to use (and keep when the project has none), or `null` for the project's; every color the
+   * format needs must be given, and when `we.paint.json` already has the set the given ones must be the same.
+   */
+  readonly colors: Partial<C64Colors> | null
 }
 
 /** An import in progress. */
@@ -72,8 +75,10 @@ export type ImportOutcome =
     readonly keys: readonly (keyof C64Colors)[]
     /** The color set. */
     readonly set: string
-    /** C64 or Plus/4. */
+    /** The profile's name the colors are kept under (`c64`, `plus4`). */
     readonly family: ColorFamily
+    /** The highest color number (the first palette's size less one). */
+    readonly limit: number
   }
   | {
     /** It wrote. */

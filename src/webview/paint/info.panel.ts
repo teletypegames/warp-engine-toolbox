@@ -1,6 +1,7 @@
 /**
  * The Info panel of the Paint webview: the sprite's profile, preset, palette and shared color set, and its export
- * settings from the project's `we.paint.json` (target and form, and a sheet's frames per row, padding and extrusion),
+ * settings from the project's `we.paint.json` (target and form, a sheet's frames per row, padding and extrusion, and
+ * how many tiles a character set exports),
  * with *Change export…*.
  *
  * @module
@@ -9,7 +10,7 @@ import type { InfoMessage } from '../../domain/model/paint/sprite-message.model'
 import { element } from './dom'
 import type { EditorState } from './editor.state'
 
-const SHEET_KEYS: readonly (readonly [string, string])[] = [['columns', 'Columns'], ['padding', 'Padding'], ['extrude', 'Extrude']]
+const SHEET_KEYS: readonly (readonly [string, string])[] = [['columns', 'Columns'], ['padding', 'Padding'], ['extrude', 'Extrude'], ['count', 'Tiles']]
 
 /** Draws the Info panel from what the host sent. */
 export class InfoPanel {

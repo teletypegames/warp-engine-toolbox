@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.8.1
+
+- **Renamed, moved or deleted sources** keep `we.paint.json` right: renaming or moving an `.aseprite` (or a folder
+  of them) in VS Code takes its export entry to the new path, deleting one removes it. `warpengine-paint check`
+  names an entry whose source file is gone (`orphan entry: <key>`) and fails.
+- **Errors of the Paint editor's actions** (Change export…, Export Palette, GIF, …) are shown like a command's, with
+  the button that fixes them, instead of being lost.
+- **Change export…** asks the form first, then the path with that form's extension, and refuses a path the export
+  would not write; after a changed path it offers to delete the files the export left at the old target.
+- **Binary targets keep their extension**: a binary export to `.kla`, `.koa`, `.prg`, `.raw`, `.chr`, `.spr` or
+  `.64c` writes that file instead of `.bin`, so such a file can be imported and registered (a `.prg` whose load
+  address the import skipped honestly differs at byte 0).
+- **Import from File**: the shared colors of `we.paint.json` are the ones every export uses, so different given
+  colors fail and name the stored ones; given colors must have every color the format needs, in the palette's
+  range; a file outside the project folder is refused; an ACME `!bin` is read from the project folder (as ACME run
+  by the Makefile reads it), else from the source's folder; a character set is laid out 16 characters a row and,
+  when the last row is not full, the entry keeps `count`, which the export (and the Info panel) honour.
+- **Shared colors follow the host's profile**: whether a platform has them, the key they are kept under (the
+  profile's name, so a C16 on the `plus4` profile uses `plus4`) and their range come from the profile description.
+
 ## 2.8.0
 
 - **`we.metadata.json`** (warp_engine 9.8): the project's software descriptor has a new name. Projects are found by

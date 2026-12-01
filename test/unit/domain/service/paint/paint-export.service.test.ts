@@ -73,7 +73,7 @@ describe('PaintExportService', () => {
     const service = new PaintExportService(new SpriteExportService(new MemoryFiles(), ZLIB))
     const star: Sprite = sprite('sprite_hires', '1')
     const settings = await service.settingsOf({ sprite: star, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false })
-    assert.deepEqual(settings, { source: 'assets_src/star.aseprite', entry: {}, path: 'gfx/star.asm', wrappers: ['bin', 'acme', 'c'] })
+    assert.deepEqual(settings, { source: 'assets_src/star.aseprite', entry: {}, path: 'gfx/star.asm', wrappers: ['bin', 'acme', 'c'], siblings: [] })
   })
 
   it('asks for the shared background before a charset, and uses it from the older .warpengine/paint.json', async () => {
@@ -81,8 +81,42 @@ describe('PaintExportService', () => {
     const service = new PaintExportService(new SpriteExportService(files, ZLIB))
     const tile: Sprite = sprite('charset_hires', '11111111')
     const request = { sprite: { ...tile, properties: { ...tile.properties, 'warpengine.export.wrapper': 'acme' } }, path: '/game/assets_src/tile.aseprite', folder: '/game', profile: PROFILE, force: false }
-    assert.deepEqual(await service.export(request), { kind: 'question', question: { kind: 'colors', keys: ['background'], set: 'default', family: 'c64' } })
+    assert.deepEqual(await service.export(request), { kind: 'question', question: { kind: 'colors', keys: ['background'], set: 'default', family: 'c64', limit: 15 } })
     files.files.set('/game/.warpengine/paint.json', JSON.stringify({ c64: { default: { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 } } }))
     assert.equal((await service.export(request)).kind, 'done')
+  })
+
+  it('keeps a binary target\'s own extension (.kla, .prg, …), else writes .bin; a source is .asm', async () => {
+    const star: Sprite = sprite('sprite_hires', '1')
+    const run = async (entry: Record<string, string>): Promise<MemoryFiles> => {
+      const files = new MemoryFiles({ '/game/we.paint.json': JSON.stringify({ colors: {}, exports: { 'assets_src/star.aseprite': entry } }) })
+      await new PaintExportService(new SpriteExportService(files, ZLIB)).export({ sprite: star, path: '/game/assets_src/star.aseprite', folder: '/game', profile: PROFILE, force: false })
+      return files
+    }
+    assert.ok((await run({ path: 'gfx/star.kla', wrapper: 'bin' })).files.has('/game/gfx/star.kla'))
+    assert.ok((await run({ path: 'gfx/star.PRG', wrapper: 'bin' })).files.has('/game/gfx/star.PRG'))
+    assert.ok((await run({ path: 'gfx/star.txt', wrapper: 'bin' })).files.has('/game/gfx/star.bin'))
+    assert.ok((await run({ path: 'gfx/star.kla', wrapper: 'acme' })).files.has('/game/gfx/star.asm'))
+  })
+
+  it('exports only the first count tiles of a charset when the entry has a count', async () => {
+    const colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+    const files = new MemoryFiles({ '/game/we.paint.json': JSON.stringify({ colors: { c64: { default: colors } }, exports: { 'assets_src/font.aseprite': { path: 'gfx/font.asm', wrapper: 'acme', count: 3 } } }) })
+    const font: Sprite = sprite('charset_hires', '11111111')
+    const done = await new PaintExportService(new SpriteExportService(files, ZLIB)).export({ sprite: font, path: '/game/assets_src/font.aseprite', folder: '/game', profile: PROFILE, force: false })
+    assert.equal(done.kind, 'done')
+    assert.equal((files.files.get('/game/gfx/font.asm') ?? '').split('\n').filter((line: string) => line.includes('!byte')).length, 3)
+  })
+
+  it('names the files a changed target leaves behind, and deletes them', async () => {
+    const files = new MemoryFiles({ '/game/gfx/star.asm': 'old' })
+    const service = new PaintExportService(new SpriteExportService(files, ZLIB))
+    const before = { source: 'assets_src/star.aseprite', entry: {}, path: 'gfx/star.asm', wrappers: ['acme'], siblings: ['pal'] }
+    assert.deepEqual(await service.leftBehind('/game', before, 'gfx/star.asm'), [])
+    files.files.set('/game/gfx/star.pal', 'pal')
+    const old = await service.leftBehind('/game', before, 'gfx/hero.asm')
+    assert.deepEqual(old, ['/game/gfx/star.asm', '/game/gfx/star.pal'])
+    await service.remove(old)
+    assert.ok(!files.files.has('/game/gfx/star.asm') && !files.files.has('/game/gfx/star.pal'))
   })
 })

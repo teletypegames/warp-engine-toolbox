@@ -1,14 +1,15 @@
 /**
  * A sprite's export settings as `we.paint.json` keeps them under `exports`: the target path, the file form and, for a
- * PNG sheet, the frames per row, the padding and the extrusion — the `warpengine.export.*` sprite properties without
- * their prefix, keyed by the source's path relative to the project folder.
+ * PNG sheet, the frames per row, the padding and the extrusion; for a tile layout (a character set) how many tiles
+ * it writes — the `warpengine.export.*` sprite properties without their prefix, keyed by the source's path relative
+ * to the project folder.
  *
  * @module
  */
 import { FilePath } from '../shared/path.model'
 import type { SpriteProperty } from './sprite.model'
 
-/** One sprite's export settings: `path`, `wrapper`, `columns`, `padding`, `extrude`, and any other key kept as it is. */
+/** One sprite's export settings: `path`, `wrapper`, `columns`, `padding`, `extrude`, `count`, and any other key kept as it is. */
 export type PaintExportEntry = Readonly<Record<string, string | number>>
 
 /** The rules of the export settings. */

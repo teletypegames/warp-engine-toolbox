@@ -767,5 +767,12 @@
   "The packed tables end inside a run.": "A tömörített táblák egy futam közepén érnek véget.",
   "The packed tables hold {0} values; this preset's {1} cells need {2}.": "A tömörített táblákban {0} érték van; ennek az előbeállításnak a(z) {1} cellájához {2} kell.",
   "What the data is": "Mi az adat",
-  "Line {0}: the import cannot read {1}.": "{0}. sor: az importálás nem tudja beolvasni ezt: {1}."
+  "Line {0}: the import cannot read {1}.": "{0}. sor: az importálás nem tudja beolvasni ezt: {1}.",
+  "{0} is outside the project folder: copy it into the project first, the import registers it by its path in the project.": "{0} a projektmappán kívül van: előbb másold be a projektbe, az importálás a projekten belüli útvonalával veszi fel.",
+  "The export now writes {0}. Delete what it wrote at the old target ({1})?": "Az exportálás mostantól ide ír: {0}. Törlöd, amit a régi célhelyre írt ({1})?",
+  "The format needs the shared colors {0}; missing: {1}.": "A formátumnak ezek a közös színek kellenek: {0}; hiányzik: {1}.",
+  "The shared color {0}={1} is out of range: the colors are 0–{2}.": "A(z) {0}={1} közös szín tartományon kívül esik: a színek 0–{2} közöttiek.",
+  "This form writes a file ending in {0}.": "Ez a forma ilyen végű fájlt ír: {0}.",
+  "Tiles": "Csempék",
+  "we.paint.json already has the shared colors {0}, and every export uses them: change them in we.paint.json to import with {1}.": "A we.paint.json-ban már megvannak a közös színek ({0}), és minden exportálás ezeket használja: a(z) {1} színekkel való importáláshoz a we.paint.json-ban módosítsd őket."
 }

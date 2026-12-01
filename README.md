@@ -239,21 +239,26 @@ it does not edit.
 - **Import Image…** can dither (ordered or error diffusion) and, for a cell-based preset of the
   same size, keeps each cell to the colors the mode allows.
 - **WarpEngine: Import from File…** makes an indexed `.aseprite` source from graphics data a game already
-  loads — an ACME include (`gfx/*.asm`), a `.bin` or a `.prg` (its load address skipped) — so Paint can export
+  loads — an ACME include (`gfx/*.asm`), a `.bin`, a `.kla` or a `.prg` (its load address skipped), inside the
+  project folder — so Paint can export
   it from then on. Pick the file, the preset (what the data is) and, when the source has several labels, which
   of them (one sprite each, or all the data as one sprite). The data is read back with the inverse of the
   preset's export: C64 hires and multicolor sprites (64 or 63 bytes a frame, several frames are the
   animation), character sets, hires bitmaps and Koala pictures, packed pictures, cell figures and character
   backgrounds; Plus/4 character sets and TED bitmaps (TIC-80, PNG sheets and DOS are not supported yet). The
-  ACME reader takes `!byte`/`!by`/`!8`, `!word`/`!wo`/`!16`, `!fill`, `!bin` (relative to the source),
+  ACME reader takes `!byte`/`!by`/`!8`, `!word`/`!wo`/`!16`, `!fill`, `!bin` (relative to the project folder
+  as ACME run by the Makefile reads it, else to the source),
   `$hex`, `%binary` (also with `.` and `#`), decimals, `NAME = value` symbols and simple expressions
   (`+ - * /`, shifts, `&`, `|`, and `<`/`>` with ACME's priority, below the arithmetic); a value it cannot
   evaluate fails the import of its label with the line, code lines in a label are skipped and named. What
   the data does not hold — a sprite's own color, a character's color RAM — becomes the first color the shared
-  ones leave free. The shared colors come from `we.paint.json` (asked when missing). The original is never
+  ones leave free. A character set is laid out 16 characters a row; when the last row is not full, the
+  export entry gets `count` (the number of characters) and the export writes only those. The shared colors
+  come from `we.paint.json` (asked when missing). The original is never
   written: a trial export in memory tells whether Paint reproduces it byte for byte; only then is the pair
   registered in `we.paint.json` (the original as the export's target), else it says from which line or byte
-  it differs (a hand-written source with several labels or constants never matches Paint's file).
+  it differs (a hand-written source with several labels or constants never matches Paint's file; a `.prg`
+  whose load address the import skipped differs at byte 0 unless the export writes a load address).
 - The bottom layer can be the **background**: there the eraser paints the background color.
   - **Backgrounds** are cut into 8×8 tiles, each distinct tile once: on TIC-80 (*Background (map)*,
     240×136) the tiles go into TILES from the first tile you choose and the cells into the cart's MAP
@@ -277,15 +282,22 @@ it does not edit.
   sprite is exported each time it is saved.
 - The **Info** panel (right sidebar) shows the sprite's profile, preset, palette, shared color set
   (C64, Plus/4) and its export: the target file and form, a sheet's columns, padding and extrusion,
-  or *No export yet*. **Change export…** asks the target path and the form and saves them into
-  `we.paint.json`.
+  a character set's tile count, or *No export yet*. **Change export…** asks the form, then the target
+  path (with the form's extension: `.asm`, `.c`, a binary's `.bin`, `.prg`, `.kla`, `.koa`, `.raw`, `.chr`,
+  `.spr` or `.64c`, a PNG's `.png`), saves them into `we.paint.json` and offers to delete what the
+  export wrote at the old target.
+- A failure of an editor action (Change export…, Export Palette, GIF, …) shows like a command's, with
+  the button that fixes it.
 
 #### `we.paint.json`
 
 The project's Paint file, at the project root and committed with it: the colors every sprite or cell
 shares, in named sets, and every sprite's export settings by its source path (relative to the project,
-`/` separators). The keys of an export entry are `path`, `wrapper` and, for a PNG sheet, `columns`,
-`padding` and `extrude`.
+`/` separators). The keys of an export entry are `path`, `wrapper`, for a PNG sheet `columns`,
+`padding` and `extrude`, and for a character set `count` (how many characters it writes). The color
+sets are kept under the graphics profile's name (`c64`, `plus4`); when the project has them, every
+export and import uses them. Renaming, moving or deleting an `.aseprite` (or its folder) in VS Code
+takes its entry along; `warpengine-paint check` names an entry whose source is gone.
 
 ```json
 {
@@ -321,8 +333,8 @@ node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no 
 ```
 
 - **check** exports everything into memory and fails (exit 1) when a committed export differs or is
-  missing, when a sprite's stored answers would change, or when a sprite needs an answer; nothing is
-  written. A project without `we.paint.json` is checked with the export settings its sprites keep,
+  missing, when a sprite's stored answers would change, when a sprite needs an answer, or when an entry
+  of `we.paint.json` has no source file (`orphan entry: <key>`); nothing is written. A project without `we.paint.json` is checked with the export settings its sprites keep,
   as before. Exit 2 is a wrong call or an unreachable host.
 - **new** makes a sprite from a preset, empty, from a PNG (`--png`, the nearest palette colors) or
   from text pixel art (`--pixels`): one character a pixel, `.` see-through, `0`–`9` `a`–`z` `A`–`Z`
@@ -331,7 +343,9 @@ node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no 
   needs (`warpengine.export.wrapper`, `warpengine.export.path`, `warpengine.tic80.place`, …), so the
   export asks nothing; the `warpengine.export.*` ones go into `we.paint.json`.
 - **import** is *Import from File…* on the command line: one sprite for all the data of the file, or the
-  data of `--label`; `--colors` gives the shared colors when `we.paint.json` has none (they are kept there).
+  data of `--label`; `--colors` gives the shared colors when `we.paint.json` has none (they are kept there):
+  every color the format needs, each from 0 to the palette's size less one. When `we.paint.json` has them,
+  different `--colors` fail: change them in `we.paint.json`.
   Exit 0 when every new sprite's export reproduces the original (and was registered), 1 when not.
 - **migrate** (`migrate [folder]`, default the current folder or `--project`) writes `we.paint.json`
   from the colors of `.warpengine/paint.json` and the `warpengine.export.*` properties of every

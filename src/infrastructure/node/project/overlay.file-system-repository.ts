@@ -17,6 +17,7 @@ export interface OverlayChange {
 /** Reads from the base file system, keeps every write in memory, and tells which writes differ from the base. */
 export class OverlayFileSystemRepository implements FileSystemRepository {
   private readonly written: Map<string, Uint8Array> = new Map<string, Uint8Array>()
+  private readonly deleted: Set<string> = new Set<string>()
 
   /**
    * Creates the overlay.
@@ -32,6 +33,7 @@ export class OverlayFileSystemRepository implements FileSystemRepository {
    * @returns The text, or `null` when there is no such file.
    */
   public async readText(path: string): Promise<string | null> {
+    if (this.deleted.has(path)) return null
     const kept: Uint8Array | undefined = this.written.get(path)
     return kept === undefined ? this.base.readText(path) : new TextDecoder().decode(kept)
   }
@@ -43,6 +45,7 @@ export class OverlayFileSystemRepository implements FileSystemRepository {
    * @param text - The text.
    */
   public async writeText(path: string, text: string): Promise<void> {
+    this.deleted.delete(path)
     this.written.set(path, new TextEncoder().encode(text))
     return Promise.resolve()
   }
@@ -52,8 +55,10 @@ export class OverlayFileSystemRepository implements FileSystemRepository {
    *
    * @param path - The absolute path.
    * @returns The bytes.
+   * @throws Error When the file was deleted in the overlay.
    */
   public async readBytes(path: string): Promise<Uint8Array> {
+    if (this.deleted.has(path)) throw new Error(`${path} was deleted`)
     return this.written.get(path) ?? this.base.readBytes(path)
   }
 
@@ -64,17 +69,30 @@ export class OverlayFileSystemRepository implements FileSystemRepository {
    * @param bytes - The bytes.
    */
   public async writeBytes(path: string, bytes: Uint8Array): Promise<void> {
+    this.deleted.delete(path)
     this.written.set(path, Uint8Array.from(bytes))
     return Promise.resolve()
   }
 
   /**
-   * Tells whether a file exists, written or in the base.
+   * Deletes a file in memory only: the base keeps it, the overlay no longer has it.
+   *
+   * @param path - The absolute path.
+   */
+  public async delete(path: string): Promise<void> {
+    this.written.delete(path)
+    this.deleted.add(path)
+    return Promise.resolve()
+  }
+
+  /**
+   * Tells whether a file exists, written or in the base, and not deleted in the overlay.
    *
    * @param path - The absolute path.
    * @returns `true` when it exists.
    */
   public async exists(path: string): Promise<boolean> {
+    if (this.deleted.has(path)) return false
     return this.written.has(path) || this.base.exists(path)
   }
 
