@@ -31,7 +31,7 @@ export interface Wiring {
 /**
  * Subscribes the views and controllers to the events of the workspace state.
  *
- * A project change remembers the projects' folders, redraws the project, catalog and health views, announces the schemas and refreshes the remote state; a remote
+ * A project change remembers the projects' folders, redraws the project, catalog and health views, announces the schemas, looks for unknown `we.*.json` files and refreshes the remote state; a remote
  * state change redraws the project view, redraws the catalog view when the project's software, pipeline or
  * releases changed (such as after a connect or a finished build), the health view and the Dashboard when those, the
  * latest run or the authorization changed, and offers the local CI or, to a new game, Connect; a session change redraws the catalog, sync and health
@@ -47,7 +47,7 @@ export function wireEvents(wiring: Wiring): Disposer[] {
   const redrawCatalog: (state: RemoteState | null) => void = onKeyChange((state: RemoteState | null) => RemoteStates.catalogKey(state), () => { views.catalogTree.refresh() })
   const redrawHealth: (state: RemoteState | null) => void = onKeyChange((state: RemoteState | null) => RemoteStates.healthKey(state), () => { views.healthTree.refresh(); void views.dashboard.refresh() }, true)
   return [
-    projects.onDidChange(() => { void known.remember(projects.all()); views.projectTree.refresh(); views.catalogTree.refresh(); views.healthTree.refresh(); void views.dashboard.refresh(); views.schemas.announce(); void states.refresh() }),
+    projects.onDidChange(() => { void known.remember(projects.all()); views.projectTree.refresh(); views.catalogTree.refresh(); views.healthTree.refresh(); void views.dashboard.refresh(); views.schemas.announce(); void views.weFiles.refresh(); void states.refresh() }),
     states.onDidChange((state: RemoteState | null) => { views.projectTree.refresh(); redrawCatalog(state); redrawHealth(state); void controllers.localCi.offer(state); void controllers.connect.offer(state) }),
     auth.onDidChangeSessions(() => { views.catalogTree.refresh(); views.syncTree.refresh(); views.healthTree.refresh(); void views.dashboard.refresh(); views.mcp.announce(); void states.refresh() }),
     hostWatcher.onDidChange(() => { wiring.hostInfo.forget(); views.schemas.forgetHost(); views.mcp.announce(); void controllers.refresh.refresh() }),

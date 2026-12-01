@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WarpEngine Paint project file (we.paint.json)",
+  "description": "The shared colors of a project's sprites and every sprite's export settings, written by WarpEngine Paint.",
+  "type": "object",
+  "properties": {
+    "colors": {
+      "type": "object",
+      "description": "The shared colors by color family (the profile, such as c64), then by color set name.",
+      "additionalProperties": {
+        "type": "object",
+        "description": "The color sets of one color family, by name; \"default\" is the one a new sprite takes.",
+        "additionalProperties": {
+          "type": "object",
+          "description": "One color set: the background and the shared multicolor and sprite colors, as color numbers of the profile's palette.",
+          "properties": {
+            "background": { "type": "integer", "minimum": 0, "maximum": 255, "description": "The background color ($D021)." },
+            "d022": { "type": "integer", "minimum": 0, "maximum": 255, "description": "The first shared multicolor of the characters ($D022)." },
+            "d023": { "type": "integer", "minimum": 0, "maximum": 255, "description": "The second shared multicolor of the characters ($D023)." },
+            "d025": { "type": "integer", "minimum": 0, "maximum": 255, "description": "The first shared multicolor of the sprites ($D025)." },
+            "d026": { "type": "integer", "minimum": 0, "maximum": 255, "description": "The second shared multicolor of the sprites ($D026)." }
+          },
+          "required": ["background", "d022", "d023", "d025", "d026"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "description": "Every sprite's export settings, keyed by the source's path relative to the project folder, with / separators.",
+      "additionalProperties": {
+        "type": "object",
+        "description": "One sprite's export settings: the warpengine.export.* sprite properties without their prefix.",
+        "properties": {
+          "path": { "type": "string", "minLength": 1, "description": "The file the export writes, relative to the project folder." },
+          "wrapper": { "type": "string", "minLength": 1, "description": "The file form of the export, such as acme, c or bin.", "examples": ["acme", "c", "bin"] },
+          "columns": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the frames per row." },
+          "padding": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the pixels between the frames." },
+          "extrude": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the pixels each frame's edge is repeated." },
+          "count": { "type": "integer", "minimum": 0, "description": "A tile layout: how many tiles the export writes." }
+        },
+        "additionalProperties": { "type": ["string", "number"] }
+      }
+    }
+  },
+  "additionalProperties": false
+}

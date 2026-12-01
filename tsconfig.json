@@ -5,6 +5,7 @@
     "module": "node16",
     "moduleResolution": "node16",
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "types": ["node"],
     "strict": true,
     "noImplicitOverride": true,

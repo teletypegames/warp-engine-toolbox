@@ -1,32 +1,34 @@
 /**
- * The JSON schema of `we.metadata.json`, served from the host as a virtual document.
+ * The JSON schemas of the WarpEngine files (`we.*.json`), served as virtual documents: the registry's bundled schemas
+ * as they are, `we.metadata.json`'s from the host.
  *
  * @module
  */
 import * as vscode from 'vscode'
+import { WeFiles } from '../../../domain/model/schema/we-file.model'
 import type { Host } from '../../../domain/model/host/host.model'
+import type { WeFile } from '../../../domain/model/schema/we-file.model'
 import type { ConnectionService } from '../../../domain/service/host/connection.service'
 import type { HostService } from '../../../domain/service/host/host.service'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
 
-/** The URI scheme of the schema documents, `warpengine-schema`; `package.json` maps `we.metadata.json` to `warpengine-schema://current/metadata.schema.json`. */
-export const SCHEMA_SCHEME = 'warpengine-schema'
-const CURRENT = `${SCHEMA_SCHEME}://current/metadata.schema.json`
 const EMPTY: string = JSON.stringify({ $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object' })
 
 /**
- * Serves the metadata schema of the current project's platform as the `warpengine-schema:`
- * document, so the JSON language service validates and completes `we.metadata.json`.
+ * Serves the schema of every registered WarpEngine file as a `warpengine-schema:` document
+ * ({@link domain/model/schema/we-file.model!WeFiles.schemaUri}), so the JSON language service validates and completes
+ * them; `package.json` maps the file names to these URIs.
  *
- * Schemas are fetched from the host's build API and cached per host and platform; an
- * open-ended object schema stands in when there is no host or the request fails.
+ * A bundled schema is served as it is. The metadata schema of the current project's platform is fetched from the
+ * host's build API and cached per host and platform; an open-ended object schema stands in when there is no host or
+ * the request fails.
  */
-export class MetadataSchemaProvider implements vscode.TextDocumentContentProvider, vscode.Disposable {
+export class WeFileSchemaProvider implements vscode.TextDocumentContentProvider, vscode.Disposable {
   private readonly changed: vscode.EventEmitter<vscode.Uri> = new vscode.EventEmitter<vscode.Uri>()
   /** Fires with the schema URI when its content may have changed, so VS Code reloads it. */
   public readonly onDidChange: vscode.Event<vscode.Uri> = this.changed.event
   private readonly cache: Map<string, string> = new Map<string, string>()
-  private readonly registration: vscode.Disposable = vscode.workspace.registerTextDocumentContentProvider(SCHEMA_SCHEME, this)
+  private readonly registration: vscode.Disposable = vscode.workspace.registerTextDocumentContentProvider(WeFiles.SCHEME, this)
 
   /**
    * Creates the provider; the `warpengine-schema` scheme is registered as the object is created.
@@ -38,11 +40,15 @@ export class MetadataSchemaProvider implements vscode.TextDocumentContentProvide
   public constructor(private readonly hosts: HostService, private readonly connection: ConnectionService, private readonly projects: ProjectRegistry) {}
 
   /**
-   * Provides the schema of the current project's platform.
+   * Provides the schema a URI names: a bundled one, or the metadata schema of the current project's platform.
    *
-   * @returns The schema as JSON text; the open-ended schema when there is no current project or platform.
+   * @param uri - The schema's URI.
+   * @returns The schema as JSON text; the open-ended schema for an unknown URI, or when there is no current project or platform.
    */
-  public async provideTextDocumentContent(): Promise<string> {
+  public async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
+    const file: WeFile | null = WeFiles.bySchemaPath(uri.path)
+    if (file === null) return EMPTY
+    if (file.schema !== null) return JSON.stringify(file.schema)
     const platform: string | undefined = this.projects.current()?.platformName
     return platform ? this.schema(platform) : EMPTY
   }
@@ -68,9 +74,9 @@ export class MetadataSchemaProvider implements vscode.TextDocumentContentProvide
     }
   }
 
-  /** Tells VS Code the schema changed, such as after the current project changed. */
+  /** Tells VS Code the host's schemas changed, such as after the current project changed. */
   public announce(): void {
-    this.changed.fire(vscode.Uri.parse(CURRENT))
+    for (const file of WeFiles.ALL.filter((each: WeFile) => each.source === 'host-metadata')) this.changed.fire(vscode.Uri.parse(WeFiles.schemaUri(file)))
   }
 
   /** Empties the cache and announces the change, after the current host changed. */

@@ -118,7 +118,7 @@ function spriteFlows(controllers: Controllers): SpriteFlows {
 }
 
 function disposables(views: Views): Disposer[] {
-  return [views.projectTree, views.catalogTree, views.syncTree, views.serversTree, views.healthTree, views.dashboard, views.schemas, views.diagnostics, views.player, views.reports, views.mcp, views.ciSettings, views.ciDiagnostics]
+  return [views.projectTree, views.catalogTree, views.syncTree, views.serversTree, views.healthTree, views.dashboard, views.schemas, views.diagnostics, views.player, views.reports, views.mcp, views.ciSettings, views.ciDiagnostics, views.weFiles]
 }
 
 function treeViews(context: vscode.ExtensionContext, services: Services, views: Views): Disposer[] {

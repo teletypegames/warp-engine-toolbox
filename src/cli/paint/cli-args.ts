@@ -7,7 +7,7 @@ import type { C64Colors } from '../../domain/model/paint/c64-encoder.model'
 
 /** The parsed command line. */
 export interface CliArgs {
-  /** The command: `export`, `check`, `new`, `import`, `presets`, `migrate`, `help`. */
+  /** The command: `export`, `check`, `new`, `import`, `presets`, `migrate`, `validate`, `help`. */
   readonly command: string
   /** The command's arguments (sprite files). */
   readonly args: readonly string[]

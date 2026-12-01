@@ -34,6 +34,19 @@ export function msg(text: string, ...args: MessageArgument[]): Message {
 }
 
 /**
+ * Fills a {@link Message}'s placeholders with its arguments, in English: what the command line prints.
+ *
+ * @param message - The message.
+ * @returns The English text; a placeholder without an argument stays as it is.
+ */
+export function formatMessage(message: Message): string {
+  return message.text.replace(/\{(\d+)\}/g, (whole: string, index: string) => {
+    const value: MessageArgument | undefined = message.args[Number(index)]
+    return value === undefined ? whole : String(value)
+  })
+}
+
+/**
  * The step that puts a failure or a missing setup right; the extension turns it into a button that runs the command
  * doing it.
  */
@@ -55,16 +68,9 @@ export class DomainError extends Error {
    * @param remedy - The step that fixes it, offered to the user as a button.
    */
   public constructor(detail: Message, remedy: Remedy | null = null) {
-    super(DomainError.format(detail))
+    super(formatMessage(detail))
     this.name = 'DomainError'
     this.detail = detail
     this.remedy = remedy
-  }
-
-  private static format(message: Message): string {
-    return message.text.replace(/\{(\d+)\}/g, (whole: string, index: string) => {
-      const value: MessageArgument | undefined = message.args[Number(index)]
-      return value === undefined ? whole : String(value)
-    })
   }
 }

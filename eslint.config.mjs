@@ -11,13 +11,14 @@ const MODULE_MESSAGE = 'This import crosses a module boundary: see STRUCTURE.md,
 const MODULES = {
   shared: [],
   host: ['shared'],
-  project: ['shared', 'host'],
-  release: ['shared', 'host', 'project'],
-  catalog: ['shared', 'host', 'project', 'release', 'play'],
-  local: ['shared', 'host', 'project', 'release'],
-  play: ['shared', 'host', 'project'],
-  paint: ['shared', 'host', 'project'],
-  ci: ['shared', 'host', 'project']
+  schema: ['shared'],
+  project: ['shared', 'host', 'schema'],
+  release: ['shared', 'host', 'schema', 'project'],
+  catalog: ['shared', 'host', 'schema', 'project', 'release', 'play'],
+  local: ['shared', 'host', 'schema', 'project', 'release'],
+  play: ['shared', 'host', 'schema', 'project'],
+  paint: ['shared', 'host', 'schema', 'project'],
+  ci: ['shared', 'host', 'schema', 'project']
 }
 const APP = ['app', 'bootstrap', 'command']
 

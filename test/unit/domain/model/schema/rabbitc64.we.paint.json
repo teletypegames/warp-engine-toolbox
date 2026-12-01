@@ -1,0 +1,39 @@
+{
+  "colors": {
+    "c64": {
+      "default": {
+        "background": 5,
+        "d022": 13,
+        "d023": 12,
+        "d025": 1,
+        "d026": 11
+      }
+    }
+  },
+  "exports": {
+    "assets_src/gl_glyphs.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/gl_glyphs.asm"
+    },
+    "assets_src/glyph_g.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/glyph_g.asm"
+    },
+    "assets_src/glyph_t.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/glyph_t.asm"
+    },
+    "assets_src/spr_big.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/spr_big.asm"
+    },
+    "assets_src/spr_scooter.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/spr_scooter.asm"
+    },
+    "assets_src/spr_small.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/spr_small.asm"
+    }
+  }
+}

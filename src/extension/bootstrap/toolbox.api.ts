@@ -12,7 +12,7 @@ import type { ScaffoldService } from '../../domain/service/project/scaffold.serv
 import type { SignInService } from '../../domain/service/host/sign-in.service'
 import type { SyncService } from '../../domain/service/local/sync.service'
 import type { WarpEngineAuthProvider } from '../auth/host/warp-engine.auth-provider'
-import type { MetadataSchemaProvider } from '../language/project/metadata-schema.provider'
+import type { WeFileSchemaProvider } from '../language/project/we-file-schema.provider'
 import type { CiSettingsPanel } from '../view/ci/ci-settings.panel'
 import type { PublishDiagnostics } from '../view/release/publish.diagnostics'
 import type { PlayPanel } from '../view/play/play.panel'
@@ -32,8 +32,8 @@ export interface ToolboxApi {
      */
     find(name: string | null): Promise<Platform | null>
   }
-  /** The metadata JSON schemas served from the host's platform descriptions. */
-  readonly schemas: MetadataSchemaProvider
+  /** The JSON schemas of the WarpEngine files: the bundled ones and the host's metadata schemas. */
+  readonly schemas: WeFileSchemaProvider
   /** The publish check problems shown on the metadata file. */
   readonly diagnostics: PublishDiagnostics
   /** The Play panel. */

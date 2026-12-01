@@ -22,7 +22,7 @@ so set `warpengine.url` first. Without one, there is nothing for it to do.
 | **Add WarpEngine to This Project** | The marker, the metadata and the template's files for a project you already have; your own files are kept. |
 | **Dev container** | A template with a dev container gives the project `.devcontainer/` on the platform's CI builder image: with Docker alone on the computer, the project builds with the same toolchain as the pipeline (see [Develop with only Docker](#develop-with-only-docker)). **Add Dev Container** adds it to a project you have. |
 | **Connect** | One step on the host: repository on the host's git server, CI for it, a CI token in its secret and a draft catalog entry. The working copy gets the remote and is pushed: the first build starts. |
-| **Metadata** | `we.metadata.json` is validated against the host's schema for the platform (or edited in a form), and on every save the host says what a publish would refuse. TIC-80 headers are read the same way. |
+| **Metadata** | `we.metadata.json` is validated against the host's schema for the platform (or edited in a form), `we.paint.json` against the Toolbox's own ([Validating the project files](#validating-the-project-files)), and on every save the host says what a publish would refuse. TIC-80 headers are read the same way. |
 | **Pipeline marker** | Completion and hover in `.woodpecker.yaml`: the platforms, and the keys and values the platform takes (`release`, `app`, `build`…, as the host describes them); a lens that shows the full pipeline the host serves. |
 | **CI Settings…** | A form for the options of the pipeline marker (`.woodpecker.yaml` or `.woodpecker/warp.yaml`), built from what the host says about the platform: see [CI Settings](#ci-settings). |
 | **Build** | The Makefile's targets as tasks with problem matchers (ACME, cc65, gcc-style, Lua), and **Build Like CI**: the same builder image the pipeline uses, in Docker. |
@@ -330,6 +330,7 @@ node warpengine-paint.cjs new assets_src/hero.aseprite --preset sprite_hires \
 node warpengine-paint.cjs import gfx/hero.asm --preset sprite_multicolor [--label hero] \
      [--out assets_src/hero.aseprite] [--wrapper acme|c|bin] [--colors background=0,d022=11,d023=12,d025=1,d026=2]
 node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no host)
+node warpengine-paint.cjs validate               # exit 1 when a we.*.json file breaks its schema
 ```
 
 - **check** exports everything into memory and fails (exit 1) when a committed export differs or is
@@ -356,6 +357,37 @@ node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no 
   teletypegames.org), `--platforms <file.json>` (a saved `GET /build/platforms`, offline).
 - A sprite that needs an answer, or whose TIC-80 tiles were edited in the cart, is reported and left
   for the editor, where the question is asked.
+
+## Validating the project files
+
+The WarpEngine project files are the `we.<name>.json` files at a project's root, each with a schema:
+
+| File | Schema |
+|---|---|
+| `we.metadata.json` (and the older `metadata.json`) | the host's metadata schema of the project's platform (`GET /build/platforms/:platform/metadata-schema`) |
+| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`) |
+
+In the editor, VS Code's JSON support validates and completes them against their schemas, and a
+`we.*.json` the Toolbox does not know gets one warning at its start naming the known files.
+
+On the command line (and in CI), `warpengine-paint validate` checks the same files:
+
+```sh
+node warpengine-paint.cjs validate [--project <folder>] [--host <url>] [--platform <name>]
+```
+
+It prints one `<file>: <pointer>: <message>` line a problem, the pointer a JSON pointer into the file
+(`/exports/assets_src~1hero.aseprite/count`, `/` for the whole file); a deprecated member and an
+unknown `we.*.json` are warnings. Exit 1 when a file has an error — a file that is not JSON included —
+else 0. `we.metadata.json` is checked against the host's schema of the platform in `.woodpecker.yaml`
+(or `--platform`); without a platform it is reported as skipped, and the other files are still checked.
+A host that does not answer is an error.
+
+The validator knows the JSON Schema keywords these schemas use — `type` (with `integer`), `properties`,
+`required`, `additionalProperties`, `enum`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
+`format`, `deprecated` and the annotations — and refuses a schema with any other keyword, naming it, so
+a host schema that grows a new keyword fails loudly instead of being half checked. Of the formats only
+`uri` is checked, loosely (a scheme, a colon, no white space).
 
 ## Signing in
 

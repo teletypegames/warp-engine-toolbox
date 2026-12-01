@@ -108,7 +108,7 @@ export async function run(): Promise<void> {
   })
 
   await step('serves the host schema for we.metadata.json', async () => {
-    const schema = JSON.parse((await vscode.workspace.openTextDocument(vscode.Uri.parse('warpengine-schema://current/metadata.schema.json'))).getText()) as { required: string[] }
+    const schema = JSON.parse((await vscode.workspace.openTextDocument(vscode.Uri.parse('warpengine-schema://current/we.metadata.schema.json'))).getText()) as { required: string[] }
     assert.deepEqual(schema.required, ['name', 'title', 'version'])
   })
 

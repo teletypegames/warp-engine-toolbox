@@ -47,7 +47,8 @@ module folders it needs. There are no barrel files (`index.ts`): imports name th
 |---|---|---|
 | `shared` | What every module builds on. | model: `message` (`DomainError`, `Remedy`, `msg`), `host-error`, `path`, `typed-confirmation`, `dev-container` (where a command runs); repository: `shell`; infrastructure: the HTTP client base (`warp-engine.http-client`, `warp-engine.error`, `loopback`), `process.runner`, the shell; extension: `ui/shared` (dialogs, l10n, `remedy.dialog`), `controller/shared/refresher.ts` (what a flow calls to refresh everything), `view/shared` (`webview.html`, `tree.node`, `tree.provider`), `workspace/shared/toolbox.state`. |
 | `host` | The WarpEngine host and its API. | model: hosts, sign-in, platforms (`platform`, `platform-description`, `lua-header`), the local engine, and the data the host API speaks (`catalog`: softwares and releases, `fork`, `version`, `metadata` values, `asset-kind`, `image`, `pipeline`, `publish-check`, `sync`, `local-ci`); repository: discovery, sign-in, session, token, hosts, platform cache, local engine, `warp-engine.gateway` and every API port it hands out (build, catalog, public catalog, image, pipeline, sync, local provider); services host, host-info, connection, sign-in, platform, local-engine; infrastructure: every HTTP repository and the HTTP gateway, the VS Code settings, secrets, memento, authentication and local-engine repositories; extension: the auth provider, controllers host and sign-in, `host.watcher`, `late-install.hint`, the platform formatter. |
-| `project` | A game project in the workspace. | model: project, metadata document, marker, makefile, tasks document, New Game (`project-plan`, `project-files`, `placeholders`, `game-answers`), git (`git-remote`, `git-failure`, `commit`); repository: dev container, file system, source control, template; services project, scaffold, dev-container, make; infrastructure: git, the dev container CLI, the template archive, the workspace file system; extension: the whole `language/`, the metadata editor, `project.registry`, `known-projects.store`, `git.watcher`, the folder-open dialog. |
+| `schema` | The WarpEngine project files (`we.<name>.json`) and their schemas. | model: `json-schema` (the supported JSON Schema subset, `SchemaProblem`, JSON pointers), `json-schema-validator` (a dependency-free validator of exactly that subset; an unknown keyword fails), `we-file` (the registry: each file's name, older names and schema source, `host-metadata` or `bundled`; the schema URIs and the `contributes.jsonValidation` entries `package.json` must hold) and the bundled schemas next to it (`we.paint.schema.json`). The service, the editor parts and the CLI command are in `project` and `cli`. |
+| `project` | A game project in the workspace. | model: project, metadata document, marker, makefile, tasks document, New Game (`project-plan`, `project-files`, `placeholders`, `game-answers`), git (`git-remote`, `git-failure`, `commit`); repository: dev container, file system, source control, template; services project, scaffold, dev-container, make, `we-file-validation` (a project's `we.*.json` against their schemas); infrastructure: git, the dev container CLI, the template archive, the workspace file system; extension: the whole `language/` (with `we-file-schema.provider`, every registered file's schema as a `warpengine-schema:` document), the metadata editor, `we-file.diagnostics` (an unknown `we.*.json`), `project.registry`, `known-projects.store`, `git.watcher`, the folder-open dialog. |
 | `release` | Releasing a project and following its pipeline. | model: changelog, asset checklist, remote state; services release, connect, publish-check, pipeline, remote-state; extension: controllers release and connect, the pipeline status bar, the publish diagnostics, the report view, `remote-state.store`. |
 | `catalog` | The softwares on the host, and what starts from one. | model: fork name; services catalog, clone, fork, upstream, image; extension: controllers catalog, clone, fork, upstream, image, link, new-game; the Catalog tree view, the fork and release nodes, the fork and game-answers dialogs. |
 | `local` | The local engine's machine: containers, local CI, sync, repair. | model: server, repair; repository: container runtime; services local-ci, server, sync, repair; infrastructure: the Docker container runtime; extension: controllers local-engine, local-ci, servers, sync, reset, repair; the Servers and Sync tree views, the host-machine dialog. |
@@ -65,7 +66,9 @@ and `domain/service/app` (Health), `extension/controller/app` (`refresh.controll
 ```mermaid
 flowchart BT
   host --> shared
+  schema --> shared
   project --> host
+  project --> schema
   release --> project
   catalog --> release
   catalog --> play
@@ -84,12 +87,13 @@ Spelled out:
 |---|---|
 | `shared` | — |
 | `host` | `shared` |
-| `project` | `shared`, `host` |
-| `release` | `shared`, `host`, `project` |
-| `catalog` | `shared`, `host`, `project`, `release`, `play` |
-| `local` | `shared`, `host`, `project`, `release` |
-| `play` | `shared`, `host`, `project` |
-| `paint`, `ci` | `shared`, `host`, `project` |
+| `schema` | `shared` |
+| `project` | `shared`, `host`, `schema` |
+| `release` | `shared`, `host`, `schema`, `project` |
+| `catalog` | `shared`, `host`, `schema`, `project`, `release`, `play` |
+| `local` | `shared`, `host`, `schema`, `project`, `release` |
+| `play` | `shared`, `host`, `schema`, `project` |
+| `paint`, `ci` | `shared`, `host`, `schema`, `project` |
 | app | every module |
 
 No module imports `paint` or `ci`.
@@ -132,7 +136,8 @@ Infrastructure imports `domain/model` and `domain/repository`, never `domain/ser
 
 `cli/paint/` is `warpengine-paint` (built into `dist/cli/warpengine-paint.cjs`): `main.ts` is its composition root
 (the project's platform, the profile from the host or a file, the same domain services on `node:fs`), `cli-args` reads
-the command line, `paint.cli` runs the commands and reports. It may import the domain and the infrastructure, never
+the command line, `paint.cli` runs the commands and reports, `validate.cli` reports `validate` (the project's `we.*.json`
+against their schemas). It may import the domain and the infrastructure, never
 `vscode` or `extension/`.
 
 ### `src/extension/` — VS Code adapters
@@ -146,7 +151,7 @@ the command line, `paint.cli` runs the commands and reports. It may import the d
 | `auth/` | The VS Code authentication provider on `SignInService`. |
 | `workspace/` | Living state of the window: `ProjectRegistry` (the projects of the workspace folders, the current one), `RemoteStateStore` (polling and events), `KnownProjectsStore` (the folders of the projects ever opened), `GitWatcher`. |
 | `view/` | What is drawn: the tree views and their nodes (and `ViewOpener`, which expands the collapsed ones when due), the status bar, the Dashboard (`dashboard.collector.ts` gathers, `dashboard.renderer.ts` writes the HTML, `dashboard.panel.ts` holds the tab), the Play panel, the metadata form, the diagnostics, the report documents, the platform description. |
-| `language/` | Editor features: marker completion, hover and lens, the metadata JSON schema, the Makefile task provider, the MCP server definition. |
+| `language/` | Editor features: marker completion, hover and lens, the JSON schemas of the `we.*.json` files, the Makefile task provider, the MCP server definition. |
 
 The extension may import every domain sub-layer. It does not import `infrastructure/`,
 except `bootstrap/container.ts`.
@@ -209,6 +214,11 @@ complexity 8, 4 parameters (more travel as one input object).
 - **A fix for a failure**: a `Remedy` value in `model/shared/message.model.ts`, its command and label in
   `ui/shared/remedy.dialog.ts`; then throw `new DomainError(msg(…), 'theRemedy')`, or set it on a
   Health check.
+- **A WarpEngine project file** (`we.<name>.json`): a row in `WeFiles.ALL` (`domain/model/schema/we-file.model.ts`);
+  for a `bundled` schema, its `we.<name>.schema.json` next to the registry, imported there, using only the keywords
+  of `JsonSchemas.KEYWORDS`. Then copy `WeFiles.jsonValidation()` into `contributes.jsonValidation` of `package.json`
+  (a unit test fails until they match). The editor serves the schema, `warpengine-paint validate` checks it, and the
+  file is no longer reported as unknown.
 - **A Dashboard part**: the data in `DashboardCollector`, a card in `DashboardRenderer`
   (escape every text, buttons as `data-command`), its style in `media/webview/dashboard.css`.
 

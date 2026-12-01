@@ -7,7 +7,7 @@
 import * as vscode from 'vscode'
 import { MetadataDocument } from '../../../domain/model/project/metadata-document.model'
 import type { Project } from '../../../domain/model/project/project.model'
-import type { MetadataSchemaProvider } from '../../language/project/metadata-schema.provider'
+import type { WeFileSchemaProvider } from '../../language/project/we-file-schema.provider'
 import { Dialogs } from '../../ui/shared/dialogs'
 import { errorText, t } from '../../ui/shared/l10n'
 import type { ProjectRegistry } from '../../workspace/project/project.registry'
@@ -34,10 +34,10 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
    * Creates the editor provider.
    *
    * @param extensionUri - The extension's folder, whose `media/webview` holds the form's script and style.
-   * @param schemas - The metadata JSON schemas of the platforms.
+   * @param schemas - Serves the metadata JSON schemas of the platforms.
    * @param projects - Finds the project of the opened file.
    */
-  public constructor(extensionUri: vscode.Uri, private readonly schemas: MetadataSchemaProvider, private readonly projects: ProjectRegistry) {
+  public constructor(extensionUri: vscode.Uri, private readonly schemas: WeFileSchemaProvider, private readonly projects: ProjectRegistry) {
     this.assets = vscode.Uri.joinPath(extensionUri, 'media', 'webview')
   }
 

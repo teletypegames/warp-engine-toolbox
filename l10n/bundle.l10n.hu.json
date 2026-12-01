@@ -774,5 +774,21 @@
   "The shared color {0}={1} is out of range: the colors are 0–{2}.": "A(z) {0}={1} közös szín tartományon kívül esik: a színek 0–{2} közöttiek.",
   "This form writes a file ending in {0}.": "Ez a forma ilyen végű fájlt ír: {0}.",
   "Tiles": "Csempék",
-  "we.paint.json already has the shared colors {0}, and every export uses them: change them in we.paint.json to import with {1}.": "A we.paint.json-ban már megvannak a közös színek ({0}), és minden exportálás ezeket használja: a(z) {1} színekkel való importáláshoz a we.paint.json-ban módosítsd őket."
+  "we.paint.json already has the shared colors {0}, and every export uses them: change them in we.paint.json to import with {1}.": "A we.paint.json-ban már megvannak a közös színek ({0}), és minden exportálás ezeket használja: a(z) {1} színekkel való importáláshoz a we.paint.json-ban módosítsd őket.",
+  "{0} is above the maximum {1}.": "A(z) {0} nagyobb a megengedett legnagyobb értéknél ({1}).",
+  "{0} is below the minimum {1}.": "A(z) {0} kisebb a megengedett legkisebb értéknél ({1}).",
+  "{0} is not one of {1}.": "A(z) {0} nem ezek egyike: {1}.",
+  "Does not match the pattern {0}.": "Nem illeszkedik a mintára: {0}.",
+  "Expected {0}, found {1}.": "{0} kellene, de {1} van itt.",
+  "Not a URI: {0}.": "Nem URI: {0}.",
+  "Not valid JSON: {0}": "Nem érvényes JSON: {0}",
+  "The host's metadata schema of the {0} platform could not be fetched: {1}": "A host nem adta meg a(z) {0} platform metaadat-sémáját: {1}",
+  "The member \"{0}\" is deprecated.": "A(z) „{0}” mező elavult.",
+  "The member \"{0}\" is missing.": "Hiányzik a(z) „{0}” mező.",
+  "The member \"{0}\" is not allowed here.": "A(z) „{0}” mező itt nem megengedett.",
+  "The metadata schema is not checked: the project's platform is not known.": "A metaadat-séma ellenőrzése kimarad: a projekt platformja nem ismert.",
+  "The schema uses the keyword \"{0}\" (at {1}), which the WarpEngine validator does not support.": "A séma a(z) „{0}” kulcsszót használja (itt: {1}), amelyet a WarpEngine validátora nem támogat.",
+  "Too long: at most {0} characters.": "Túl hosszú: legfeljebb {0} karakter lehet.",
+  "Too short: at least {0} characters.": "Túl rövid: legalább {0} karakter kell.",
+  "Unknown WarpEngine file {0}; the known ones are {1}.": "Ismeretlen WarpEngine-fájl: {0}; az ismertek: {1}."
 }

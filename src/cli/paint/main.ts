@@ -1,7 +1,8 @@
 /**
  * `warpengine-paint`, WarpEngine Paint on the command line, and its composition root: it reads the project's
  * platform from `.woodpecker.yaml`, the graphics profile from the host (`--host`, `WARPENGINE_HOST`, else
- * teletypegames.org) or a file (`--platforms`), and wires the same domain services the editor uses on `node:fs`.
+ * teletypegames.org) or a file (`--platforms`), and wires the same domain services the editor uses on `node:fs`;
+ * `validate` checks the project's `we.*.json` files against their schemas.
  *
  * @module
  */
@@ -21,8 +22,10 @@ import { WarpEngineHttpClient } from '../../infrastructure/http/shared/warp-engi
 import { NodeFileSystemRepository } from '../../infrastructure/node/project/file-system.node-repository'
 import { OverlayFileSystemRepository } from '../../infrastructure/node/project/overlay.file-system-repository'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
+import { WeFileValidationService } from '../../domain/service/project/we-file-validation.service'
 import { CliArgsParser } from './cli-args'
 import { EXIT, PaintCli } from './paint.cli'
+import { ValidateCli } from './validate.cli'
 import type { GraphicsDescription } from '../../domain/model/host/graphics-description.model'
 import type { ImportRequest } from '../../domain/model/paint/paint-import.model'
 import type { PlatformDescription } from '../../domain/model/host/platform-description.model'
@@ -42,6 +45,8 @@ const USAGE = `warpengine-paint: WarpEngine Paint without the editor
   warpengine-paint presets                       the platform's presets and palettes
   warpengine-paint migrate [folder]              move .warpengine/paint.json and the sprites' export settings
                                                  into we.paint.json (needs no host)
+  warpengine-paint validate                      check the project's we.*.json files against their schemas
+                                                 (we.metadata.json against the host's schema of the platform)
 
 options: --project <folder> (default: .)  --platform <name> (default: .woodpecker.yaml)
          --host <url> (default: $WARPENGINE_HOST or https://teletypegames.org)  --platforms <platforms.json>
@@ -70,11 +75,21 @@ async function platformOf(args: CliArgs, folder: string): Promise<string> {
   return platform
 }
 
+function hostOf(args: CliArgs): string {
+  return CliArgsParser.option(args, 'host') ?? process.env['WARPENGINE_HOST'] ?? 'https://teletypegames.org'
+}
+
+async function validate(args: CliArgs, out: (line: string) => void): Promise<number> {
+  const folder: string = resolve(CliArgsParser.option(args, 'project') ?? '.')
+  const platform: string | null = await platformOf(args, folder).catch(() => null)
+  const service: WeFileValidationService = new WeFileValidationService(new NodeFileSystemRepository(), new HttpBuildRepository(new WarpEngineHttpClient(hostOf(args))))
+  return ValidateCli.report(await service.validate({ folder, platform }), out)
+}
+
 async function descriptions(args: CliArgs): Promise<PlatformDescription[]> {
   const file: string | null = CliArgsParser.option(args, 'platforms')
   if (file !== null) return (JSON.parse(await readFile(file, 'utf8')) as { platforms: PlatformDescription[] }).platforms
-  const host: string = CliArgsParser.option(args, 'host') ?? process.env['WARPENGINE_HOST'] ?? 'https://teletypegames.org'
-  return new HttpBuildRepository(new WarpEngineHttpClient(host)).platforms()
+  return new HttpBuildRepository(new WarpEngineHttpClient(hostOf(args))).platforms()
 }
 
 async function profileOf(args: CliArgs, folder: string): Promise<GraphicsDescription> {
@@ -92,6 +107,7 @@ async function source(args: CliArgs, folder: string): Promise<SpriteSource> {
 
 async function run(args: CliArgs): Promise<number> {
   const out = (line: string): void => { console.log(line) }
+  if (args.command === 'validate') return validate(args, out)
   if (args.command === 'migrate') return PaintCli.migrate(migrationOn(new NodeFileSystemRepository()), resolve(args.args[0] ?? CliArgsParser.option(args, 'project') ?? '.'), out)
   const folder: string = resolve(CliArgsParser.option(args, 'project') ?? '.')
   const profile: GraphicsDescription = await profileOf(args, folder)

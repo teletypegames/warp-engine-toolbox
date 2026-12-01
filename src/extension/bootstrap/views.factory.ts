@@ -7,8 +7,9 @@
 import * as vscode from 'vscode'
 import { MakeTaskProvider } from '../language/project/make.task-provider'
 import { McpProvider } from '../language/project/mcp.provider'
-import { MetadataSchemaProvider } from '../language/project/metadata-schema.provider'
+import { WeFileSchemaProvider } from '../language/project/we-file-schema.provider'
 import { PublishDiagnostics } from '../view/release/publish.diagnostics'
+import { WeFileDiagnostics } from '../view/project/we-file.diagnostics'
 import { CiDiagnostics } from '../view/ci/ci.diagnostics'
 import { CiSettingsPanel } from '../view/ci/ci-settings.panel'
 import { PlayRendererLoader } from '../view/play/play.assets'
@@ -39,8 +40,10 @@ export interface Views {
   readonly healthTree: TreeProvider
   /** The Dashboard tab. */
   readonly dashboard: DashboardPanel
-  /** The metadata JSON schemas from the host's platform descriptions. */
-  readonly schemas: MetadataSchemaProvider
+  /** The JSON schemas of the WarpEngine files: the bundled ones and the host's metadata schemas. */
+  readonly schemas: WeFileSchemaProvider
+  /** The unknown `we.*.json` files of the projects as warnings. */
+  readonly weFiles: WeFileDiagnostics
   /** The publish check problems on the metadata file. */
   readonly diagnostics: PublishDiagnostics
   /** The Makefile targets as VS Code tasks. */
@@ -79,7 +82,7 @@ export function createViews(context: vscode.ExtensionContext, services: Services
       hosts: services.hosts, projects, states, health: services.health, catalog: services.catalog, platforms: services.platforms,
       play: services.play, servers: services.servers, local: services.localEngine, sync: services.sync, known: workspace.known
     }), workspace.known, context.extensionUri),
-    schemas: new MetadataSchemaProvider(services.hosts, services.connection, projects),
+    schemas: new WeFileSchemaProvider(services.hosts, services.connection, projects), weFiles: new WeFileDiagnostics(projects),
     diagnostics: new PublishDiagnostics(services.hosts, projects, services.publishCheck),
     reports: new ReportView(),
     ciSettings: new CiSettingsPanel(context.extensionUri), ciDiagnostics: new CiDiagnostics(),

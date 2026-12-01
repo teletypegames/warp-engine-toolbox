@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.0
+
+- **The WarpEngine project files are validated**: every `we.<name>.json` at a project's root is checked against its
+  schema — `we.metadata.json` (and the older `metadata.json`) against the host's metadata schema of the platform,
+  `we.paint.json` against a schema shipped with the Toolbox. In the editor the JSON support validates and completes
+  both; a `we.*.json` the Toolbox does not know gets a warning naming the known ones.
+- **`warpengine-paint validate`** runs the same check on the command line, so CI fails on a bad file: one
+  `<file>: <pointer>: <message>` line a problem, exit 1 on an error (a file that is not JSON included). Without a
+  known platform the metadata schema is reported as skipped; `we.paint.json` is still checked.
+- The schema URI of `we.metadata.json` is now `warpengine-schema://current/we.metadata.schema.json`.
+
 ## 2.8.1
 
 - **Renamed, moved or deleted sources** keep `we.paint.json` right: renaming or moving an `.aseprite` (or a folder
