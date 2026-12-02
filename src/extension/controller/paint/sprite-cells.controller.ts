@@ -1,7 +1,7 @@
 /**
  * The color limits WarpEngine Paint shows while drawing: the cells of a cell-based export (or a hardware sprite's
  * frame) for the red frames, the palette entries the project's sprites or cells share (C64 $D021, $D022/$D023,
- * $D025/$D026, from `we.paint.json`) and what a multicolor sprite's bit pairs mean.
+ * $D025/$D026, from `we.paint.json`), what a multicolor sprite's bit pairs mean, and the project's guides.
  *
  * @packageDocumentation
  */
@@ -16,6 +16,7 @@ import type { C64Colors } from '../../../domain/model/paint/c64-encoder.model'
 import type { ColorFamily } from '../../../domain/model/paint/paint-settings.model'
 import type { ExportSpec } from '../../../domain/model/paint/export-spec.model'
 import type { CellsMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { PaintGuide } from '../../../domain/model/paint/paint-guide.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
@@ -45,9 +46,16 @@ export class SpriteCellsController {
    *
    * @param sprite - The sprite.
    * @param near - The sprite's file.
-   * @returns The message; empty for an RGB sprite, a sprite without a preset or outside a Paint project.
+   * @returns The message — the limits empty for an RGB sprite, a sprite without a preset or outside a Paint project —
+   * with the project's guides.
    */
   public async cells(sprite: Sprite, near: vscode.Uri): Promise<CellsMessage> {
+    const project: Project | null = this.deps.projects.byFile(near)
+    const guides: readonly PaintGuide[] = project === null ? [] : (await this.deps.exports.settings(project.folder)).guides ?? []
+    return { ...(await this.limits(sprite, near)), guides }
+  }
+
+  private async limits(sprite: Sprite, near: vscode.Uri): Promise<Omit<CellsMessage, 'guides'>> {
     const found: PresetOf | null = sprite.colorMode === 'rgb' ? null : this.presetOf(sprite, near)
     if (found === null) return { kind: 'cells', rule: null, slots: [], hint: null }
     const family: ColorFamily = PaintSettingsFiles.family(found.profile)

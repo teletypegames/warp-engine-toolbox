@@ -7,6 +7,8 @@
  *
  * @module
  */
+import { PaintGuides } from './paint-guide.model'
+import type { PaintGuide } from './paint-guide.model'
 import { PaintExportEntries } from './paint-export-entry.model'
 import type { GraphicsDescription, GraphicsPresetDescription } from '../host/graphics-description.model'
 import type { C64Colors } from './c64-encoder.model'
@@ -25,6 +27,8 @@ export interface PaintSettings {
   readonly colors: Readonly<Record<ColorFamily, ColorSets>>
   /** The export settings by the source's path relative to the project folder (`/` separators). */
   readonly exports: Readonly<Record<string, PaintExportEntry>>
+  /** The guides Paint draws over the canvas (`guides`); left out when there are none. */
+  readonly guides?: readonly PaintGuide[]
 }
 
 const KEYS: readonly (keyof C64Colors)[] = ['background', 'd022', 'd023', 'd025', 'd026']
@@ -111,7 +115,8 @@ export class PaintSettingsFiles {
     const root: Record<string, unknown> = PaintSettingsFiles.object(PaintSettingsFiles.json(text))
     const colors: Record<string, unknown> = 'colors' in root ? PaintSettingsFiles.object(root['colors']) : { c64: root['c64'], plus4: root['plus4'] }
     const families = Object.entries(colors).map(([family, sets]) => [family, PaintSettingsFiles.sets(sets)] as const).filter(([, sets]) => Object.keys(sets).length > 0)
-    return { colors: Object.fromEntries(families), exports: PaintSettingsFiles.exports(root['exports']) }
+    const guides: PaintGuide[] = PaintGuides.parse(root['guides'])
+    return { colors: Object.fromEntries(families), exports: PaintSettingsFiles.exports(root['exports']), ...(guides.length === 0 ? {} : { guides }) }
   }
 
   /**
@@ -125,7 +130,8 @@ export class PaintSettingsFiles {
     const others: string[] = Object.keys(settings.colors).filter((family: string) => family !== 'c64' && Object.keys(settings.colors[family] ?? {}).length > 0).sort()
     const colors: Record<string, ColorSets> = Object.fromEntries([['c64', settings.colors['c64'] ?? {}], ...others.map((family: string) => [family, settings.colors[family] ?? {}])] as [string, ColorSets][])
     const exports = Object.fromEntries(Object.keys(settings.exports).sort().map((key: string) => [key, settings.exports[key]]))
-    return `${JSON.stringify({ colors, exports }, null, 2)}\n`
+    const guides: Record<string, unknown> = (settings.guides ?? []).length === 0 ? {} : { guides: PaintGuides.serialize(settings.guides ?? []) }
+    return `${JSON.stringify({ colors, exports, ...guides }, null, 2)}\n`
   }
 
   /**

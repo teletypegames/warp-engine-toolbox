@@ -53,7 +53,7 @@ describe('WeFileValidationService', () => {
   it('reports a host that does not answer and a host schema with an unsupported keyword as errors', async () => {
     const down: WeFileCheck[] = await service({ '/p/we.metadata.json': '{}' }, async () => Promise.reject(new Error('connection refused'))).validate({ folder: '/p', platform: 'c64' })
     assert.deepEqual(lines(down), ['we.metadata.json error / The host\'s metadata schema of the c64 platform could not be fetched: connection refused'])
-    const grown: WeFileCheck[] = await service({ '/p/we.metadata.json': '{}' }, async () => Promise.resolve({ type: 'object', properties: { tags: { type: 'array', items: {} } } })).validate({ folder: '/p', platform: 'c64' })
-    assert.deepEqual(lines(grown), ['we.metadata.json error / The schema uses the keyword "items" (at /properties/tags/items), which the WarpEngine validator does not support.'])
+    const grown: WeFileCheck[] = await service({ '/p/we.metadata.json': '{}' }, async () => Promise.resolve({ type: 'object', properties: { tags: { type: 'array', minItems: 1 } } })).validate({ folder: '/p', platform: 'c64' })
+    assert.deepEqual(lines(grown), ['we.metadata.json error / The schema uses the keyword "minItems" (at /properties/tags/minItems), which the WarpEngine validator does not support.'])
   })
 })

@@ -65,12 +65,16 @@ describe('JsonSchemaValidator', () => {
   })
 
   it('refuses a schema with an unsupported keyword, naming it, even where the value does not reach', () => {
-    assert.throws(() => JsonSchemaValidator.validate({ properties: { list: { type: 'array', items: { type: 'string' } } } }, {}), (error: unknown) => {
+    assert.throws(() => JsonSchemaValidator.validate({ properties: { list: { type: 'array', minItems: 1 } } }, {}), (error: unknown) => {
       assert.ok(error instanceof DomainError)
-      assert.match(error.message, /keyword "items" \(at \/properties\/list\/items\)/)
+      assert.match(error.message, /keyword "minItems" \(at \/properties\/list\/minItems\)/)
       return true
     })
     assert.throws(() => JsonSchemaValidator.validate({ additionalProperties: { oneOf: [] } }, {}), /keyword "oneOf"/)
     assert.deepEqual([...JsonSchemas.keywords({ type: 'object', properties: { a: { minimum: 1 } } })].sort(), ['minimum', 'properties', 'type'])
+  })
+  it('checks every element of an array against items', () => {
+    assert.deepEqual(lines({ type: 'array', items: { type: 'integer', minimum: 1 } }, [1, 0, 'a']), ['error /1 0 is below the minimum 1.', 'error /2 Expected integer, found string.'])
+    assert.deepEqual([...JsonSchemas.keywords({ items: { type: 'string' } })].sort(), ['items', 'type'])
   })
 })

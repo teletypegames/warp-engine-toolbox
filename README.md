@@ -324,6 +324,22 @@ takes its entry along; `warpengine-paint check` names an entry whose source is g
 }
 ```
 
+**`guides`** (optional) lists lines and frames the editor draws over the canvas in amber, so a game
+sees its own proportions while drawing — the numbers are the project's, Paint has none built in:
+`{ "every": 320, "axis": "x" }` a vertical line every 320 pixels (`"axis": "y"`: horizontal lines),
+`{ "at": 15, "axis": "y" }` one line, `{ "area": [x, y, width, height] }` a dashed frame. `"when": {
+"width": 960, "height": 150 }` limits a guide to a canvas size (a size left out matches any). A game
+whose backgrounds show 320 pixels a screen and lose 15 rows top and bottom to its window:
+
+```json
+"guides": [
+  { "every": 320, "axis": "x", "when": { "height": 150 } },
+  { "area": [0, 15, 320, 121], "when": { "width": 320, "height": 150 } }
+]
+```
+
+The switch **Show the project's guides** in the bar on top turns them off and on.
+
 It replaces `.warpengine/paint.json` and the `warpengine.export.*` properties sprites kept in the
 `.aseprite` before: the older file is still read while there is no `we.paint.json` (and never
 written), and the next export of a sprite moves its export settings out of the file.

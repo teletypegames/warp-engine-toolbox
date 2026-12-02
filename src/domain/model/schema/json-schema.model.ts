@@ -28,6 +28,8 @@ export interface JsonSchema {
   readonly required?: readonly string[]
   /** What the members not named in `properties` may be: `false` none, `true` anything, or a schema. */
   readonly additionalProperties?: boolean | JsonSchema
+  /** The schema every element of an array must meet. */
+  readonly items?: JsonSchema
   /** The values allowed. */
   readonly enum?: readonly unknown[]
   /** A regular expression a string must match (ECMAScript, Unicode mode). */
@@ -60,7 +62,7 @@ export interface SchemaProblem {
 export class JsonSchemas {
   /** Every keyword the validator knows; a schema with any other keyword is refused. */
   public static readonly KEYWORDS: ReadonlySet<string> = new Set([
-    '$schema', 'title', 'description', 'examples', 'type', 'properties', 'required', 'additionalProperties',
+    '$schema', 'title', 'description', 'examples', 'type', 'properties', 'required', 'additionalProperties', 'items',
     'enum', 'pattern', 'minLength', 'maxLength', 'minimum', 'maximum', 'format', 'deprecated'
   ])
 
@@ -97,6 +99,7 @@ export class JsonSchemas {
       for (const [name, nested] of Object.entries(properties)) JsonSchemas.walk(nested, JsonPointers.child(JsonPointers.child(pointer, 'properties'), name), visit)
     }
     JsonSchemas.walk(record['additionalProperties'], JsonPointers.child(pointer, 'additionalProperties'), visit)
+    JsonSchemas.walk(record['items'], JsonPointers.child(pointer, 'items'), visit)
   }
 }
 

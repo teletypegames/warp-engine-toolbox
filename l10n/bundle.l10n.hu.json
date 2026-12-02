@@ -812,5 +812,6 @@
   "one sheet per visible layer, the others beside it as <name>_<layer>.png": "látható rétegenként egy sáv, a többi mellette <név>_<réteg>.png néven",
   "Split": "Rétegenként",
   "the layers composited into one sheet": "a rétegek egy sávba összevonva",
-  "The layers of the sheet": "A sáv rétegei"
+  "The layers of the sheet": "A sáv rétegei",
+  "Show the project's guides": "A projekt segédvonalai"
 }

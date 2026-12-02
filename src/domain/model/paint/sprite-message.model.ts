@@ -4,6 +4,7 @@
  *
  * @module
  */
+import type { PaintGuide } from './paint-guide.model'
 import type { CellRule, SharedSlot } from './cell-check.model'
 import type { PaintExportEntry } from './paint-export-entry.model'
 import type { PaletteColor } from './palette.model'
@@ -194,6 +195,8 @@ export interface CellsMessage {
   readonly slots: readonly SharedSlot[]
   /** What the color slots of the mode mean (a multicolor sprite's bit pairs), or `null`. */
   readonly hint: string | null
+  /** The project's guides (`we.paint.json`), every one; the editor draws those of the canvas size. */
+  readonly guides: readonly PaintGuide[]
 }
 
 /** What the host sends to the webview. */

@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { PaintGuides } from '../../domain/model/paint/paint-guide.model'
 import { CellChecks } from '../../domain/model/paint/cell-check.model'
 import { Composite } from '../../domain/model/paint/composite.model'
 import { PixelValues } from '../../domain/model/paint/pixel-value.model'
@@ -74,6 +75,50 @@ export class OverlayRenderer {
       context.strokeRect((cell.x - place.origin.x) * place.scale.x + 1, (cell.y - place.origin.y) * place.scale.y + 1, cell.width * place.scale.x - 2, cell.height * place.scale.y - 2)
     }
     context.lineWidth = 1
+  }
+
+  /**
+   * Draws the project's guides of the sprite's size: lines in amber across the canvas, frames dashed.
+   *
+   * @param context - The canvas's context.
+   * @param state - The editor state (the sprite and the guides).
+   * @param place - The scale and the origin.
+   */
+  public static guides(context: CanvasRenderingContext2D, state: EditorState, place: OverlayPlace): void {
+    const sprite: Sprite | null = state.sprite
+    if (sprite === null) return
+    const [left, top] = [-place.origin.x * place.scale.x, -place.origin.y * place.scale.y]
+    const [width, height] = [sprite.width * place.scale.x, sprite.height * place.scale.y]
+    context.strokeStyle = 'rgba(255, 176, 0, 0.9)'
+    context.beginPath()
+    for (const guide of PaintGuides.on(state.guides, sprite.width, sprite.height)) {
+      if (guide.kind === 'area') continue
+      const positions: number[] = guide.kind === 'at' ? [guide.at] : Array.from({ length: Math.floor(((guide.axis === 'x' ? sprite.width : sprite.height) - 1) / guide.step) }, (_unused: unknown, at: number) => (at + 1) * guide.step)
+      for (const at of positions) OverlayRenderer.guideLine(context, guide.axis, guide.axis === 'x' ? left + at * place.scale.x : top + at * place.scale.y, { left, top, width, height })
+    }
+    context.stroke()
+    OverlayRenderer.areas(context, state, place)
+  }
+
+  private static guideLine(context: CanvasRenderingContext2D, axis: 'x' | 'y', at: number, box: { readonly left: number, readonly top: number, readonly width: number, readonly height: number }): void {
+    const line: number = Math.round(at) + 0.5
+    if (axis === 'x') {
+      context.moveTo(line, box.top)
+      context.lineTo(line, box.top + box.height)
+    } else {
+      context.moveTo(box.left, line)
+      context.lineTo(box.left + box.width, line)
+    }
+  }
+
+  private static areas(context: CanvasRenderingContext2D, state: EditorState, place: OverlayPlace): void {
+    const sprite: Sprite | null = state.sprite
+    if (sprite === null) return
+    context.setLineDash([6, 4])
+    for (const guide of PaintGuides.on(state.guides, sprite.width, sprite.height)) {
+      if (guide.kind === 'area') context.strokeRect(Math.round((guide.x - place.origin.x) * place.scale.x) + 0.5, Math.round((guide.y - place.origin.y) * place.scale.y) + 0.5, guide.width * place.scale.x, guide.height * place.scale.y)
+    }
+    context.setLineDash([])
   }
 
   /**

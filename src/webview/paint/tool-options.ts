@@ -37,6 +37,8 @@ export interface ToolOptions {
   grid: boolean
   /** A checkerboard under the canvas, showing which pixels are transparent. */
   checker: boolean
+  /** The project's guides drawn over the canvas. */
+  guides: boolean
 }
 
 /** Turns the options into what the domain takes. */
@@ -47,7 +49,7 @@ export class ToolSettings {
    * @returns The options.
    */
   public static defaults(): ToolOptions {
-    return { filled: false, ink: 'paint', ditherLevel: 8, pixelPerfect: false, mirrorX: false, mirrorY: false, tileX: false, tileY: false, snap: false, grid: true, checker: false }
+    return { filled: false, ink: 'paint', ditherLevel: 8, pixelPerfect: false, mirrorX: false, mirrorY: false, tileX: false, tileY: false, snap: false, grid: true, checker: false, guides: true }
   }
 
   /**

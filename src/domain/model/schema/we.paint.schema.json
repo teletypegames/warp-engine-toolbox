@@ -42,6 +42,29 @@
         },
         "additionalProperties": { "type": ["string", "number"] }
       }
+    },
+    "guides": {
+      "type": "array",
+      "description": "Lines and frames Paint draws over the canvas, from the project's own numbers: { \"every\": 320, \"axis\": \"x\" } a line every 320 pixels, { \"at\": 15, \"axis\": \"y\" } one line, { \"area\": [x, y, width, height] } a frame; \"when\": { \"width\": …, \"height\": … } limits one to a canvas size.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "every": { "type": "integer", "minimum": 1, "description": "A line every this many pixels along axis." },
+          "at": { "type": "integer", "minimum": 0, "description": "One line at this pixel along axis." },
+          "axis": { "enum": ["x", "y"], "description": "x: vertical lines at x positions; y: horizontal lines at y positions." },
+          "area": { "type": "array", "description": "A frame: [x, y, width, height] in pixels." },
+          "when": {
+            "type": "object",
+            "description": "The canvas size the guide shows on; a size left out matches any.",
+            "properties": {
+              "width": { "type": "integer", "minimum": 1, "description": "The canvas width." },
+              "height": { "type": "integer", "minimum": 1, "description": "The canvas height." }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

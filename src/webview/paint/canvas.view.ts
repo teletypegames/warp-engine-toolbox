@@ -67,6 +67,7 @@ export class CanvasView {
     if (this.state.options.grid) this.grids(sprite, scale)
     const place: OverlayPlace = { scale, origin: this.origin(sprite) }
     OverlayRenderer.cells(this.context, this.state, place)
+    if (this.state.options.guides) OverlayRenderer.guides(this.context, this.state, place)
     OverlayRenderer.preview(this.context, this.state, place)
     OverlayRenderer.selection(this.context, this.state.selection, place)
   }

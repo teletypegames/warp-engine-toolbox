@@ -56,6 +56,10 @@ export class JsonSchemaValidator {
     if (typeof value === 'string') JsonSchemaValidator.text(schema, value, at)
     if (typeof value === 'number') JsonSchemaValidator.number(schema, value, at)
     if (JsonSchemaValidator.typeOf(value) === 'object') JsonSchemaValidator.object(schema, value as Record<string, unknown>, at)
+    if (Array.isArray(value) && schema.items !== undefined) {
+      const items: JsonSchema = schema.items
+      value.forEach((item: unknown, index: number) => { JsonSchemaValidator.node(items, item, { pointer: JsonPointers.child(at.pointer, String(index)), problems: at.problems }) })
+    }
   }
 
   private static typeMatches(schema: JsonSchema, value: unknown, at: Visit): boolean {

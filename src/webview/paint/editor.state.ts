@@ -6,6 +6,7 @@
  */
 import { PixelValues } from '../../domain/model/paint/pixel-value.model'
 import { SpriteEdits } from '../../domain/model/paint/sprite-edits.model'
+import type { PaintGuide } from '../../domain/model/paint/paint-guide.model'
 import type { Brush } from '../../domain/model/paint/pixel-tools.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
@@ -77,6 +78,8 @@ export class EditorState {
   public cellRule: CellRule | null
   /** The palette entries the project's sprites or cells share, and what the mode's color slots mean. */
   public shared: SharedColors
+  /** The project's guides, every one; the canvas draws those of the sprite's size. */
+  public guides: readonly PaintGuide[]
   /** The sprite pixel under the pointer, for the status bar, or `null`. */
   public cursor: PixelPoint | null
   private texts: Readonly<Record<string, string>>
@@ -100,6 +103,7 @@ export class EditorState {
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
     ;[this.profilePalettes, this.paletteFixed, this.convertible, this.reference, this.cellRule, this.cursor] = [[], false, false, null, null, null]
+    this.guides = []
     this.shared = { slots: [], hint: null }
     ;[this.selection, this.floating, this.clipboard, this.brushImage, this.preview] = [null, null, null, null, []]
     this.texts = {}
