@@ -47,7 +47,7 @@ export class ToolSettings {
    * @returns The options.
    */
   public static defaults(): ToolOptions {
-    return { filled: false, ink: 'paint', ditherLevel: 8, pixelPerfect: false, mirrorX: false, mirrorY: false, tileX: false, tileY: false, snap: false, grid: false, checker: false }
+    return { filled: false, ink: 'paint', ditherLevel: 8, pixelPerfect: false, mirrorX: false, mirrorY: false, tileX: false, tileY: false, snap: false, grid: true, checker: false }
   }
 
   /**
