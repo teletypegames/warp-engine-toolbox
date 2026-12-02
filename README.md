@@ -591,7 +591,7 @@ before you publish your version), then asks:
 
 It clones the whole history, renames `origin` to `upstream`, writes the new `name` and `title`
 into the metadata, removes `repo` and records the parent in `fork_of_engine`, `fork_of_name`,
-`fork_of_version` and `fork_of_repo`, and commits *Fork of <title> from <engine>*. When the
+`fork_of_version` and `fork_of_repo`, and commits `Fork of <title> from <engine>`. When the
 original has no licence it asks for one (MIT, GPL-3.0, CC-BY-4.0, CC0-1.0 or none). Then the
 chosen host becomes the current one and **Connect** runs on the fork: a repository, the CI, a
 catalog entry that already knows its parent, the first push. Last, it offers to open the fork.

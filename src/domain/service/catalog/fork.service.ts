@@ -131,7 +131,7 @@ export class ForkService {
   /**
    * Makes the fork: clones the original with its whole history into `<parent>/<name>`, renames `origin` to
    * `upstream`, rewrites the metadata ({@link domain/model/project/metadata-document.model!MetadataDocument.asFork}) and commits
-   * "Fork of <title> from <engine>". There is no `origin` afterwards: Connect adds it.
+   * `Fork of <title> from <engine>`. There is no `origin` afterwards: Connect adds it.
    *
    * @param input - The original, its engine, the new name and title, the parent folder and the progress callback.
    * @returns The fork's project.
