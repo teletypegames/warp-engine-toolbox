@@ -1,7 +1,7 @@
 /**
  * The guides of a project's `we.paint.json`: lines and frames Paint draws over the canvas so a game sees its own
- * proportions while drawing — the width one screen shows of a wide background, the rows the game crops — from
- * numbers the project gives, none built into Paint.
+ * proportions while drawing — the width one screen shows of a wide background, the rows the game crops, a
+ * perspective grid — from numbers the project gives, none built into Paint.
  *
  * @module
  */
@@ -14,32 +14,50 @@ export interface GuideCondition {
   readonly height?: number
 }
 
-/** Lines across the canvas at every `every` pixels (`axis` x: vertical lines at x = every, 2·every, …). */
-export interface RepeatedGuide {
+/** What every guide has besides its shape. */
+export interface GuideLook {
+  /** The canvas size it is limited to, or `null`. */
+  readonly when: GuideCondition | null
+  /** Its color as `#rrggbb`, or `null` for the default amber. */
+  readonly color: string | null
+}
+
+/** Lines across the canvas at every `step` pixels (`axis` x: vertical lines at x = step, 2·step, …). */
+export interface RepeatedGuide extends GuideLook {
   /** Tells the guides apart. */
   readonly kind: 'every'
   /** The axis the positions are on. */
   readonly axis: 'x' | 'y'
   /** The distance between the lines in pixels. */
   readonly step: number
-  /** The canvas size it is limited to, or `null`. */
-  readonly when: GuideCondition | null
 }
 
 /** One line across the canvas (`axis` x: a vertical line at x = `at`). */
-export interface LineGuide {
+export interface LineGuide extends GuideLook {
   /** Tells the guides apart. */
   readonly kind: 'at'
   /** The axis the position is on. */
   readonly axis: 'x' | 'y'
   /** The position in pixels. */
   readonly at: number
-  /** The canvas size it is limited to, or `null`. */
-  readonly when: GuideCondition | null
+}
+
+/** A segment between two points, in any direction (a diagonal, a line to a vanishing point). */
+export interface SegmentGuide extends GuideLook {
+  /** Tells the guides apart. */
+  readonly kind: 'line'
+  /** The first point's x in pixels. */
+  readonly x1: number
+  /** The first point's y in pixels. */
+  readonly y1: number
+  /** The second point's x in pixels. */
+  readonly x2: number
+  /** The second point's y in pixels. */
+  readonly y2: number
 }
 
 /** A frame on the canvas. */
-export interface AreaGuide {
+export interface AreaGuide extends GuideLook {
   /** Tells the guides apart. */
   readonly kind: 'area'
   /** Its left edge in pixels. */
@@ -50,21 +68,22 @@ export interface AreaGuide {
   readonly width: number
   /** Its height in pixels. */
   readonly height: number
-  /** The canvas size it is limited to, or `null`. */
-  readonly when: GuideCondition | null
 }
 
 /** A guide Paint draws over the canvas. */
-export type PaintGuide = RepeatedGuide | LineGuide | AreaGuide
+export type PaintGuide = RepeatedGuide | LineGuide | SegmentGuide | AreaGuide
+
+type Four = readonly [number, number, number, number]
 
 /** Reads and picks the guides. */
 export class PaintGuides {
   /**
    * Reads the `guides` list of `we.paint.json`: `{ "every": 320, "axis": "x" }`, `{ "at": 15, "axis": "y" }`,
-   * `{ "area": [x, y, width, height] }`, each with an optional `"when": { "width": …, "height": … }`.
+   * `{ "line": [x1, y1, x2, y2] }`, `{ "area": [x, y, width, height] }`, each with an optional
+   * `"when": { "width": …, "height": … }` and `"color": "#rrggbb"`.
    *
    * @param value - The JSON value.
-   * @returns The guides; an entry that is none of the three, or has a number out of range, is left out.
+   * @returns The guides; an entry that is none of the four, or has a number out of range, is left out.
    */
   public static parse(value: unknown): PaintGuide[] {
     return Array.isArray(value) ? value.flatMap((entry: unknown) => PaintGuides.one(entry)) : []
@@ -89,35 +108,43 @@ export class PaintGuides {
    * @returns The JSON values.
    */
   public static serialize(guides: readonly PaintGuide[]): unknown[] {
-    return guides.map((guide: PaintGuide) => {
-      const when: Record<string, unknown> = guide.when === null ? {} : { when: guide.when }
-      if (guide.kind === 'every') return { every: guide.step, axis: guide.axis, ...when }
-      if (guide.kind === 'at') return { at: guide.at, axis: guide.axis, ...when }
-      return { area: [guide.x, guide.y, guide.width, guide.height], ...when }
-    })
+    return guides.map((guide: PaintGuide) => ({ ...PaintGuides.shape(guide), ...(guide.when === null ? {} : { when: guide.when }), ...(guide.color === null ? {} : { color: guide.color }) }))
+  }
+
+  private static shape(guide: PaintGuide): Record<string, unknown> {
+    if (guide.kind === 'every') return { every: guide.step, axis: guide.axis }
+    if (guide.kind === 'at') return { at: guide.at, axis: guide.axis }
+    if (guide.kind === 'line') return { line: [guide.x1, guide.y1, guide.x2, guide.y2] }
+    return { area: [guide.x, guide.y, guide.width, guide.height] }
   }
 
   private static one(entry: unknown): PaintGuide[] {
     if (typeof entry !== 'object' || entry === null) return []
     const item: Record<string, unknown> = entry as Record<string, unknown>
-    const when: GuideCondition | null = PaintGuides.when(item['when'])
-    const line: PaintGuide | null = PaintGuides.line(item, when)
-    if (line !== null) return [line]
-    const area: readonly [number, number, number, number] | null = PaintGuides.area(item['area'])
-    return area === null ? [] : [{ kind: 'area', x: area[0], y: area[1], width: area[2], height: area[3], when }]
+    const color: unknown = item['color']
+    const look: GuideLook = { when: PaintGuides.when(item['when']), color: typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color) ? color : null }
+    const shaped: PaintGuide | null = PaintGuides.line(item, look) ?? PaintGuides.boxed(item, look)
+    return shaped === null ? [] : [shaped]
   }
 
-  private static line(item: Record<string, unknown>, when: GuideCondition | null): PaintGuide | null {
+  private static line(item: Record<string, unknown>, look: GuideLook): PaintGuide | null {
     const axis: unknown = item['axis']
     if (axis !== 'x' && axis !== 'y') return null
     const [every, at] = [item['every'], item['at']]
-    if (PaintGuides.count(every, 1)) return { kind: 'every', axis, step: every as number, when }
-    return PaintGuides.count(at, 0) ? { kind: 'at', axis, at: at as number, when } : null
+    if (PaintGuides.count(every, 1)) return { kind: 'every', axis, step: every as number, ...look }
+    return PaintGuides.count(at, 0) ? { kind: 'at', axis, at: at as number, ...look } : null
   }
 
-  private static area(value: unknown): readonly [number, number, number, number] | null {
+  private static boxed(item: Record<string, unknown>, look: GuideLook): PaintGuide | null {
+    const segment: Four | null = PaintGuides.four(item['line'], [0, 0, 0, 0])
+    if (segment !== null) return { kind: 'line', x1: segment[0], y1: segment[1], x2: segment[2], y2: segment[3], ...look }
+    const area: Four | null = PaintGuides.four(item['area'], [0, 0, 1, 1])
+    return area === null ? null : { kind: 'area', x: area[0], y: area[1], width: area[2], height: area[3], ...look }
+  }
+
+  private static four(value: unknown, minimum: Four): Four | null {
     if (!Array.isArray(value) || value.length !== 4) return null
-    return value.every((part: unknown, at: number) => PaintGuides.count(part, at < 2 ? 0 : 1)) ? (value as [number, number, number, number]) : null
+    return value.every((part: unknown, at: number) => PaintGuides.count(part, minimum[at] ?? 0)) ? (value as unknown as Four) : null
   }
 
   private static when(value: unknown): GuideCondition | null {

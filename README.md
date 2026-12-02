@@ -329,8 +329,10 @@ takes its entry along; `warpengine-paint check` names an entry whose source is g
 **`guides`** (optional) lists lines and frames the editor draws over the canvas in amber, so a game
 sees its own proportions while drawing — the numbers are the project's, Paint has none built in:
 `{ "every": 320, "axis": "x" }` a vertical line every 320 pixels (`"axis": "y"`: horizontal lines),
-`{ "at": 15, "axis": "y" }` one line, `{ "area": [x, y, width, height] }` a dashed frame. `"when": {
-"width": 960, "height": 150 }` limits a guide to a canvas size (a size left out matches any). A game
+`{ "at": 15, "axis": "y" }` one line, `{ "line": [x1, y1, x2, y2] }` a segment in any direction (a
+diagonal, a line to a vanishing point), `{ "area": [x, y, width, height] }` a dashed frame.
+`"color": "#rrggbb"` gives a guide its own color, and `"when": { "width": 960, "height": 150 }` limits
+it to a canvas size (a size left out matches any) — together enough for a perspective grid. A game
 whose backgrounds show 320 pixels a screen and lose 15 rows top and bottom to its window:
 
 ```json

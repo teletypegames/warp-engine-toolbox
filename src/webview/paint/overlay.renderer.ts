@@ -5,6 +5,7 @@
  * @module
  */
 import { PaintGuides } from '../../domain/model/paint/paint-guide.model'
+import type { PaintGuide } from '../../domain/model/paint/paint-guide.model'
 import { CellChecks } from '../../domain/model/paint/cell-check.model'
 import { Composite } from '../../domain/model/paint/composite.model'
 import { PixelValues } from '../../domain/model/paint/pixel-value.model'
@@ -15,6 +16,8 @@ import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { cssColor } from './dom'
 import type { EditorState } from './editor.state'
 
+
+const GUIDE_COLOR = 'rgba(255, 176, 0, 0.9)'
 /** Where the overlays go on the canvas. */
 export interface OverlayPlace {
   /** Screen pixels per sprite pixel, across and down. */
@@ -78,7 +81,8 @@ export class OverlayRenderer {
   }
 
   /**
-   * Draws the project's guides of the sprite's size: lines in amber across the canvas, frames dashed.
+   * Draws the project's guides of the sprite's size, each in its own color (amber by default): lines across the
+   * canvas and segments solid, frames dashed.
    *
    * @param context - The canvas's context.
    * @param state - The editor state (the sprite and the guides).
@@ -87,38 +91,33 @@ export class OverlayRenderer {
   public static guides(context: CanvasRenderingContext2D, state: EditorState, place: OverlayPlace): void {
     const sprite: Sprite | null = state.sprite
     if (sprite === null) return
-    const [left, top] = [-place.origin.x * place.scale.x, -place.origin.y * place.scale.y]
-    const [width, height] = [sprite.width * place.scale.x, sprite.height * place.scale.y]
-    context.strokeStyle = 'rgba(255, 176, 0, 0.9)'
-    context.beginPath()
     for (const guide of PaintGuides.on(state.guides, sprite.width, sprite.height)) {
-      if (guide.kind === 'area') continue
-      const positions: number[] = guide.kind === 'at' ? [guide.at] : Array.from({ length: Math.floor(((guide.axis === 'x' ? sprite.width : sprite.height) - 1) / guide.step) }, (_unused: unknown, at: number) => (at + 1) * guide.step)
-      for (const at of positions) OverlayRenderer.guideLine(context, guide.axis, guide.axis === 'x' ? left + at * place.scale.x : top + at * place.scale.y, { left, top, width, height })
-    }
-    context.stroke()
-    OverlayRenderer.areas(context, state, place)
-  }
-
-  private static guideLine(context: CanvasRenderingContext2D, axis: 'x' | 'y', at: number, box: { readonly left: number, readonly top: number, readonly width: number, readonly height: number }): void {
-    const line: number = Math.round(at) + 0.5
-    if (axis === 'x') {
-      context.moveTo(line, box.top)
-      context.lineTo(line, box.top + box.height)
-    } else {
-      context.moveTo(box.left, line)
-      context.lineTo(box.left + box.width, line)
-    }
-  }
-
-  private static areas(context: CanvasRenderingContext2D, state: EditorState, place: OverlayPlace): void {
-    const sprite: Sprite | null = state.sprite
-    if (sprite === null) return
-    context.setLineDash([6, 4])
-    for (const guide of PaintGuides.on(state.guides, sprite.width, sprite.height)) {
-      if (guide.kind === 'area') context.strokeRect(Math.round((guide.x - place.origin.x) * place.scale.x) + 0.5, Math.round((guide.y - place.origin.y) * place.scale.y) + 0.5, guide.width * place.scale.x, guide.height * place.scale.y)
+      context.strokeStyle = guide.color ?? GUIDE_COLOR
+      context.setLineDash(guide.kind === 'area' ? [6, 4] : [])
+      context.beginPath()
+      for (const [from, to] of OverlayRenderer.segments(guide, sprite)) {
+        context.moveTo(OverlayRenderer.at(from.x, place.origin.x, place.scale.x), OverlayRenderer.at(from.y, place.origin.y, place.scale.y))
+        context.lineTo(OverlayRenderer.at(to.x, place.origin.x, place.scale.x), OverlayRenderer.at(to.y, place.origin.y, place.scale.y))
+      }
+      context.stroke()
     }
     context.setLineDash([])
+  }
+
+  private static segments(guide: PaintGuide, sprite: Sprite): (readonly [PixelPoint, PixelPoint])[] {
+    const across = (axis: 'x' | 'y', at: number): readonly [PixelPoint, PixelPoint] => (axis === 'x' ? [{ x: at, y: 0 }, { x: at, y: sprite.height }] : [{ x: 0, y: at }, { x: sprite.width, y: at }])
+    if (guide.kind === 'at') return [across(guide.axis, guide.at)]
+    if (guide.kind === 'line') return [[{ x: guide.x1, y: guide.y1 }, { x: guide.x2, y: guide.y2 }]]
+    if (guide.kind === 'every') {
+      const count: number = Math.floor(((guide.axis === 'x' ? sprite.width : sprite.height) - 1) / guide.step)
+      return Array.from({ length: count }, (_unused: unknown, index: number) => across(guide.axis, (index + 1) * guide.step))
+    }
+    const [left, top, right, bottom] = [guide.x, guide.y, guide.x + guide.width, guide.y + guide.height]
+    return [[{ x: left, y: top }, { x: right, y: top }], [{ x: right, y: top }, { x: right, y: bottom }], [{ x: right, y: bottom }, { x: left, y: bottom }], [{ x: left, y: bottom }, { x: left, y: top }]]
+  }
+
+  private static at(pixel: number, origin: number, scale: number): number {
+    return Math.round((pixel - origin) * scale) + 0.5
   }
 
   /**
