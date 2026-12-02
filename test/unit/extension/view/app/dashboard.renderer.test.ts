@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
+import type { PaintIntegrity } from '../../../../../src/domain/model/paint/paint-integrity.model'
 import type { Software } from '../../../../../src/domain/model/host/catalog.model'
 import type { Message } from '../../../../../src/domain/model/shared/message.model'
 import type { DashboardData } from '../../../../../src/extension/view/app/dashboard.collector'
@@ -22,7 +23,7 @@ const DATA: DashboardData = {
   runs: [{ number: 7, status: 'failure', branch: 'master', message: null, createdAt: null, url: 'http://ci/7', commit: 'abcdef123', event: 'push', ref: null }],
   head: 'abcdef123',
   releases: [{ release: { id: 1, softwareId: 1, version: '1.2.0', commitSha: 'abcdef123', assets: [], createdAt: null }, playUrl: 'http://127.0.0.1:7470/play/rabbit/1.2.0' }],
-  branchBuild: null, catalog: null, containers: [], sync: null
+  branchBuild: null, catalog: null, containers: [], sync: null, paint: null
 }
 
 describe('DashboardRenderer', () => {
@@ -51,7 +52,7 @@ describe('DashboardRenderer', () => {
       { software: software('owl'), platform: 'TIC-80', local: null }
     ] }
     const page: string = RENDERER.render({ ...DATA, catalog, sync: [] }, PAGE)
-    assert.ok(page.indexOf('>Catalog') > page.indexOf('>Sync<'))
+    assert.ok(page.indexOf('<main data-panel="catalog"><section class="card wide"><h2>Catalog') > page.indexOf('>Sync<'))
     assert.ok(page.indexOf('>Sync<') > page.indexOf('>Local Server<'))
     assert.ok(page.includes('<button class="small" data-open="fox">Open</button>'))
     assert.ok(!page.includes('data-open="owl"'))
@@ -78,5 +79,34 @@ describe('DashboardRenderer', () => {
     const page: string = RENDERER.render({ ...DATA, project: null, runs: [], releases: [] }, PAGE)
     assert.ok(page.includes('data-command="warpengine.newGame"'))
     assert.ok(!page.includes('>Pipeline<'))
+  })
+
+  it('puts the parts on tabs, Paint only when the project has Paint', () => {
+    const page: string = RENDERER.render(DATA, PAGE)
+    assert.ok(page.includes('data-tab="project"><span class="dot warning"></span>Project</button>'))
+    assert.ok(page.includes('data-tab="machine">This Machine</button>'))
+    assert.ok(page.includes('data-tab="catalog">Catalog</button>'))
+    assert.ok(!page.includes('data-tab="paint"'))
+    assert.ok(page.indexOf('<main data-panel="project">') < page.indexOf('>Pipeline'))
+    assert.ok(page.indexOf('<main data-panel="machine">') < page.indexOf('>Local Server<'))
+  })
+
+  it('lists the Paint sources with their settings, generated files and orphan entries', () => {
+    const paint: PaintIntegrity = {
+      settingsModifiedAt: '2026-12-01T10:00:00Z', orphans: ['assets_src/gone.aseprite'],
+      sources: [
+        { path: 'assets_src/hero.aseprite', modifiedAt: '2026-12-01T09:00:00Z', preset: 's16', settings: 'project' as const, entry: { path: 'gfx/hero.asm', wrapper: 'acme' }, state: 'stale' as const, detail: { text: 'A generated file is not what Paint writes from the source now.', args: [] as string[] }, outputs: [{ path: 'gfx/hero.asm', state: 'changed' as const, modifiedAt: '2026-11-30T09:00:00Z' }] },
+        { path: 'assets_src/<tree>.aseprite', modifiedAt: null, preset: null, settings: 'none' as const, entry: {}, state: 'unset' as const, detail: null, outputs: [] }
+      ]
+    }
+    const page: string = RENDERER.render({ ...DATA, paint }, PAGE)
+    assert.ok(page.includes('data-tab="paint"><span class="dot warning"></span>Paint</button>'))
+    assert.ok(page.includes('<span class="pill warning">Export again</span>'))
+    assert.ok(page.includes('<span class="pill info">Not set up</span>'))
+    assert.ok(page.includes('<code>gfx/hero.asm</code> <span class="muted"><span title="2026-11-30T09:00:00Z">'))
+    assert.ok(page.includes('<span class="muted">wrapper</span> <code>acme</code>'))
+    assert.ok(page.includes('assets_src/&lt;tree&gt;.aseprite'))
+    assert.ok(page.includes('Entries without a source <span class="count">1</span>'))
+    assert.ok(page.includes('<span>Last export</span><span title="2026-11-30T09:00:00Z">'))
   })
 })

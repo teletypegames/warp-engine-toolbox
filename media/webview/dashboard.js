@@ -1,7 +1,17 @@
 (function () {
   const vscode = acquireVsCodeApi()
+  const tabs = Array.from(document.querySelectorAll('[data-tab]'))
+  const show = (id) => {
+    const chosen = tabs.some((tab) => tab.getAttribute('data-tab') === id) ? id : tabs[0]?.getAttribute('data-tab')
+    for (const tab of tabs) tab.setAttribute('aria-selected', String(tab.getAttribute('data-tab') === chosen))
+    for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.getAttribute('data-panel') !== chosen
+    vscode.setState({ ...(vscode.getState() ?? {}), tab: chosen })
+  }
+  show(vscode.getState()?.tab)
   document.addEventListener('click', (event) => {
     if (event.target instanceof HTMLDialogElement) { event.target.close(); return }
+    const tab = event.target instanceof Element ? event.target.closest('[data-tab]') : null
+    if (tab) { show(tab.getAttribute('data-tab')); return }
     const toggle = event.target instanceof Element ? event.target.closest('[data-dialog],[data-close]') : null
     if (toggle) {
       const id = toggle.getAttribute('data-dialog')

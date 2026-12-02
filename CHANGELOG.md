@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **The Dashboard has tabs**: *Project* (health, pipeline, releases), *Paint*, *This Machine* (local containers,
+  sync) and *Catalog*; it reopens on the tab you left.
+- **The Paint tab** shows the project's graphics integrity: every `.aseprite` source with its preset, where its
+  export settings are (`we.paint.json`, still in the sprite, or not set up), the generated files with their times and
+  whether each is what Paint writes from the source now (the dry run of `warpengine-paint check`, nothing written),
+  the `we.paint.json` entries without a source, and the latest source, export and `we.paint.json` changes.
+
 ## 2.13.1
 
 - **The API reference has its navigation tree again**: a raw `<title>` in the README swallowed the rest of the

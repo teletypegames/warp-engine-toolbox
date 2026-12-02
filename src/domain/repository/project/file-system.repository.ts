@@ -75,3 +75,21 @@ export interface FileSystemRepository {
    */
   modifiedAt(path: string): Promise<number>
 }
+
+/** A file a dry run would write: `new` when it does not exist yet, `changed` when its content differs. */
+export interface DryRunChange {
+  /** The absolute path. */
+  readonly path: string
+  /** Whether the file is new or its content differs. */
+  readonly kind: 'new' | 'changed'
+}
+
+/** A file system that keeps its writes in memory over the real one, and tells which writes differ from it. */
+export interface DryRunFileSystemRepository extends FileSystemRepository {
+  /**
+   * Compares every write with the real files.
+   *
+   * @returns The files the writes would create or change, by path.
+   */
+  changes(): Promise<DryRunChange[]>
+}

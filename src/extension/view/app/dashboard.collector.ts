@@ -6,6 +6,9 @@
 
 import { Releases, type Release, type Software } from '../../../domain/model/host/catalog.model'
 import type { HealthSection } from '../../../domain/model/app/health.model'
+import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
+import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
+import type { PaintIntegrity } from '../../../domain/model/paint/paint-integrity.model'
 import type { Host } from '../../../domain/model/host/host.model'
 import type { PipelineRun } from '../../../domain/model/host/pipeline.model'
 import type { Project } from '../../../domain/model/project/project.model'
@@ -16,6 +19,7 @@ import type { CatalogOverview, CatalogService } from '../../../domain/service/ca
 import type { HealthService } from '../../../domain/service/app/health.service'
 import type { HostService } from '../../../domain/service/host/host.service'
 import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
+import type { PaintIntegrityService } from '../../../domain/service/paint/paint-integrity.service'
 import type { PlayService } from '../../../domain/service/play/play.service'
 import type { PlatformService } from '../../../domain/service/host/platform.service'
 import type { ServerService } from '../../../domain/service/local/server.service'
@@ -89,6 +93,8 @@ export interface DashboardData {
   readonly containers: readonly ServerContainer[] | null
   /** The sync partners, or `null` when there is no local engine. */
   readonly sync: readonly SyncLink[] | null
+  /** The project's Paint sources and generated files, or `null` when Paint is off for the project. */
+  readonly paint: PaintIntegrity | null
 }
 
 /** What {@link DashboardCollector} reads. */
@@ -115,6 +121,8 @@ export interface DashboardSources {
   readonly sync: SyncService
   /** The folders of the projects opened before. */
   readonly known: KnownProjectsStore
+  /** The Paint state of the project. */
+  readonly paint: PaintIntegrityService
 }
 
 /** Gathers the {@link DashboardData}; each part that fails is left empty instead of failing the page. */
@@ -128,18 +136,19 @@ export class DashboardCollector {
 
   /**
    * Reads everything the Dashboard shows: the stored remote state, and the host (HTTP), Docker and the publish check
-   * through the Health checks, the catalog overview and the sync partners.
+   * through the Health checks, the catalog overview, the sync partners, and the Paint state (every sprite exported
+   * into memory, nothing written).
    *
    * @returns The data.
    */
   public async collect(): Promise<DashboardData> {
     const project: Project | null = this.sources.projects.current()
     const state: RemoteState | null = this.sources.states.current()
-    const [health, catalog, containers, sync] = await Promise.all([
+    const [health, catalog, containers, sync, paint] = await Promise.all([
       this.sources.health.sections(project, state).catch((): HealthSection[] => []),
-      this.catalog(), this.sources.servers.containers().catch((): null => null), this.syncLinks()
+      this.catalog(), this.sources.servers.containers().catch((): null => null), this.syncLinks(), this.paint(project)
     ])
-    return { host: this.sources.hosts.current(), health, catalog, containers, sync, ...(await this.projectPart(project, state)) }
+    return { host: this.sources.hosts.current(), health, catalog, containers, sync, paint, ...(await this.projectPart(project, state)) }
   }
 
   private async projectPart(project: Project | null, state: RemoteState | null): Promise<Pick<DashboardData, 'project' | 'runs' | 'head' | 'releases' | 'branchBuild'>> {
@@ -177,6 +186,12 @@ export class DashboardCollector {
   private async localCopy(name: string, open: ReadonlySet<string>): Promise<LocalCopy> {
     if (open.has(name)) return 'here'
     return (await this.sources.known.folderOf(name)) ? 'known' : null
+  }
+
+  private async paint(project: Project | null): Promise<PaintIntegrity | null> {
+    const profile: GraphicsDescription | null = PaintAccess.profile(project)
+    if (!project || !profile) return null
+    return this.sources.paint.integrity(project.folder, profile).catch((): null => null)
   }
 
   private async syncLinks(): Promise<SyncLink[] | null> {

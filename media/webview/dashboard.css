@@ -8,6 +8,11 @@ header p{margin:4px 0 0;color:var(--vscode-descriptionForeground)}
 .chip.small{padding:0 6px;font-size:11px}
 a.chip:hover{text-decoration:none;border-color:var(--vscode-focusBorder)}
 nav{display:flex;flex-wrap:wrap;gap:6px}
+main[hidden]{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--vscode-panel-border,#8884);margin:-4px 0 16px}
+.tabs button.tab{display:inline-flex;align-items:center;background:none;color:var(--vscode-descriptionForeground);border-radius:0;border-bottom:2px solid transparent;padding:6px 12px;margin-bottom:-1px}
+.tabs button.tab:hover{background:none;color:var(--vscode-foreground)}
+.tabs button.tab[aria-selected="true"]{color:var(--vscode-foreground);border-bottom-color:var(--vscode-focusBorder)}
 main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:700px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--vscode-sideBar-background,var(--vscode-editorWidget-background));border:1px solid var(--vscode-panel-border,#8884);border-radius:6px;padding:12px 14px;min-width:0;overflow-x:auto}
@@ -52,3 +57,6 @@ dialog[open]{display:flex;flex-direction:column}
 .dialog-head h2{margin:0}
 .dialog-body{overflow:auto;padding:0 14px 12px}
 .dialog-body th{position:sticky;top:0;z-index:1;padding-top:8px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background,Canvas))}
+.muted.small,.small.muted{font-size:11px;margin:2px 0 0}
+table.paint td{white-space:normal}
+table.paint td div{white-space:nowrap}

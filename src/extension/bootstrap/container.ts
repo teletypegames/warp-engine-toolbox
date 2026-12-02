@@ -12,10 +12,12 @@ import { CatalogService } from '../../domain/service/catalog/catalog.service'
 import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
+import { PaintIntegrityService } from '../../domain/service/paint/paint-integrity.service'
 import { PaintImportService } from '../../domain/service/paint/paint-import.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import type { PaintControllers } from './controllers.factory'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
+import { OverlayFileSystemRepository } from '../../infrastructure/node/project/overlay.file-system-repository'
 import { CloneService } from '../../domain/service/catalog/clone.service'
 import { ConnectService } from '../../domain/service/release/connect.service'
 import { ConnectionService } from '../../domain/service/host/connection.service'
@@ -143,6 +145,8 @@ export interface Services {
   readonly paintExport: PaintExportService
   /** Import from File: new sprites from the graphics data a game loads. */
   readonly paintImport: PaintImportService
+  /** The Paint state of a project for the Dashboard. */
+  readonly paintIntegrity: PaintIntegrityService
 }
 
 /** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
@@ -227,9 +231,10 @@ export function createServices(context: vscode.ExtensionContext): Services {
   }
 }
 
-function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport' | 'paintImport'> {
+function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport' | 'paintImport' | 'paintIntegrity'> {
   const [spriteExports, spriteFiles] = [new SpriteExportService(files, compression), new SpriteFileService(files, compression)]
-  return { spriteFiles, spriteExports, paintExport: new PaintExportService(spriteExports), paintImport: new PaintImportService({ files, sprites: spriteFiles, exports: spriteExports }) }
+  const paintIntegrity: PaintIntegrityService = new PaintIntegrityService({ files, compression, dryRun: () => new OverlayFileSystemRepository(files) })
+  return { spriteFiles, spriteExports, paintIntegrity, paintExport: new PaintExportService(spriteExports), paintImport: new PaintImportService({ files, sprites: spriteFiles, exports: spriteExports }) }
 }
 
 const DEV_CONTAINER_CLI = 'dist/devcontainer-cli/devcontainer.js'
@@ -258,8 +263,7 @@ function forkServices(wiring: ForkWiring): Pick<Services, 'clone' | 'fork' | 'up
 function projectServices(infrastructure: Infrastructure, connection: ConnectionService, projects: ProjectService): Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make'> {
   const { files, git } = infrastructure
   return {
-    scaffold: new ScaffoldService(new TarTemplateRepository(), files, git),
-    connect: new ConnectService(connection, git, files),
+    scaffold: new ScaffoldService(new TarTemplateRepository(), files, git), connect: new ConnectService(connection, git, files),
     release: new ReleaseService({ sourceControl: git, files, connection, projects }),
     publishCheck: new PublishCheckService(connection, projects),
     make: new MakeService(files)
@@ -268,11 +272,8 @@ function projectServices(infrastructure: Infrastructure, connection: ConnectionS
 
 function remoteServices(context: vscode.ExtensionContext, infrastructure: Infrastructure, connection: ConnectionService): Pick<Services, 'remoteState' | 'play' | 'signIn' | 'catalog' | 'pipelines' | 'preview'> {
   return {
-    remoteState: new RemoteStateService(connection, infrastructure.git),
-    play: new PlayService(infrastructure.files, connection),
-    signIn: new SignInService(connection, new SecretSessionRepository(context.secrets)),
-    catalog: new CatalogService(connection),
-    pipelines: new PipelineService(connection, infrastructure.git),
-    preview: new PreviewServer()
+    remoteState: new RemoteStateService(connection, infrastructure.git), play: new PlayService(infrastructure.files, connection),
+    signIn: new SignInService(connection, new SecretSessionRepository(context.secrets)), catalog: new CatalogService(connection),
+    pipelines: new PipelineService(connection, infrastructure.git), preview: new PreviewServer()
   }
 }

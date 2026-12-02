@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { FileQuery, FileSystemRepository } from '../../../domain/repository/project/file-system.repository'
+import type { DryRunFileSystemRepository, FileQuery, FileSystemRepository } from '../../../domain/repository/project/file-system.repository'
 
 /** A file a dry run would change. */
 export interface OverlayChange {
@@ -15,7 +15,7 @@ export interface OverlayChange {
 }
 
 /** Reads from the base file system, keeps every write in memory, and tells which writes differ from the base. */
-export class OverlayFileSystemRepository implements FileSystemRepository {
+export class OverlayFileSystemRepository implements DryRunFileSystemRepository {
   private readonly written: Map<string, Uint8Array> = new Map<string, Uint8Array>()
   private readonly deleted: Set<string> = new Set<string>()
 

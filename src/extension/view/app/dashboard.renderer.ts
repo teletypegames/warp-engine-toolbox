@@ -10,6 +10,7 @@ import { PipelineRuns, type PipelineRun } from '../../../domain/model/host/pipel
 import { Servers, type ServerContainer } from '../../../domain/model/local/server.model'
 import type { SyncLink } from '../../../domain/model/host/sync.model'
 import { WebviewHtml } from '../shared/webview.html'
+import { DashboardPaintRenderer } from './dashboard-paint.renderer'
 import type { DashboardCatalog, DashboardData, DashboardRelease, DashboardSoftware } from './dashboard.collector'
 
 /** The button of a remedy on the page. */
@@ -76,6 +77,13 @@ const esc = (text: string): string => WebviewHtml.escape(text)
 
 const SHOWN_ROWS = 5
 
+interface Tab {
+  readonly id: string
+  readonly label: string
+  readonly status: HealthStatus | null
+  readonly body: string
+}
+
 /** Renders the Dashboard page; every text from the host or the project is escaped. */
 export class DashboardRenderer {
   /**
@@ -86,22 +94,38 @@ export class DashboardRenderer {
   public constructor(private readonly text: DashboardText) {}
 
   /**
-   * Renders the whole page: the header with the project's actions, then one card per part — Health, Pipeline,
-   * Releases, Local Server, Sync, Catalog. Pipeline and Releases list their newest five rows, and a *More* button
-   * (`data-dialog`) opens all of them in a dialog. Buttons carry a `data-command` (a catalog entry's *Open* a
-   * `data-open` with the software name), links a `data-url`; the script posts them.
+   * Renders the whole page: the header with the project's actions, then the tabs (`data-tab`, the script shows one
+   * `data-panel` and remembers it) — *Project* with Health, Pipeline and Releases; *Paint* with the sources, their
+   * generated files and the orphan entries, when Paint is on for the project; *This Machine* with Local Server and
+   * Sync; *Catalog*. Pipeline and Releases list their newest five rows, and a *More* button (`data-dialog`) opens all
+   * of them in a dialog. Buttons carry a `data-command` (a catalog entry's *Open* a `data-open` with the software
+   * name), links a `data-url`; the script posts them.
    *
    * @param data - What to show.
    * @param page - The CSP source, the nonce and the asset URIs.
    * @returns The HTML document.
    */
   public render(data: DashboardData, page: DashboardPage): string {
-    const cards: string[] = [this.health(data.health), this.runs(data), this.releases(data), this.servers(data.containers), this.sync(data.sync), this.catalog(data.catalog)]
+    const tabs: Tab[] = this.tabs(data).filter((tab: Tab) => tab.body !== '')
+    const bar: string = tabs.map((tab: Tab) => `<button class="tab" role="tab" data-tab="${tab.id}">${tab.status ? DashboardRenderer.dot(tab.status) : ''}${esc(tab.label)}</button>`).join('')
+    const panels: string = tabs.map((tab: Tab) => `<main data-panel="${tab.id}">${tab.body}</main>`).join('')
     return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${page.cspSource}; script-src 'nonce-${page.nonce}'">
 <link rel="stylesheet" href="${page.style}"><title>WarpEngine</title></head>
-<body>${this.header(data)}<main>${cards.filter(Boolean).join('')}</main>
+<body>${this.header(data)}<div class="tabs" role="tablist">${bar}</div>${panels}
 <script nonce="${page.nonce}" src="${page.script}"></script></body></html>`
+  }
+
+  private tabs(data: DashboardData): Tab[] {
+    const { t } = this.text
+    const checks: HealthCheck[] = data.health.flatMap((section: HealthSection) => section.checks)
+    const paint: Tab[] = data.paint ? [{ id: 'paint', label: t('Paint'), status: DashboardPaintRenderer.status(data.paint), body: new DashboardPaintRenderer(this.text).render(data.paint) }] : []
+    return [
+      { id: 'project', label: t('Project'), status: checks.length > 0 ? HealthChecks.worst(checks) : null, body: [this.health(data.health), this.runs(data), this.releases(data)].join('') },
+      ...paint,
+      { id: 'machine', label: t('This Machine'), status: null, body: [this.servers(data.containers), this.sync(data.sync)].join('') },
+      { id: 'catalog', label: t('Catalog'), status: null, body: this.catalog(data.catalog) }
+    ]
   }
 
   private header(data: DashboardData): string {
