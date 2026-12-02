@@ -85,5 +85,8 @@
   "command.sprite.canvasSize": "Vászonméret…",
   "command.sprite.spriteSize": "Sprite mérete…",
   "command.sprite.removeBackground": "Háttér eltávolítása…",
-  "config.sprite.exportOnSave": "A WarpEngine Paint sprite exportálása minden mentéskor (csak a kézzel egyszer már exportált sprite-oké)."
+  "config.sprite.exportOnSave": "A WarpEngine Paint sprite exportálása minden mentéskor (csak a kézzel egyszer már exportált sprite-oké).",
+  "config.paint.showGrid": "A WarpEngine Paint a vászonra rajzolja a pixelrácsot (400%-tól) és a csemperácsot; a szerkesztő rácskapcsolója ezt állítja.",
+  "config.paint.showCheckerboard": "A WarpEngine Paint pepitát tesz a vászon alá, így látszanak az átlátszó pixelek; a szerkesztő pepitakapcsolója ezt állítja.",
+  "config.paint.showGuides": "A WarpEngine Paint a vászonra rajzolja a projekt segédvonalait (`guides` a `we.paint.json`-ban); a szerkesztő segédvonal-kapcsolója ezt állítja."
 }

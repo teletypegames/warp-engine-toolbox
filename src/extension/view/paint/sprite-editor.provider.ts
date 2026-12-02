@@ -4,6 +4,7 @@
  *
  * @packageDocumentation
  */
+import { ViewSettings } from './view-settings'
 import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
@@ -294,6 +295,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
     if (message.kind === 'exportGif') await this.deps.flows.exportGif(document.sprite, message, document.uri)
     if (message.kind === 'runCommand') await vscode.commands.executeCommand(`warpengine.sprite.${message.command}`)
+    if (message.kind === 'viewSwitch') await ViewSettings.write(message.name, message.on)
     if (message.kind === 'changeExport') {
       await this.deps.flows.changeExport(document.sprite, document.uri)
       this.post(document, await this.deps.flows.info(document.sprite, document.uri))
@@ -327,7 +329,8 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     return {
       palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
       kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.sprite.colorMode === 'rgb',
-      notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning))
+      notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning)),
+      view: ViewSettings.read()
     }
   }
 

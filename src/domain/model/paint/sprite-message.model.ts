@@ -37,6 +37,28 @@ export interface InitMessage {
   readonly palettes: readonly ProfilePalette[]
   /** `true` when the sprite's palette is the hardware's: its colors cannot be edited, only switched. */
   readonly paletteFixed: boolean
+  /** The view switches as the user left them (the `warpengine.paint.show*` settings). */
+  readonly view: ViewSwitches
+}
+
+/** The view switches of the canvas, kept in the user's settings. */
+export interface ViewSwitches {
+  /** The pixel and tile grid (`warpengine.paint.showGrid`). */
+  readonly grid: boolean
+  /** The transparency checkerboard (`warpengine.paint.showCheckerboard`). */
+  readonly checker: boolean
+  /** The project's guides (`warpengine.paint.showGuides`). */
+  readonly guides: boolean
+}
+
+/** The user flipped a view switch; the host saves it into the user's settings. */
+export interface ViewSwitchMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'viewSwitch'
+  /** The switch. */
+  readonly name: keyof ViewSwitches
+  /** Its new state. */
+  readonly on: boolean
 }
 
 /** A palette of the project's graphics profile, for the palette switcher. */
@@ -163,7 +185,7 @@ export interface RunCommandMessage {
 }
 
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage | ChangeExportMessage | RunCommandMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage | ChangeExportMessage | RunCommandMessage | ViewSwitchMessage
 
 /** What the Info panel shows of the sprite: its profile, preset, palette, color set and export settings. */
 export interface InfoMessage {

@@ -145,6 +145,7 @@ export class EditorState {
     this.profilePalettes = init.palettes
     this.paletteFixed = init.paletteFixed
     this.convertible = init.convertible
+    this.options = { ...this.options, ...init.view }
     if (init.sprite?.colorMode === 'rgb') [this.primary, this.secondary] = [init.sprite.palette.colors.length > 1 ? PixelValues.ofEntry(init.sprite, 1) : PixelValues.pack({ red: 0, green: 0, blue: 0, alpha: 255 }), 0]
     this.replace(init.sprite)
   }

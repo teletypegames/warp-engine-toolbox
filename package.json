@@ -1021,6 +1021,21 @@
           "default": false,
           "markdownDescription": "%config.sprite.exportOnSave%"
         },
+        "warpengine.paint.showGrid": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.paint.showGrid%"
+        },
+        "warpengine.paint.showCheckerboard": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.paint.showCheckerboard%"
+        },
+        "warpengine.paint.showGuides": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.paint.showGuides%"
+        },
         "warpengine.url": {
           "type": "string",
           "default": "",

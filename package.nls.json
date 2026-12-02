@@ -85,5 +85,8 @@
   "command.sprite.canvasSize": "Canvas Size…",
   "command.sprite.spriteSize": "Sprite Size…",
   "command.sprite.removeBackground": "Remove Background…",
-  "config.sprite.exportOnSave": "Export a WarpEngine Paint sprite each time it is saved (only sprites that were exported once by hand)."
+  "config.sprite.exportOnSave": "Export a WarpEngine Paint sprite each time it is saved (only sprites that were exported once by hand).",
+  "config.paint.showGrid": "WarpEngine Paint draws the pixel grid (from 400%) and the tile grid over the canvas; the editor's grid switch changes it.",
+  "config.paint.showCheckerboard": "WarpEngine Paint puts a checkerboard under the canvas, so the transparent pixels show; the editor's checkerboard switch changes it.",
+  "config.paint.showGuides": "WarpEngine Paint draws the project's guides (`guides` in `we.paint.json`) over the canvas; the editor's guides switch changes it."
 }

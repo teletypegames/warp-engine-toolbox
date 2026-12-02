@@ -185,7 +185,9 @@ it does not edit.
   wrap, for seamless tiles); snapping to the tile grid. The canvas and the area around it are
   plain; **Show grid** draws the pixel grid (from 400%) and the tile grid over the canvas, and
   **Show transparency checkerboard** puts a checkerboard under it so the transparent pixels show.
-  The grid starts on, the checkerboard off.
+  The grid and the project's guides start on, the checkerboard off; the switches are remembered in the
+  settings `warpengine.paint.showGrid`, `warpengine.paint.showCheckerboard` and
+  `warpengine.paint.showGuides`.
 - **Selection**: Shift adds, Alt takes away; Ctrl+C, Ctrl+X, Ctrl+V (then move), Delete, Ctrl+D;
   flip, rotate 90°, scale ×2, Scale2x; Mask by Color, Replace Color (Shift: every layer and
   frame), Autocrop, Crop to selection, New sprite from selection, Selection as grid.

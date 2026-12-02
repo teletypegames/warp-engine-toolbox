@@ -91,7 +91,13 @@ export class ContextBar {
   }
 
   private toggle(flag: 'filled' | 'pixelPerfect' | Flag, name: string, label: string): HTMLButtonElement {
-    return iconButton({ icon: name, title: this.state.text(label), active: this.state.options[flag], onClick: () => { this.set({ [flag]: !this.state.options[flag] }) } })
+    return iconButton({ icon: name, title: this.state.text(label), active: this.state.options[flag], onClick: () => { this.flip(flag) } })
+  }
+
+  private flip(flag: 'filled' | 'pixelPerfect' | Flag): void {
+    const on = !this.state.options[flag]
+    this.set({ [flag]: on })
+    if (flag === 'grid' || flag === 'checker' || flag === 'guides') this.state.send({ kind: 'viewSwitch', name: flag, on })
   }
 
   private zoom(): HTMLElement {
