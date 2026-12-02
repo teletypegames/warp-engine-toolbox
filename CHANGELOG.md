@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.11.0
+
+- **Paint's canvas has no checkerboard behind it**: the canvas and the area around it are plain, in the editor's
+  background color. Two switches in the context bar: **Show grid** (the pixel grid from 400% and the tile grid),
+  on when an editor opens, and **Show transparency checkerboard** (a checkerboard under the canvas, so the
+  transparent pixels show), off.
+
 ## 2.10.0
 
 - **`warpengine-paint new --png … --palette image`**: the PNG's own colors (at most 255) become the sprite's
