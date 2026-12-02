@@ -29,6 +29,7 @@ import { RepairController } from '../controller/local/repair.controller'
 import { ResetController } from '../controller/local/reset.controller'
 import { ServersController } from '../controller/local/servers.controller'
 import { SignInController } from '../controller/host/sign-in.controller'
+import type { HostController } from '../controller/host/host.controller'
 import { SyncController } from '../controller/local/sync.controller'
 import { UpstreamController } from '../controller/catalog/upstream.controller'
 import { FolderOpenDialog } from '../ui/project/folder-open.dialog'
@@ -36,7 +37,7 @@ import { ForkDialog } from '../ui/catalog/fork.dialog'
 import { GameAnswersDialog } from '../ui/catalog/game-answers.dialog'
 import { ToolboxState } from '../workspace/shared/toolbox.state'
 import type { ProjectRegistry } from '../workspace/project/project.registry'
-import type { Controllers, Services } from './container'
+import type { Services } from './container'
 import type { Views } from './views.factory'
 import type { Workspace } from './workspace.factory'
 
@@ -75,7 +76,51 @@ export function createControllers(context: vscode.ExtensionContext, services: Se
   }
 }
 
-/** The controllers of WarpEngine Paint, part of {@link "extension/bootstrap/container".Controllers}. */
+/** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
+export interface Controllers extends PaintControllers {
+  /** New Game… and Add WarpEngine to This Project. */
+  readonly newGame: NewGameController
+  /** Connect. */
+  readonly connect: ConnectController
+  /** Sign in, sign out and sign in again. */
+  readonly signIn: SignInController
+  /** Choosing the WarpEngine host. */
+  readonly host: HostController
+  /** The project panel actions: pipeline preview, Play, Build Like CI, Check Publish, metadata, platform docs. */
+  readonly project: ProjectController
+  /** Release…. */
+  readonly release: ReleaseController
+  /** Refresh of everything the toolbox shows. */
+  readonly refresh: RefreshController
+  /** Opening and copying links. */
+  readonly link: LinkController
+  /** The catalog view actions: fields, deletes, checklist, statistics, pipelines. */
+  readonly catalog: CatalogController
+  /** Finding and installing the local engine. */
+  readonly localEngine: LocalEngineController
+  /** Sync to… and the Sync view actions. */
+  readonly sync: SyncController
+  /** The image gallery actions of the catalog view. */
+  readonly images: ImageController
+  /** Set Up Local CI and its offer. */
+  readonly localCi: LocalCiController
+  /** Purge Local Engine…, and starting and stopping the dev containers. */
+  readonly servers: ServersController
+  /** Fix…, Start Docker and Start the Local Engine. */
+  readonly repair: RepairController
+  /** Reset…. */
+  readonly reset: ResetController
+  /** Clone… and Try Again…. */
+  readonly clone: CloneController
+  /** Fork…. */
+  readonly fork: ForkController
+  /** Pull from Upstream. */
+  readonly upstream: UpstreamController
+  /** CI Settings…. */
+  readonly ciSettings: CiSettingsController
+}
+
+/** The controllers of WarpEngine Paint, part of {@link Controllers}. */
 export interface PaintControllers {
   /** New Sprite…, Import Image… and the conversion of a true-color file. */
   readonly sprite: SpriteController

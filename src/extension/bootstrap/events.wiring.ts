@@ -9,7 +9,7 @@ import { RemoteStates, type RemoteState } from '../../domain/model/release/remot
 import type { HostInfoService } from '../../domain/service/host/host-info.service'
 import { GitWatcher } from '../workspace/project/git.watcher'
 import type { HostWatcher } from '../workspace/host/host.watcher'
-import type { Controllers } from './container'
+import type { Controllers } from './controllers.factory'
 import type { Disposer } from './disposer'
 import type { Views } from './views.factory'
 import type { Workspace } from './workspace.factory'

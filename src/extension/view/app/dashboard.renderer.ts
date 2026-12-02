@@ -11,6 +11,7 @@ import { Servers, type ServerContainer } from '../../../domain/model/local/serve
 import type { SyncLink } from '../../../domain/model/host/sync.model'
 import { WebviewHtml } from '../shared/webview.html'
 import { DashboardPaintRenderer } from './dashboard-paint.renderer'
+import { DashboardFilesRenderer } from './dashboard-files.renderer'
 import type { DashboardCatalog, DashboardData, DashboardRelease, DashboardSoftware } from './dashboard.collector'
 
 /** The button of a remedy on the page. */
@@ -120,8 +121,10 @@ export class DashboardRenderer {
     const { t } = this.text
     const checks: HealthCheck[] = data.health.flatMap((section: HealthSection) => section.checks)
     const paint: Tab[] = data.paint ? [{ id: 'paint', label: t('Paint'), status: DashboardPaintRenderer.status(data.paint), body: new DashboardPaintRenderer(this.text).render(data.paint) }] : []
+    const files: Tab[] = data.files ? [{ id: 'files', label: t('Files'), status: DashboardFilesRenderer.status(data.files), body: new DashboardFilesRenderer(this.text).render(data.files) }] : []
     return [
       { id: 'project', label: t('Project'), status: checks.length > 0 ? HealthChecks.worst(checks) : null, body: [this.health(data.health), this.runs(data), this.releases(data)].join('') },
+      ...files,
       ...paint,
       { id: 'machine', label: t('This Machine'), status: null, body: [this.servers(data.containers), this.sync(data.sync)].join('') },
       { id: 'catalog', label: t('Catalog'), status: null, body: this.catalog(data.catalog) }

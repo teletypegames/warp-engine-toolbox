@@ -13,9 +13,12 @@ import { CiSettingsService } from '../../domain/service/ci/ci-settings.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
 import { PaintIntegrityService } from '../../domain/service/paint/paint-integrity.service'
+import { FileCheckService } from '../../domain/service/files/file-check.service'
+import { CommonFileRules } from '../../domain/model/files/common-file-rules.model'
+import { CiFileRules } from '../../domain/model/files/ci-file-rules.model'
+import { PlatformFileRules } from '../../domain/model/files/platform-file-rules.model'
 import { PaintImportService } from '../../domain/service/paint/paint-import.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
-import type { PaintControllers } from './controllers.factory'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
 import { OverlayFileSystemRepository } from '../../infrastructure/node/project/overlay.file-system-repository'
 import { CloneService } from '../../domain/service/catalog/clone.service'
@@ -58,26 +61,6 @@ import { MementoPlatformCacheRepository } from '../../infrastructure/vscode/host
 import { SecretSessionRepository } from '../../infrastructure/vscode/host/session.secret-repository'
 import { AuthenticationTokenRepository } from '../../infrastructure/vscode/host/token.authentication-repository'
 import { AUTH_PROVIDER_ID } from '../auth/host/warp-engine.auth-provider'
-import type { CatalogController } from '../controller/catalog/catalog.controller'
-import type { CiSettingsController } from '../controller/ci/ci-settings.controller'
-import type { CloneController } from '../controller/catalog/clone.controller'
-import type { ConnectController } from '../controller/release/connect.controller'
-import type { ForkController } from '../controller/catalog/fork.controller'
-import type { HostController } from '../controller/host/host.controller'
-import type { ImageController } from '../controller/catalog/image.controller'
-import type { LinkController } from '../controller/catalog/link.controller'
-import type { LocalCiController } from '../controller/local/local-ci.controller'
-import type { LocalEngineController } from '../controller/local/local-engine.controller'
-import type { NewGameController } from '../controller/catalog/new-game.controller'
-import type { ProjectController } from '../controller/app/project.controller'
-import type { RefreshController } from '../controller/app/refresh.controller'
-import type { ServersController } from '../controller/local/servers.controller'
-import type { ReleaseController } from '../controller/release/release.controller'
-import type { RepairController } from '../controller/local/repair.controller'
-import type { ResetController } from '../controller/local/reset.controller'
-import type { SignInController } from '../controller/host/sign-in.controller'
-import type { SyncController } from '../controller/local/sync.controller'
-import type { UpstreamController } from '../controller/catalog/upstream.controller'
 
 /** Every domain service of the toolbox, built once by {@link "extension/bootstrap/container".createServices} on the infrastructure that implements its ports. */
 export interface Services {
@@ -147,50 +130,8 @@ export interface Services {
   readonly paintImport: PaintImportService
   /** The Paint state of a project for the Dashboard. */
   readonly paintIntegrity: PaintIntegrityService
-}
-
-/** One controller per user flow, built by {@link "extension/bootstrap/controllers.factory".createControllers}; the command table maps the command ids to their methods. */
-export interface Controllers extends PaintControllers {
-  /** New Game… and Add WarpEngine to This Project. */
-  readonly newGame: NewGameController
-  /** Connect. */
-  readonly connect: ConnectController
-  /** Sign in, sign out and sign in again. */
-  readonly signIn: SignInController
-  /** Choosing the WarpEngine host. */
-  readonly host: HostController
-  /** The project panel actions: pipeline preview, Play, Build Like CI, Check Publish, metadata, platform docs. */
-  readonly project: ProjectController
-  /** Release…. */
-  readonly release: ReleaseController
-  /** Refresh of everything the toolbox shows. */
-  readonly refresh: RefreshController
-  /** Opening and copying links. */
-  readonly link: LinkController
-  /** The catalog view actions: fields, deletes, checklist, statistics, pipelines. */
-  readonly catalog: CatalogController
-  /** Finding and installing the local engine. */
-  readonly localEngine: LocalEngineController
-  /** Sync to… and the Sync view actions. */
-  readonly sync: SyncController
-  /** The image gallery actions of the catalog view. */
-  readonly images: ImageController
-  /** Set Up Local CI and its offer. */
-  readonly localCi: LocalCiController
-  /** Purge Local Engine…, and starting and stopping the dev containers. */
-  readonly servers: ServersController
-  /** Fix…, Start Docker and Start the Local Engine. */
-  readonly repair: RepairController
-  /** Reset…. */
-  readonly reset: ResetController
-  /** Clone… and Try Again…. */
-  readonly clone: CloneController
-  /** Fork…. */
-  readonly fork: ForkController
-  /** Pull from Upstream. */
-  readonly upstream: UpstreamController
-  /** CI Settings…. */
-  readonly ciSettings: CiSettingsController
+  /** The Files check of a project for the Dashboard: the common, CI marker and platform rules. */
+  readonly fileCheck: FileCheckService
 }
 
 interface Infrastructure {
@@ -218,7 +159,7 @@ export function createServices(context: vscode.ExtensionContext): Services {
   const runtime: DockerContainerRuntime = new DockerContainerRuntime(dockerBinary)
   const servers: ServerService = new ServerService(runtime)
   const hostInfo: HostInfoService = new HostInfoService(new HttpDiscoveryRepository(), hosts)
-  const project: Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make'> = projectServices(infrastructure, connection, projects)
+  const project: Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make' | 'fileCheck'> = projectServices(infrastructure, connection, projects)
   const forks: Pick<Services, 'clone' | 'fork' | 'upstream'> = forkServices({ infrastructure, connection, hosts, projects, signIn: remote.signIn })
   const devContainers: DevContainerService = new DevContainerService(new CliDevContainerRepository({ cli: context.asAbsolutePath(DEV_CONTAINER_CLI), node: process.execPath, docker: dockerBinary }), infrastructure.files)
   return {
@@ -260,13 +201,14 @@ function forkServices(wiring: ForkWiring): Pick<Services, 'clone' | 'fork' | 'up
   }
 }
 
-function projectServices(infrastructure: Infrastructure, connection: ConnectionService, projects: ProjectService): Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make'> {
+function projectServices(infrastructure: Infrastructure, connection: ConnectionService, projects: ProjectService): Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make' | 'fileCheck'> {
   const { files, git } = infrastructure
   return {
     scaffold: new ScaffoldService(new TarTemplateRepository(), files, git), connect: new ConnectService(connection, git, files),
     release: new ReleaseService({ sourceControl: git, files, connection, projects }),
     publishCheck: new PublishCheckService(connection, projects),
-    make: new MakeService(files)
+    make: new MakeService(files),
+    fileCheck: new FileCheckService({ files, host: async () => connection.signedBuild(), sources: [new CommonFileRules(), new CiFileRules(), new PlatformFileRules()] })
   }
 }
 

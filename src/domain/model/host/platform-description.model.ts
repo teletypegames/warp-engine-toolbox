@@ -75,6 +75,25 @@ export interface AppDescription {
   readonly kinds: readonly KindDescription[]
 }
 
+/** How much a project needs a file: a build fails without a `required` one, a `recommended` one is missed, an `optional` one is not. */
+export type ProjectFileNeed = 'required' | 'recommended' | 'optional'
+
+/** A file or folder a project of the platform holds, as the host describes it. */
+export interface ProjectFileDescription {
+  /** The path from the project root; a folder ends in `/`, a `*` in the last segment matches any name. */
+  readonly path: string
+  /** Other paths that do as well: the project has one of them; missing from a 9.10.0 host. */
+  readonly alternatives?: readonly string[]
+  /** Whether the path names a folder. */
+  readonly folder: boolean
+  /** How much a project needs it. */
+  readonly need: ProjectFileNeed
+  /** What it is for, in a sentence (English, from the host). */
+  readonly why: string
+  /** The CI marker values that ask for it, by option name (`null`: the option is not set); empty for every project. */
+  readonly when: Readonly<Record<string, readonly (string | null)[]>>
+}
+
 /** How a project's metadata file is written: a JSON object, a Lua comment header, or a custom format the toolbox cannot edit. */
 export type MetadataFormat = 'json' | 'lua' | 'custom'
 
@@ -132,4 +151,6 @@ export interface PlatformDescription {
   readonly tooling: Readonly<Record<string, unknown>>
   /** The WarpEngine Paint profile; `null` where Paint is off, missing from an older host. */
   readonly graphics?: GraphicsDescription | null
+  /** The files a project of the platform holds besides the ones every project has; missing from an older host. */
+  readonly files?: readonly ProjectFileDescription[]
 }

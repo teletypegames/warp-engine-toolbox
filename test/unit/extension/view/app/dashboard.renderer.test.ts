@@ -1,6 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
 import type { PaintIntegrity } from '../../../../../src/domain/model/paint/paint-integrity.model'
+import type { FileReport } from '../../../../../src/domain/model/files/file-check.model'
+import { FileRules } from '../../../../../src/domain/model/files/file-rule.model'
 import type { Software } from '../../../../../src/domain/model/host/catalog.model'
 import type { Message } from '../../../../../src/domain/model/shared/message.model'
 import type { DashboardData } from '../../../../../src/extension/view/app/dashboard.collector'
@@ -23,7 +25,7 @@ const DATA: DashboardData = {
   runs: [{ number: 7, status: 'failure', branch: 'master', message: null, createdAt: null, url: 'http://ci/7', commit: 'abcdef123', event: 'push', ref: null }],
   head: 'abcdef123',
   releases: [{ release: { id: 1, softwareId: 1, version: '1.2.0', commitSha: 'abcdef123', assets: [], createdAt: null }, playUrl: 'http://127.0.0.1:7470/play/rabbit/1.2.0' }],
-  branchBuild: null, catalog: null, containers: [], sync: null, paint: null
+  branchBuild: null, catalog: null, containers: [], sync: null, paint: null, files: null
 }
 
 describe('DashboardRenderer', () => {
@@ -108,5 +110,25 @@ describe('DashboardRenderer', () => {
     assert.ok(page.includes('assets_src/&lt;tree&gt;.aseprite'))
     assert.ok(page.includes('Entries without a source <span class="count">1</span>'))
     assert.ok(page.includes('<span>Last export</span><span title="2026-11-30T09:00:00Z">'))
+  })
+
+  it('puts the Files tab after Project, with the missing, needed and grey rows and the host\'s marker problems', () => {
+    const why = { text: 'why', args: [] as string[] }
+    const files: FileReport = {
+      rows: [
+        { rule: FileRules.of('common', 'we.metadata.json', 'required', why), found: ['we.metadata.json'], applies: true, status: 'ok', detail: null, modifiedAt: '2026-12-01T10:00:00Z' },
+        { rule: FileRules.of('common', 'README.md', 'recommended', why), found: [], applies: true, status: 'warning', detail: { text: 'Recommended.', args: [] }, modifiedAt: null },
+        { rule: FileRules.of('common', 'we.paint.json', 'paired', why), found: [], applies: true, status: 'absent', detail: null, modifiedAt: null },
+        { rule: { ...FileRules.of('platform', 'src/<x>/', 'required', why), when: { build: ['oscar64'] } }, found: [], applies: false, status: 'absent', detail: null, modifiedAt: null }
+      ],
+      marker: { problems: ['build: nasm is not <one>'], skipped: null }
+    }
+    const page: string = RENDERER.render({ ...DATA, files }, PAGE)
+    assert.ok(page.includes('data-tab="files"><span class="dot error"></span>Files</button>'))
+    assert.ok(page.indexOf('data-tab="project"') < page.indexOf('data-tab="files"'))
+    assert.ok(page.includes('<span class="pill warning">Missing</span>'))
+    assert.ok(page.includes('<tr class="absent"><td><code>we.paint.json</code></td><td><span class="pill absent">Not there</span>'))
+    assert.ok(page.includes('<code>src/&lt;x&gt;/</code></td><td><span class="pill absent">Not needed</span>'))
+    assert.ok(page.includes('<li>build: nasm is not &lt;one&gt;</li>'))
   })
 })

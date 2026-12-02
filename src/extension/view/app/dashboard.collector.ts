@@ -20,6 +20,8 @@ import type { HealthService } from '../../../domain/service/app/health.service'
 import type { HostService } from '../../../domain/service/host/host.service'
 import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
 import type { PaintIntegrityService } from '../../../domain/service/paint/paint-integrity.service'
+import type { FileCheckService } from '../../../domain/service/files/file-check.service'
+import type { FileReport } from '../../../domain/model/files/file-check.model'
 import type { PlayService } from '../../../domain/service/play/play.service'
 import type { PlatformService } from '../../../domain/service/host/platform.service'
 import type { ServerService } from '../../../domain/service/local/server.service'
@@ -95,6 +97,8 @@ export interface DashboardData {
   readonly sync: readonly SyncLink[] | null
   /** The project's Paint sources and generated files, or `null` when Paint is off for the project. */
   readonly paint: PaintIntegrity | null
+  /** The project's Files check, or `null` without a project. */
+  readonly files: FileReport | null
 }
 
 /** What {@link DashboardCollector} reads. */
@@ -123,6 +127,8 @@ export interface DashboardSources {
   readonly known: KnownProjectsStore
   /** The Paint state of the project. */
   readonly paint: PaintIntegrityService
+  /** The Files check of the project. */
+  readonly files: FileCheckService
 }
 
 /** Gathers the {@link DashboardData}; each part that fails is left empty instead of failing the page. */
@@ -144,11 +150,12 @@ export class DashboardCollector {
   public async collect(): Promise<DashboardData> {
     const project: Project | null = this.sources.projects.current()
     const state: RemoteState | null = this.sources.states.current()
-    const [health, catalog, containers, sync, paint] = await Promise.all([
+    const [health, catalog, containers, sync, paint, files] = await Promise.all([
       this.sources.health.sections(project, state).catch((): HealthSection[] => []),
-      this.catalog(), this.sources.servers.containers().catch((): null => null), this.syncLinks(), this.paint(project)
+      this.catalog(), this.sources.servers.containers().catch((): null => null), this.syncLinks(), this.paint(project),
+      project ? this.sources.files.check(project).catch((): null => null) : null
     ])
-    return { host: this.sources.hosts.current(), health, catalog, containers, sync, paint, ...(await this.projectPart(project, state)) }
+    return { host: this.sources.hosts.current(), health, catalog, containers, sync, paint, files, ...(await this.projectPart(project, state)) }
   }
 
   private async projectPart(project: Project | null, state: RemoteState | null): Promise<Pick<DashboardData, 'project' | 'runs' | 'head' | 'releases' | 'branchBuild'>> {

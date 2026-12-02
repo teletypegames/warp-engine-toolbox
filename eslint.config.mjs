@@ -7,7 +7,7 @@ const LAYER_MESSAGE = 'This import crosses a layer boundary: see STRUCTURE.md.'
 const MODULE_MESSAGE = 'This import crosses a module boundary: see STRUCTURE.md, "Modules".'
 
 // The modules and the ones each may import: STRUCTURE.md, "Modules". The app level (bootstrap, command, the app
-// folders) may import every module; no module imports the app level, paint or ci.
+// folders) may import every module; no module imports the app level, paint, ci or files.
 const MODULES = {
   shared: [],
   host: ['shared'],
@@ -18,7 +18,8 @@ const MODULES = {
   local: ['shared', 'host', 'schema', 'project', 'release'],
   play: ['shared', 'host', 'schema', 'project'],
   paint: ['shared', 'host', 'schema', 'project'],
-  ci: ['shared', 'host', 'schema', 'project']
+  ci: ['shared', 'host', 'schema', 'project'],
+  files: ['shared', 'host', 'schema', 'project']
 }
 const APP = ['app', 'bootstrap', 'command']
 

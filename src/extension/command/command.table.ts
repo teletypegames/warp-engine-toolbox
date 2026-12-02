@@ -4,7 +4,7 @@
  * @module
  */
 import type * as vscode from 'vscode'
-import type { Controllers } from '../bootstrap/container'
+import type { Controllers } from '../bootstrap/controllers.factory'
 import { Project } from '../../domain/model/project/project.model'
 import type { TreeNode } from '../view/shared/tree.node'
 import type { CommandHandler } from './command.registry'

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.15.0
+
+- **The Dashboard's Files tab**, right after *Project*, checks the files a project should hold, in three groups:
+  *Common* (the metadata file the platform reads, checked against its schema; `we.paint.json` and `assets_src/`,
+  which go together: one without the other is an error, neither is grey; README, licence and changelog, recommended;
+  `.gitignore` and the dev container, optional; the older `metadata.json` and `.warpengine/paint.json`, and unknown
+  `we.*.json` files, as warnings), *CI* (the marker file, with the host's problems with it) and *Platform* (the files
+  the host names for the platform, WarpEngine 9.10 and later: a toolchain's sources, `go.mod`, `project.godot`, …,
+  following the marker's settings; an older host gives the version file only). A file that is not needed is listed
+  in grey. The rules come from sources the check is given, so a new group is one more source.
+- The bootstrap's `Controllers` interface lives next to its factory (`controllers.factory.ts`).
+
 ## 2.14.0
 
 - **The Dashboard has tabs**: *Project* (health, pipeline, releases), *Paint*, *This Machine* (local containers,

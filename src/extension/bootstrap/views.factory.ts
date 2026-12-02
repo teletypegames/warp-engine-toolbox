@@ -80,7 +80,7 @@ export function createViews(context: vscode.ExtensionContext, services: Services
     healthTree: new TreeProvider(new HealthTreeView(services.health, projects, states)),
     dashboard: new DashboardPanel(new DashboardCollector({
       hosts: services.hosts, projects, states, health: services.health, catalog: services.catalog, platforms: services.platforms,
-      play: services.play, servers: services.servers, local: services.localEngine, sync: services.sync, known: workspace.known, paint: services.paintIntegrity
+      play: services.play, servers: services.servers, local: services.localEngine, sync: services.sync, known: workspace.known, paint: services.paintIntegrity, files: services.fileCheck
     }), workspace.known, context.extensionUri),
     schemas: new WeFileSchemaProvider(services.hosts, services.connection, projects), weFiles: new WeFileDiagnostics(projects),
     diagnostics: new PublishDiagnostics(services.hosts, projects, services.publishCheck),

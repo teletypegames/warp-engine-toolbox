@@ -5,7 +5,7 @@
  */
 import { LuaHeader } from './lua-header.model'
 import type { GraphicsDescription } from './graphics-description.model'
-import type { AppDescription, KindDescription, MarkerOptionDescription, MetadataFormat, PlatformDescription, WebBindingDescription } from './platform-description.model'
+import type { AppDescription, KindDescription, MarkerOptionDescription, MetadataFormat, PlatformDescription, ProjectFileDescription, WebBindingDescription } from './platform-description.model'
 
 const DEFAULT_MARKER = '.woodpecker.yaml'
 
@@ -67,6 +67,11 @@ export class Platform {
   public get recommendedExtensions(): readonly unknown[] {
     const extensions: unknown = this.description.tooling['extensions']
     return Array.isArray(extensions) ? extensions as readonly unknown[] : []
+  }
+
+  /** The files a project of the platform holds besides the ones every project has, or `null` when the host is older and does not say. */
+  public get projectFiles(): readonly ProjectFileDescription[] | null {
+    return this.description.files ?? null
   }
 
   /** The WarpEngine Paint profile of the platform, or `null` when Paint is off for it (or the host is older). */
