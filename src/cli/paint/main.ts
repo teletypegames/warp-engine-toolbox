@@ -14,6 +14,7 @@ import { DomainError } from '../../domain/model/shared/message.model'
 import { PaintBatchService } from '../../domain/service/paint/paint-batch.service'
 import { PaintExportService } from '../../domain/service/paint/paint-export.service'
 import { PaintImportService } from '../../domain/service/paint/paint-import.service'
+import { PaintEditService } from '../../domain/service/paint/paint-edit.service'
 import { PaintMigrationService } from '../../domain/service/paint/paint-migration.service'
 import { SpriteExportService } from '../../domain/service/paint/sprite-export.service'
 import { SpriteFileService } from '../../domain/service/paint/sprite-file.service'
@@ -23,7 +24,9 @@ import { NodeFileSystemRepository } from '../../infrastructure/node/project/file
 import { OverlayFileSystemRepository } from '../../infrastructure/node/project/overlay.file-system-repository'
 import { ZlibCompressionRepository } from '../../infrastructure/zlib/paint/compression.zlib-repository'
 import { WeFileValidationService } from '../../domain/service/project/we-file-validation.service'
+import { SpriteReshape } from '../../domain/model/paint/sprite-reshape.model'
 import { CliArgsParser } from './cli-args'
+import { EditCli } from './edit.cli'
 import { EXIT, PaintCli } from './paint.cli'
 import { ValidateCli } from './validate.cli'
 import type { GraphicsDescription } from '../../domain/model/host/graphics-description.model'
@@ -39,6 +42,12 @@ const USAGE = `warpengine-paint: WarpEngine Paint without the editor
   warpengine-paint check                         fail when an export is not what Paint writes from its source
   warpengine-paint new <sprite.aseprite> --preset <key> [--palette <key>|image]
                    [--pixels <art.txt> | --png <image.png>] [--set warpengine.<key>=<value> …]
+  warpengine-paint edit <sprite.aseprite> [--remove-background [--tolerance <0-255>]] [--trim]
+                   [--resize <W>x<H>|<n>%] [--canvas <W>x<H>[:<anchor>]]
+                                                 edit the sprite file, in this order: the background color
+                                                 (its top-left pixel's) flooded away from the edges, the canvas
+                                                 cut to the content, every cel resized by the nearest pixel, the
+                                                 canvas cut or widened around an anchor (top-left, top, …, center)
   warpengine-paint import <file> --preset <key> [--label <label>] [--out <sprite.aseprite>]
                    [--wrapper acme|c|bin] [--colors background=<n>,d022=<n>,…] [--palette <key>]
                                                  a new sprite from a game's graphics data (gfx/*.asm, .bin, .prg)
@@ -121,6 +130,7 @@ async function onProject(args: CliArgs, on: Command): Promise<number> {
     return on.cli.check(batchOn(overlay), async () => overlay.changes())
   }
   if (args.command === 'import') return importFile(args, on)
+  if (args.command === 'edit') return edit(args, on)
   return args.command === 'presets' ? on.cli.presets() : create(args, on)
 }
 
@@ -134,6 +144,13 @@ async function importFile(args: CliArgs, on: Command): Promise<number> {
     labels: label === null ? null : [label], out: out === null ? null : resolve(on.folder, out), wrapper: CliArgsParser.option(args, 'wrapper'), colors: CliArgsParser.colors(args, PaintSettingsFiles.limit(on.profile))
   }
   return on.cli.import(importOn(on.disk), request)
+}
+
+async function edit(args: CliArgs, on: Command): Promise<number> {
+  const [path] = args.args
+  if (path === undefined) throw new Error(USAGE)
+  const service: PaintEditService = new PaintEditService(new SpriteFileService(on.disk, new ZlibCompressionRepository()))
+  return EditCli.run(service, { path: resolve(on.folder, path), name: path, plan: EditCli.plan(args, SpriteReshape.TOLERANCE), limit: on.profile.freeSize }, (line: string) => { console.log(line) })
 }
 
 async function create(args: CliArgs, on: Command): Promise<number> {

@@ -280,7 +280,14 @@ it does not edit.
     animation per tag, the texture by its `res://` path; set the PNG's filter to Nearest) or a LÖVE
     Lua module (`frames` for `love.graphics.newQuad`, `tags`).
 - On the modern engines a sprite may have any size up to 2048×2048: *New Sprite…* offers
-  *Custom size…*, and **WarpEngine: Canvas Size…** resizes the canvas around an anchor.
+  *Custom size…*, **WarpEngine: Canvas Size…** resizes the canvas around an anchor, and **WarpEngine:
+  Sprite Size…** resizes the whole sprite — every layer and frame — by the nearest pixel, to a width and
+  height or a percentage such as `50%`. Both are on the Info panel (with the sprite's size) and in the
+  editor title's menu.
+- **WarpEngine: Remove Background…** (any platform; on the Info panel too) makes the background
+  transparent: in every cel, the pixels joined to the edge through pixels of about the top-left pixel's
+  color (the tolerance it asks, 0–255) become transparent, and the same color inside the figure stays.
+  *Autocrop* then cuts the canvas to what is left.
 - **WarpEngine: Export All Sprites** exports every sprite of the project that was exported once
   (with the answers it keeps); the others are named. With `warpengine.sprite.exportOnSave` on, a
   sprite is exported each time it is saved.
@@ -331,6 +338,8 @@ node warpengine-paint.cjs check                  # exit 1 when an export is not 
 node warpengine-paint.cjs presets                # the platform's presets and palettes
 node warpengine-paint.cjs new assets_src/hero.aseprite --preset sprite_hires \
      --pixels hero.txt --set warpengine.export.wrapper=acme
+node warpengine-paint.cjs edit assets_src/hero.aseprite --remove-background --tolerance 48 --trim \
+     [--resize 64x96|50%] [--canvas 128x128:bottom]
 node warpengine-paint.cjs import gfx/hero.asm --preset sprite_multicolor [--label hero] \
      [--out assets_src/hero.aseprite] [--wrapper acme|c|bin] [--colors background=0,d022=11,d023=12,d025=1,d026=2]
 node warpengine-paint.cjs migrate [folder]       # onto we.paint.json (needs no host)
@@ -341,6 +350,13 @@ node warpengine-paint.cjs validate               # exit 1 when a we.*.json file 
   missing, when a sprite's stored answers would change, when a sprite needs an answer, or when an entry
   of `we.paint.json` has no source file (`orphan entry: <key>`); nothing is written. A project without `we.paint.json` is checked with the export settings its sprites keep,
   as before. Exit 2 is a wrong call or an unreachable host.
+- **edit** changes a sprite file with the editor's code, in this order: **--remove-background** floods
+  the top-left pixel's color away from the edges (`--tolerance`, 0–255, how far a color may be from it;
+  32 by default), so a figure drawn on white gets a transparent background and keeps the white inside
+  it; **--trim** cuts the canvas to the content; **--resize** resizes every layer and frame by the
+  nearest pixel to a size or a percentage; **--canvas** cuts or widens the canvas around an anchor
+  (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`;
+  `center` by default). The size steps work on the platforms that allow any size. Run `export` after it.
 - **new** makes a sprite from a preset, empty, from a PNG (`--png`, the nearest palette colors; with `--palette image` the PNG's own colors become
   the sprite's palette, at most 255 — on a profile whose palette is not fixed) or
   from text pixel art (`--pixels`): one character a pixel, `.` see-through, `0`–`9` `a`–`z` `A`–`Z`

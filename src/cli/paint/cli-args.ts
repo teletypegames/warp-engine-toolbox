@@ -7,7 +7,7 @@ import type { C64Colors } from '../../domain/model/paint/c64-encoder.model'
 
 /** The parsed command line. */
 export interface CliArgs {
-  /** The command: `export`, `check`, `new`, `import`, `presets`, `migrate`, `validate`, `help`. */
+  /** The command: `export`, `check`, `new`, `edit`, `import`, `presets`, `migrate`, `validate`, `help`. */
   readonly command: string
   /** The command's arguments (sprite files). */
   readonly args: readonly string[]
@@ -15,7 +15,7 @@ export interface CliArgs {
   readonly options: ReadonlyMap<string, readonly string[]>
 }
 
-const FLAGS: ReadonlySet<string> = new Set(['help'])
+const FLAGS: ReadonlySet<string> = new Set(['help', 'remove-background', 'trim'])
 
 const KEYS: readonly string[] = ['background', 'd022', 'd023', 'd025', 'd026']
 
