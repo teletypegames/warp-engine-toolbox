@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.13.1
+
+- **The API reference has its navigation tree again**: a raw `<title>` in the README swallowed the rest of the
+  TypeDoc page, the sidebar included.
+
 ## 2.13.0
 
 - **Guides in any direction and color**: `{ "line": [x1, y1, x2, y2] }` draws a segment between two points, and every
