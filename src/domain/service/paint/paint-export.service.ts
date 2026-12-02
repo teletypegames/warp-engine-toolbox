@@ -169,7 +169,8 @@ export class PaintExportService {
   private async sheet(job: ExportJob): Promise<ExportOutcome> {
     const number = (key: string): number => { const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]; return typeof value === 'number' ? value : 0 }
     const png: string = PaintExportService.target(job, (named: string) => ExportWrappers.withExtension(named, 'png'), 'png')
-    const files: string[] = await this.exports.writeSheet(job.request.sprite, { folder: job.request.folder, png, columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta })
+    const layers: 'merged' | 'split' = job.properties['warpengine.export.layers'] === 'split' ? 'split' : 'merged'
+    const files: string[] = await this.exports.writeSheet(job.request.sprite, { folder: job.request.folder, png, columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta, layers })
     return PaintExportService.done(job, files)
   }
 

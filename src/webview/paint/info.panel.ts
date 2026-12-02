@@ -11,7 +11,7 @@ import type { InfoMessage, SpriteCommand } from '../../domain/model/paint/sprite
 import { element } from './dom'
 import type { EditorState } from './editor.state'
 
-const SHEET_KEYS: readonly (readonly [string, string])[] = [['columns', 'Columns'], ['padding', 'Padding'], ['extrude', 'Extrude'], ['count', 'Tiles']]
+const SHEET_KEYS: readonly (readonly [string, string])[] = [['columns', 'Columns'], ['padding', 'Padding'], ['extrude', 'Extrude'], ['layers', 'Layers'], ['count', 'Tiles']]
 
 /** Draws the Info panel from what the host sent. */
 export class InfoPanel {

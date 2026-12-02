@@ -305,7 +305,12 @@ it does not edit.
 The project's Paint file, at the project root and committed with it: the colors every sprite or cell
 shares, in named sets, and every sprite's export settings by its source path (relative to the project,
 `/` separators). The keys of an export entry are `path`, `wrapper`, for a PNG sheet `columns`,
-`padding` and `extrude`, and for a character set `count` (how many characters it writes). The color
+`padding`, `extrude` and `layers`, and for a character set `count` (how many characters it writes).
+`"layers": "split"` writes one sheet per visible layer instead of compositing them — the lowest at
+`path`, every other beside it as `<name>_<layer>.png` (the layer's name in lower case, `Coat & Hat`
+→ `paul_coat_hat.png`), all laid out alike, the animation data once beside the first — so a figure
+drawn as body, clothes and eyes in one `.aseprite` gives an engine its layers (inkwell's `Layers`);
+*Change export…* asks it for a sprite with several layers. The color
 sets are kept under the graphics profile's name (`c64`, `plus4`); when the project has them, every
 export and import uses them. Renaming, moving or deleting an `.aseprite` (or its folder) in VS Code
 takes its entry along; `warpengine-paint check` names an entry whose source is gone.

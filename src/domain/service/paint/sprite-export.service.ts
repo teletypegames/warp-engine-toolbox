@@ -10,7 +10,7 @@ import { Composite } from '../../model/paint/composite.model'
 import { EngineMetadata } from '../../model/paint/engine-metadata.model'
 import { Sheets } from '../../model/paint/sheet.model'
 import type { EngineMeta } from '../../model/paint/engine-metadata.model'
-import type { SpriteSheet } from '../../model/paint/sheet.model'
+import type { SheetPart, SpriteSheet } from '../../model/paint/sheet.model'
 import { ExportBlocks } from '../../model/paint/export-blocks.model'
 import { ExportWrappers } from '../../model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
@@ -309,20 +309,23 @@ export class SpriteExportService {
   }
 
   /**
-   * Writes a sprite sheet (indexed PNG, or RGBA for an RGB sprite) and, when the engine has one, its animation data next to it.
+   * Writes a sprite sheet (indexed PNG, or RGBA for an RGB sprite) — or, with `layers: 'split'`, one sheet per visible
+   * layer — and, when the engine has one, its animation data next to the first.
    *
    * @param sprite - The sprite.
    * @param job - The PNG's path, the frames per row, the animation data's format and path.
    * @returns The written files.
    */
   public async writeSheet(sprite: Sprite, job: SheetJob): Promise<string[]> {
+    const parts: readonly SheetPart[] = job.layers === 'split' ? Sheets.split(sprite, job.png) : [{ png: job.png, sprite }]
+    for (const part of parts) await this.files.writeBytes(part.png, PngWriter.of(sprite, Sheets.of(part.sprite, job).image, (bytes: Uint8Array) => this.compression.deflate(bytes)))
+    const written: string[] = parts.map((part: SheetPart) => part.png)
+    if (job.meta === null) return written
     const sheet: SpriteSheet = Sheets.of(sprite, job)
-    await this.files.writeBytes(job.png, PngWriter.of(sprite, sheet.image, (bytes: Uint8Array) => this.compression.deflate(bytes)))
-    if (job.meta === null) return [job.png]
     const metaPath: string = job.png.replace(/\.png$/i, `.${EngineMetadata.extension(job.meta)}`)
     const image: string = job.meta === 'godot_tres' ? await this.godotPath(job.png, job.folder) : FilePath.basename(job.png)
     await this.files.writeText(metaPath, EngineMetadata.write(job.meta, { sprite, name: FilePath.basename(job.png).replace(/\.png$/i, ''), image, frames: sheet.frames, size: sheet.image }))
-    return [job.png, metaPath]
+    return [...written, metaPath]
   }
 
   private async godotPath(png: string, folder: string): Promise<string> {
@@ -389,6 +392,8 @@ export interface SheetJob {
   readonly extrude: number
   /** The animation data the engine reads, or `null` for the PNG alone. */
   readonly meta: EngineMeta | null
+  /** `merged`: the layers composited into one sheet; `split`: one sheet per visible layer, laid out alike. */
+  readonly layers: 'merged' | 'split'
 }
 
 /** A C64 export. */

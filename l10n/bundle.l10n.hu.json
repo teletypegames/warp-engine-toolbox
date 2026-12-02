@@ -807,5 +807,10 @@
   "Width x height, or a percentage such as 50%": "Szélesség x magasság, vagy százalék, például 50%",
   "{0} has parts a save would lose (group layers, tilemaps, …); edit it in Aseprite or LibreSprite.": "A(z) {0} olyan részeket tartalmaz, amelyeket a mentés elveszítene (csoportrétegek, tilemapek, …); szerkeszd Aseprite-ban vagy LibreSprite-ban.",
   "{0}x{1} is out of range: a sprite is 1x1 to {2}x{3} pixels.": "A(z) {0}x{1} kívül esik a tartományon: egy sprite 1x1 és {2}x{3} pixel között lehet.",
-  "The platform keeps preset sizes: the size of a sprite cannot change.": "A platform előre megadott méreteket használ: a sprite mérete nem változtatható."
+  "The platform keeps preset sizes: the size of a sprite cannot change.": "A platform előre megadott méreteket használ: a sprite mérete nem változtatható.",
+  "Merged": "Összevonva",
+  "one sheet per visible layer, the others beside it as <name>_<layer>.png": "látható rétegenként egy sáv, a többi mellette <név>_<réteg>.png néven",
+  "Split": "Rétegenként",
+  "the layers composited into one sheet": "a rétegek egy sávba összevonva",
+  "The layers of the sheet": "A sáv rétegei"
 }

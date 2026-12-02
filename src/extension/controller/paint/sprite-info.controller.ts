@@ -14,6 +14,7 @@ import { FilePath } from '../../../domain/model/shared/path.model'
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { ExportRequest, ExportSettings } from '../../../domain/model/paint/paint-export.model'
 import type { InfoMessage } from '../../../domain/model/paint/sprite-message.model'
+import type { PaintExportEntry } from '../../../domain/model/paint/paint-export-entry.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { PaintExportService } from '../../../domain/service/paint/paint-export.service'
@@ -64,11 +65,19 @@ export class SpriteInfoController {
     const request: ExportRequest | null = this.request(sprite, near)
     const settings: ExportSettings | null = request === null ? null : await this.deps.paint.settingsOf(request)
     if (request === null || settings === null) throw new DomainError(msg('This sprite has no export settings to change here: export it once first.'))
+    const entry: PaintExportEntry | undefined = await SpriteInfoController.ask(sprite, settings)
+    if (entry === undefined) return
+    await this.deps.paint.saveSettings(request.folder, settings.source, entry)
+    await this.offerDelete(request.folder, settings, String(entry['path']))
+  }
+
+  private static async ask(sprite: Sprite, settings: ExportSettings): Promise<PaintExportEntry | undefined> {
     const wrapper: string | null | undefined = await SpriteInfoController.wrapper(settings.wrappers)
     const path: string | undefined = wrapper === undefined ? undefined : await SpriteInfoController.path(settings.path, wrapper)
-    if (wrapper === undefined || path === undefined) return
-    await this.deps.paint.saveSettings(request.folder, settings.source, { ...settings.entry, path, ...(wrapper === null ? {} : { wrapper }) })
-    await this.offerDelete(request.folder, settings, path)
+    if (wrapper === undefined || path === undefined) return undefined
+    const layers: string | null | undefined = wrapper === null ? await SpriteInfoController.layers(sprite, settings.entry['layers']) : null
+    if (layers === undefined) return undefined
+    return { ...settings.entry, path, ...(wrapper === null ? {} : { wrapper }), ...(layers === null ? {} : { layers }) }
   }
 
   private async offerDelete(folder: string, before: ExportSettings, path: string): Promise<void> {
@@ -76,6 +85,16 @@ export class SpriteInfoController {
     if (old.length === 0) return
     const names: string = old.map((file: string) => FilePath.relative(folder, file)).join(', ')
     if (await Dialogs.confirm(t('The export now writes {0}. Delete what it wrote at the old target ({1})?', path, names), t('Delete'))) await this.deps.paint.remove(old)
+  }
+
+  private static async layers(sprite: Sprite, current: string | number | undefined): Promise<string | null | undefined> {
+    if (sprite.layers.length < 2) return null
+    const choices: { label: string, description: string, value: string }[] = [
+      { label: t('Merged'), description: t('the layers composited into one sheet'), value: 'merged' },
+      { label: t('Split'), description: t('one sheet per visible layer, the others beside it as <name>_<layer>.png'), value: 'split' }
+    ]
+    const sorted = current === 'split' ? [...choices].reverse() : choices
+    return Dialogs.pick(sorted, { title: t('Change export'), placeHolder: t('The layers of the sheet') })
   }
 
   private static async wrapper(wrappers: readonly string[]): Promise<string | null | undefined> {

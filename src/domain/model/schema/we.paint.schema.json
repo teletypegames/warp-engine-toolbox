@@ -37,6 +37,7 @@
           "columns": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the frames per row." },
           "padding": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the pixels between the frames." },
           "extrude": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the pixels each frame's edge is repeated." },
+          "layers": { "enum": ["merged", "split"], "description": "A PNG sheet: merged (the default) composites the layers into one sheet; split writes one sheet per visible layer, the lowest at path and each other one beside it as <name>_<layer>.png." },
           "count": { "type": "integer", "minimum": 0, "description": "A tile layout: how many tiles the export writes." }
         },
         "additionalProperties": { "type": ["string", "number"] }

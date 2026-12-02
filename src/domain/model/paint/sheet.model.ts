@@ -7,7 +7,7 @@
  */
 import { Composite } from './composite.model'
 import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { Sprite } from './sprite.model'
+import type { Sprite, SpriteLayer } from './sprite.model'
 
 /** A sheet and where its frames are. */
 export interface SpriteSheet {
@@ -27,8 +27,38 @@ export interface SheetLayoutOptions {
   readonly extrude: number
 }
 
+/** One sheet of a split export: its file and the sprite showing only its layer. */
+export interface SheetPart {
+  /** The PNG's path. */
+  readonly png: string
+  /** The sprite with only this layer visible. */
+  readonly sprite: Sprite
+}
+
 /** Lays out sheets. */
 export class Sheets {
+  /**
+   * The sheets of a split export: one per visible, non-reference layer, bottom first; the lowest is written at the
+   * PNG's path, every other beside it as `<name>_<layer>.png`, the layer's name in lower case with every run of other
+   * characters than letters and digits made one `_`.
+   *
+   * @param sprite - The sprite.
+   * @param png - The PNG's path.
+   * @returns The sheets; one (the PNG's path, the sprite as it is) when there is no visible layer.
+   */
+  public static split(sprite: Sprite, png: string): SheetPart[] {
+    const shown: number[] = sprite.layers.flatMap((layer: SpriteLayer, index: number) => (layer.visible && !layer.reference ? [index] : []))
+    if (shown.length === 0) return [{ png, sprite }]
+    return shown.map((index: number, at: number) => ({
+      png: at === 0 ? png : png.replace(/(\.png)?$/i, `_${Sheets.slug(sprite.layers[index]?.name ?? String(index))}.png`),
+      sprite: { ...sprite, layers: sprite.layers.map((layer: SpriteLayer, other: number) => ({ ...layer, visible: other === index })) }
+    }))
+  }
+
+  private static slug(name: string): string {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'layer'
+  }
+
   /**
    * Lays the frames out left to right, `columns` to a row.
    *
