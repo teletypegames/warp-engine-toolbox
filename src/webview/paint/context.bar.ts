@@ -1,7 +1,7 @@
 /**
  * The context bar of the Paint webview, at the top as LibreSprite's context bar and Pixelorama's tool options: the
  * current tool's name and only its settings — the brush, the ink, filled shapes, pixel-perfect, the selection commands
- * — then the switches every tool shares (mirror, tile, snap) and the zoom.
+ * — then the switches every tool shares (mirror, tile, snap, the grid and the checkerboard shown) and the zoom.
  *
  * @module
  */
@@ -22,8 +22,11 @@ const NAMES: Readonly<Record<ToolName, string>> = {
   polygon: 'Polygon', contour: 'Filled contour', select: 'Select', lasso: 'Lasso', wand: 'Magic wand', move: 'Move'
 }
 const INKS: readonly (readonly [InkKind, string])[] = [['paint', 'Paint'], ['dither', 'Dither'], ['shading', 'Shading']]
-type Flag = 'mirrorX' | 'mirrorY' | 'tileX' | 'tileY' | 'snap'
-const SWITCHES: readonly (readonly [Flag, string, string])[] = [['mirrorX', 'mirror-x', 'Mirror X'], ['mirrorY', 'mirror-y', 'Mirror Y'], ['tileX', 'tile-x', 'Tile X'], ['tileY', 'tile-y', 'Tile Y'], ['snap', 'snap', 'Snap to grid']]
+type Flag = 'mirrorX' | 'mirrorY' | 'tileX' | 'tileY' | 'snap' | 'grid' | 'checker'
+const SWITCHES: readonly (readonly [Flag, string, string])[] = [
+  ['mirrorX', 'mirror-x', 'Mirror X'], ['mirrorY', 'mirror-y', 'Mirror Y'], ['tileX', 'tile-x', 'Tile X'], ['tileY', 'tile-y', 'Tile Y'], ['snap', 'snap', 'Snap to grid'],
+  ['grid', 'grid', 'Show grid'], ['checker', 'checker', 'Show transparency checkerboard']
+]
 
 /** Draws the context bar. */
 export class ContextBar {

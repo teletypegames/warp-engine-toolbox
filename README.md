@@ -165,7 +165,8 @@ it does not edit.
   the new file opens in Paint. An existing `.aseprite` or `.ase` file (Aseprite, LibreSprite) opens
   in Paint too; outside a WarpEngine project with Paint it opens read-only, saying why.
 - **The editor** is laid out like LibreSprite and Pixelorama: the tools as icons on the left, the
-  current tool's settings in the bar on top (with the mirror, tile and snap switches and the zoom),
+  current tool's settings in the bar on top (with the mirror, tile, snap, grid and checkerboard
+  switches and the zoom),
   the colors, the palette and the preview on the right, the timeline at the bottom (a row per
   layer with its visibility, lock and background switches, a cell per frame — filled for a cel
   with pixels, a ring for a linked one — the tags as bars over their frames), and a status bar
@@ -181,7 +182,10 @@ it does not edit.
 - **Options**: filled shapes; the ink — paint, a dither between the two colors with its level, or
   shading one step along the palette from the primary to the secondary color (right button: back);
   pixel-perfect lines; mirror X and Y; tile X and Y (the canvas repeats around itself and strokes
-  wrap, for seamless tiles); snapping to the tile grid.
+  wrap, for seamless tiles); snapping to the tile grid. The canvas and the area around it are
+  plain; **Show grid** draws the pixel grid (from 400%) and the tile grid over the canvas, and
+  **Show transparency checkerboard** puts a checkerboard under it so the transparent pixels show.
+  Both start off.
 - **Selection**: Shift adds, Alt takes away; Ctrl+C, Ctrl+X, Ctrl+V (then move), Delete, Ctrl+D;
   flip, rotate 90°, scale ×2, Scale2x; Mask by Color, Replace Color (Shift: every layer and
   frame), Autocrop, Crop to selection, New sprite from selection, Selection as grid.

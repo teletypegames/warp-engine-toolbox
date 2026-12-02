@@ -29,7 +29,7 @@ label{display:inline-flex;align-items:center;gap:4px}
 .tools .group:last-child{border-bottom:0}
 .tools .ib{width:30px;height:30px}
 .tools .ib .icon{width:18px;height:18px}
-.stage{grid-area:stage;overflow:auto;padding:32px;display:flex;align-items:flex-start;justify-content:flex-start;background-color:var(--vscode-editor-background);background-image:linear-gradient(45deg,rgba(128,128,128,.10) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.10) 75%),linear-gradient(45deg,rgba(128,128,128,.10) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.10) 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.stage{grid-area:stage;overflow:auto;padding:32px;display:flex;align-items:flex-start;justify-content:flex-start;background-color:var(--vscode-editor-background)}
 .stage canvas{display:block;margin:auto;image-rendering:pixelated;cursor:crosshair;box-shadow:0 0 0 1px var(--line),0 4px 18px rgba(0,0,0,.35)}
 .side{grid-area:side;overflow-y:auto;background:var(--bar);border-left:1px solid var(--line)}
 .panel{padding:8px 10px;border-bottom:1px solid var(--line)}

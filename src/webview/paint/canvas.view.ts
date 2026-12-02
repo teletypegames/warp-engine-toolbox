@@ -1,6 +1,6 @@
 /**
  * The canvas of the Paint webview: the current frame composited and drawn at the zoom and the pixel ratio, the pixel
- * and cell grids, Ctrl+wheel zoom, Space+drag pan, and the pointer handed to the tools.
+ * and cell grids and the transparency checkerboard when they are switched on, Ctrl+wheel zoom, Space+drag pan, and the pointer handed to the tools.
  *
  * @module
  */
@@ -15,6 +15,9 @@ import { ToolEngine } from './tool.engine'
 const MIN_ZOOM = 1
 const MAX_ZOOM = 64
 const PIXEL_GRID_ZOOM = 4
+const CHECKER_SIZE = 8
+const CHECKER_LIGHT = '#ddd'
+const CHECKER_DARK = '#999'
 
 /** Draws the sprite and turns the pointer into tool calls. */
 export class CanvasView {
@@ -56,16 +59,30 @@ export class CanvasView {
     this.composeFrame(sprite)
     this.context.imageSmoothingEnabled = false
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height)
+    if (this.state.options.checker) this.checker()
     this.reference(sprite, scale)
     for (let tx = 0; tx < tiles.x; tx++) {
       for (let ty = 0; ty < tiles.y; ty++) this.context.drawImage(this.frame, tx * sprite.width * scale.x, ty * sprite.height * scale.y, sprite.width * scale.x, sprite.height * scale.y)
     }
-    if (Math.min(scale.x, scale.y) >= PIXEL_GRID_ZOOM) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
-    if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, 'rgba(128, 128, 255, 0.6)')
+    if (this.state.options.grid) this.grids(sprite, scale)
     const place: OverlayPlace = { scale, origin: this.origin(sprite) }
     OverlayRenderer.cells(this.context, this.state, place)
     OverlayRenderer.preview(this.context, this.state, place)
     OverlayRenderer.selection(this.context, this.state.selection, place)
+  }
+
+  private grids(sprite: Sprite, scale: PixelPoint): void {
+    if (Math.min(scale.x, scale.y) >= PIXEL_GRID_ZOOM) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
+    if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, 'rgba(128, 128, 255, 0.6)')
+  }
+
+  private checker(): void {
+    this.context.fillStyle = CHECKER_LIGHT
+    this.context.fillRect(0, 0, this.canvas.width, this.canvas.height)
+    this.context.fillStyle = CHECKER_DARK
+    for (let y = 0; y < this.canvas.height; y += CHECKER_SIZE) {
+      for (let x: number = (y / CHECKER_SIZE) % 2 === 0 ? 0 : CHECKER_SIZE; x < this.canvas.width; x += 2 * CHECKER_SIZE) this.context.fillRect(x, y, CHECKER_SIZE, CHECKER_SIZE)
+    }
   }
 
   private reference(sprite: Sprite, scale: PixelPoint): void {

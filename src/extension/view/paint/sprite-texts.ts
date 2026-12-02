@@ -41,7 +41,8 @@ export class SpriteTexts {
     return {
       'Filled': t('Filled'), 'Ink': t('Ink'), 'Paint': t('Paint'), 'Dither': t('Dither'),
       'Shading': t('Shading'), 'Dither level': t('Dither level'), 'Pixel-perfect': t('Pixel-perfect'), 'Mirror X': t('Mirror X'),
-      'Mirror Y': t('Mirror Y'), 'Tile X': t('Tile X'), 'Tile Y': t('Tile Y'), 'Snap to grid': t('Snap to grid')
+      'Mirror Y': t('Mirror Y'), 'Tile X': t('Tile X'), 'Tile Y': t('Tile Y'), 'Snap to grid': t('Snap to grid'),
+      'Show grid': t('Show grid'), 'Show transparency checkerboard': t('Show transparency checkerboard')
     }
   }
 

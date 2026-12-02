@@ -1,6 +1,6 @@
 /**
  * The tool options of the Paint webview — filled shapes, the ink, pixel-perfect, the symmetry axes, the tiled mode,
- * snapping to the grid — and how they become an ink and a stroke repeat for the domain.
+ * snapping to the grid, the grids and the checkerboard shown on the canvas — and how they become an ink and a stroke repeat for the domain.
  *
  * @module
  */
@@ -33,6 +33,10 @@ export interface ToolOptions {
   tileY: boolean
   /** Selections, shapes and moves snap to the tile grid. */
   snap: boolean
+  /** The pixel grid (at 400% and more) and the tile grid drawn over the canvas. */
+  grid: boolean
+  /** A checkerboard under the canvas, showing which pixels are transparent. */
+  checker: boolean
 }
 
 /** Turns the options into what the domain takes. */
@@ -43,7 +47,7 @@ export class ToolSettings {
    * @returns The options.
    */
   public static defaults(): ToolOptions {
-    return { filled: false, ink: 'paint', ditherLevel: 8, pixelPerfect: false, mirrorX: false, mirrorY: false, tileX: false, tileY: false, snap: false }
+    return { filled: false, ink: 'paint', ditherLevel: 8, pixelPerfect: false, mirrorX: false, mirrorY: false, tileX: false, tileY: false, snap: false, grid: false, checker: false }
   }
 
   /**
