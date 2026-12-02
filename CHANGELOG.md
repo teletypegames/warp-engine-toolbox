@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.1
+
+- **The Files tab takes the CI marker the project was found by**: a project whose marker is
+  `.woodpecker/warp.yaml` no longer shows `.woodpecker.yaml` as missing.
+
 ## 2.15.0
 
 - **The Dashboard's Files tab**, right after *Project*, checks the files a project should hold, in three groups:

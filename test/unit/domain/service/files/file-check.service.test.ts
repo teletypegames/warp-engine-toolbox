@@ -125,4 +125,13 @@ describe('FileCheckService', () => {
     assert.equal(row(report, 'inc/meta/meta.header.lua').status, 'ok')
     assert.equal(row(report, 'we.metadata.json').rule.need, 'optional')
   })
+
+  it('takes the marker the project was found by, whatever its name', async () => {
+    const warp: Project = new Project({
+      folder: FOLDER, folderName: 'rabbit', markerPath: `${FOLDER}/.woodpecker/warp.yaml`, marker: Marker.parse('platform: c64\n'), platform: C64,
+      metadataPath: `${FOLDER}/we.metadata.json`, metadataFormat: 'json', metadata: Metadata.empty()
+    })
+    const report: FileReport = await service(files({ [`${FOLDER}/.woodpecker/warp.yaml`]: 'platform: c64\n' }), HOST).check(warp)
+    assert.deepEqual(FileChecks.shown(report, 'ci').map((item: FileCheckRow) => [item.rule.path, item.status]), [['.woodpecker/warp.yaml', 'ok']])
+  })
 })
