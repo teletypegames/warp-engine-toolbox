@@ -36,7 +36,8 @@ export class SpriteInfos {
       palette: SpriteInfos.name(sprite.properties[NewSprites.PALETTE], palettes),
       colorSet: SpriteInfos.colorSet(sprite, profile),
       export: settings === null || Object.keys(settings.entry).length === 0 ? null : settings.entry,
-      changeable: settings !== null
+      changeable: settings !== null,
+      resizable: profile !== null && profile.freeSize !== null
     }
   }
 

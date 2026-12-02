@@ -83,5 +83,7 @@
   "command.sprite.export": "Sprite exportálása",
   "command.sprite.exportAll": "Minden sprite exportálása",
   "command.sprite.canvasSize": "Vászonméret…",
+  "command.sprite.spriteSize": "Sprite mérete…",
+  "command.sprite.removeBackground": "Háttér eltávolítása…",
   "config.sprite.exportOnSave": "A WarpEngine Paint sprite exportálása minden mentéskor (csak a kézzel egyszer már exportált sprite-oké)."
 }

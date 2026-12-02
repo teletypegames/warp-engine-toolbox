@@ -1,19 +1,21 @@
 /**
  * The Paint flows over several sprites or around the export: *Export All Sprites* (every sprite of the project that
  * was exported once, with the answers it keeps), the export on save (`warpengine.sprite.exportOnSave`), and
- * *Canvas Size…* for the platforms that allow any size.
+ * *Canvas Size…* and *Sprite Size…* for the platforms that allow any size, and *Remove Background…*.
  *
  * @packageDocumentation
  */
 import * as vscode from 'vscode'
 import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
 import { SpriteOps } from '../../../domain/model/paint/sprite-ops.model'
+import { SpriteReshape } from '../../../domain/model/paint/sprite-reshape.model'
 import { SpriteSheets } from '../../../domain/model/paint/sprite-sheet.model'
 import type { Sprite } from '../../../domain/model/paint/sprite.model'
 import { DomainError, msg } from '../../../domain/model/shared/message.model'
 import { FilePath } from '../../../domain/model/shared/path.model'
 import type { GraphicsDescription } from '../../../domain/model/host/graphics-description.model'
 import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
+import type { BatchEdit } from '../../../domain/model/paint/sprite-edit.model'
 import type { Project } from '../../../domain/model/project/project.model'
 import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
 import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
@@ -40,7 +42,7 @@ const ANCHORS: readonly (readonly [string, number, number])[] = [
   ['Top left', 0, 0], ['Top', 0.5, 0], ['Top right', 1, 0], ['Left', 0, 0.5], ['Center', 0.5, 0.5], ['Right', 1, 0.5], ['Bottom left', 0, 1], ['Bottom', 0.5, 1], ['Bottom right', 1, 1]
 ]
 
-/** Serves `warpengine.sprite.exportAll`, `warpengine.sprite.canvasSize` and the export on save. */
+/** Serves `warpengine.sprite.exportAll`, `.canvasSize`, `.spriteSize`, `.removeBackground` and the export on save. */
 export class SpriteBatchController {
   private editor: SpriteEditorProvider | null = null
 
@@ -113,6 +115,42 @@ export class SpriteBatchController {
     if (anchor !== undefined && parsed !== null) this.editor?.applyHostEdit(target.document, SpriteOps.resize(target.sprite, parsed, anchor))
   }
 
+  /**
+   * `warpengine.sprite.spriteSize`: resizes the whole active sprite — every layer and frame — by the nearest pixel, to
+   * a width and height or a percentage; only on a platform that allows any size.
+   *
+   * @throws {@link domain/model/shared/message.model!DomainError} When no Paint sprite is active, or its platform keeps preset sizes.
+   */
+  public async spriteSize(): Promise<void> {
+    const target: ResizeTarget = this.resizeTarget()
+    const fits = (value: string): Size | null => SpriteBatchController.scaled(value, target)
+    const size: string | undefined = await Dialogs.input({
+      title: t('Sprite Size'), value: `${String(target.sprite.width)}x${String(target.sprite.height)}`, prompt: t('Width x height, or a percentage such as 50%'),
+      validateInput: (value: string) => (fits(value) === null ? t('Width x height or a percentage, at most {0}x{1}', target.limit.maxWidth, target.limit.maxHeight) : null)
+    })
+    const parsed: Size | null = size === undefined ? null : fits(size)
+    if (parsed !== null) this.editor?.applyHostEdit(target.document, SpriteReshape.scale(target.sprite, parsed))
+  }
+
+  /**
+   * `warpengine.sprite.removeBackground`: makes the background of the active sprite transparent — in every cel, the
+   * pixels joined to the edge through pixels of about the top-left pixel's color — after asking the tolerance.
+   *
+   * @throws {@link domain/model/shared/message.model!DomainError} When no Paint sprite is active.
+   */
+  public async removeBackground(): Promise<void> {
+    const document: SpriteDocument | null = this.editor?.activeDocument() ?? null
+    if (document === null) throw new DomainError(msg('Open a sprite in WarpEngine Paint first.'))
+    const text: string | undefined = await Dialogs.input({
+      title: t('Remove Background'), value: String(SpriteReshape.TOLERANCE), prompt: t('How far a color may be from the top-left pixel\'s and still count as the background (0-255)'),
+      validateInput: (value: string) => (/^\d+$/.test(value.trim()) && Number(value) <= 255 ? null : t('A number from 0 to 255'))
+    })
+    if (text === undefined) return
+    const edit: BatchEdit | null = SpriteReshape.removeBackground(document.sprite, Number(text))
+    if (edit === null) Dialogs.info(t('No background found: the top-left pixel is transparent or nothing joins it to the edge.'))
+    else this.editor?.applyHostEdit(document, edit)
+  }
+
   private resizeTarget(): ResizeTarget {
     const document: SpriteDocument | null = this.editor?.activeDocument() ?? null
     const limit: GraphicsDescription['freeSize'] = this.limit(document)
@@ -130,6 +168,13 @@ export class SpriteBatchController {
     if (document !== null) return this.deps.exporter.exportSprite({ sprite: document.sprite, uri, document, depth: document.depth }, true)
     const file: AsepriteFile = await this.deps.files.open(path)
     return this.deps.exporter.exportSprite({ sprite: file.sprite, uri, document, depth: file.depth }, true)
+  }
+
+  private static scaled(text: string, target: ResizeTarget): Size | null {
+    const percent: RegExpExecArray | null = /^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(text)
+    if (percent === null) return SpriteBatchController.size(text, target.limit)
+    const factor: number = Number(percent[1]) / 100
+    return SpriteBatchController.size(`${String(Math.round(target.sprite.width * factor))}x${String(Math.round(target.sprite.height * factor))}`, target.limit)
   }
 
   private static size(text: string, limit: { readonly maxWidth: number, readonly maxHeight: number }): Size | null {

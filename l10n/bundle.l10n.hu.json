@@ -794,5 +794,15 @@
   "{0} has {1} colors; a sprite with its own palette takes at most {2}: reduce the image first.": "A(z) {0} {1} színű; a saját palettás sprite legfeljebb {2} színt kaphat: előbb csökkentsd a kép színeit.",
   "The palette \"image\" takes its colors from a PNG: give one with --png.": "Az „image” paletta a színeit egy PNG-ből veszi: adj meg egyet a --png-vel.",
   "Show grid": "Rács megjelenítése",
-  "Show transparency checkerboard": "Átlátszóság pepitamintával"
+  "Show transparency checkerboard": "Átlátszóság pepitamintával",
+  "Canvas Size…": "Vászonméret…",
+  "How far a color may be from the top-left pixel's and still count as the background (0-255)": "Mennyire térhet el egy szín a bal felső pixelétől, hogy még háttérnek számítson (0-255)",
+  "No background found: the top-left pixel is transparent or nothing joins it to the edge.": "Nincs háttér: a bal felső pixel átlátszó, vagy semmi sem kapcsolódik hozzá a szélről.",
+  "Remove Background": "Háttér eltávolítása",
+  "Remove Background…": "Háttér eltávolítása…",
+  "Size": "Méret",
+  "Sprite Size": "Sprite mérete",
+  "Sprite Size…": "Sprite mérete…",
+  "Width x height or a percentage, at most {0}x{1}": "Szélesség x magasság vagy százalék, legfeljebb {0}x{1}",
+  "Width x height, or a percentage such as 50%": "Szélesség x magasság, vagy százalék, például 50%"
 }

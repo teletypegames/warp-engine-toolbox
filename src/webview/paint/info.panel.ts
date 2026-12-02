@@ -1,12 +1,13 @@
 /**
  * The Info panel of the Paint webview: the sprite's profile, preset, palette and shared color set, and its export
  * settings from the project's `we.paint.json` (target and form, a sheet's frames per row, padding and extrusion, and
- * how many tiles a character set exports),
- * with *Change export…*.
+ * how many tiles a character set exports) and its size,
+ * with *Change export…*, *Canvas Size…* and *Sprite Size…* (on a platform that allows any size) and
+ * *Remove Background…*.
  *
  * @module
  */
-import type { InfoMessage } from '../../domain/model/paint/sprite-message.model'
+import type { InfoMessage, SpriteCommand } from '../../domain/model/paint/sprite-message.model'
 import { element } from './dom'
 import type { EditorState } from './editor.state'
 
@@ -47,9 +48,24 @@ export class InfoPanel {
       this.row('Profile', info.profile), this.row('Preset', info.preset), this.row('Palette', info.palette),
       ...(info.colorSet === null ? [] : [this.row('Color set', info.colorSet)]), ...this.exportRows(info)
     ]
-    const change: HTMLButtonElement = element('button', { text: this.state.text('Change export…'), onClick: () => { this.state.send({ kind: 'changeExport' }) } })
-    change.disabled = !info.changeable || !this.state.editable
-    this.root.replaceChildren(element('h2', { text: this.state.text('Info') }), element('dl', { className: 'info' }, rows), element('div', { className: 'buttons' }, [change]))
+    const sprite = this.state.sprite
+    rows.unshift(this.row('Size', `${String(sprite.width)}×${String(sprite.height)}`))
+    const change: HTMLButtonElement = this.button('Change export…', () => { this.state.send({ kind: 'changeExport' }) }, info.changeable)
+    this.root.replaceChildren(element('h2', { text: this.state.text('Info') }), element('dl', { className: 'info' }, rows), element('div', { className: 'buttons' }, [change, ...this.commands(info)]))
+  }
+
+  private commands(info: InfoMessage): HTMLButtonElement[] {
+    const run = (command: SpriteCommand): void => { this.state.send({ kind: 'runCommand', command }) }
+    return [
+      ...(info.resizable ? [this.button('Canvas Size…', () => { run('canvasSize') }, true), this.button('Sprite Size…', () => { run('spriteSize') }, true)] : []),
+      this.button('Remove Background…', () => { run('removeBackground') }, true)
+    ]
+  }
+
+  private button(label: string, onClick: () => void, enabled: boolean): HTMLButtonElement {
+    const button: HTMLButtonElement = element('button', { text: this.state.text(label), onClick })
+    button.disabled = !enabled || !this.state.editable
+    return button
   }
 
   private exportRows(info: InfoMessage): HTMLElement[] {

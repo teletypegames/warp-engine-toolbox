@@ -293,6 +293,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     }
     if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
     if (message.kind === 'exportGif') await this.deps.flows.exportGif(document.sprite, message, document.uri)
+    if (message.kind === 'runCommand') await vscode.commands.executeCommand(`warpengine.sprite.${message.command}`)
     if (message.kind === 'changeExport') {
       await this.deps.flows.changeExport(document.sprite, document.uri)
       this.post(document, await this.deps.flows.info(document.sprite, document.uri))

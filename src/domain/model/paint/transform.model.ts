@@ -97,6 +97,20 @@ export class Transforms {
   }
 
   /**
+   * Resizes an image to any size by the nearest pixel: each new pixel takes the old pixel under its middle, so pixel
+   * art stays sharp (no new colors appear).
+   *
+   * @param image - The image.
+   * @param width - The new width, at least 1.
+   * @param height - The new height, at least 1.
+   * @returns The resized copy.
+   */
+  public static resize(image: PixelImage, width: number, height: number): PixelImage {
+    const [sx, sy] = [image.width / width, image.height / height]
+    return Transforms.map(width, height, (x: number, y: number) => PixelImages.get(image, Math.min(image.width - 1, Math.floor((x + 0.5) * sx)), Math.min(image.height - 1, Math.floor((y + 0.5) * sy))))
+  }
+
+  /**
    * Doubles an image with Scale2x (EPX), which keeps pixel-art diagonals smooth.
    *
    * @param image - The image.

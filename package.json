@@ -261,6 +261,16 @@
         "category": "WarpEngine"
       },
       {
+        "command": "warpengine.sprite.spriteSize",
+        "title": "%command.sprite.spriteSize%",
+        "category": "WarpEngine"
+      },
+      {
+        "command": "warpengine.sprite.removeBackground",
+        "title": "%command.sprite.removeBackground%",
+        "category": "WarpEngine"
+      },
+      {
         "command": "warpengine.editMetadata",
         "title": "%command.editMetadata%",
         "category": "WarpEngine",
@@ -758,6 +768,14 @@
         {
           "command": "warpengine.sprite.canvasSize",
           "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
+        },
+        {
+          "command": "warpengine.sprite.spriteSize",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
+        },
+        {
+          "command": "warpengine.sprite.removeBackground",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'"
         }
       ],
       "editor/title": [
@@ -765,6 +783,21 @@
           "command": "warpengine.sprite.export",
           "when": "activeCustomEditorId == 'warpengine.spriteEditor'",
           "group": "navigation"
+        },
+        {
+          "command": "warpengine.sprite.canvasSize",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'",
+          "group": "1_paint@1"
+        },
+        {
+          "command": "warpengine.sprite.spriteSize",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'",
+          "group": "1_paint@2"
+        },
+        {
+          "command": "warpengine.sprite.removeBackground",
+          "when": "activeCustomEditorId == 'warpengine.spriteEditor'",
+          "group": "1_paint@3"
         },
         {
           "command": "warpengine.editMetadata",

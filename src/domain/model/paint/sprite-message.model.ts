@@ -150,8 +150,19 @@ export interface ChangeExportMessage {
   readonly kind: 'changeExport'
 }
 
+/** The Paint commands the Info panel's buttons run on the sprite. */
+export type SpriteCommand = 'canvasSize' | 'spriteSize' | 'removeBackground'
+
+/** The user pressed one of the Info panel's command buttons; the host runs `warpengine.sprite.<command>`. */
+export interface RunCommandMessage {
+  /** Tells the messages apart. */
+  readonly kind: 'runCommand'
+  /** The command. */
+  readonly command: SpriteCommand
+}
+
 /** What the webview sends to the host. */
-export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage | ChangeExportMessage
+export type WebviewMessage = ReadyMessage | EditMessage | ExportMessage | ConvertMessage | NewSpriteMessage | ImportPaletteMessage | ExportPaletteMessage | ExportGifMessage | PickReferenceMessage | ChangeExportMessage | RunCommandMessage
 
 /** What the Info panel shows of the sprite: its profile, preset, palette, color set and export settings. */
 export interface InfoMessage {
@@ -169,6 +180,8 @@ export interface InfoMessage {
   readonly export: PaintExportEntry | null
   /** `true` when the export settings can be changed (*Change export…*). */
   readonly changeable: boolean
+  /** `true` when the platform allows any size, so *Canvas Size…* and *Sprite Size…* work. */
+  readonly resizable: boolean
 }
 
 /** The cell rule of the sprite's export, for the editor's red frames around cells with too many colors. */

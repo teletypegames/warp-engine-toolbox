@@ -53,7 +53,9 @@ function paintCommands({ sprite, paintFiles, spriteExport, spriteBatch, spriteIm
     ['warpengine.sprite.importFile', async (): Promise<void> => { await spriteImport.importFile() }],
     ['warpengine.sprite.export', async (): Promise<void> => { await spriteExport.export() }],
     ['warpengine.sprite.exportAll', async (): Promise<void> => { await spriteBatch.exportAll() }],
-    ['warpengine.sprite.canvasSize', async (): Promise<void> => { await spriteBatch.canvasSize() }]
+    ['warpengine.sprite.canvasSize', async (): Promise<void> => { await spriteBatch.canvasSize() }],
+    ['warpengine.sprite.spriteSize', async (): Promise<void> => { await spriteBatch.spriteSize() }],
+    ['warpengine.sprite.removeBackground', async (): Promise<void> => { await spriteBatch.removeBackground() }]
   ]
 }
 

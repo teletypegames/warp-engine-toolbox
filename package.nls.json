@@ -83,5 +83,7 @@
   "command.sprite.export": "Export Sprite",
   "command.sprite.exportAll": "Export All Sprites",
   "command.sprite.canvasSize": "Canvas Size…",
+  "command.sprite.spriteSize": "Sprite Size…",
+  "command.sprite.removeBackground": "Remove Background…",
   "config.sprite.exportOnSave": "Export a WarpEngine Paint sprite each time it is saved (only sprites that were exported once by hand)."
 }
