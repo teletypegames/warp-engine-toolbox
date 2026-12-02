@@ -166,7 +166,7 @@ it does not edit.
   in Paint too; outside a WarpEngine project with Paint it opens read-only, saying why.
 - **The editor** is laid out like LibreSprite and Pixelorama: the tools as icons on the left, the
   current tool's settings in the bar on top (with the mirror, tile, snap, grid and checkerboard
-  switches and the zoom),
+  switches and the zoom, 100% when a sprite opens),
   the colors, the palette and the preview on the right, the timeline at the bottom (a row per
   layer with its visibility, lock and background switches, a cell per frame — filled for a cel
   with pixels, a ring for a linked one — the tags as bars over their frames), and a status bar

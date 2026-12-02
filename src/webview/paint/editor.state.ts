@@ -99,7 +99,7 @@ export class EditorState {
     this.brush = { size: 1, shape: 'square' }
     this.primary = 1
     this.secondary = 0
-    this.zoom = 8
+    this.zoom = 1
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
     ;[this.profilePalettes, this.paletteFixed, this.convertible, this.reference, this.cellRule, this.cursor] = [[], false, false, null, null, null]
