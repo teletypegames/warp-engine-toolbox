@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.14.0
 
 - **The Dashboard has tabs**: *Project* (health, pipeline, releases), *Paint*, *This Machine* (local containers,
   sync) and *Catalog*; it reopens on the tab you left.
