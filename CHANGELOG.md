@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.13.0
+
+- **Guides in any direction and color**: `{ "line": [x1, y1, x2, y2] }` draws a segment between two points, and every
+  guide takes `"color": "#rrggbb"` — enough for a perspective grid of a point & click background in `we.paint.json`.
+- **A sprite opens at 100%** in Paint, not 800%.
+
 ## 2.12.0
 
 - **Sprite Size…** resizes the whole sprite — every layer and frame — by the nearest pixel, to a width and height or
