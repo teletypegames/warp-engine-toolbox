@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.12.0
+
+- **Sprite Size…** resizes the whole sprite — every layer and frame — by the nearest pixel, to a width and height or
+  a percentage, on the platforms that allow any size.
+- **Remove Background…** makes a figure drawn on a plain background transparent around it: the top-left pixel's
+  color (within a tolerance) flooded away from the edges in every cel; the same color inside the figure stays.
+  *Autocrop* then cuts the canvas to it.
+- **The Info panel** shows the sprite's size and has *Canvas Size…*, *Sprite Size…* (where the platform allows) and
+  *Remove Background…*; the three are in the editor title's menu too.
+- **`warpengine-paint edit`** does the same from the command line: `--remove-background [--tolerance n]`, `--trim`,
+  `--resize <W>x<H>|<n>%`, `--canvas <W>x<H>[:<anchor>]`, in that order, and writes the `.aseprite` back.
+- **`"layers": "split"`** in a PNG sheet's `we.paint.json` entry exports one sheet per visible layer: the lowest at
+  `path`, the others beside it as `<name>_<layer>.png`, laid out alike, the animation data once; *Change export…*
+  asks it for a sprite with several layers.
+- **Guides**: `guides` in `we.paint.json` lists lines and frames (`every`, `at`, `area`, optionally limited to a canvas
+  size by `when`) the editor draws over the canvas, with a switch to hide them. The schema validator checks arrays
+  (`items`).
+- **The view switches are remembered**: `warpengine.paint.showGrid`, `showCheckerboard` and `showGuides`.
+
 ## 2.11.0
 
 - **Paint's canvas has no checkerboard behind it**: the canvas and the area around it are plain, in the editor's
