@@ -1,12 +1,14 @@
 /**
- * The palette tools of the Paint webview: on an editable palette the primary entry's color (in an RGB sprite the
- * primary color itself), a new entry, the last one removed and a hue-shifted ramp from the primary to the secondary
- * entry; on a fixed palette the switch to another palette of the profile and the nearest entries of such a ramp;
- * palette import and export; the reference image; the conversion of an RGB sprite into a new indexed file.
+ * The palette tools of the Paint webview: on an editable palette the switch to a palette of the profile or a preset,
+ * the primary entry's color (in an RGB sprite the primary color itself), a new entry, the last one removed and a
+ * hue-shifted ramp from the primary to the secondary entry; on a fixed palette, which cannot be replaced, the nearest
+ * entries of such a ramp; palette import and export; the reference image; the conversion of an RGB sprite into a new
+ * indexed file.
  *
  * @module
  */
 import { PaletteEdits } from '@/domain/model/paint/palette-edits.model'
+import { PalettePresets } from '@/domain/model/paint/palette-preset.model'
 import { Palettes } from '@/domain/model/paint/palette.model'
 import { PixelValues } from '@/domain/model/paint/pixel-value.model'
 import type { PaletteColor } from '@/domain/model/paint/palette.model'
@@ -75,7 +77,7 @@ export class PaletteToolsView {
     color.addEventListener('change', () => { this.recolor(sprite, { ...Palettes.parseHex(color.value), alpha: 255 }) })
     const last: number = sprite.palette.colors.length - 1
     const [from, to] = [PixelValues.entryOf(sprite, this.state.primary), PixelValues.entryOf(sprite, this.state.secondary)]
-    return [element('div', { className: 'buttons' }, [
+    return [...this.presets(sprite), element('div', { className: 'buttons' }, [
       color,
       this.button(['add', 'Add color'], () => { this.commit(PaletteEdits.set(sprite, last + 1, PixelValues.color(sprite, this.state.primary))) }, last + 1 >= Palettes.MAX_COLORS || this.state.primary === 0),
       this.button(['remove', 'Remove last color'], () => { this.commit({ kind: 'palette', before: sprite.palette, after: { colors: sprite.palette.colors.slice(0, -1) } }) }, last < 2),
@@ -92,18 +94,26 @@ export class PaletteToolsView {
     this.state.changed()
   }
 
-  private fixed(sprite: Sprite): HTMLElement[] {
-    const select: HTMLSelectElement = element('select', { title: tip(this.state, 'Palette') }, this.state.profilePalettes.map((palette: ProfilePalette) => element('option', { text: palette.label, attributes: { value: palette.key } })))
-    select.value = String(sprite.properties[PALETTE_KEY] ?? '')
+  private presets(sprite: Sprite): HTMLElement[] {
+    if (this.state.profilePalettes.length === 0) return []
+    const custom: HTMLOptionElement = element('option', { text: this.state.text('Custom palette'), attributes: { value: '' } })
+    custom.disabled = true
+    const options: HTMLElement[] = this.state.profilePalettes.map((palette: ProfilePalette) => element('option', { text: palette.label, attributes: { value: palette.key } }))
+    const select: HTMLSelectElement = element('select', { title: tip(this.state, 'Palette') }, [custom, ...options])
+    select.value = PalettePresets.current(this.state.profilePalettes, sprite.properties[PALETTE_KEY], sprite.palette.colors) ?? ''
     select.disabled = !this.state.editable
     select.addEventListener('change', () => { this.switchTo(sprite, select.value) })
+    return [element('label', { text: `${this.state.text('Palette')} ` }, [select])]
+  }
+
+  private fixed(sprite: Sprite): HTMLElement[] {
     const [from, to] = [PixelValues.color(sprite, this.state.primary), PixelValues.color(sprite, this.state.secondary)]
     const nearest: HTMLElement[] = PaletteEdits.nearest(sprite.palette.colors, PaletteEdits.ramp(from, to, 6)).map((index: number) => {
       const swatch: HTMLElement = element('span', { className: 'swatch', title: String(index), onClick: () => { this.state.primary = PixelValues.ofEntry(sprite, index); this.state.changed() } })
       swatch.style.backgroundColor = cssColor(Palettes.color(sprite.palette, index))
       return swatch
     })
-    return [element('label', { text: `${this.state.text('Palette')} ` }, [select]), element('div', { className: 'swatches nearest', title: tip(this.state, 'Nearest colors of a ramp') }, nearest)]
+    return [element('div', { className: 'swatches nearest', title: tip(this.state, 'Nearest colors of a ramp') }, nearest)]
   }
 
   private ramp(sprite: Sprite, from: number, to: number): void {

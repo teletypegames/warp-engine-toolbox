@@ -6,10 +6,8 @@
 import { msg } from '@/domain/model/shared/message.model'
 import type { Message } from '@/domain/model/shared/message.model'
 import { NewSprites } from '@/domain/model/paint/new-sprite.model'
-import { Palettes } from '@/domain/model/paint/palette.model'
 import type { Palette } from '@/domain/model/paint/palette.model'
 import type { GraphicsDescription, GraphicsPaletteDescription } from '@/domain/model/host/graphics-description.model'
-import type { ProfilePalette } from '@/domain/model/paint/sprite-message.model'
 import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
 import type { Project } from '@/domain/model/project/project.model'
 
@@ -23,16 +21,6 @@ export class PaintAccess {
    */
   public static profile(project: Project | null): GraphicsDescription | null {
     return project?.platform?.graphics ?? null
-  }
-
-  /**
-   * The palettes of a profile as sprite palettes (the transparent entry at 0), for the palette switcher.
-   *
-   * @param profile - The profile, or `null`.
-   * @returns The palettes, or none.
-   */
-  public static palettes(profile: GraphicsDescription | null): ProfilePalette[] {
-    return (profile?.palettes ?? []).map((palette: GraphicsPaletteDescription) => ({ key: palette.key, label: palette.label, colors: Palettes.fromHex(palette.colors).colors }))
   }
 
   /**

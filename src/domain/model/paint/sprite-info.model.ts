@@ -5,6 +5,7 @@
  * @module
  */
 import { NewSprites } from '@/domain/model/paint/new-sprite.model'
+import { PalettePresets } from '@/domain/model/paint/palette-preset.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
 import { Tic80Carts } from '@/domain/model/paint/tic80-cart.model'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
@@ -27,12 +28,13 @@ export class SpriteInfos {
    * @param sprite - The sprite.
    * @param profile - Its platform's graphics profile, or `null` outside a Paint project.
    * @param settings - Its export settings, or `null` when they cannot be changed (no preset yet, a TIC-80 cart).
-   * @returns The message: the profile's names of the preset and palette (the keys when the profile does not know them),
+   * @returns The message: the profile's names of the preset and palette (a palette preset's name, the keys when neither
+   *   knows them),
    *   and for a TIC-80 sprite the cart place its own properties keep.
    */
   public static of(sprite: Sprite, profile: GraphicsDescription | null, settings: ExportSettings | null): InfoMessage {
     const presets: readonly Named[] = profile === null ? [] : profile.presets
-    const palettes: readonly Named[] = profile === null ? [] : profile.palettes
+    const palettes: readonly Named[] = [...(profile === null ? [] : profile.palettes), ...PalettePresets.all()]
     return {
       kind: 'info', profile: profile === null ? null : profile.profile,
       preset: SpriteInfos.name(sprite.properties[NewSprites.PRESET], presets),

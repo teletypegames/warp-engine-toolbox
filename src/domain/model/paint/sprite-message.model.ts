@@ -33,9 +33,9 @@ export interface InitMessage {
   readonly texts: Readonly<Record<string, string>>
   /** What a save would not keep, translated. */
   readonly warnings: readonly string[]
-  /** The other palettes of the profile the sprite may switch to, or empty. */
+  /** The palettes an editable palette may be replaced with (the profile's, then the presets), or empty on a fixed one. */
   readonly palettes: readonly ProfilePalette[]
-  /** `true` when the sprite's palette is the hardware's: its colors cannot be edited, only switched. */
+  /** `true` when the sprite's palette is the hardware's: its colors can be neither edited nor replaced. */
   readonly paletteFixed: boolean
   /** The view switches as the user left them (the `warpengine.paint.show*` settings). */
   readonly view: ViewSwitches
@@ -121,7 +121,7 @@ export interface ViewSwitchMessage {
   readonly on: boolean
 }
 
-/** A palette of the project's graphics profile, for the palette switcher. */
+/** A palette an editable sprite palette may be replaced with: one of the profile's or a preset. */
 export interface ProfilePalette {
   /** The palette's key. */
   readonly key: string

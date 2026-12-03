@@ -99,7 +99,7 @@ export class SpriteHints {
       'hint:Add color': t('Adds the primary color to the end of the palette.'),
       'hint:Remove last color': t('Removes the last color of the palette.'),
       'hint:Ramp': t('Fills the entries between the primary and the secondary color with a gradient.'),
-      'hint:Palette': t('Switches to another palette of the platform.'),
+      'hint:Palette': t('Replaces the colors with a palette of the platform or a preset (the built-in palettes of LibreSprite). A hardware palette cannot be replaced.'),
       'hint:Nearest colors of a ramp': t('The palette\'s nearest colors on the way from the primary to the secondary color; click one to pick it.'),
       'hint:Import palette…': t('Loads a palette from a .pal, .gpl or .hex file.'),
       'hint:Export palette…': t('Saves the palette to a file.'),

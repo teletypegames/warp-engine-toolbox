@@ -71,9 +71,9 @@ export class EditorState {
   public brushImage: PixelImage | null
   /** The onion skin, the selected tag and the loop section. */
   public animation: AnimationSettings
-  /** The palettes of the project's profile the sprite may switch to. */
+  /** The palettes the sprite's editable palette may be replaced with. */
   public profilePalettes: readonly ProfilePalette[]
-  /** `true` when the palette's colors cannot be edited, only switched. */
+  /** `true` when the palette is the hardware's: its colors can be neither edited nor replaced. */
   public paletteFixed: boolean
   /** `true` when the sprite is RGB and may be converted into a new indexed file. */
   public convertible: boolean

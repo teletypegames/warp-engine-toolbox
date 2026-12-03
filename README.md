@@ -204,10 +204,14 @@ it does not edit.
   color. The **onion skin** shows up to three frames before (red) and after (blue). The **preview**
   plays the loop section, the selected tag or all frames, with its own zoom, and saves the
   animation as a GIF.
-- **Palette**: on an editable palette (TIC-80) change a color, add or remove one, make a ramp
-  between the primary and the secondary color, drag a swatch to reorder (the pixels keep their
-  colors); on a fixed palette (C64) switch to another palette of the profile. Import and export
-  JASC `.pal`, GIMP `.gpl` and Lospec `.hex` (also **WarpEngine: Import Palette…**).
+- **Palette**: on an editable palette (TIC-80, DOS, the modern engines) pick a preset — the
+  profile's own palette or one of the 38 built-in palettes of LibreSprite (DawnBringer 16/32,
+  PICO-8, AAP-64, NES, Game Boy, CGA, ZX Spectrum, …), only those that fit the sprite's color limit
+  (16 on TIC-80) —, change a color, add or remove one, make a ramp between the primary and the
+  secondary color, drag a swatch to reorder (the pixels keep their colors). A fixed palette (the
+  hardware's: C64, Plus/4) cannot be changed or replaced; it shows the nearest colors of a ramp
+  instead. Import (editable only) and export JASC `.pal`, GIMP `.gpl` and Lospec `.hex` (also
+  **WarpEngine: Import Palette…**).
 - **Reference image**: drawn half-transparent under the canvas, remembered with the sprite,
   never exported.
 - **Undo, save, revert** are VS Code's own (Ctrl+Z, Ctrl+S, *Revert File*); unsaved changes

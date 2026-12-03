@@ -240,6 +240,13 @@ date, missing from `contributes.themes`, or a text color — of the roles or of 
 the editor, title bar, status bar, activity bar, active tab and remote indicator — is below its
 contrast minimum.
 
+## Palette presets
+
+`src/domain/model/paint/palette-preset.data.ts` is generated, not edited: `npm run palettes`
+(`scripts/palettes.mjs`) builds it from the GIMP palettes of `palettes/source/libresprite/` (LibreSprite's
+`data/palettes`, with its source and authors in the folder's README) and the labels in the script.
+`npm run palettes:check` runs with the unit tests and fails when it is out of date.
+
 ## i18n
 
 - English is the base language, Hungarian the first translation.

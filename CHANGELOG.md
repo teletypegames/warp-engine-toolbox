@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Palette presets**: on an editable palette (TIC-80, DOS, the modern engines) Paint offers the profile's own
+  palette and the 38 built-in palettes of LibreSprite (`palettes/source/libresprite`, GPL-2.0), those that fit
+  the sprite's color limit. Picking one replaces the colors (undoable) and names it in the sprite's
+  `warpengine.palette`, which the Info panel shows; a palette edited since shows as *Custom palette*.
+- **A fixed palette cannot be replaced**: on the C64 and the Plus/4 the switch to another palette of the profile
+  is gone; the hardware palette a sprite was made on stays.
+
 ## 2.17.0
 
 - **The local engine can be switched off**: `warpengine.local.enabled` (on by default). Off, the Local Server and

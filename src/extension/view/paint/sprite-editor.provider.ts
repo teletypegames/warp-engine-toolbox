@@ -7,6 +7,7 @@
 import type { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
 import * as vscode from 'vscode'
 import { PaintAccess } from '@/domain/model/paint/paint-access.model'
+import { PalettePresets } from '@/domain/model/paint/palette-preset.model'
 import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
 import type { CellsMessage, HostMessage, InfoMessage, InitMessage, ReferenceMessage, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
@@ -328,8 +329,9 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
   private init(document: SpriteDocument): InitMessage {
     const refusal: Message | null = document.refusal
     const profile: GraphicsDescription | null = PaintAccess.profile(this.deps.projects.byFile(document.uri))
+    const fixed: boolean = PaintAccess.paletteFixed(profile, document.sprite)
     return {
-      palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
+      palettes: PalettePresets.choices(profile, document.sprite, fixed), paletteFixed: fixed,
       kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.sprite.colorMode === 'rgb',
       notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning)),
       view: this.deps.preferences.switches(), prefs: this.deps.preferences.preferences()

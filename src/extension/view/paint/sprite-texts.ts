@@ -103,6 +103,7 @@ export class SpriteTexts {
     return {
       'Import palette…': t('Import palette…'), 'Export palette…': t('Export palette…'), 'Reference image…': t('Reference image…'), 'Clear reference': t('Clear reference'),
       'Add color': t('Add color'), 'Remove last color': t('Remove last color'), 'Ramp': t('Ramp'), 'Nearest colors of a ramp': t('Nearest colors of a ramp'),
+      'Custom palette': t('Custom palette'),
       'Save as GIF…': t('Save as GIF…'),
       'Background': t('Background'),
       'Swap colors': t('Swap colors'), 'Primary': t('Primary'), 'Secondary': t('Secondary'), 'transparent': t('transparent'),

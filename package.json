@@ -1607,7 +1607,7 @@
     "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "test": "npm run l10n:check && npm run themes:check && node scripts/build.mjs --tests && node --test 'dist-test/**/*.test.cjs'",
+    "test": "npm run l10n:check && npm run themes:check && npm run palettes:check && node scripts/build.mjs --tests && node --test 'dist-test/**/*.test.cjs'",
     "package": "npm run build && vsce package --no-dependencies -o dist/warpengine-toolbox.vsix",
     "vscode:prepublish": "node scripts/build.mjs --production",
     "test:integration": "node scripts/integration.mjs",
@@ -1615,6 +1615,8 @@
     "l10n": "node scripts/l10n.mjs",
     "themes": "node scripts/themes.mjs",
     "themes:check": "node scripts/themes.mjs --check",
+    "palettes": "node scripts/palettes.mjs",
+    "palettes:check": "node scripts/palettes.mjs --check",
     "l10n:check": "node scripts/l10n.mjs --check",
     "docs": "node scripts/reference.mjs && typedoc",
     "docs:check": "node scripts/reference.mjs && typedoc --emit none"
