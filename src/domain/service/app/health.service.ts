@@ -37,6 +37,8 @@ export interface HealthDependencies {
   readonly publishCheck: PublishCheckService
   /** Reads the metadata file. */
   readonly files: FileSystemRepository
+  /** Tells whether the local engine is used; while it is off its section and Docker are left out. On when left out. */
+  readonly localEnabled?: () => boolean
 }
 
 /** Checks what is set up and what is not, without asking the user anything. */
@@ -49,7 +51,7 @@ export class HealthService {
   public constructor(private readonly deps: HealthDependencies) {}
 
   /**
-   * Checks the host, the local engine (when there is one or it is the host) and the project. Asks the host about
+   * Checks the host, the local engine (when it is on, and there is one or it is the host) and the project. Asks the host about
    * itself and the token's owner (HTTP), Docker for the containers, and the host's publish check for the metadata.
    *
    * @param project - The current project, or `null`.
@@ -57,14 +59,19 @@ export class HealthService {
    * @returns The sections, in the order to show them.
    */
   public async sections(project: Project | null, state: RemoteState | null): Promise<HealthSection[]> {
-    const isCurrentHost: boolean = this.deps.local.isCurrentHost()
+    const { isCurrentHost, section: local } = await this.local()
     const host: HostFacts = await this.host()
-    const containers: ServerContainer[] | null = await this.deps.servers.containers().catch((): null => null)
-    const local: HealthSection | null = HealthChecks.local({ isCurrentHost, containers })
     const check: PublishCheck | null = host.host && project ? await this.check(project) : null
     const adminUrl: string | null = state?.software ? await this.deps.hostInfo.adminUrl(state.software).catch((): null => null) : null
     const projectSection: HealthSection = HealthChecks.project({ project, check, state, local: isCurrentHost, adminUrl })
     return [HealthChecks.host(host), ...(local ? [local] : []), projectSection]
+  }
+
+  private async local(): Promise<{ readonly isCurrentHost: boolean, readonly section: HealthSection | null }> {
+    if (!(this.deps.localEnabled?.() ?? true)) return { isCurrentHost: false, section: null }
+    const isCurrentHost: boolean = this.deps.local.isCurrentHost()
+    const containers: ServerContainer[] | null = await this.deps.servers.containers().catch((): null => null)
+    return { isCurrentHost, section: HealthChecks.local({ isCurrentHost, containers }) }
   }
 
   private async host(): Promise<HostFacts> {

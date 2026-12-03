@@ -52,21 +52,21 @@ import type { Workspace } from '@/extension/bootstrap/workspace.factory'
  */
 export function createControllers(context: vscode.ExtensionContext, services: Services, workspace: Workspace, views: Views): Controllers {
   const { projects, states, hostController, auth } = workspace
-  const localEngine: LocalEngineController = new LocalEngineController({ local: services.localEngine, hosts: services.hosts, connection: services.connection, state: context.globalState, inside: () => services.devContainers.inside() })
+  const localEngine: LocalEngineController = new LocalEngineController({ local: services.localEngine, hosts: services.hosts, connection: services.connection, state: context.globalState, inside: () => services.devContainers.inside(), settings: services.settings })
   const refresh: RefreshController = new RefreshController({ platforms: services.platforms, projects, states, trees: [views.catalogTree, views.syncTree, views.projectTree, views.serversTree, views.healthTree], localEngine, dashboard: views.dashboard })
   const connect: ConnectController = new ConnectController(services.connect, projects, states, { memory: context.globalState, local: services.localEngine })
   const servers: ServersController = new ServersController({ servers: services.servers, local: services.localEngine, repair: services.repair, auth, localEngine, refresh, inside: () => services.devContainers.inside() })
-  const repair: RepairController = new RepairController({ repair: services.repair, servers: services.servers, hosts: services.hosts, localEngine, purge: servers, refresh, inside: () => services.devContainers.inside() })
+  const repair: RepairController = new RepairController({ repair: services.repair, servers: services.servers, hosts: services.hosts, localEngine, purge: servers, refresh, inside: () => services.devContainers.inside(), settings: services.settings })
   localEngine.whenMissing((afterInstall: boolean) => { void repair.offer(afterInstall) })
   const reset: ResetController = new ResetController({
     servers: services.servers, repair: services.repair, local: services.localEngine, auth, localEngine, refresh,
-    state: new ToolboxState(context), extensionId: context.extension.id, inside: () => services.devContainers.inside()
+    state: new ToolboxState(context, services.settings), extensionId: context.extension.id, inside: () => services.devContainers.inside()
   })
   return {
     refresh, connect, localEngine, host: hostController, ...folderControllers(services, { connect, projects, hostController }), link: new LinkController(), servers, repair, reset,
     sync: new SyncController({ sync: services.sync, hosts: services.hosts, tree: views.syncTree }),
     images: new ImageController(services.images, views.catalogTree),
-    localCi: new LocalCiController({ localCi: services.localCi, memory: context.workspaceState, projects, states, tree: views.projectTree }),
+    localCi: new LocalCiController({ localCi: services.localCi, memory: context.workspaceState, projects, states, tree: views.projectTree, settings: services.settings }),
     signIn: new SignInController(services.connection, auth, refresh),
     release: new ReleaseController(services.release, projects, states, services.localEngine),
     ciSettings: new CiSettingsController({ service: services.ciSettings, projects, panel: views.ciSettings, diagnostics: views.ciDiagnostics }),
@@ -142,7 +142,7 @@ function paintControllers(services: Services, projects: ProjectRegistry): PaintC
   const exporter: SpriteExportController = new SpriteExportController({ paint: services.paintExport, exports: services.spriteExports, files: services.spriteFiles, projects })
   return {
     sprite: new SpriteController({ files: services.spriteFiles, exports: services.spriteExports, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
-    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects }),
+    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects, preferences: services.paintPreferences }),
     spriteCells: new SpriteCellsController({ exports: services.spriteExports, projects }),
     spriteInfo: new SpriteInfoController({ paint: services.paintExport, projects }),
     spriteImport: new SpriteImportController({ imports: services.paintImport, projects })
@@ -157,7 +157,7 @@ interface FolderControllerWiring {
 
 function folderControllers(services: Services, wiring: FolderControllerWiring): Pick<Controllers, 'newGame' | 'clone' | 'fork' | 'upstream'> {
   const { connect, projects, hostController } = wiring
-  const opener: FolderOpenDialog = new FolderOpenDialog(services.devContainers)
+  const opener: FolderOpenDialog = new FolderOpenDialog(services.devContainers, services.settings)
   const clone: CloneController = new CloneController(services.clone, opener)
   const dialog: GameAnswersDialog = new GameAnswersDialog(services.platforms, services.catalog, services.scaffold)
   return {

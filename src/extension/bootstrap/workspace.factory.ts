@@ -39,7 +39,7 @@ export function createWorkspace(context: vscode.ExtensionContext, services: Serv
   const hostController: HostController = new HostController(services.hosts)
   return {
     projects, hostController, known: new KnownProjectsStore(context.globalState),
-    states: new RemoteStateStore(services.remoteState, projects),
+    states: new RemoteStateStore(services.remoteState, projects, services.settings),
     auth: new WarpEngineAuthProvider(services.hosts, hostController, services.signIn, services.localEngine)
   }
 }

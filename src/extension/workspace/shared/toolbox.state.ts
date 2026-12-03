@@ -3,7 +3,8 @@
  *
  * @module
  */
-import * as vscode from 'vscode'
+import type * as vscode from 'vscode'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 const SECTION = 'warpengine'
 
@@ -17,8 +18,9 @@ export class ToolboxState {
    * Creates the state.
    *
    * @param context - The extension context: its manifest (the settings it contributes), its secrets and mementos.
+   * @param settings - Counts and removes the settings.
    */
-  public constructor(private readonly context: vscode.ExtensionContext) {}
+  public constructor(private readonly context: vscode.ExtensionContext, private readonly settings: SettingsService) {}
 
   /**
    * Counts the settings the toolbox contributes that are set anywhere (user, workspace or a folder).
@@ -26,11 +28,7 @@ export class ToolboxState {
    * @returns How many are set.
    */
   public setSettings(): number {
-    const configuration: vscode.WorkspaceConfiguration = vscode.workspace.getConfiguration(SECTION)
-    return this.settingKeys().filter((key: string) => {
-      const inspected = configuration.inspect(key)
-      return inspected?.globalValue !== undefined || inspected?.workspaceValue !== undefined || inspected?.workspaceFolderValue !== undefined
-    }).length
+    return this.settings.countSet(this.settingKeys())
   }
 
   /**
@@ -38,11 +36,7 @@ export class ToolboxState {
    * sessions from the secret storage, and every key of the global and workspace state.
    */
   public async clear(): Promise<void> {
-    for (const key of this.settingKeys()) {
-      await vscode.workspace.getConfiguration(SECTION).update(key, undefined, vscode.ConfigurationTarget.Global)
-      if (vscode.workspace.workspaceFolders) await vscode.workspace.getConfiguration(SECTION).update(key, undefined, vscode.ConfigurationTarget.Workspace)
-      for (const folder of vscode.workspace.workspaceFolders ?? []) await vscode.workspace.getConfiguration(SECTION, folder.uri).update(key, undefined, vscode.ConfigurationTarget.WorkspaceFolder)
-    }
+    await this.settings.clear(this.settingKeys())
     await this.context.secrets.delete(`${SECTION}.sessions`)
     for (const memento of [this.context.globalState, this.context.workspaceState]) {
       for (const key of memento.keys()) await memento.update(key, undefined)

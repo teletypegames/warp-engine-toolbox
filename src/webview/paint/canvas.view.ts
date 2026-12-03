@@ -14,9 +14,6 @@ import { ToolEngine } from '@/webview/paint/tool.engine'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 64
-const CHECKER_SIZE = 8
-const CHECKER_LIGHT = '#ddd'
-const CHECKER_DARK = '#999'
 
 /** Draws the sprite and turns the pointer into tool calls. */
 export class CanvasView {
@@ -69,20 +66,21 @@ export class CanvasView {
     OverlayRenderer.cells(this.context, this.state, place)
     if (this.state.options.guides) OverlayRenderer.guides(this.context, this.state, place)
     OverlayRenderer.preview(this.context, this.state, place)
-    OverlayRenderer.selection(this.context, this.state.selection, place)
+    OverlayRenderer.selection(this.context, this.state.selection, place, this.state.prefs.selectionColors)
   }
 
   private grids(sprite: Sprite, scale: PixelPoint): void {
-    if (Math.min(scale.x, scale.y) >= this.state.prefs.pixelGridZoom) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
-    if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, 'rgba(128, 128, 255, 0.6)')
+    if (Math.min(scale.x, scale.y) >= this.state.prefs.pixelGridZoom) this.grid(sprite, { x: 1, y: 1 }, this.state.prefs.gridColor)
+    if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, this.state.prefs.tileGridColor)
   }
 
   private checker(): void {
-    this.context.fillStyle = CHECKER_LIGHT
+    const { checkerColors: [light, dark], checkerSize: size } = this.state.prefs
+    this.context.fillStyle = light
     this.context.fillRect(0, 0, this.canvas.width, this.canvas.height)
-    this.context.fillStyle = CHECKER_DARK
-    for (let y = 0; y < this.canvas.height; y += CHECKER_SIZE) {
-      for (let x: number = (y / CHECKER_SIZE) % 2 === 0 ? 0 : CHECKER_SIZE; x < this.canvas.width; x += 2 * CHECKER_SIZE) this.context.fillRect(x, y, CHECKER_SIZE, CHECKER_SIZE)
+    this.context.fillStyle = dark
+    for (let y = 0; y < this.canvas.height; y += size) {
+      for (let x: number = (y / size) % 2 === 0 ? 0 : size; x < this.canvas.width; x += 2 * size) this.context.fillRect(x, y, size, size)
     }
   }
 

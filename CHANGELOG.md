@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.17.0
+
+- **The local engine can be switched off**: `warpengine.local.enabled` (on by default). Off, the Local Server and
+  Sync views, the local engine's commands, the Dashboard's *This Machine* tab, its Health checks, *Set up local
+  CI* and every offer to install or set it up disappear, and the toolbox no longer looks for it.
+- **Appearance settings**: the status bar item's side and text, the version in the project view, the catalog's
+  grouping (platform, status, category or none), the Dashboard's tab and time format, where Play opens (beside,
+  as a tab, in a window), and in Paint the opening layout, the side panel's side, the swatch size, the grid,
+  checkerboard, background, cell warning, guide and selection colors. A new *Views* group in the Settings holds
+  the views' settings.
+- **Settings go through a repository**: every setting is read through the `SettingsRepository` port and the
+  settings services; only its VS Code adapter reads the configuration, and ESLint refuses
+  `getConfiguration` anywhere else.
+
 ## 2.16.0
 
 - **Settings in groups, and many more of them**: VS Code's Settings shows the toolbox's settings under *Host*,

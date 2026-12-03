@@ -60,8 +60,11 @@ import { VsCodeLocalEngineRepository } from '@/infrastructure/vscode/host/local-
 import { MementoPlatformCacheRepository } from '@/infrastructure/vscode/host/platform-cache.memento-repository'
 import { SecretSessionRepository } from '@/infrastructure/vscode/host/session.secret-repository'
 import { AuthenticationTokenRepository } from '@/infrastructure/vscode/host/token.authentication-repository'
+import { VsCodeSettingsRepository } from '@/infrastructure/vscode/shared/settings.vscode-repository'
+import { SettingsService } from '@/domain/service/shared/settings.service'
+import { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
+import { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
 import { AUTH_PROVIDER_ID } from '@/extension/auth/host/warp-engine.auth-provider'
-import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
 /** Every domain service of the toolbox, built once by {@link "extension/bootstrap/container".createServices} on the infrastructure that implements its ports. */
 export interface Services {
@@ -133,11 +136,18 @@ export interface Services {
   readonly paintIntegrity: PaintIntegrityService
   /** The Files check of a project for the Dashboard: the common, CI marker and platform rules. */
   readonly fileCheck: FileCheckService
+  /** The behaviour settings: time limits, the local engine and its offers, the pipeline's polling, docker, the Dashboard at startup. */
+  readonly settings: SettingsService
+  /** The appearance settings: the status bar item, the project and catalog views, the Dashboard, Play. */
+  readonly appearance: AppearanceSettingsService
+  /** WarpEngine Paint's settings: the view switches, the defaults and the look a sprite opens with, export on save. */
+  readonly paintPreferences: PaintPreferencesService
 }
 
 interface Infrastructure {
   readonly files: FileSystemRepository
   readonly git: SourceControlFactory
+  readonly settings: SettingsService
 }
 
 /**
@@ -148,29 +158,49 @@ interface Infrastructure {
  * @returns The services, wired to each other.
  */
 export function createServices(context: vscode.ExtensionContext): Services {
-  const infrastructure: Infrastructure = { files: new VsCodeFileSystemRepository(), git: new GitCliFactory() }
+  const preferences: Pick<Services, 'settings' | 'appearance' | 'paintPreferences'> = settingsServices(new VsCodeSettingsRepository())
+  const settings: SettingsService = preferences.settings
+  const infrastructure: Infrastructure = { files: new VsCodeFileSystemRepository(), git: new GitCliFactory(), settings }
   const hosts: HostService = new HostService(new ConfigHostRepository())
-  const localEngine: LocalEngineService = new LocalEngineService(discovery(), new VsCodeLocalEngineRepository(), hosts)
-  const connection: ConnectionService = new ConnectionService(hosts, new AuthenticationTokenRepository(AUTH_PROVIDER_ID), gateway())
+  const localEngine: LocalEngineService = new LocalEngineService(discovery(settings), new VsCodeLocalEngineRepository(), hosts, (): boolean => settings.localEnabled())
+  const connection: ConnectionService = new ConnectionService(hosts, new AuthenticationTokenRepository(AUTH_PROVIDER_ID), gateway(settings))
   const platforms: PlatformService = new PlatformService(hosts, connection, new MementoPlatformCacheRepository(context.globalState))
   const projects: ProjectService = new ProjectService(infrastructure.files, platforms, new ProcessShellRepository())
   const remote: Pick<Services, 'remoteState' | 'play' | 'signIn' | 'catalog' | 'pipelines' | 'preview'> = remoteServices(context, infrastructure, connection)
-  const sync: SyncService = new SyncService({ gateway: gateway(), discovery: discovery(), hosts, local: localEngine, signIn: remote.signIn })
-  const localCi: LocalCiService = new LocalCiService({ gateway: gateway(), local: localEngine, sourceControl: infrastructure.git, limitMs: (): number => ToolboxSettings.localCiTimeoutMs() })
-  const runtime: DockerContainerRuntime = new DockerContainerRuntime(dockerBinary)
+  const [runtime, hostInfo] = [new DockerContainerRuntime((): string => settings.docker()), new HostInfoService(discovery(settings), hosts)]
   const servers: ServerService = new ServerService(runtime)
-  const hostInfo: HostInfoService = new HostInfoService(discovery(), hosts)
   const project: Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make' | 'fileCheck'> = projectServices(infrastructure, connection, projects)
   const forks: Pick<Services, 'clone' | 'fork' | 'upstream'> = forkServices({ infrastructure, connection, hosts, projects, signIn: remote.signIn })
-  const devContainers: DevContainerService = new DevContainerService(new CliDevContainerRepository({ cli: context.asAbsolutePath(DEV_CONTAINER_CLI), node: process.execPath, docker: dockerBinary }), infrastructure.files)
+  const devContainers: DevContainerService = new DevContainerService(new CliDevContainerRepository({ cli: context.asAbsolutePath(DEV_CONTAINER_CLI), node: process.execPath, docker: (): string => settings.docker() }), infrastructure.files)
   return {
-    hosts, localEngine, connection, platforms, projects, ...project, ...remote, ...forks,
-    images: new ImageService(connection), sync, localCi, servers, hostInfo, devContainers,
+    hosts, localEngine, connection, platforms, projects, ...project, ...remote, ...forks, ...preferences,
+    images: new ImageService(connection), servers, hostInfo, devContainers,
+    ...localServices({ settings, hosts, local: localEngine, signIn: remote.signIn, git: infrastructure.git }),
     ciSettings: new CiSettingsService(infrastructure.files, platforms, connection),
     ...paintServices(infrastructure.files, new ZlibCompressionRepository()),
-    repair: new RepairService({ hosts, discovery: discovery(), local: new VsCodeLocalEngineRepository(), runtime, inside: () => devContainers.inside() }),
-    health: new HealthService({ hosts, hostInfo, connection, local: localEngine, servers, publishCheck: project.publishCheck, files: infrastructure.files })
+    repair: new RepairService({ hosts, discovery: discovery(settings), local: new VsCodeLocalEngineRepository(), runtime, inside: () => devContainers.inside() }),
+    health: new HealthService({ localEnabled: (): boolean => settings.localEnabled(), hosts, hostInfo, connection, local: localEngine, servers, publishCheck: project.publishCheck, files: infrastructure.files })
   }
+}
+
+interface LocalWiring {
+  readonly settings: SettingsService
+  readonly hosts: HostService
+  readonly local: LocalEngineService
+  readonly signIn: SignInService
+  readonly git: SourceControlFactory
+}
+
+function localServices(wiring: LocalWiring): Pick<Services, 'sync' | 'localCi'> {
+  const { settings, hosts, local, signIn, git } = wiring
+  return {
+    sync: new SyncService({ gateway: gateway(settings), discovery: discovery(settings), hosts, local, signIn }),
+    localCi: new LocalCiService({ gateway: gateway(settings), local, sourceControl: git, limitMs: (): number => settings.localCiTimeoutMs() })
+  }
+}
+
+function settingsServices(repository: VsCodeSettingsRepository): Pick<Services, 'settings' | 'appearance' | 'paintPreferences'> {
+  return { settings: new SettingsService(repository), appearance: new AppearanceSettingsService(repository), paintPreferences: new PaintPreferencesService(repository) }
 }
 
 function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport' | 'paintImport' | 'paintIntegrity'> {
@@ -181,16 +211,12 @@ function paintServices(files: FileSystemRepository, compression: ZlibCompression
 
 const DEV_CONTAINER_CLI = 'dist/devcontainer-cli/devcontainer.js'
 
-function discovery(): HttpDiscoveryRepository {
-  return new HttpDiscoveryRepository((): number => ToolboxSettings.probeTimeoutMs())
+function discovery(settings: SettingsService): HttpDiscoveryRepository {
+  return new HttpDiscoveryRepository((): number => settings.probeTimeoutMs())
 }
 
-function gateway(): WarpEngineHttpGateway {
-  return new WarpEngineHttpGateway((): number => ToolboxSettings.httpTimeoutMs())
-}
-
-function dockerBinary(): string {
-  return vscode.workspace.getConfiguration('warpengine').get<string>('docker') ?? 'docker'
+function gateway(settings: SettingsService): WarpEngineHttpGateway {
+  return new WarpEngineHttpGateway((): number => settings.httpTimeoutMs())
 }
 
 interface ForkWiring {
@@ -206,14 +232,14 @@ function forkServices(wiring: ForkWiring): Pick<Services, 'clone' | 'fork' | 'up
   const clone: CloneService = new CloneService(wiring.connection, git, files)
   return {
     clone, upstream: new UpstreamService(git),
-    fork: new ForkService({ gateway: gateway(), hosts: wiring.hosts, signIn: wiring.signIn, clone, projects: wiring.projects, sourceControl: git, files })
+    fork: new ForkService({ gateway: gateway(wiring.infrastructure.settings), hosts: wiring.hosts, signIn: wiring.signIn, clone, projects: wiring.projects, sourceControl: git, files })
   }
 }
 
 function projectServices(infrastructure: Infrastructure, connection: ConnectionService, projects: ProjectService): Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make' | 'fileCheck'> {
   const { files, git } = infrastructure
   return {
-    scaffold: new ScaffoldService(new TarTemplateRepository((): number => ToolboxSettings.templateTimeoutMs()), files, git), connect: new ConnectService(connection, git, files),
+    scaffold: new ScaffoldService(new TarTemplateRepository((): number => infrastructure.settings.templateTimeoutMs()), files, git), connect: new ConnectService(connection, git, files),
     release: new ReleaseService({ sourceControl: git, files, connection, projects }),
     publishCheck: new PublishCheckService(connection, projects),
     make: new MakeService(files),
@@ -225,6 +251,6 @@ function remoteServices(context: vscode.ExtensionContext, infrastructure: Infras
   return {
     remoteState: new RemoteStateService(connection, infrastructure.git), play: new PlayService(infrastructure.files, connection),
     signIn: new SignInService(connection, new SecretSessionRepository(context.secrets)), catalog: new CatalogService(connection),
-    pipelines: new PipelineService(connection, infrastructure.git), preview: new PreviewServer((): number => ToolboxSettings.playUpstreamTimeoutMs())
+    pipelines: new PipelineService(connection, infrastructure.git), preview: new PreviewServer((): number => infrastructure.settings.playUpstreamTimeoutMs())
   }
 }

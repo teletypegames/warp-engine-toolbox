@@ -64,7 +64,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Toolbo
   stopDevContainers = async (): Promise<void> => services.devContainers.stopStarted()
   context.subscriptions.push(
     hostWatcher, new PaintWatcher(workspace.projects), new PaintSourcesWatcher(workspace.projects, services.spriteExports), workspace.projects, workspace.states, workspace.auth, ...disposables(views), ...registrations(context, services, workspace, views),
-    ...wireEvents({ workspace, views, controllers, hostWatcher, hostInfo: services.hostInfo }),
+    ...wireEvents({ workspace, views, controllers, hostWatcher, hostInfo: services.hostInfo, settings: services.settings, appearance: services.appearance }),
     ...CommandRegistry.register(commandTable(controllers)),
     paintEditor(context, services, workspace, controllers)
   )
@@ -88,7 +88,7 @@ export async function deactivate(): Promise<void> {
 }
 
 function paintEditor(context: vscode.ExtensionContext, services: Services, workspace: Workspace, controllers: Controllers): Disposer {
-  const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows: spriteFlows(controllers) })
+  const provider: SpriteEditorProvider = new SpriteEditorProvider({ extensionUri: context.extensionUri, files: services.spriteFiles, projects: workspace.projects, flows: spriteFlows(controllers), preferences: services.paintPreferences })
   controllers.paintFiles.attach(provider)
   controllers.spriteExport.attach(provider)
   controllers.spriteBatch.attach(provider)
@@ -136,7 +136,7 @@ function treeViews(context: vscode.ExtensionContext, services: Services, views: 
 
 function registrations(context: vscode.ExtensionContext, services: Services, workspace: Workspace, views: Views): Disposer[] {
   return [
-    new PipelineStatusBar(workspace.states, services.localEngine, services.hostInfo),
+    new PipelineStatusBar(workspace.states, { local: services.localEngine, hostInfo: services.hostInfo, appearance: services.appearance, settings: services.settings }),
     ...treeViews(context, services, views),
     vscode.window.registerCustomEditorProvider(METADATA_VIEW, new MetadataEditor(context.extensionUri, views.schemas, workspace.projects)),
     vscode.tasks.registerTaskProvider(TASK_TYPE, views.tasks),

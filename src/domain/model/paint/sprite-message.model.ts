@@ -66,6 +66,39 @@ export interface PaintPreferences {
   readonly pixelPerfect: boolean
   /** How long the pointer rests before a tooltip shows, `0` for no tooltips (`warpengine.paint.tooltipDelayMs`). */
   readonly tooltipDelayMs: number
+  /** The light and the dark square of the transparency checkerboard, CSS colors (`warpengine.paint.checkerboard.colors`). */
+  readonly checkerColors: readonly [string, string]
+  /** The side of a checkerboard square in screen pixels (`warpengine.paint.checkerboard.size`). */
+  readonly checkerSize: number
+  /** The color of the pixel grid (`warpengine.paint.gridColor`). */
+  readonly gridColor: string
+  /** The color of the tile grid (`warpengine.paint.tileGridColor`). */
+  readonly tileGridColor: string
+  /** The background around the canvas, a CSS color, or an empty text for the theme's editor background (`warpengine.paint.canvasBackground`). */
+  readonly canvasBackground: string
+  /** The frame of a cell that breaks the color rule (`warpengine.paint.cellWarningColor`). */
+  readonly cellWarningColor: string
+  /** The two colors of the selection's marching ants (`warpengine.paint.selectionColors`). */
+  readonly selectionColors: readonly [string, string]
+  /** The color of a guide that names none in `we.paint.json` (`warpengine.paint.guideColor`). */
+  readonly guideColor: string
+  /** The layout a sprite opens in (`warpengine.paint.layout`). */
+  readonly layout: PaintLayout
+  /** The side of the colors, palette, preview and Info panels (`warpengine.paint.sidePanel`). */
+  readonly sidePanel: 'left' | 'right'
+  /** The side of a palette swatch in screen pixels (`warpengine.paint.swatchSize`). */
+  readonly swatchSize: number
+}
+
+/** The layout a sprite opens in: by its frames and tags, always the still-picture layout, or always the timeline. */
+export type PaintLayout = 'auto' | 'still' | 'animation'
+
+/** Paint's defaults, used for every setting the user did not change. */
+export const DEFAULT_PAINT_PREFERENCES: PaintPreferences = {
+  zoom: 1, pixelGridZoom: 4, onionBefore: 0, onionAfter: 0, onionOpacity: 0.35, tintBefore: [255, 64, 64], tintAfter: [64, 128, 255],
+  pixelPerfect: false, tooltipDelayMs: 350, layout: 'auto', checkerColors: ['#dddddd', '#999999'], checkerSize: 8,
+  gridColor: '#80808040', tileGridColor: '#8080ff99', canvasBackground: '', cellWarningColor: '#ff2828e6',
+  selectionColors: ['#ffffff', '#000000'], guideColor: '#ffb000e6', sidePanel: 'right', swatchSize: 18
 }
 
 /** The view switches of the canvas, kept in the user's settings. */

@@ -10,6 +10,7 @@ import type { MakeService } from '@/domain/service/project/make.service'
 import { t } from '@/extension/ui/shared/l10n'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 import { TaskTerminal, type TaskWork } from '@/extension/language/project/task.terminal'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 /** The task type the provider is registered for and its task definitions carry, `warpengine`. */
 export const TASK_TYPE = 'warpengine'
@@ -48,8 +49,9 @@ export class MakeTaskProvider implements vscode.TaskProvider {
    * @param projects - The projects of the workspace.
    * @param make - Reads a project's Makefile targets.
    * @param devContainers - Tells where a project's commands run and runs them in its dev container.
+   * @param settings - Gives the docker command of Build Like CI.
    */
-  public constructor(private readonly projects: ProjectRegistry, private readonly make: MakeService, private readonly devContainers: DevContainerService) {}
+  public constructor(private readonly projects: ProjectRegistry, private readonly make: MakeService, private readonly devContainers: DevContainerService, private readonly settings: SettingsService) {}
 
   /**
    * Provides the tasks of every project of the workspace, reading their Makefiles and dev containers.
@@ -122,7 +124,7 @@ export class MakeTaskProvider implements vscode.TaskProvider {
     if (definition.action === 'play') return MakeTaskProvider.custom(async () => MakeTaskProvider.play(), how.onExit)
     if (definition.action === 'devImage') return MakeTaskProvider.custom(async (output) => this.buildImage(project, output), how.onExit)
     const target: string = definition.target ?? BUILD
-    if (how.ci) return MakeTaskProvider.ciExecution(project, target)
+    if (how.ci) return MakeTaskProvider.ciExecution(project, target, this.settings.docker())
     if (definition.host && how.routed) return MakeTaskProvider.custom(async (output) => this.buildThenHost(project, target, output), how.onExit)
     if (how.routed) return MakeTaskProvider.custom(async (output) => this.devContainers.run(project.folder, ['make', target], output), how.onExit)
     return MakeTaskProvider.make(project, target)
@@ -165,8 +167,7 @@ export class MakeTaskProvider implements vscode.TaskProvider {
     return new vscode.ShellExecution('make', [target], { cwd: project.folder })
   }
 
-  private static ciExecution(project: Project, target: string): vscode.ShellExecution {
-    const docker: string = vscode.workspace.getConfiguration('warpengine').get<string>('docker') ?? 'docker'
+  private static ciExecution(project: Project, target: string, docker: string): vscode.ShellExecution {
     return new vscode.ShellExecution(docker, ['run', '--rm', '--platform', 'linux/amd64', '-v', `${project.folder}:/src`, '-w', '/src', project.platform?.builder ?? '', 'make', target])
   }
 }

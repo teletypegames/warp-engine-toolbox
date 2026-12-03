@@ -113,6 +113,13 @@ export default tseslint.config(
   // module block repeats its layer's patterns next to the modules it may not import.
   ...layers(),
   restrict(['src/extension/bootstrap/**', 'src/extension/command/**'], groups(['**/infrastructure/**'], LAYER_MESSAGE), ['src/extension/bootstrap/container.ts']),
+  // The settings are read through the SettingsRepository port only: its adapter (and the host's own adapters) live in
+  // src/infrastructure/vscode.
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/infrastructure/vscode/**'],
+    rules: { 'no-restricted-syntax': ['error', { selector: "MemberExpression[property.name='getConfiguration']", message: 'Read settings through the SettingsRepository (domain/repository/shared/settings.repository), not vscode.workspace.getConfiguration.' }] }
+  },
   {
     files: ['test/**/*.ts'],
     rules: { '@typescript-eslint/no-floating-promises': 'off', 'max-lines-per-function': 'off', 'max-lines': 'off' }

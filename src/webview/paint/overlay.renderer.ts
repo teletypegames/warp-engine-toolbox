@@ -17,7 +17,6 @@ import { cssColor } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
 
 
-const GUIDE_COLOR = 'rgba(255, 176, 0, 0.9)'
 /** Where the overlays go on the canvas. */
 export interface OverlayPlace {
   /** Screen pixels per sprite pixel, across and down. */
@@ -72,7 +71,7 @@ export class OverlayRenderer {
   public static cells(context: CanvasRenderingContext2D, state: EditorState, place: OverlayPlace): void {
     const [sprite, rule] = [state.sprite, state.cellRule]
     if (sprite === null || rule === null) return
-    context.strokeStyle = 'rgba(255, 40, 40, 0.9)'
+    context.strokeStyle = state.prefs.cellWarningColor
     context.lineWidth = 2
     for (const cell of CellChecks.over(Composite.values(sprite, state.frame), sprite, rule)) {
       context.strokeRect((cell.x - place.origin.x) * place.scale.x + 1, (cell.y - place.origin.y) * place.scale.y + 1, cell.width * place.scale.x - 2, cell.height * place.scale.y - 2)
@@ -92,7 +91,7 @@ export class OverlayRenderer {
     const sprite: Sprite | null = state.sprite
     if (sprite === null) return
     for (const guide of PaintGuides.on(state.guides, sprite.width, sprite.height)) {
-      context.strokeStyle = guide.color ?? GUIDE_COLOR
+      context.strokeStyle = guide.color ?? state.prefs.guideColor
       context.setLineDash(guide.kind === 'area' ? [6, 4] : [])
       context.beginPath()
       for (const [from, to] of OverlayRenderer.segments(guide, sprite)) {
@@ -126,18 +125,19 @@ export class OverlayRenderer {
    * @param context - The canvas's context.
    * @param mask - The selection, or `null`.
    * @param place - The scale and the origin.
+   * @param colors - The two colors of the dashes.
    */
-  public static selection(context: CanvasRenderingContext2D, mask: PixelMask | null, place: OverlayPlace): void {
+  public static selection(context: CanvasRenderingContext2D, mask: PixelMask | null, place: OverlayPlace, colors: readonly [string, string]): void {
     if (mask === null) return
     context.beginPath()
     mask.bits.forEach((bit: number, offset: number) => {
       if (bit === 1) OverlayRenderer.edges(context, mask, { x: offset % mask.width, y: Math.floor(offset / mask.width) }, place)
     })
     context.setLineDash([4, 4])
-    context.strokeStyle = '#ffffff'
+    context.strokeStyle = colors[0]
     context.stroke()
     context.lineDashOffset = 4
-    context.strokeStyle = '#000000'
+    context.strokeStyle = colors[1]
     context.stroke()
     context.setLineDash([])
     context.lineDashOffset = 0

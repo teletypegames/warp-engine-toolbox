@@ -6,7 +6,7 @@ import { FileRules } from '@/domain/model/files/file-rule.model'
 import type { Software } from '@/domain/model/host/catalog.model'
 import type { Message } from '@/domain/model/shared/message.model'
 import type { DashboardData } from '@/extension/view/app/dashboard.collector'
-import { DashboardRenderer } from '@/extension/view/app/dashboard.renderer'
+import { DashboardRenderer, type DashboardPage } from '@/extension/view/app/dashboard.renderer'
 
 const fill = (text: string, args: readonly (string | number)[]): string => text.replace(/\{(\d+)\}/g, (_: string, index: string) => String(args[Number(index)] ?? ''))
 const RENDERER: DashboardRenderer = new DashboardRenderer({
@@ -16,7 +16,7 @@ const RENDERER: DashboardRenderer = new DashboardRenderer({
   time: (value: string | null) => value ?? '',
   ago: (value: string | null) => (value ? `ago ${value}` : '')
 })
-const PAGE = { cspSource: 'vscode-resource:', nonce: 'NONCE', style: 'style.css', script: 'script.js' }
+const PAGE: DashboardPage = { cspSource: 'vscode-resource:', nonce: 'NONCE', style: 'style.css', script: 'script.js', startTab: null, hiddenTabs: [] }
 
 const DATA: DashboardData = {
   host: { name: 'Local', url: 'http://127.0.0.1:7470' },
@@ -29,6 +29,13 @@ const DATA: DashboardData = {
 }
 
 describe('DashboardRenderer', () => {
+  it('leaves out the hidden tabs and names the tab to start on', () => {
+    const page: string = RENDERER.render(DATA, { ...PAGE, startTab: 'catalog', hiddenTabs: ['machine'] })
+    assert.ok(page.includes('<body data-start-tab="catalog">'))
+    assert.ok(!page.includes('data-tab="machine"'))
+    assert.ok(RENDERER.render(DATA, PAGE).includes('data-tab="machine"'))
+  })
+
   it('locks the page down with a CSP and a nonced script', () => {
     const page: string = RENDERER.render(DATA, PAGE)
     assert.match(page, /default-src 'none'; style-src vscode-resource:; script-src 'nonce-NONCE'/)

@@ -7,7 +7,7 @@
     for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.getAttribute('data-panel') !== chosen
     vscode.setState({ ...(vscode.getState() ?? {}), tab: chosen })
   }
-  show(vscode.getState()?.tab)
+  show(document.body.dataset.startTab || vscode.getState()?.tab)
   document.addEventListener('click', (event) => {
     if (event.target instanceof HTMLDialogElement) { event.target.close(); return }
     const tab = event.target instanceof Element ? event.target.closest('[data-tab]') : null

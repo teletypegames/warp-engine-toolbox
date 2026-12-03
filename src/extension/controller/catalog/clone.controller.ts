@@ -40,7 +40,7 @@ export class CloneController {
     if (!software) return
     this.remember(async (): Promise<void> => { await this.clone(node) })
     const original: PublicSoftware = await this.service.software(software.name)
-    const parent: string | null = await FolderOpenDialog.askParent(original.name, t('Clone here'))
+    const parent: string | null = await this.opener.askParent(original.name, t('Clone here'))
     if (!parent) return
     const folder: string = await Dialogs.progress(t('WarpEngine: cloning {0}', original.title), async (report) =>
       this.service.clone({ software: original, parent, folderName: original.name, partial: true, report }))

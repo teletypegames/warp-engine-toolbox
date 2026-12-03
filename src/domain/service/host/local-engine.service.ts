@@ -21,11 +21,13 @@ export class LocalEngineService {
    * @param discovery - Probes the engine's URL.
    * @param local - Reads the installation's port and token.
    * @param hosts - Receives the discovered engine as a host choice.
+   * @param enabled - Tells whether the local engine is used at all; while it is off nothing is discovered and Connect is the only setup step. On when left out.
    */
   public constructor(
     private readonly discovery: DiscoveryRepository,
     private readonly local: LocalEngineRepository,
-    private readonly hosts: HostService
+    private readonly hosts: HostService,
+    private readonly enabled: () => boolean = (): boolean => true
   ) {}
 
   /**
@@ -58,11 +60,17 @@ export class LocalEngineService {
 
   /**
    * Probes the local port for an engine with the `local` profile, offers it as a discovered host,
-   * and makes it the current host when none is set (writes the settings then).
+   * and makes it the current host when none is set (writes the settings then). While the local engine is off it
+   * probes nothing and forgets the discovered host.
    *
-   * @returns The engine, or `null` when none answers.
+   * @returns The engine, or `null` when none answers or the local engine is off.
    */
   public async discover(): Promise<LocalEngine | null> {
+    if (!this.enabled()) {
+      this.found = null
+      this.hosts.setDiscovered([])
+      return null
+    }
     const url: string = LocalEngine.urlFor((await this.local.port()) ?? LocalEngine.DEFAULT_PORT)
     const info: WellKnown | null = await this.discovery.probe(url)
     this.found = info?.profile === 'local' ? new LocalEngine(url, info) : null
@@ -90,7 +98,7 @@ export class LocalEngineService {
    * @returns `setupLocalCi` on the local engine, `connect` elsewhere.
    */
   public setupRemedy(): Extract<Remedy, 'setupLocalCi' | 'connect'> {
-    return this.isCurrentHost() ? 'setupLocalCi' : 'connect'
+    return this.enabled() && this.isCurrentHost() ? 'setupLocalCi' : 'connect'
   }
 
   /**

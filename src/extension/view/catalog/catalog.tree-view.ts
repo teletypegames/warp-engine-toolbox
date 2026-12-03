@@ -23,6 +23,9 @@ import { ForkNode } from '@/extension/view/catalog/fork.node'
 import { ReleaseNode } from '@/extension/view/catalog/release.node'
 import { TreeNode } from '@/extension/view/shared/tree.node'
 import type { TreeView } from '@/extension/view/shared/tree.provider'
+import type { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
+import type { CatalogGrouping } from '@/domain/model/shared/toolbox-settings.model'
+import { CatalogGroups, type CatalogGroup } from '@/domain/model/catalog/catalog-groups.model'
 
 /** The data of a software field node, for `warpengine.editSoftwareField`. */
 export interface FieldData {
@@ -56,6 +59,8 @@ export interface CatalogTreeDependencies {
   readonly projects: ProjectRegistry
   /** The public catalog: sources, whether forking is allowed, the forks. */
   readonly sources: CloneService
+  /** How the softwares are grouped. */
+  readonly appearance: AppearanceSettingsService
 }
 
 /**
@@ -71,6 +76,7 @@ export class CatalogTreeView implements TreeView {
   private readonly images: ImageService
   private readonly projects: ProjectRegistry
   private readonly sources: CloneService
+  private readonly appearance: AppearanceSettingsService
   private published: ReadonlyMap<string, PublicSoftware> = new Map<string, PublicSoftware>()
 
   /**
@@ -86,6 +92,7 @@ export class CatalogTreeView implements TreeView {
     this.images = deps.images
     this.projects = deps.projects
     this.sources = deps.sources
+    this.appearance = deps.appearance
   }
 
   /**
@@ -123,14 +130,20 @@ export class CatalogTreeView implements TreeView {
   }
 
   private softwaresNode(overview: CatalogOverview, described: readonly Platform[]): TreeNode {
-    const groups: [string, readonly Software[]][] = [...overview.byPlatform.entries()].sort(([a], [b]) => a.localeCompare(b))
+    const grouping: CatalogGrouping = this.appearance.catalogGrouping()
+    const groups: CatalogGroup[] | null = CatalogGroups.of(overview.softwares, grouping)
+    const platformOf = (name: string): Platform | null => described.find((item: Platform) => item.name === name) ?? null
+    const node = (software: Software): TreeNode => this.softwareNode(software, platformOf(software.platform))
     return new TreeNode(t('Softwares'), {
       description: String(overview.softwares.length), icon: 'library', expanded: true,
-      load: (): TreeNode[] => groups.map(([name, softwares]) => {
-        const platform: Platform | null = described.find((item: Platform) => item.name === name) ?? null
-        return new TreeNode(platform?.label ?? name, { description: String(softwares.length), icon: 'circuit-board', load: (): TreeNode[] => softwares.map((software: Software) => this.softwareNode(software, platform)) })
-      })
+      load: (): TreeNode[] => groups === null ? CatalogGroups.byTitle(overview.softwares).map(node) : groups.map((group: CatalogGroup) => new TreeNode(
+        CatalogTreeView.groupLabel(group.key, grouping, platformOf), { description: String(group.softwares.length), icon: grouping === 'platform' ? 'circuit-board' : 'folder', load: (): TreeNode[] => group.softwares.map(node) }))
     })
+  }
+
+  private static groupLabel(key: string, grouping: CatalogGrouping, platformOf: (name: string) => Platform | null): string {
+    if (key === '') return grouping === 'status' ? t('No status') : t('No category')
+    return grouping === 'platform' ? platformOf(key)?.label ?? key : key
   }
 
   private ciRepositoriesNode(): TreeNode {

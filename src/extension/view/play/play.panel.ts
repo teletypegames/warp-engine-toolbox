@@ -17,6 +17,7 @@ import { t } from '@/extension/ui/shared/l10n'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 import type { PlayRendererLoader } from '@/extension/view/play/play.assets'
 import type { PlayPageRenderer } from '@/extension/view/play/play-page.renderer'
+import type { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
 
 const BROWSER_PAGE = '/__warpengine/play.html'
 
@@ -36,6 +37,8 @@ export interface PlayDependencies {
   readonly preview: PreviewRepository
   /** The page renderer. */
   readonly renderers: PlayRendererLoader
+  /** Where the panel opens. */
+  readonly appearance: AppearanceSettingsService
 }
 
 interface Prepared {
@@ -129,15 +132,21 @@ export class PlayPanel implements vscode.Disposable {
   }
 
   private ensurePanel(project: Project): vscode.WebviewPanel {
+    const created: boolean = this.panel === null
     this.panel ??= this.createPanel()
     this.panel.title = t('Play {0}', project.name)
-    this.panel.reveal(vscode.ViewColumn.Beside, true)
+    this.panel.reveal(this.column(), true)
+    if (created && this.deps.appearance.playPlacement() === 'window') void vscode.commands.executeCommand('workbench.action.moveEditorToNewWindow')
     return this.panel
+  }
+
+  private column(): vscode.ViewColumn {
+    return this.deps.appearance.playPlacement() === 'active' ? vscode.ViewColumn.Active : vscode.ViewColumn.Beside
   }
 
   private createPanel(): vscode.WebviewPanel {
     const roots: vscode.Uri[] = (vscode.workspace.workspaceFolders ?? []).map((folder: vscode.WorkspaceFolder) => folder.uri)
-    const panel: vscode.WebviewPanel = vscode.window.createWebviewPanel('warpengine.play', t('Play'), vscode.ViewColumn.Beside, { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: roots })
+    const panel: vscode.WebviewPanel = vscode.window.createWebviewPanel('warpengine.play', t('Play'), this.column(), { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: roots })
     panel.onDidDispose(() => { this.panel = null })
     panel.webview.onDidReceiveMessage((message: { type?: string }) => { this.receive(panel, message) })
     return panel

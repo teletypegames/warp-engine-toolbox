@@ -64,7 +64,7 @@ export class ForkController {
     this.deps.forks.check(original)
     if (!(await ForkDialog.confirm(original, engine))) return
     const answers: ForkAnswers | null = await this.deps.dialog.ask(original)
-    const parent: string | null = answers ? await FolderOpenDialog.askParent(answers.name, t('Fork here')) : null
+    const parent: string | null = answers ? await this.deps.opener.askParent(answers.name, t('Fork here')) : null
     if (!answers || !parent) return
     const project: Project = await Dialogs.progress(t('WarpEngine: forking {0}', original.title), async (report) =>
       this.deps.forks.fork({ original, engine, name: answers.name, title: answers.title, parent, report }))

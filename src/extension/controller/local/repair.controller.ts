@@ -19,7 +19,7 @@ import { t } from '@/extension/ui/shared/l10n'
 import type { LocalEngineController } from '@/extension/controller/local/local-engine.controller'
 import type { Refresher } from '@/extension/controller/shared/refresher'
 import type { ServersController } from '@/extension/controller/local/servers.controller'
-import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 const GET_DOCKER = 'https://docs.docker.com/get-started/get-docker/'
 const SELECT_HOST = 'warpengine.selectHost'
@@ -40,6 +40,8 @@ export interface RepairDependencies {
   readonly refresh: Refresher
   /** Tells whether this window runs in a dev container, where Docker cannot be reached. */
   readonly inside: () => boolean
+  /** Gives how long to wait for Docker and the engine, and the docker command. */
+  readonly settings: SettingsService
 }
 
 type Step = () => Promise<void>
@@ -102,7 +104,7 @@ export class RepairController {
       return
     }
     if (availability === 'down' && !(await this.deps.servers.launchDocker())) RepairController.startDockerService()
-    const up: boolean = await Dialogs.progress(t('Waiting for Docker…'), async (): Promise<boolean> => this.deps.repair.waitForDocker(ToolboxSettings.localStartTimeoutMs()))
+    const up: boolean = await Dialogs.progress(t('Waiting for Docker…'), async (): Promise<boolean> => this.deps.repair.waitForDocker(this.deps.settings.localStartTimeoutMs()))
     if (!up) {
       Dialogs.error(t('Docker does not answer yet; start it, then try again.'))
       return
@@ -140,6 +142,7 @@ export class RepairController {
   }
 
   private noHost(): Prompt {
+    if (!this.deps.settings.localEnabled()) return { message: t('No WarpEngine host is set.'), detail: t('Set the address of one.'), steps: [this.otherHost()] }
     return { message: t('No WarpEngine host is set.'), detail: t('Install one on this machine (Docker), or set the address of one.'), steps: [[t('Install a local engine'), this.install(false)], this.otherHost()] }
   }
 
@@ -162,7 +165,7 @@ export class RepairController {
 
   private notAnswering(url: string): Prompt {
     const restart: Step = async (): Promise<void> => this.restart()
-    const log: Step = async (): Promise<void> => { RepairController.showLog(); return Promise.resolve() }
+    const log: Step = async (): Promise<void> => { RepairController.showLog(this.deps.settings.docker()); return Promise.resolve() }
     return { message: t('The local engine runs but does not answer at {0}.', url), detail: t('It may still be starting; a restart or its log tells more.'), steps: [[t('Restart'), restart], [t('Show Log'), log], [t('Reinstall'), this.install(true)]] }
   }
 
@@ -213,7 +216,7 @@ export class RepairController {
     const local: boolean = this.deps.repair.isLocalHost()
     const up: boolean = await Dialogs.progress(title, async (): Promise<boolean> => {
       await step()
-      return !local || this.deps.repair.waitForHost(ToolboxSettings.localStartTimeoutMs())
+      return !local || this.deps.repair.waitForHost(this.deps.settings.localStartTimeoutMs())
     })
     if (up) await this.deps.refresh.refresh()
     else await this.repair()
@@ -224,8 +227,7 @@ export class RepairController {
     vscode.window.createTerminal({ name: 'Docker', cwd: homedir(), shellPath: '/bin/sh', shellArgs: ['-c', `sudo systemctl start docker; printf '\\n%s ' '${t('Press Enter to close')}'; read _`] }).show()
   }
 
-  private static showLog(): void {
-    const docker: string = vscode.workspace.getConfiguration('warpengine').get<string>('docker') ?? 'docker'
+  private static showLog(docker: string): void {
     vscode.window.createTerminal({ name: t('WarpEngine Local log'), shellPath: docker, shellArgs: ['logs', '--tail', '200', '-f', Servers.ENGINE] }).show()
   }
 }

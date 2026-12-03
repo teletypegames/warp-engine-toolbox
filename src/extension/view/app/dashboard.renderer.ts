@@ -72,6 +72,10 @@ export interface DashboardPage {
   readonly style: string
   /** The script's webview URI. */
   readonly script: string
+  /** The tab to show first instead of the one left last time, or `null`. */
+  readonly startTab: string | null
+  /** The tabs not to show, such as `machine` while the local engine is off. */
+  readonly hiddenTabs: readonly string[]
 }
 
 const esc = (text: string): string => WebviewHtml.escape(text)
@@ -107,13 +111,13 @@ export class DashboardRenderer {
    * @returns The HTML document.
    */
   public render(data: DashboardData, page: DashboardPage): string {
-    const tabs: Tab[] = this.tabs(data).filter((tab: Tab) => tab.body !== '')
+    const tabs: Tab[] = this.tabs(data).filter((tab: Tab) => tab.body !== '' && !page.hiddenTabs.includes(tab.id))
     const bar: string = tabs.map((tab: Tab) => `<button class="tab" role="tab" data-tab="${tab.id}">${tab.status ? DashboardRenderer.dot(tab.status) : ''}${esc(tab.label)}</button>`).join('')
     const panels: string = tabs.map((tab: Tab) => `<main data-panel="${tab.id}">${tab.body}</main>`).join('')
     return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${page.cspSource}; script-src 'nonce-${page.nonce}'">
 <link rel="stylesheet" href="${page.style}"><title>WarpEngine</title></head>
-<body>${this.header(data)}<div class="tabs" role="tablist">${bar}</div>${panels}
+<body${page.startTab === null ? '' : ` data-start-tab="${esc(page.startTab)}"`}>${this.header(data)}<div class="tabs" role="tablist">${bar}</div>${panels}
 <script nonce="${page.nonce}" src="${page.script}"></script></body></html>`
   }
 

@@ -13,12 +13,21 @@ import type { KnownProjectsStore } from '@/extension/workspace/project/known-pro
 import { WebviewHtml } from '@/extension/view/shared/webview.html'
 import type { DashboardCollector } from '@/extension/view/app/dashboard.collector'
 import { DashboardRenderer, type DashboardText } from '@/extension/view/app/dashboard.renderer'
-import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
-import type { DashboardStartup } from '@/extension/workspace/shared/toolbox.settings'
+import type { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
+import type { DashboardStartup, DashboardTab } from '@/domain/model/shared/toolbox-settings.model'
 
 const VIEW_TYPE = 'warpengine.dashboard'
 const COMMAND_PREFIX = 'warpengine.'
 const FIRST_START_KEY = 'warpengine.dashboardShown'
+
+/** The settings the Dashboard follows. */
+export interface DashboardSettings {
+  /** When it opens by itself, and whether the local engine is on (the *This Machine* tab). */
+  readonly settings: SettingsService
+  /** The tab it opens on and how it writes times. */
+  readonly appearance: AppearanceSettingsService
+}
 
 interface PageMessage {
   readonly type?: unknown
@@ -35,8 +44,9 @@ interface PageMessage {
  */
 export class DashboardPanel implements vscode.Disposable {
   private panel: vscode.WebviewPanel | null = null
-  private readonly renderer: DashboardRenderer = new DashboardRenderer(DashboardPanel.text())
+  private readonly renderer: DashboardRenderer
   private drawing: Promise<void> | null = null
+  private fresh = false
 
   /**
    * Creates the panel; nothing is shown until {@link DashboardPanel.open}.
@@ -44,8 +54,11 @@ export class DashboardPanel implements vscode.Disposable {
    * @param collector - Gathers what the page shows.
    * @param known - Opens a catalog entry's project from the folder it was opened in before.
    * @param extensionUri - The extension's folder, whose `media/webview` holds the page's style and script.
+   * @param settings - When it opens, the tab it opens on, how it writes times, and whether the local engine is on.
    */
-  public constructor(private readonly collector: DashboardCollector, private readonly known: KnownProjectsStore, private readonly extensionUri: vscode.Uri) {}
+  public constructor(private readonly collector: DashboardCollector, private readonly known: KnownProjectsStore, private readonly extensionUri: vscode.Uri, private readonly settings: DashboardSettings) {
+    this.renderer = new DashboardRenderer(this.text())
+  }
 
   /** `warpengine.openDashboard`: opens the tab (or brings it to the front) and redraws it. */
   public async open(): Promise<void> {
@@ -61,7 +74,7 @@ export class DashboardPanel implements vscode.Disposable {
    * @param memory - The global state.
    */
   public async openOnStartup(memory: vscode.Memento): Promise<void> {
-    const when: DashboardStartup = ToolboxSettings.dashboardStartup()
+    const when: DashboardStartup = this.settings.settings.dashboardStartup()
     const first: boolean = memory.get<boolean>(FIRST_START_KEY) !== true
     await memory.update(FIRST_START_KEY, true)
     if (when === 'always' || (when === 'firstStart' && first)) await this.open()
@@ -83,6 +96,7 @@ export class DashboardPanel implements vscode.Disposable {
       { enableScripts: true, localResourceRoots: [media], retainContextWhenHidden: false })
     panel.iconPath = vscode.Uri.joinPath(this.extensionUri, 'media', 'warp.svg')
     panel.onDidDispose(() => { this.panel = null })
+    this.fresh = true
     panel.onDidChangeViewState(() => { if (panel.visible) void this.draw() })
     panel.webview.onDidReceiveMessage((message: PageMessage) => { void this.handle(message) })
     return panel
@@ -98,9 +112,12 @@ export class DashboardPanel implements vscode.Disposable {
     if (!panel) return
     const media: vscode.Uri = vscode.Uri.joinPath(this.extensionUri, 'media', 'webview')
     const asset = (name: string): string => panel.webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString()
+    const tab: DashboardTab = this.settings.appearance.dashboardTab()
     const html: string = this.renderer.render(await this.collector.collect(), {
-      cspSource: panel.webview.cspSource, nonce: WebviewHtml.nonce(), style: asset('dashboard.css'), script: asset('dashboard.js')
+      cspSource: panel.webview.cspSource, nonce: WebviewHtml.nonce(), style: asset('dashboard.css'), script: asset('dashboard.js'),
+      startTab: this.fresh && tab !== 'last' ? tab : null, hiddenTabs: this.settings.settings.localEnabled() ? [] : ['machine']
     })
+    this.fresh = false
     if (this.panel === panel) panel.webview.html = html
   }
 
@@ -124,13 +141,14 @@ export class DashboardPanel implements vscode.Disposable {
     await Promise.resolve(vscode.commands.executeCommand(command)).catch(async (error: unknown) => { await RemedyDialog.report(error) })
   }
 
-  private static text(): DashboardText {
+  private text(): DashboardText {
+    const absolute = (): boolean => this.settings.appearance.timeFormat() === 'absolute'
     return {
       t: (text: string, ...args: (string | number)[]): string => t(text, ...args),
       message: (message: Message): string => translate(message),
       remedy: (remedy: Remedy) => ({ label: RemedyDialog.label(remedy), command: RemedyDialog.command(remedy).command }),
-      time: (value: string | null): string => DashboardPanel.time(value),
-      ago: (value: string | null): string => DashboardPanel.ago(value)
+      time: (value: string | null): string => absolute() ? DashboardPanel.ago(value) : DashboardPanel.time(value),
+      ago: (value: string | null): string => absolute() ? DashboardPanel.time(value) : DashboardPanel.ago(value)
     }
   }
 

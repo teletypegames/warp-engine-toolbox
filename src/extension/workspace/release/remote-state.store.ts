@@ -10,7 +10,7 @@ import type { Project } from '@/domain/model/project/project.model'
 import type { RemoteState } from '@/domain/model/release/remote-state.model'
 import type { RemoteStateService } from '@/domain/service/release/remote-state.service'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
-import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 
 /**
@@ -44,8 +44,9 @@ export class RemoteStateStore implements vscode.Disposable {
    *
    * @param service - Loads the state of a project from the host.
    * @param projects - Tells the current project.
+   * @param settings - Gives the polling interval and limit.
    */
-  public constructor(private readonly service: RemoteStateService, private readonly projects: ProjectRegistry) {}
+  public constructor(private readonly service: RemoteStateService, private readonly projects: ProjectRegistry, private readonly settings: SettingsService) {}
 
   /**
    * Returns the last loaded state.
@@ -112,9 +113,9 @@ export class RemoteStateStore implements vscode.Disposable {
 
   private schedule(state: RemoteState): void {
     if (this.pollingSince === 0 && PipelineRuns.isRunning(state.headRun)) this.pollingSince = Date.now()
-    const polling: boolean = Date.now() - this.pollingSince < ToolboxSettings.pipelinePollLimitMs()
+    const polling: boolean = Date.now() - this.pollingSince < this.settings.pipelinePollLimitMs()
     const waiting: boolean = state.headRun === null ? this.pollingSince > 0 : PipelineRuns.isRunning(state.headRun)
-    if (polling && waiting) this.timer = setTimeout(() => { void this.refresh() }, ToolboxSettings.pipelinePollMs())
+    if (polling && waiting) this.timer = setTimeout(() => { void this.refresh() }, this.settings.pipelinePollMs())
     else this.pollingSince = 0
   }
 

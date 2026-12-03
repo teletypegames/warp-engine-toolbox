@@ -15,7 +15,7 @@ import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
 import type { TreeProvider } from '@/extension/view/shared/tree.provider'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
-import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 /** What {@link LocalCiController} works with. */
 export interface LocalCiDependencies {
@@ -29,6 +29,8 @@ export interface LocalCiDependencies {
   readonly states: RemoteStateStore
   /** The project view, redrawn after the setup. */
   readonly tree: TreeProvider
+  /** Tells whether the local CI may be offered. */
+  readonly settings: SettingsService
 }
 
 const DECLINED_KEY = 'warpengine.localCiDeclined'
@@ -52,7 +54,7 @@ export class LocalCiController {
    * @param state - The remote state of the current project; `null` offers nothing.
    */
   public async offer(state: RemoteState | null): Promise<void> {
-    if (!state || !ToolboxSettings.offerLocalCi() || !(await this.deps.localCi.offerable(state, [...this.offered, ...this.declined()]))) return
+    if (!state || !this.deps.settings.offerLocalCi() || !(await this.deps.localCi.offerable(state, [...this.offered, ...this.declined()]))) return
     const name: string = state.project.name
     this.offered.add(name)
     const setUp: string = t('Set up')

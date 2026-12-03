@@ -14,6 +14,7 @@ import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'
 import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 /**
  * Shows what the host would refuse on a publish as diagnostics on the metadata file (`we.metadata.json` or the TIC-80 Lua header), checked on every save while `warpengine.checkOnSave` is on.
@@ -28,11 +29,13 @@ export class PublishDiagnostics implements vscode.Disposable {
    * @param hosts - The current host; without one nothing is checked.
    * @param projects - Finds the project a saved metadata file belongs to.
    * @param service - Asks the host for the publish check.
+   * @param settings - Tells whether to check on save.
    */
   public constructor(
     private readonly hosts: HostService,
     private readonly projects: ProjectRegistry,
-    private readonly service: PublishCheckService
+    private readonly service: PublishCheckService,
+    private readonly settings: SettingsService
   ) {
     this.subscription = vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => { this.onSave(document) })
   }
@@ -69,7 +72,7 @@ export class PublishDiagnostics implements vscode.Disposable {
   }
 
   private onSave(document: vscode.TextDocument): void {
-    if (!vscode.workspace.getConfiguration('warpengine').get<boolean>('checkOnSave', true)) return
+    if (!this.settings.checkOnSave()) return
     const project: Project | null = this.projects.byMetadata(document.uri)
     if (project) void this.check(project, false)
   }

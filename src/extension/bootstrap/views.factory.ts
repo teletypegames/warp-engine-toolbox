@@ -70,26 +70,26 @@ export interface Views {
  */
 export function createViews(context: vscode.ExtensionContext, services: Services, workspace: Workspace): Views {
   const { projects, states } = workspace
-  const tasks: MakeTaskProvider = new MakeTaskProvider(projects, services.make, services.devContainers)
+  const tasks: MakeTaskProvider = new MakeTaskProvider(projects, services.make, services.devContainers, services.settings)
   return {
     tasks,
-    projectTree: new TreeProvider(new ProjectTreeView({ hosts: services.hosts, projects, states, play: services.play, local: services.localEngine, hostInfo: services.hostInfo })),
-    catalogTree: new TreeProvider(new CatalogTreeView({ hosts: services.hosts, catalog: services.catalog, platforms: services.platforms, play: services.play, images: services.images, projects, sources: services.clone })),
+    projectTree: new TreeProvider(new ProjectTreeView({ hosts: services.hosts, projects, states, play: services.play, local: services.localEngine, hostInfo: services.hostInfo, appearance: services.appearance, settings: services.settings })),
+    catalogTree: new TreeProvider(new CatalogTreeView({ hosts: services.hosts, catalog: services.catalog, platforms: services.platforms, play: services.play, images: services.images, projects, sources: services.clone, appearance: services.appearance })),
     syncTree: new TreeProvider(new SyncTreeView(services.localEngine, services.sync)),
     serversTree: new TreeProvider(new ServersTreeView(services.servers, services.devContainers)),
     healthTree: new TreeProvider(new HealthTreeView(services.health, projects, states)),
     dashboard: new DashboardPanel(new DashboardCollector({
       hosts: services.hosts, projects, states, health: services.health, catalog: services.catalog, platforms: services.platforms,
       play: services.play, servers: services.servers, local: services.localEngine, sync: services.sync, known: workspace.known, paint: services.paintIntegrity, files: services.fileCheck
-    }), workspace.known, context.extensionUri),
+    }), workspace.known, context.extensionUri, { settings: services.settings, appearance: services.appearance }),
     schemas: new WeFileSchemaProvider(services.hosts, services.connection, projects), weFiles: new WeFileDiagnostics(projects),
-    diagnostics: new PublishDiagnostics(services.hosts, projects, services.publishCheck),
+    diagnostics: new PublishDiagnostics(services.hosts, projects, services.publishCheck, services.settings),
     reports: new ReportView(),
     ciSettings: new CiSettingsPanel(context.extensionUri), ciDiagnostics: new CiDiagnostics(),
     mcp: new McpProvider(services.hosts, services.connection),
     player: new PlayPanel({
       hosts: services.hosts, projects, play: services.play, make: services.make, tasks,
-      preview: services.preview, renderers: new PlayRendererLoader(context.extensionUri)
+      preview: services.preview, renderers: new PlayRendererLoader(context.extensionUri), appearance: services.appearance
     })
   }
 }

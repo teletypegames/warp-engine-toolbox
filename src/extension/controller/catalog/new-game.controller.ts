@@ -107,7 +107,7 @@ export class NewGameController {
     const platform: Platform | null = await this.deps.dialog.platform(t('New game: platform'))
     const answers: GameAnswers | null = platform ? await this.deps.dialog.answers(platform, null) : null
     if (!platform || !answers) return null
-    const parent: string | null = await FolderOpenDialog.askParent(answers.name, t('Create the project here'))
+    const parent: string | null = await this.deps.opener.askParent(answers.name, t('Create the project here'))
     if (!parent) return null
     const folder: string = FilePath.join(parent, answers.name)
     if (await this.deps.scaffold.exists(folder)) {

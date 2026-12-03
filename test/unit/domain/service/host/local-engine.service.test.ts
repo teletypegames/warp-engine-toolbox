@@ -41,6 +41,18 @@ function discovery(answers: Record<string, WellKnown>): Probe {
 }
 
 describe('LocalEngineService', () => {
+  it('looks for nothing and offers only Connect while the local engine is off', async () => {
+    const repository: MemoryHosts = new MemoryHosts()
+    const hosts: HostService = new HostService(repository)
+    const probe: Probe = discovery({ 'http://127.0.0.1:7470': wellKnown('local') })
+    const service: LocalEngineService = new LocalEngineService(probe, local(null, 'tok'), hosts, () => false)
+
+    assert.equal(await service.discover(), null)
+    assert.deepEqual(probe.probed, [])
+    assert.deepEqual(hosts.choices(), [])
+    assert.equal(service.setupRemedy(), 'connect')
+  })
+
   it('finds a local engine on the default port, lists it and makes it the host when none is set', async () => {
     const repository: MemoryHosts = new MemoryHosts()
     const hosts: HostService = new HostService(repository)

@@ -8,6 +8,7 @@ import * as vscode from 'vscode'
 import type { DevContainerService } from '@/domain/service/project/dev-container.service'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
 
 /** What {@link FolderOpenDialog.offer} offers to open. */
 export interface FolderOffer {
@@ -30,8 +31,9 @@ export class FolderOpenDialog {
    * Creates the dialog.
    *
    * @param devContainers - Tells whether the Dev Containers extension would find Docker.
+   * @param settings - Gives the folder to start at.
    */
-  public constructor(private readonly devContainers: DevContainerService) {}
+  public constructor(private readonly devContainers: DevContainerService, private readonly settings: SettingsService) {}
 
   /**
    * Asks for the folder a project's folder goes into, starting at `warpengine.defaultLocation` or the home folder.
@@ -40,8 +42,8 @@ export class FolderOpenDialog {
    * @param openLabel - The label of the dialog's confirming button.
    * @returns The chosen folder, or `null` when cancelled.
    */
-  public static async askParent(name: string, openLabel: string): Promise<string | null> {
-    const configured: string = (vscode.workspace.getConfiguration('warpengine').get<string>('defaultLocation') ?? '').trim()
+  public async askParent(name: string, openLabel: string): Promise<string | null> {
+    const configured: string = this.settings.defaultLocation()
     const parent: vscode.Uri[] | undefined = await vscode.window.showOpenDialog({
       title: t('Where should the {0} folder go?', name), canSelectFolders: true, canSelectFiles: false,
       defaultUri: vscode.Uri.file(configured || homedir()), openLabel

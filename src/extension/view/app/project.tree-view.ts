@@ -20,7 +20,9 @@ import { PlatformFormatter } from '@/extension/view/host/platform.formatter'
 import { ReleaseNode } from '@/extension/view/catalog/release.node'
 import { TreeNode } from '@/extension/view/shared/tree.node'
 import type { TreeView } from '@/extension/view/shared/tree.provider'
-import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
+import type { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
+import type { SettingsService } from '@/domain/service/shared/settings.service'
+import type { VersionDisplay } from '@/domain/model/shared/toolbox-settings.model'
 
 
 /** What {@link ProjectTreeView} reads. */
@@ -37,6 +39,10 @@ export interface ProjectTreeDependencies {
   readonly hostInfo: HostInfoService
   /** Whether the current host is the local engine. */
   readonly local: LocalEngineService
+  /** How many runs and releases to list and where the version goes. */
+  readonly appearance: AppearanceSettingsService
+  /** Tells whether the local engine is on, for Set up local CI. */
+  readonly settings: SettingsService
 }
 
 /**
@@ -49,6 +55,8 @@ export class ProjectTreeView implements TreeView {
   private readonly play: PlayService
   private readonly hostInfo: HostInfoService
   private readonly local: LocalEngineService
+  private readonly appearance: AppearanceSettingsService
+  private readonly settings: SettingsService
 
   /**
    * Creates the view.
@@ -62,6 +70,8 @@ export class ProjectTreeView implements TreeView {
     this.play = deps.play
     this.hostInfo = deps.hostInfo
     this.local = deps.local
+    this.appearance = deps.appearance
+    this.settings = deps.settings
   }
 
   /**
@@ -96,7 +106,7 @@ export class ProjectTreeView implements TreeView {
 
   private async localNodes(project: Project): Promise<TreeNode[]> {
     const version: string | null = await this.projects.version(project)
-    const nodes: TreeNode[] = [new TreeNode(project.name, { description: version ?? t('no version'), icon: 'tag' })]
+    const nodes: TreeNode[] = [ProjectTreeView.nameNode(project.name, version ?? t('no version'), this.appearance.versionDisplay())]
     if (project.metadataPath) nodes.push(this.metadataNode(project.metadataPath))
     nodes.push(
       new TreeNode(t('Play'), { description: project.platform?.web.length ? t('in the web runtime') : t('the web build'), icon: 'play', command: { title: t('Play'), command: 'warpengine.play' } }),
@@ -104,6 +114,11 @@ export class ProjectTreeView implements TreeView {
       new TreeNode(t('CI Settings…'), { description: vscode.workspace.asRelativePath(project.markerPath), icon: 'settings-gear', command: { title: t('CI Settings…'), command: 'warpengine.ciSettings' } })
     )
     return nodes
+  }
+
+  private static nameNode(name: string, version: string, display: VersionDisplay): TreeNode {
+    if (display === 'label') return new TreeNode(`${name} ${version}`, { icon: 'tag' })
+    return new TreeNode(name, { icon: 'tag', ...(display === 'description' ? { description: version } : { tooltip: version }) })
   }
 
   private metadataNode(path: string): TreeNode {
@@ -128,7 +143,7 @@ export class ProjectTreeView implements TreeView {
 
   private startNodes(state: RemoteState): TreeNode[] {
     if (state.error !== null) return []
-    if (this.local.isCurrentHost()) {
+    if (this.settings.localEnabled() && this.local.isCurrentHost()) {
       return state.ciRepository ? [] : [new TreeNode(t('Set up local CI'), { icon: 'server-environment', command: { title: t('Set up local CI'), command: 'warpengine.setupLocalCi' } })]
     }
     return state.software ? [] : [new TreeNode(t('Connect'), { description: t('repository, CI and catalog entry'), icon: 'plug', command: { title: t('Connect'), command: 'warpengine.connect' } })]
@@ -139,7 +154,7 @@ export class ProjectTreeView implements TreeView {
     const description: string = run ? `#${String(run.number)} ${run.status}${state.headRun ? '' : ` ${t('(not HEAD)')}`}` : t('no runs')
     return new TreeNode(t('Pipeline'), {
       description, icon: 'server-process', context: 'ciRepository', data: state.ciRepository, expanded: false,
-      load: (): TreeNode[] => state.runs.slice(0, ToolboxSettings.projectRuns()).map((item: PipelineRun) => ProjectTreeView.runNode(item))
+      load: (): TreeNode[] => state.runs.slice(0, this.appearance.projectRuns()).map((item: PipelineRun) => ProjectTreeView.runNode(item))
     })
   }
 
@@ -170,7 +185,7 @@ export class ProjectTreeView implements TreeView {
     const releases: Release[] = Releases.listed(state.releases)
     return new TreeNode(t('Releases'), {
       description: String(releases.length), icon: 'versions', expanded: true,
-      load: (): TreeNode[] => releases.slice(0, ToolboxSettings.projectReleases()).map((release: Release) =>
+      load: (): TreeNode[] => releases.slice(0, this.appearance.projectReleases()).map((release: Release) =>
         ReleaseNode.create({ release, name: project.name, platform: project.platform }, this.play.playUrl(project.name, release.version)))
     })
   }

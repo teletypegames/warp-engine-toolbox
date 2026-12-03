@@ -25,6 +25,7 @@ import type { SpriteEditorProvider } from '@/extension/view/paint/sprite-editor.
 import type { SpriteDocument } from '@/extension/view/paint/sprite.document'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 import type { SpriteExportController } from '@/extension/controller/paint/sprite-export.controller'
+import type { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
 
 /** What {@link SpriteBatchController} works with. */
 export interface SpriteBatchDependencies {
@@ -36,6 +37,8 @@ export interface SpriteBatchDependencies {
   readonly files: SpriteFileService
   /** The current project. */
   readonly projects: ProjectRegistry
+  /** Tells whether a sprite is exported on every save. */
+  readonly preferences: PaintPreferencesService
 }
 
 const ANCHORS: readonly (readonly [string, number, number])[] = [
@@ -90,7 +93,7 @@ export class SpriteBatchController {
    * @param document - The saved document.
    */
   public async saved(document: SpriteDocument): Promise<void> {
-    if (vscode.workspace.getConfiguration('warpengine.sprite').get<boolean>('exportOnSave') !== true) return
+    if (!this.deps.preferences.exportOnSave()) return
     try {
       const done: string | null = await this.deps.exporter.exportSprite({ sprite: document.sprite, uri: document.uri, document, depth: document.depth }, true)
       vscode.window.setStatusBarMessage(done ?? t('Not exported: export the sprite once by hand.'), 4000)

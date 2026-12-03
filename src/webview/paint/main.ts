@@ -5,7 +5,7 @@
  *
  * @module
  */
-import type { CellsMessage, HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
+import type { CellsMessage, HostMessage, InitMessage, PaintPreferences, PaletteMessage, ReferenceMessage, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
 import type { Sprite } from '@/domain/model/paint/sprite.model'
 import { ActionKeys } from '@/webview/paint/actions.view'
 import { CanvasView } from '@/webview/paint/canvas.view'
@@ -48,6 +48,13 @@ new ActionKeys(state, cancel)
 const tooltip: Tooltip = new Tooltip(document.body)
 state.onChange(() => { for (const view of views) view.draw() })
 
+function look(prefs: PaintPreferences): void {
+  const app: HTMLElement | null = document.querySelector('.app')
+  app?.classList.toggle('side-left', prefs.sidePanel === 'left')
+  document.documentElement.style.setProperty('--swatch', `${String(prefs.swatchSize)}px`)
+  if (prefs.canvasBackground !== '') byId('stage').style.backgroundColor = prefs.canvasBackground
+}
+
 function notice(init: InitMessage): void {
   const box: HTMLElement = byId('notice')
   const lines: HTMLElement[] = [
@@ -63,6 +70,7 @@ window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
   const message: HostMessage = event.data
   if (message.kind === 'init') {
     tooltip.delayMs = message.prefs.tooltipDelayMs
+    look(message.prefs)
     state.load(message)
     notice(message)
   } else if (message.kind === 'applyEdit') state.replay(message.edit, message.direction)

@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { ViewSettings } from '@/extension/view/paint/view-settings'
+import type { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
 import * as vscode from 'vscode'
 import { PaintAccess } from '@/domain/model/paint/paint-access.model'
 import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
@@ -37,6 +37,8 @@ export interface SpriteEditorDependencies {
   readonly projects: ProjectRegistry
   /** The flows the page's requests start (they ask the user, read and write files). */
   readonly flows: SpriteFlows
+  /** The view switches, the defaults and the look a sprite opens with. */
+  readonly preferences: PaintPreferencesService
 }
 
 /** The flows behind the page's requests, served by the Paint controller. */
@@ -295,7 +297,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
     if (message.kind === 'pickReference') this.postIf(document, await this.deps.flows.pickReference(document.uri))
     if (message.kind === 'exportGif') await this.deps.flows.exportGif(document.sprite, message, document.uri)
     if (message.kind === 'runCommand') await vscode.commands.executeCommand(`warpengine.sprite.${message.command}`)
-    if (message.kind === 'viewSwitch') await ViewSettings.write(message.name, message.on)
+    if (message.kind === 'viewSwitch') await this.deps.preferences.saveSwitch(message.name, message.on)
     if (message.kind === 'changeExport') {
       await this.deps.flows.changeExport(document.sprite, document.uri)
       this.post(document, await this.deps.flows.info(document.sprite, document.uri))
@@ -330,7 +332,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
       palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
       kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.sprite.colorMode === 'rgb',
       notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning)),
-      view: ViewSettings.read(), prefs: ViewSettings.preferences()
+      view: this.deps.preferences.switches(), prefs: this.deps.preferences.preferences()
     }
   }
 
