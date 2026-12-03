@@ -8,6 +8,7 @@ import { Animation } from '../../domain/model/paint/animation.model'
 import type { Sprite, SpriteTag, TagDirection } from '../../domain/model/paint/sprite.model'
 import { element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
+import { tip } from './tooltip'
 
 const DIRECTIONS: readonly (readonly [TagDirection, string])[] = [['forward', 'Forward'], ['reverse', 'Reverse'], ['pingPong', 'Ping-pong'], ['pingPongReverse', 'Ping-pong reverse']]
 
@@ -29,12 +30,12 @@ export class TagsPanel {
       return
     }
     const selected: SpriteTag | undefined = this.state.animation.tag === null ? undefined : sprite.tags[this.state.animation.tag]
-    const add: HTMLButtonElement = iconButton({ icon: 'tag', title: this.state.text('New tag'), disabled: !this.state.editable, onClick: () => { this.add(sprite) } })
+    const add: HTMLButtonElement = iconButton({ icon: 'tag', title: tip(this.state, 'New tag'), disabled: !this.state.editable, onClick: () => { this.add(sprite) } })
     this.root.replaceChildren(add, ...(selected === undefined ? [] : this.editor(sprite, selected)))
   }
 
   private editor(sprite: Sprite, tag: SpriteTag): HTMLElement[] {
-    const field = (label: string, input: HTMLInputElement | HTMLSelectElement): HTMLElement => element('label', { text: `${this.state.text(label)} ` }, [input])
+    const field = (label: string, input: HTMLInputElement | HTMLSelectElement): HTMLElement => element('label', { text: `${this.state.text(label)} `, title: tip(this.state, label === 'Color' ? 'Tag color' : label) }, [input])
     const name: HTMLInputElement = this.input('text', tag.name, (value: string) => ({ name: value.trim() || tag.name }))
     const from: HTMLInputElement = this.input('number', String(tag.from + 1), (value: string) => ({ from: Number(value) - 1 }))
     const to: HTMLInputElement = this.input('number', String(tag.to + 1), (value: string) => ({ to: Number(value) - 1 }))
@@ -43,7 +44,7 @@ export class TagsPanel {
     const direction: HTMLSelectElement = element('select', {}, DIRECTIONS.map(([key, label]) => element('option', { text: this.state.text(label), attributes: { value: key } })))
     direction.value = tag.direction
     direction.addEventListener('change', () => { this.update({ direction: DIRECTIONS.find(([key]) => key === direction.value)?.[0] ?? 'forward' }) })
-    const remove: HTMLElement = element('button', { text: this.state.text('Delete tag'), onClick: () => { this.remove(sprite) } })
+    const remove: HTMLElement = element('button', { text: this.state.text('Delete tag'), title: tip(this.state, 'Delete tag'), onClick: () => { this.remove(sprite) } })
     return [field('Name', name), field('From', from), field('To', to), field('Direction', direction), field('Repeat', repeat), field('Color', color), remove]
   }
 

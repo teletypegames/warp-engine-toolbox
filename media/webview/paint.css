@@ -83,3 +83,4 @@ canvas.preview{display:block;max-width:100%;image-rendering:pixelated;margin:0 a
 .info dt{flex:none;min-width:72px;color:var(--muted)}
 .info dd{margin:0;overflow-wrap:anywhere}
 .panel .hint{margin:6px 0 0;color:var(--muted);line-height:1.35}
+.tooltip{position:fixed;z-index:1000;max-width:320px;padding:4px 8px;white-space:pre-line;pointer-events:none;font-size:12px;line-height:1.4;color:var(--vscode-editorHoverWidget-foreground,var(--vscode-foreground));background:var(--vscode-editorHoverWidget-background,#252526);border:1px solid var(--vscode-editorHoverWidget-border,#454545);border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.36)}

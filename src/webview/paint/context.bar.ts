@@ -12,6 +12,7 @@ import type { ActionEntry } from './actions.view'
 import { element, icon, iconButton } from './dom'
 import type { EditorState } from './editor.state'
 import type { ToolName, ToolOptions } from './tool-options'
+import { tip } from './tooltip'
 
 const BRUSH: readonly ToolName[] = ['pencil', 'eraser', 'line', 'rectangle', 'ellipse', 'curve', 'polygon']
 const INK: readonly ToolName[] = ['pencil', 'line', 'rectangle', 'ellipse', 'curve', 'polygon', 'contour']
@@ -22,6 +23,7 @@ const NAMES: Readonly<Record<ToolName, string>> = {
   polygon: 'Polygon', contour: 'Filled contour', select: 'Select', lasso: 'Lasso', wand: 'Magic wand', move: 'Move'
 }
 const INKS: readonly (readonly [InkKind, string])[] = [['paint', 'Paint'], ['dither', 'Dither'], ['shading', 'Shading']]
+const ACTION_KEYS: Readonly<Record<string, string>> = { 'Copy': 'Ctrl/⌘+C', 'Cut': 'Ctrl/⌘+X', 'Paste': 'Ctrl/⌘+V', 'Delete': 'Delete', 'Deselect': 'Ctrl/⌘+D' }
 type Flag = 'mirrorX' | 'mirrorY' | 'tileX' | 'tileY' | 'snap' | 'grid' | 'checker' | 'guides'
 const SWITCHES: readonly (readonly [Flag, string, string])[] = [
   ['mirrorX', 'mirror-x', 'Mirror X'], ['mirrorY', 'mirror-y', 'Mirror Y'], ['tileX', 'tile-x', 'Tile X'], ['tileY', 'tile-y', 'Tile Y'], ['snap', 'snap', 'Snap to grid'],
@@ -54,19 +56,19 @@ export class ContextBar {
   }
 
   private brush(): HTMLElement {
-    const size: HTMLInputElement = element('input', { title: this.state.text('Brush'), attributes: { type: 'number', min: '1', max: String(PixelTools.MAX_BRUSH), value: String(this.state.brush.size) } })
+    const size: HTMLInputElement = element('input', { title: tip(this.state, 'Brush'), attributes: { type: 'number', min: '1', max: String(PixelTools.MAX_BRUSH), value: String(this.state.brush.size) } })
     size.addEventListener('change', () => { this.resize(Number(size.value)) })
     const round: boolean = this.state.brush.shape === 'circle'
-    const custom: HTMLElement[] = this.state.brushImage === null ? [] : [iconButton({ icon: 'brush', title: this.state.text('Brush from selection'), active: true, onClick: () => { this.state.brushImage = null; this.state.changed() } })]
+    const custom: HTMLElement[] = this.state.brushImage === null ? [] : [iconButton({ icon: 'brush', title: tip(this.state, 'Custom brush'), active: true, onClick: () => { this.state.brushImage = null; this.state.changed() } })]
     return element('div', { className: 'section' }, [
-      element('label', { title: this.state.text('Brush') }, [icon('pencil'), size]),
-      iconButton({ icon: 'rectangle', title: this.state.text('Square'), active: !round, onClick: () => { this.shape('square') } }),
-      iconButton({ icon: 'ellipse', title: this.state.text('Round'), active: round, onClick: () => { this.shape('circle') } }), ...custom
+      element('label', { title: tip(this.state, 'Brush') }, [icon('pencil'), size]),
+      iconButton({ icon: 'rectangle', title: tip(this.state, 'Square'), active: !round, onClick: () => { this.shape('square') } }),
+      iconButton({ icon: 'ellipse', title: tip(this.state, 'Round'), active: round, onClick: () => { this.shape('circle') } }), ...custom
     ])
   }
 
   private ink(tool: ToolName): HTMLElement {
-    const select: HTMLSelectElement = element('select', { title: this.state.text('Ink') }, INKS.map(([ink, label]) => element('option', { text: this.state.text(label), attributes: { value: ink } })))
+    const select: HTMLSelectElement = element('select', { title: tip(this.state, 'Ink') }, INKS.map(([ink, label]) => element('option', { text: this.state.text(label), attributes: { value: ink } })))
     select.value = this.state.options.ink
     select.addEventListener('change', () => { this.set({ ink: INKS.find(([ink]) => ink === select.value)?.[0] ?? 'paint' }) })
     const level: HTMLElement[] = this.state.options.ink === 'dither' ? [this.level()] : []
@@ -75,14 +77,14 @@ export class ContextBar {
   }
 
   private level(): HTMLElement {
-    const range: HTMLInputElement = element('input', { title: this.state.text('Dither level'), attributes: { type: 'range', min: '0', max: '16', value: String(this.state.options.ditherLevel) } })
+    const range: HTMLInputElement = element('input', { title: tip(this.state, 'Dither level'), attributes: { type: 'range', min: '0', max: '16', value: String(this.state.options.ditherLevel) } })
     range.addEventListener('change', () => { this.set({ ditherLevel: Number(range.value) }) })
     return range
   }
 
   private actions(): HTMLElement {
     return element('div', { className: 'section' }, SELECTION_ACTIONS.map(([label, name, action]: ActionEntry) => iconButton({
-      icon: name, title: this.state.text(label), disabled: !this.state.editable, onClick: (event: MouseEvent) => { action(this.state, event) }
+      icon: name, title: tip(this.state, label, ACTION_KEYS[label]), disabled: !this.state.editable, onClick: (event: MouseEvent) => { action(this.state, event) }
     })))
   }
 
@@ -91,7 +93,7 @@ export class ContextBar {
   }
 
   private toggle(flag: 'filled' | 'pixelPerfect' | Flag, name: string, label: string): HTMLButtonElement {
-    return iconButton({ icon: name, title: this.state.text(label), active: this.state.options[flag], onClick: () => { this.flip(flag) } })
+    return iconButton({ icon: name, title: tip(this.state, label), active: this.state.options[flag], onClick: () => { this.flip(flag) } })
   }
 
   private flip(flag: 'filled' | 'pixelPerfect' | Flag): void {
@@ -106,9 +108,9 @@ export class ContextBar {
       this.state.changed()
     }
     return element('div', { className: 'section' }, [
-      iconButton({ icon: 'remove', title: this.state.text('Zoom'), onClick: () => { step(0.5) } }),
+      iconButton({ icon: 'remove', title: tip(this.state, 'Zoom out'), onClick: () => { step(0.5) } }),
       element('span', { className: 'zoom', text: `${String(this.state.zoom * 100)}%` }),
-      iconButton({ icon: 'add', title: this.state.text('Zoom'), onClick: () => { step(2) } })
+      iconButton({ icon: 'add', title: tip(this.state, 'Zoom in'), onClick: () => { step(2) } })
     ])
   }
 

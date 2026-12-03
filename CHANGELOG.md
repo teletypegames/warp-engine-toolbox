@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Every control of Paint has a tooltip that says what it does**: the name, the key, and a sentence on what it
+  does, in the editor's own box (on a greyed-out button too). The two zoom buttons, the frame numbers, the cels,
+  the tag fields, the palette swatches and the Info panel's buttons got one too.
 - **Paint's Info panel shows where a TIC-80 sprite goes in the cart**: the cart file, the place (`SPRITES:0:46`)
   and the `spr()` id, from the sprite's own properties. It used to say *No export yet* for every TIC-80 sprite,
   because a cart export keeps nothing in `we.paint.json`.

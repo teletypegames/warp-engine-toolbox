@@ -61,8 +61,7 @@ export class PalettePanel {
     const value: number = PixelValues.ofEntry(sprite, index)
     const marks: string = [value === this.state.primary ? 'primary' : '', value === this.state.secondary ? 'secondary' : ''].join(' ')
     const slot: SharedSlot | undefined = this.state.shared.slots.find((item: SharedSlot) => item.index === index)
-    const swatch: HTMLElement = this.swatch(sprite, index, `entry ${marks}${slot === undefined ? '' : ' shared'}`)
-    if (slot !== undefined) swatch.title = `${swatch.title} · ${slot.label}`
+    const swatch: HTMLElement = this.swatch(sprite, index, `entry ${marks}${slot === undefined ? '' : ' shared'}`, `${slot === undefined ? '' : ` · ${slot.label}`}\n${this.state.text('hint:Palette color')}`)
     swatch.addEventListener('click', () => { this.choose(value, false) })
     if (index > 0 && this.state.editable && !this.state.paletteFixed) this.draggable(sprite, swatch, index)
     swatch.addEventListener('contextmenu', (event: MouseEvent) => {
@@ -83,9 +82,9 @@ export class PalettePanel {
     })
   }
 
-  private swatch(sprite: Sprite, index: number, className: string): HTMLElement {
+  private swatch(sprite: Sprite, index: number, className: string, more: string = ''): HTMLElement {
     const color: PaletteColor = Palettes.color(sprite.palette, index)
-    const swatch: HTMLElement = element('span', { className: `swatch ${className}${index === 0 ? ' transparent' : ''}`, title: `${String(index)} #${Palettes.hex(color)}` })
+    const swatch: HTMLElement = element('span', { className: `swatch ${className}${index === 0 ? ' transparent' : ''}`, title: `${String(index)} #${Palettes.hex(color)}${more}` })
     if (index !== 0) swatch.style.backgroundColor = cssColor(color)
     return swatch
   }

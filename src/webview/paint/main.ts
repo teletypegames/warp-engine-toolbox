@@ -19,6 +19,7 @@ import { PreviewPanel } from './preview.panel'
 import { StatusBar } from './status.bar'
 import { TimelinePanel } from './timeline.panel'
 import { ToolsBar } from './tools.bar'
+import { Tooltip } from './tooltip'
 
 /** The part of the VS Code webview API Paint uses. */
 interface VsCodeApi {
@@ -42,6 +43,7 @@ const views: { draw(): void }[] = [
   new PreviewPanel(state, byId('preview')), info, new TimelinePanel(state, byId('timeline')), status
 ]
 new ActionKeys(state, cancel)
+new Tooltip(document.body)
 state.onChange(() => { for (const view of views) view.draw() })
 
 function notice(init: InitMessage): void {

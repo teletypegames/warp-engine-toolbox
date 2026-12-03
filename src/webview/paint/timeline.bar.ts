@@ -14,6 +14,7 @@ import { AnimationSettingsRules } from './animation-settings'
 import type { AnimationSettings } from './animation-settings'
 import { element, icon, iconButton } from './dom'
 import type { EditorState } from './editor.state'
+import { tip } from './tooltip'
 
 /** Draws the timeline's buttons. */
 export class TimelineBar {
@@ -60,36 +61,36 @@ export class TimelineBar {
   private loop(): HTMLElement {
     const [at, loop] = [this.state.frame, this.state.animation.loop]
     return element('div', { className: 'section' }, [
-      iconButton({ icon: 'loop', title: this.state.text('Loop from here'), active: loop?.from === at, onClick: () => { this.settings({ loop: { from: at, to: Math.max(at, loop?.to ?? at) } }) } }),
-      iconButton({ icon: 'step', title: this.state.text('Loop to here'), active: loop?.to === at, onClick: () => { this.settings({ loop: { from: Math.min(at, loop?.from ?? at), to: at } }) } }),
-      iconButton({ icon: 'remove', title: this.state.text('No loop'), disabled: loop === null, onClick: () => { this.settings({ loop: null }) } })
+      iconButton({ icon: 'loop', title: tip(this.state, 'Loop from here'), active: loop?.from === at, onClick: () => { this.settings({ loop: { from: at, to: Math.max(at, loop?.to ?? at) } }) } }),
+      iconButton({ icon: 'step', title: tip(this.state, 'Loop to here'), active: loop?.to === at, onClick: () => { this.settings({ loop: { from: Math.min(at, loop?.from ?? at), to: at } }) } }),
+      iconButton({ icon: 'remove', title: tip(this.state, 'No loop'), disabled: loop === null, onClick: () => { this.settings({ loop: null }) } })
     ])
   }
 
   private onion(): HTMLElement {
     const count = (label: string, key: 'onionBefore' | 'onionAfter'): HTMLSelectElement => {
-      const select: HTMLSelectElement = element('select', { title: this.state.text(label) }, [0, 1, 2, 3].map((value: number) => element('option', { text: String(value), attributes: { value: String(value) } })))
+      const select: HTMLSelectElement = element('select', { title: tip(this.state, label) }, [0, 1, 2, 3].map((value: number) => element('option', { text: String(value), attributes: { value: String(value) } })))
       select.value = String(this.state.animation[key])
       select.addEventListener('change', () => { this.settings({ [key]: Number(select.value) }) })
       return select
     }
-    const range: HTMLInputElement = element('input', { title: this.state.text('Onion opacity'), attributes: { type: 'range', min: '5', max: '100', value: String(Math.round(this.state.animation.onionOpacity * 100)) } })
+    const range: HTMLInputElement = element('input', { title: tip(this.state, 'Onion opacity'), attributes: { type: 'range', min: '5', max: '100', value: String(Math.round(this.state.animation.onionOpacity * 100)) } })
     range.addEventListener('change', () => { this.settings({ onionOpacity: Number(range.value) / 100 }) })
     return element('div', { className: 'section' }, [count('Onion before', 'onionBefore'), icon('onion'), count('Onion after', 'onionAfter'), range])
   }
 
   private values(sprite: Sprite): HTMLElement {
-    const duration: HTMLInputElement = element('input', { title: this.state.text('Duration (ms)'), attributes: { type: 'number', min: '1', value: String(sprite.frames[this.state.frame]?.duration ?? 100) } })
+    const duration: HTMLInputElement = element('input', { title: tip(this.state, 'Duration (ms)'), attributes: { type: 'number', min: '1', value: String(sprite.frames[this.state.frame]?.duration ?? 100) } })
     duration.disabled = !this.state.editable
     duration.addEventListener('change', () => { this.commit(SpriteStructure.frameDuration(sprite, this.state.frame, Number(duration.value))) })
-    const opacity: HTMLInputElement = element('input', { title: this.state.text('Opacity'), attributes: { type: 'range', min: '0', max: '255', value: String(sprite.layers[this.state.layer]?.opacity ?? 255) } })
+    const opacity: HTMLInputElement = element('input', { title: tip(this.state, 'Opacity'), attributes: { type: 'range', min: '0', max: '255', value: String(sprite.layers[this.state.layer]?.opacity ?? 255) } })
     opacity.disabled = !this.state.editable
     opacity.addEventListener('change', () => { this.commit(SpriteStructure.layerProperties(sprite, this.state.layer, { opacity: Number(opacity.value) })) })
-    return element('div', { className: 'section' }, [element('label', { text: 'ms ' }, [duration]), element('label', { title: this.state.text('Opacity') }, [icon('eye'), opacity])])
+    return element('div', { className: 'section' }, [element('label', { text: 'ms ' }, [duration]), element('label', { title: tip(this.state, 'Opacity') }, [icon('eye'), opacity])])
   }
 
   private edit(name: string, label: string, edit: () => SpriteEdit | null, select: () => void = (): void => undefined): HTMLButtonElement {
-    return iconButton({ icon: name, title: this.state.text(label), disabled: !this.state.editable, onClick: () => {
+    return iconButton({ icon: name, title: tip(this.state, label), disabled: !this.state.editable, onClick: () => {
       const made: SpriteEdit | null = edit()
       if (made !== null) select()
       this.commit(made)

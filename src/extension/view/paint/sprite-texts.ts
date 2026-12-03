@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 import { t } from '../../ui/shared/l10n'
+import { SpriteHints } from './sprite-hints'
 
 /** The editor's texts, in groups. */
 export class SpriteTexts {
@@ -14,7 +15,7 @@ export class SpriteTexts {
    * @returns The translations, by their English text.
    */
   public static all(): Record<string, string> {
-    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation(), ...SpriteTexts.palette(), ...SpriteTexts.info() }
+    return { ...SpriteTexts.tools(), ...SpriteTexts.options(), ...SpriteTexts.actions(), ...SpriteTexts.panels(), ...SpriteTexts.animation(), ...SpriteTexts.palette(), ...SpriteTexts.info(), ...SpriteHints.all() }
   }
 
   /**

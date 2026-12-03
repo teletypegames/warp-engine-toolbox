@@ -10,6 +10,7 @@ import type { PaletteColor } from '../../domain/model/paint/palette.model'
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { cssColor, element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
+import { tip } from './tooltip'
 
 /** Draws the color panel. */
 export class ColorsPanel {
@@ -28,7 +29,7 @@ export class ColorsPanel {
       this.root.replaceChildren()
       return
     }
-    const swap: HTMLElement = iconButton({ icon: 'swap', title: `${this.state.text('Swap colors')} (X)`, onClick: () => { this.swap() } })
+    const swap: HTMLElement = iconButton({ icon: 'swap', title: tip(this.state, 'Swap colors', 'X'), onClick: () => { this.swap() } })
     const pair: HTMLElement = element('div', { className: 'pair' }, [this.swatch(sprite, this.state.secondary, 'secondary'), this.swatch(sprite, this.state.primary, 'primary')])
     this.root.replaceChildren(pair, element('div', { className: 'values' }, [this.value(sprite, this.state.primary, 'Primary'), this.value(sprite, this.state.secondary, 'Secondary')]), swap)
   }

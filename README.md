@@ -293,6 +293,8 @@ it does not edit.
 - **WarpEngine: Export All Sprites** exports every sprite of the project that was exported once
   (with the answers it keeps); the others are named. With `warpengine.sprite.exportOnSave` on, a
   sprite is exported each time it is saved.
+- Every button, switch and field of the editor has a **tooltip**: its name, its key, and in a sentence what
+  it does (resting the pointer on it for a moment shows it, on a greyed-out button too).
 - The **Info** panel (right sidebar) shows the sprite's profile, preset, palette, shared color set
   (C64, Plus/4) and its export: the target file and form, a sheet's columns, padding and extrusion,
   a character set's tile count — for a TIC-80 sprite the cart, the place (`SPRITES:0:46`) and the

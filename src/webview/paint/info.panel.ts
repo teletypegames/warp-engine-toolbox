@@ -10,6 +10,7 @@
 import type { InfoMessage, SpriteCommand, Tic80Info } from '../../domain/model/paint/sprite-message.model'
 import { element } from './dom'
 import type { EditorState } from './editor.state'
+import { tip } from './tooltip'
 
 const SHEET_KEYS: readonly (readonly [string, string])[] = [['columns', 'Columns'], ['padding', 'Padding'], ['extrude', 'Extrude'], ['layers', 'Layers'], ['count', 'Tiles']]
 
@@ -63,7 +64,7 @@ export class InfoPanel {
   }
 
   private button(label: string, onClick: () => void, enabled: boolean): HTMLButtonElement {
-    const button: HTMLButtonElement = element('button', { text: this.state.text(label), onClick })
+    const button: HTMLButtonElement = element('button', { text: this.state.text(label), title: tip(this.state, label), onClick })
     button.disabled = !enabled || !this.state.editable
     return button
   }

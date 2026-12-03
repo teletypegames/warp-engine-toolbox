@@ -14,6 +14,7 @@ import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import { AnimationSettingsRules } from './animation-settings'
 import { element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
+import { tip } from './tooltip'
 
 /** Draws the timeline grid. */
 export class TimelineGrid {
@@ -42,13 +43,13 @@ export class TimelineGrid {
     const loop: FrameRange | null = this.state.animation.loop
     return [element('div', { className: 'corner', text: this.state.text('Layers') }), ...sprite.frames.map((_frame: unknown, index: number) => element('button', {
       className: ['number', index === this.state.frame ? 'active' : '', loop !== null && index >= loop.from && index <= loop.to ? 'looped' : ''].join(' '),
-      text: String(index + 1), onClick: () => { this.state.frame = index; this.state.changed() }
+      text: String(index + 1), title: tip(this.state, 'Frame'), onClick: () => { this.state.frame = index; this.state.changed() }
     }))]
   }
 
   private tags(sprite: Sprite): HTMLElement[] {
     const bars: HTMLElement[] = sprite.tags.map((tag: SpriteTag, index: number) => {
-      const bar: HTMLElement = element('button', { className: index === this.state.animation.tag ? 'tag active' : 'tag', text: tag.name, title: `${tag.name} ${String(tag.from + 1)}–${String(tag.to + 1)}`, onClick: () => { this.selectTag(index === this.state.animation.tag ? null : index, tag.from) } })
+      const bar: HTMLElement = element('button', { className: index === this.state.animation.tag ? 'tag active' : 'tag', text: tag.name, title: `${tag.name} ${String(tag.from + 1)}–${String(tag.to + 1)}\n${this.state.text('hint:Tag')}`, onClick: () => { this.selectTag(index === this.state.animation.tag ? null : index, tag.from) } })
       bar.style.gridColumn = `${String(tag.from + 2)} / ${String(tag.to + 3)}`
       bar.style.gridRow = '2'
       bar.style.borderColor = `#${tag.color}`
@@ -60,12 +61,12 @@ export class TimelineGrid {
   }
 
   private row(sprite: Sprite, layer: SpriteLayer, index: number): HTMLElement[] {
-    const name: HTMLElement = element('span', { className: 'name', text: layer.name, title: this.state.text('Rename') })
+    const name: HTMLElement = element('span', { className: 'name', text: layer.name, title: tip(this.state, 'Layer name') })
     name.addEventListener('dblclick', () => { this.rename(sprite, index, name) })
     const head: HTMLElement = element('div', { className: index === this.state.layer ? 'head active' : 'head', onClick: () => { this.state.layer = index; this.state.changed() } }, [
-      iconButton({ icon: layer.visible ? 'eye' : 'eye-off', title: this.state.text('Visible'), active: layer.visible, onClick: (event: MouseEvent) => { event.stopPropagation(); this.layer(sprite, index, { visible: !layer.visible }) } }),
-      iconButton({ icon: layer.editable ? 'unlock' : 'lock', title: this.state.text('Locked'), active: !layer.editable, onClick: (event: MouseEvent) => { event.stopPropagation(); this.layer(sprite, index, { editable: !layer.editable }) } }),
-      ...(index === 0 ? [iconButton({ icon: 'background', title: this.state.text('Background'), active: layer.background, onClick: (event: MouseEvent) => { event.stopPropagation(); this.layer(sprite, index, { background: !layer.background }) } })] : []),
+      iconButton({ icon: layer.visible ? 'eye' : 'eye-off', title: tip(this.state, 'Visible'), active: layer.visible, onClick: (event: MouseEvent) => { event.stopPropagation(); this.layer(sprite, index, { visible: !layer.visible }) } }),
+      iconButton({ icon: layer.editable ? 'unlock' : 'lock', title: tip(this.state, 'Locked'), active: !layer.editable, onClick: (event: MouseEvent) => { event.stopPropagation(); this.layer(sprite, index, { editable: !layer.editable }) } }),
+      ...(index === 0 ? [iconButton({ icon: 'background', title: tip(this.state, 'Background'), active: layer.background, onClick: (event: MouseEvent) => { event.stopPropagation(); this.layer(sprite, index, { background: !layer.background }) } })] : []),
       name
     ])
     const cells: HTMLElement[] = [head, ...sprite.frames.map((_frame: unknown, frame: number) => this.cell(sprite, index, frame))]
@@ -78,7 +79,7 @@ export class TimelineGrid {
     const cel = Sprites.cel(sprite, layer, frame)
     const kind: string = cel === null ? 'empty' : cel.kind === 'linked' ? 'linked' : cel.image.pixels.some((index: number) => index !== 0) ? 'filled' : 'empty'
     const active: boolean = layer === this.state.layer && frame === this.state.frame
-    return element('button', { className: `cel ${kind}${active ? ' active' : ''}${frame === this.state.frame ? ' column' : ''}`, onClick: () => { this.state.layer = layer; this.state.frame = frame; this.state.changed() } }, [element('span', { className: 'dot' })])
+    return element('button', { className: `cel ${kind}${active ? ' active' : ''}${frame === this.state.frame ? ' column' : ''}`, title: tip(this.state, 'Cel'), onClick: () => { this.state.layer = layer; this.state.frame = frame; this.state.changed() } }, [element('span', { className: 'dot' })])
   }
 
   private rename(sprite: Sprite, index: number, name: HTMLElement): void {

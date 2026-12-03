@@ -15,6 +15,7 @@ import type { Sprite } from '../../domain/model/paint/sprite.model'
 import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
 import { cssColor, element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
+import { tip } from './tooltip'
 
 const REFERENCE = 'warpengine.reference'
 const PALETTE_KEY = 'warpengine.palette'
@@ -69,7 +70,7 @@ export class PaletteToolsView {
   }
 
   private editable(sprite: Sprite): HTMLElement[] {
-    const color: HTMLInputElement = element('input', { title: this.state.text('Color'), attributes: { type: 'color', value: `#${Palettes.hex({ ...PixelValues.color(sprite, this.state.primary), alpha: 255 })}` } })
+    const color: HTMLInputElement = element('input', { title: tip(this.state, 'Color'), attributes: { type: 'color', value: `#${Palettes.hex({ ...PixelValues.color(sprite, this.state.primary), alpha: 255 })}` } })
     color.disabled = this.state.primary === 0 && sprite.colorMode !== 'rgb'
     color.addEventListener('change', () => { this.recolor(sprite, { ...Palettes.parseHex(color.value), alpha: 255 }) })
     const last: number = sprite.palette.colors.length - 1
@@ -92,7 +93,7 @@ export class PaletteToolsView {
   }
 
   private fixed(sprite: Sprite): HTMLElement[] {
-    const select: HTMLSelectElement = element('select', {}, this.state.profilePalettes.map((palette: ProfilePalette) => element('option', { text: palette.label, attributes: { value: palette.key } })))
+    const select: HTMLSelectElement = element('select', { title: tip(this.state, 'Palette') }, this.state.profilePalettes.map((palette: ProfilePalette) => element('option', { text: palette.label, attributes: { value: palette.key } })))
     select.value = String(sprite.properties[PALETTE_KEY] ?? '')
     select.disabled = !this.state.editable
     select.addEventListener('change', () => { this.switchTo(sprite, select.value) })
@@ -102,7 +103,7 @@ export class PaletteToolsView {
       swatch.style.backgroundColor = cssColor(Palettes.color(sprite.palette, index))
       return swatch
     })
-    return [element('label', { text: `${this.state.text('Palette')} ` }, [select]), element('div', { className: 'swatches nearest', title: this.state.text('Nearest colors of a ramp') }, nearest)]
+    return [element('label', { text: `${this.state.text('Palette')} ` }, [select]), element('div', { className: 'swatches nearest', title: tip(this.state, 'Nearest colors of a ramp') }, nearest)]
   }
 
   private ramp(sprite: Sprite, from: number, to: number): void {
@@ -122,7 +123,7 @@ export class PaletteToolsView {
   }
 
   private button([name, label]: readonly [string, string], run: () => void, disabled: boolean): HTMLButtonElement {
-    return iconButton({ icon: name, title: this.state.text(label), disabled: disabled || !this.state.editable, onClick: run })
+    return iconButton({ icon: name, title: tip(this.state, label), disabled: disabled || !this.state.editable, onClick: run })
   }
 
   private commit(edit: SpriteEdit | null): void {

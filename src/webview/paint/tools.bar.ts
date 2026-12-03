@@ -9,6 +9,7 @@
 import { element, iconButton } from './dom'
 import type { EditorState } from './editor.state'
 import type { ToolName } from './tool-options'
+import { tip } from './tooltip'
 
 /** One tool: its name, icon (the same), English label and key. */
 type ToolEntry = readonly [ToolName, string, string]
@@ -35,7 +36,7 @@ export class ToolsBar {
   /** Draws the bar again. */
   public draw(): void {
     this.root.replaceChildren(...GROUPS.map((group: readonly ToolEntry[]) => element('div', { className: 'group' }, group.map(([tool, label, key]) => iconButton({
-      icon: tool, title: `${this.state.text(label)} (${key})`, active: tool === this.state.tool, onClick: () => { this.choose(tool) }
+      icon: tool, title: tip(this.state, label, key), active: tool === this.state.tool, onClick: () => { this.choose(tool) }
     })))))
   }
 

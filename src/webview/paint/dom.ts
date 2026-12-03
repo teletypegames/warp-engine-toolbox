@@ -9,7 +9,7 @@ export interface ElementOptions {
   readonly className?: string
   /** The text content. */
   readonly text?: string
-  /** The tooltip. */
+  /** The tooltip, shown by {@link webview/paint/tooltip!Tooltip} (kept as `data-tip`, not as `title`). */
   readonly title?: string
   /** Attributes set with `setAttribute`. */
   readonly attributes?: Readonly<Record<string, string>>
@@ -27,7 +27,8 @@ export interface ElementOptions {
  */
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, options: ElementOptions = {}, children: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const created: HTMLElementTagNameMap[K] = document.createElement(tag)
-  Object.assign(created, Object.fromEntries(Object.entries({ className: options.className, textContent: options.text, title: options.title }).filter(([, value]) => value !== undefined)))
+  Object.assign(created, Object.fromEntries(Object.entries({ className: options.className, textContent: options.text }).filter(([, value]) => value !== undefined)))
+  if (options.title !== undefined) created.dataset['tip'] = options.title
   for (const [name, value] of Object.entries(options.attributes ?? {})) created.setAttribute(name, value)
   const onClick: ((event: MouseEvent) => void) | undefined = options.onClick
   const target: HTMLElement = created
@@ -94,7 +95,7 @@ export function icon(name: string): HTMLElement {
  * @returns The button.
  */
 export function iconButton(options: IconButtonOptions): HTMLButtonElement {
-  const button: HTMLButtonElement = element('button', { className: options.active === true ? 'ib active' : 'ib', title: options.title, attributes: { 'aria-label': options.title }, onClick: options.onClick }, [icon(options.icon)])
+  const button: HTMLButtonElement = element('button', { className: options.active === true ? 'ib active' : 'ib', title: options.title, attributes: { 'aria-label': options.title.split('\n')[0] ?? options.title }, onClick: options.onClick }, [icon(options.icon)])
   button.disabled = options.disabled === true
   return button
 }
