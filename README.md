@@ -189,7 +189,7 @@ it does not edit.
   shading one step along the palette from the primary to the secondary color (right button: back);
   pixel-perfect lines; mirror X and Y; tile X and Y (the canvas repeats around itself and strokes
   wrap, for seamless tiles); snapping to the tile grid. The canvas and the area around it are
-  plain; **Show grid** draws the pixel grid (from 400%) and the tile grid over the canvas, and
+  plain; **Show grid** draws the pixel grid (from 400%, `warpengine.paint.pixelGridZoom`) and the tile grid over the canvas, and
   **Show transparency checkerboard** puts a checkerboard under it so the transparent pixels show.
   The grid and the project's guides start on, the checkerboard off; the switches are remembered in the
   settings `warpengine.paint.showGrid`, `warpengine.paint.showCheckerboard` and
@@ -636,6 +636,40 @@ container has the Docker CLI, and `dev` joins the socket's group when the contai
 local engine per computer, used from every window, contained or not. Mounting the socket gives
 the container the computer's Docker; that socket must exist, so a Docker without
 `/var/run/docker.sock` needs its compatibility link here too.
+
+## Settings
+
+The settings are in groups under *WarpEngine* in VS Code's Settings (search `warpengine`). Each one's default
+is the toolbox's usual behaviour, and a change takes effect without a reload (Paint's defaults from the next
+sprite you open).
+
+| Group | Setting | Default | What it does |
+|---|---|---|---|
+| Host | `warpengine.url`, `warpengine.hosts` | — | The current host and the ones *Set Host…* switches between. |
+| Host | `warpengine.http.timeoutSeconds` | 30 | The time limit of a request to the WarpEngine API. |
+| Host | `warpengine.discovery.probeTimeoutMs` | 1500 | The time limit of one probe while looking for a WarpEngine on this machine. |
+| Local engine | `warpengine.localPort`, `warpengine.localData`, `warpengine.docker` | — | Where the local engine listens, its data folder, the docker command. |
+| Local engine | `warpengine.local.startTimeoutSeconds` | 90 | How long *Repair* waits for Docker and then for the engine to come up. |
+| Local engine | `warpengine.local.offerSetup` | on | Offer to install a local engine when no host is set. |
+| Local engine | `warpengine.localCi.offer` | on | Offer to set a project up on the local CI. |
+| Local engine | `warpengine.localCi.timeoutMinutes` | 30 | How long a task of the local engine (such as setting up the local CI) is followed. |
+| Release & pipeline | `warpengine.checkOnSave` | on | Ask the host what a publish would refuse whenever the metadata is saved. |
+| Release & pipeline | `warpengine.pipeline.pollSeconds` | 10 | How often a waiting or running pipeline is asked again. |
+| Release & pipeline | `warpengine.pipeline.pollLimitMinutes` | 20 | When the polling stops. |
+| Release & pipeline | `warpengine.pipeline.showStatusBar` | on | The project and its latest run in the status bar. |
+| Release & pipeline | `warpengine.projectView.runs`, `warpengine.projectView.releases` | 10, 15 | How many runs and releases the project view lists. |
+| Projects | `warpengine.defaultLocation` | — | The folder *New Game* offers. |
+| Projects | `warpengine.template.downloadTimeoutSeconds` | 120 | The time limit of downloading a project template. |
+| Projects | `warpengine.dashboard.openOnStartup` | `firstStart` | When the Dashboard opens by itself: `firstStart`, `always` or `never`. |
+| Paint | `warpengine.sprite.exportOnSave` | off | Export a sprite on every save (once it was exported by hand). |
+| Paint | `warpengine.paint.showGrid`, `showCheckerboard`, `showGuides` | on, off, on | The view switches; the editor's buttons change them. |
+| Paint | `warpengine.paint.defaultZoom` | `1` (100%) | The zoom a sprite opens at; `fit` takes the largest step at which it fits the canvas. |
+| Paint | `warpengine.paint.pixelGridZoom` | 4 | From which zoom (400%) the pixel grid is drawn. |
+| Paint | `warpengine.paint.onionSkin.before`, `.after`, `.opacity` | 0, 0, 0.35 | The onion skin a sprite opens with. |
+| Paint | `warpengine.paint.onionSkin.tintBefore`, `.tintAfter` | `#ff4040`, `#4080ff` | The tints of the earlier and the later frames. |
+| Paint | `warpengine.paint.pixelPerfect` | off | Pixel-perfect strokes on when a sprite opens. |
+| Paint | `warpengine.paint.tooltipDelayMs` | 350 | How long the pointer rests before a tooltip shows; `0` shows none. |
+| Play | `warpengine.play.upstreamTimeoutSeconds` | 120 | How long Play's preview server waits for the host for a build's file. |
 
 ## Requirements
 

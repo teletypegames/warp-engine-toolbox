@@ -39,6 +39,33 @@ export interface InitMessage {
   readonly paletteFixed: boolean
   /** The view switches as the user left them (the `warpengine.paint.show*` settings). */
   readonly view: ViewSwitches
+  /** The user's defaults for a sprite being opened (the other `warpengine.paint.*` settings). */
+  readonly prefs: PaintPreferences
+}
+
+/** The zoom a sprite opens at: screen pixels per sprite pixel, or `fit` for the largest step that fits the canvas. */
+export type PaintZoom = number | 'fit'
+
+/** The user's Paint defaults, kept in the settings and applied when a sprite opens. */
+export interface PaintPreferences {
+  /** The zoom a sprite opens at (`warpengine.paint.defaultZoom`). */
+  readonly zoom: PaintZoom
+  /** The zoom from which the pixel grid is drawn (`warpengine.paint.pixelGridZoom`). */
+  readonly pixelGridZoom: number
+  /** How many earlier frames the onion skin shows, 0–3 (`warpengine.paint.onionSkin.before`). */
+  readonly onionBefore: number
+  /** How many later frames the onion skin shows, 0–3 (`warpengine.paint.onionSkin.after`). */
+  readonly onionAfter: number
+  /** The onion skin's opacity, 0–1 (`warpengine.paint.onionSkin.opacity`). */
+  readonly onionOpacity: number
+  /** The tint of the earlier frames, red, green and blue 0–255 (`warpengine.paint.onionSkin.tintBefore`). */
+  readonly tintBefore: readonly [number, number, number]
+  /** The tint of the later frames (`warpengine.paint.onionSkin.tintAfter`). */
+  readonly tintAfter: readonly [number, number, number]
+  /** Pixel-perfect strokes on when a sprite opens (`warpengine.paint.pixelPerfect`). */
+  readonly pixelPerfect: boolean
+  /** How long the pointer rests before a tooltip shows, `0` for no tooltips (`warpengine.paint.tooltipDelayMs`). */
+  readonly tooltipDelayMs: number
 }
 
 /** The view switches of the canvas, kept in the user's settings. */

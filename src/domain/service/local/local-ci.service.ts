@@ -24,6 +24,8 @@ export interface LocalCiDependencies {
   readonly sourceControl: SourceControlFactory
   /** Waits between two polls; a timer by default, replaced in the tests. */
   readonly wait?: (ms: number) => Promise<void>
+  /** Gives how long a task is followed, in milliseconds; 30 minutes when left out. */
+  readonly limitMs?: () => number
 }
 
 /** Receives each progress step of a long flow, for the progress notification. */
@@ -40,7 +42,7 @@ export class LocalCiService {
   /**
    * Creates the service.
    *
-   * @param deps - The gateway, the local engine service, git and the wait function.
+   * @param deps - The gateway, the local engine service, git, the wait function and the time limit.
    */
   public constructor(private readonly deps: LocalCiDependencies) {
     this.wait = deps.wait ?? (async (ms: number): Promise<void> => new Promise<void>((done: () => void) => { setTimeout(done, ms) }))
@@ -105,11 +107,11 @@ export class LocalCiService {
    * @param started - The task as it was started.
    * @param report - Receives the steps.
    * @returns The finished task.
-   * @throws {@link "domain/model/shared/message.model".DomainError} When the task fails, takes longer than 30 minutes, or no local engine runs.
+   * @throws {@link "domain/model/shared/message.model".DomainError} When the task fails, takes longer than the limit (30 minutes by default), or no local engine runs.
    */
   public async follow(started: LocalTask, report: Report): Promise<LocalTask> {
     const repository: LocalProviderRepository = await this.repository()
-    const deadline: number = Date.now() + LIMIT_MS
+    const deadline: number = Date.now() + (this.deps.limitMs?.() ?? LIMIT_MS)
     let task: LocalTask = started
     let shown = 0
     for (;;) {

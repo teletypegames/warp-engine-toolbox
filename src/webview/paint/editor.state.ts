@@ -10,7 +10,7 @@ import type { PaintGuide } from '@/domain/model/paint/paint-guide.model'
 import type { Brush } from '@/domain/model/paint/pixel-tools.model'
 import type { Sprite } from '@/domain/model/paint/sprite.model'
 import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
-import type { InitMessage, ProfilePalette, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
+import type { InitMessage, PaintPreferences, ProfilePalette, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
 import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
 import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
 import type { PixelMask } from '@/domain/model/paint/selection.model'
@@ -52,6 +52,10 @@ export class EditorState {
   public secondary: number
   /** Screen pixels per sprite pixel. */
   public zoom: number
+  /** `true` until the canvas has fitted the zoom to its room, when the user's default zoom is `fit`. */
+  public fitPending: boolean
+  /** The user's Paint defaults the host sent; the canvas takes the pixel grid's threshold and the onion tints from it. */
+  public prefs: PaintPreferences
   /** The tool options. */
   public options: ToolOptions
   /** The selection, or `null` for none (every pixel). */
@@ -100,6 +104,8 @@ export class EditorState {
     this.primary = 1
     this.secondary = 0
     this.zoom = 1
+    this.fitPending = false
+    this.prefs = { zoom: 1, pixelGridZoom: 4, onionBefore: 0, onionAfter: 0, onionOpacity: 0.35, tintBefore: [255, 64, 64], tintAfter: [64, 128, 255], pixelPerfect: false, tooltipDelayMs: 350 }
     this.options = ToolSettings.defaults()
     this.animation = AnimationSettingsRules.defaults()
     ;[this.profilePalettes, this.paletteFixed, this.convertible, this.reference, this.cellRule, this.cursor] = [[], false, false, null, null, null]
@@ -145,9 +151,11 @@ export class EditorState {
     this.profilePalettes = init.palettes
     this.paletteFixed = init.paletteFixed
     this.convertible = init.convertible
-    this.options = { ...this.options, ...init.view }
+    this.options = { ...this.options, ...init.view, pixelPerfect: init.prefs.pixelPerfect }
+    this.prefs = init.prefs
+    ;[this.zoom, this.fitPending] = init.prefs.zoom === 'fit' ? [1, true] : [init.prefs.zoom, false]
     if (init.sprite?.colorMode === 'rgb') [this.primary, this.secondary] = [init.sprite.palette.colors.length > 1 ? PixelValues.ofEntry(init.sprite, 1) : PixelValues.pack({ red: 0, green: 0, blue: 0, alpha: 255 }), 0]
-    this.animation = { ...this.animation, timeline: AnimationSettingsRules.animated(init.sprite) }
+    this.animation = { ...this.animation, onionBefore: init.prefs.onionBefore, onionAfter: init.prefs.onionAfter, onionOpacity: init.prefs.onionOpacity, timeline: AnimationSettingsRules.animated(init.sprite) }
     this.replace(init.sprite)
   }
 

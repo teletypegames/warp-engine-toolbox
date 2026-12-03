@@ -45,7 +45,7 @@ const views: { draw(): void }[] = [
   { draw: (): void => { document.querySelector('.app')?.classList.toggle('still', !state.animation.timeline) } }
 ]
 new ActionKeys(state, cancel)
-new Tooltip(document.body)
+const tooltip: Tooltip = new Tooltip(document.body)
 state.onChange(() => { for (const view of views) view.draw() })
 
 function notice(init: InitMessage): void {
@@ -62,6 +62,7 @@ function notice(init: InitMessage): void {
 window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
   const message: HostMessage = event.data
   if (message.kind === 'init') {
+    tooltip.delayMs = message.prefs.tooltipDelayMs
     state.load(message)
     notice(message)
   } else if (message.kind === 'applyEdit') state.replay(message.edit, message.direction)

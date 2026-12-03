@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.16.0
+
+- **Settings in groups, and many more of them**: VS Code's Settings shows the toolbox's settings under *Host*,
+  *Local engine*, *Release & pipeline*, *Projects*, *Paint* and *Play*. New: the time limits of the API, the
+  local engine's discovery, Repair, the local CI, template downloads and Play's preview server; the pipeline's
+  polling interval and limit, and the status bar item on or off; how many runs and releases the project view
+  lists; whether the local engine and the local CI are offered; when the Dashboard opens by itself
+  (`firstStart`, `always`, `never`). Paint gets the zoom a sprite opens at (with `fit`), the pixel grid's zoom,
+  the onion skin's frames, opacity and tints, pixel-perfect on open and the tooltip delay. Every default is
+  the old behaviour; see the README's *Settings*.
+
 ## 2.15.3
 
 - **Imports from the root**: the toolbox's own code is imported as `@/…` (src) and `@test/…` (test), never by a

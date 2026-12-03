@@ -7,6 +7,10 @@ import * as vscode from 'vscode'
 
 const SECTION = 'warpengine'
 
+interface Section {
+  readonly properties?: Record<string, unknown>
+}
+
 /** Clears what the toolbox keeps in VS Code, for a reset. */
 export class ToolboxState {
   /**
@@ -46,7 +50,9 @@ export class ToolboxState {
   }
 
   private settingKeys(): string[] {
-    const manifest = this.context.extension.packageJSON as { contributes?: { configuration?: { properties?: Record<string, unknown> } } }
-    return Object.keys(manifest.contributes?.configuration?.properties ?? {}).map((key: string) => key.slice(SECTION.length + 1))
+    const manifest = this.context.extension.packageJSON as { contributes?: { configuration?: Section | readonly Section[] } }
+    const configuration: Section | readonly Section[] = manifest.contributes?.configuration ?? []
+    const sections: readonly Section[] = Array.isArray(configuration) ? configuration : [configuration as Section]
+    return sections.flatMap((section: Section) => Object.keys(section.properties ?? {})).map((key: string) => key.slice(SECTION.length + 1))
   }
 }

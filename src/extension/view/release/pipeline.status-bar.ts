@@ -12,6 +12,7 @@ import type { LocalEngineService } from '@/domain/service/host/local-engine.serv
 import { t } from '@/extension/ui/shared/l10n'
 import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
 import { TreeNode } from '@/extension/view/shared/tree.node'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
 const PRIORITY = 50
 
@@ -21,11 +22,12 @@ const PRIORITY = 50
  */
 export class PipelineStatusBar implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem = vscode.window.createStatusBarItem('warpengine.pipeline', vscode.StatusBarAlignment.Left, PRIORITY)
-  private readonly subscription: vscode.Disposable
+  private readonly subscriptions: vscode.Disposable[]
   private rendering = 0
+  private last: RemoteState | null = null
 
   /**
-   * Creates the item and redraws it on every remote state change.
+   * Creates the item and redraws it on every remote state change and when `warpengine.pipeline.showStatusBar` changes.
    *
    * @param states - The remote state of the current project.
    * @param local - Tells whether the current host is the local engine.
@@ -33,18 +35,22 @@ export class PipelineStatusBar implements vscode.Disposable {
    */
   public constructor(states: RemoteStateStore, private readonly local: LocalEngineService, private readonly hostInfo: HostInfoService) {
     this.item.name = t('WarpEngine pipeline')
-    this.subscription = states.onDidChange((state: RemoteState | null) => { this.render(state) })
+    this.subscriptions = [
+      states.onDidChange((state: RemoteState | null) => { this.render(state) }),
+      vscode.workspace.onDidChangeConfiguration((event: vscode.ConfigurationChangeEvent) => { if (event.affectsConfiguration(ToolboxSettings.STATUS_BAR)) this.render(this.last) })
+    ]
   }
 
   /** Stops listening and removes the item. */
   public dispose(): void {
-    this.subscription.dispose()
+    for (const subscription of this.subscriptions) subscription.dispose()
     this.item.dispose()
   }
 
   private render(state: RemoteState | null): void {
     this.rendering += 1
-    if (!state) {
+    this.last = state
+    if (!state || !ToolboxSettings.showPipelineStatusBar()) {
       this.item.hide()
       return
     }

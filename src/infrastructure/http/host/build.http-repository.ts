@@ -12,7 +12,6 @@ import type { BuildRepository, MarkerCheckRequest, PlayPreviewRequest, PublishCh
 import type { HttpAnswer, WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 import { Loopback } from '@/infrastructure/http/shared/loopback'
 
-const PAGE_TIMEOUT_MS = 30_000
 const UNPROCESSABLE = 422
 
 /**
@@ -116,14 +115,14 @@ export class HttpBuildRepository implements BuildRepository {
   }
 
   /**
-   * Downloads a page, such as the play preview, with a plain `fetch` and a 30-second timeout.
+   * Downloads a page, such as the play preview, with a plain `fetch` and the client's time limit.
    *
    * @param url - The absolute URL.
    * @returns The page's HTML.
    * @throws {@link domain/model/shared/message.model!DomainError} when the answer is not 2xx.
    */
   public async page(url: string): Promise<string> {
-    const response: Response = await fetch(Loopback.reach(url), { signal: AbortSignal.timeout(PAGE_TIMEOUT_MS) })
+    const response: Response = await fetch(Loopback.reach(url), { signal: AbortSignal.timeout(this.client.timeout()) })
     if (!response.ok) throw new DomainError(msg('{0} answered {1} for the play preview', this.client.baseUrl, response.status))
     return response.text()
   }

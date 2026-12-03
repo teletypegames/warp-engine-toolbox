@@ -330,7 +330,7 @@ export class SpriteEditorProvider implements vscode.CustomEditorProvider<SpriteD
       palettes: PaintAccess.palettes(profile), paletteFixed: PaintAccess.paletteFixed(profile, document.sprite),
       kind: 'init', sprite: document.sprite, editable: document.editable, convertible: refusal === null && document.sprite.colorMode === 'rgb',
       notice: refusal === null ? null : translate(refusal), texts: SpriteTexts.all(), warnings: document.warnings.map((warning: Message) => translate(warning)),
-      view: ViewSettings.read()
+      view: ViewSettings.read(), prefs: ViewSettings.preferences()
     }
   }
 

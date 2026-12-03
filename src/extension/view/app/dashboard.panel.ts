@@ -13,6 +13,8 @@ import type { KnownProjectsStore } from '@/extension/workspace/project/known-pro
 import { WebviewHtml } from '@/extension/view/shared/webview.html'
 import type { DashboardCollector } from '@/extension/view/app/dashboard.collector'
 import { DashboardRenderer, type DashboardText } from '@/extension/view/app/dashboard.renderer'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
+import type { DashboardStartup } from '@/extension/workspace/shared/toolbox.settings'
 
 const VIEW_TYPE = 'warpengine.dashboard'
 const COMMAND_PREFIX = 'warpengine.'
@@ -53,14 +55,16 @@ export class DashboardPanel implements vscode.Disposable {
   }
 
   /**
-   * Opens the tab at the first start after the toolbox was installed (remembered in the global state).
+   * Opens the tab at startup as `warpengine.dashboard.openOnStartup` says: at the first start after the toolbox was
+   * installed (remembered in the global state), at every start, or never.
    *
    * @param memory - The global state.
    */
-  public async openOnFirstStart(memory: vscode.Memento): Promise<void> {
-    if (memory.get<boolean>(FIRST_START_KEY)) return
+  public async openOnStartup(memory: vscode.Memento): Promise<void> {
+    const when: DashboardStartup = ToolboxSettings.dashboardStartup()
+    const first: boolean = memory.get<boolean>(FIRST_START_KEY) !== true
     await memory.update(FIRST_START_KEY, true)
-    await this.open()
+    if (when === 'always' || (when === 'firstStart' && first)) await this.open()
   }
 
   /** Redraws the tab when it is open and visible; does nothing otherwise. */

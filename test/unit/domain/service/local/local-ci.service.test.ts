@@ -50,7 +50,7 @@ function project(): Project {
   })
 }
 
-async function world(known: Software | null): Promise<{ service: LocalCiService, providers: Providers, git: FakeGitFactory, scaffolded: string[], host: { url: string } }> {
+async function world(known: Software | null, limitMs?: () => number): Promise<{ service: LocalCiService, providers: Providers, git: FakeGitFactory, scaffolded: string[], host: { url: string } }> {
   const wellKnown: WellKnown = { engine: 'warp-engine', version: '5.4.0', api: 2, name: 'Local', profile: 'local', signIn: [], adminApi: '/api/admin/v2',
                                  admin: false, sync: { inbound: false, target: null } }
   const host: { url: string } = { url: LOCAL }
@@ -69,7 +69,7 @@ async function world(known: Software | null): Promise<{ service: LocalCiService,
   }
   const gateway = { admin: (): AdminRepositories => ({ catalog, local: providers } as unknown as AdminRepositories) } as unknown as WarpEngineGateway
   const git: FakeGitFactory = new FakeGitFactory()
-  return { service: new LocalCiService({ gateway, local, sourceControl: git, wait: async () => Promise.resolve() }), providers, git, scaffolded, host }
+  return { service: new LocalCiService({ gateway, local, sourceControl: git, wait: async () => Promise.resolve(), ...(limitMs ? { limitMs } : {}) }), providers, git, scaffolded, host }
 }
 
 describe('LocalCiService', () => {
@@ -113,6 +113,13 @@ describe('LocalCiService', () => {
 
     assert.deepEqual(scaffolded, ['rabbit'])
     assert.deepEqual(providers.setUpFor, [9])
+  })
+
+  it('gives up following a task after the configured time limit', async () => {
+    const { service, providers } = await world({ id: 4, name: 'rabbit' } as Software, () => -1)
+    providers.polls = [task('running', ['queued'])]
+
+    await assert.rejects(service.setUp(project(), () => undefined), (error: unknown) => error instanceof DomainError && error.message.includes('still working'))
   })
 
   it('fails with the engine\'s reason', async () => {

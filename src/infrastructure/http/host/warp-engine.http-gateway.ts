@@ -16,12 +16,20 @@ import { HttpPublicCatalogRepository } from '@/infrastructure/http/host/public-c
 import { HttpSignInRepository } from '@/infrastructure/http/host/sign-in.http-repository'
 import { HttpSyncPairingRepository, HttpSyncPeerRepository } from '@/infrastructure/http/host/sync.http-repository'
 import { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
+import type { TimeoutSource } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 /**
  * Hands out the HTTP repositories for a host and token, each on a fresh
  * {@link infrastructure/http/shared/warp-engine.http-client!WarpEngineHttpClient}.
  */
 export class WarpEngineHttpGateway implements WarpEngineGateway {
+  /**
+   * Creates the gateway.
+   *
+   * @param timeoutMs - Gives the time limit of every request its clients make; the client's 30 seconds when left out.
+   */
+  public constructor(private readonly timeoutMs?: TimeoutSource) {}
+
   /**
    * Opens the build API of a host.
    *
@@ -30,7 +38,7 @@ export class WarpEngineHttpGateway implements WarpEngineGateway {
    * @returns An {@link infrastructure/http/host/build.http-repository!HttpBuildRepository}.
    */
   public build(hostUrl: string, token: string | null): BuildRepository {
-    return new HttpBuildRepository(new WarpEngineHttpClient(hostUrl, token))
+    return new HttpBuildRepository(new WarpEngineHttpClient(hostUrl, token, this.timeoutMs))
   }
 
   /**
@@ -41,7 +49,7 @@ export class WarpEngineHttpGateway implements WarpEngineGateway {
    * @returns An {@link infrastructure/http/host/public-catalog.http-repository!HttpPublicCatalogRepository}.
    */
   public publicCatalog(hostUrl: string, token: string | null): PublicCatalogRepository {
-    return new HttpPublicCatalogRepository(new WarpEngineHttpClient(hostUrl, token))
+    return new HttpPublicCatalogRepository(new WarpEngineHttpClient(hostUrl, token, this.timeoutMs))
   }
 
   /**
@@ -53,7 +61,7 @@ export class WarpEngineHttpGateway implements WarpEngineGateway {
    * @returns The admin repositories.
    */
   public admin(hostUrl: string, token: string): AdminRepositories {
-    const client: WarpEngineHttpClient = new WarpEngineHttpClient(hostUrl, token)
+    const client: WarpEngineHttpClient = new WarpEngineHttpClient(hostUrl, token, this.timeoutMs)
     return {
       catalog: new HttpCatalogRepository(client), pipelines: new HttpPipelineRepository(client), images: new HttpImageRepository(client),
       syncPeers: new HttpSyncPeerRepository(client), syncPairings: new HttpSyncPairingRepository(client),
@@ -68,6 +76,6 @@ export class WarpEngineHttpGateway implements WarpEngineGateway {
    * @returns An {@link infrastructure/http/host/sign-in.http-repository!HttpSignInRepository}.
    */
   public signIn(hostUrl: string): SignInRepository {
-    return new HttpSignInRepository(new WarpEngineHttpClient(hostUrl))
+    return new HttpSignInRepository(new WarpEngineHttpClient(hostUrl, null, this.timeoutMs))
   }
 }

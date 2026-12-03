@@ -71,7 +71,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Toolbo
   await workspace.projects.refresh()
   await controllers.localEngine.discover().catch(() => null)
   await Dialogs.setContext('warpengine.signedIn', (await services.connection.token(false)) !== null)
-  void views.dashboard.openOnFirstStart(context.globalState)
+  void views.dashboard.openOnStartup(context.globalState)
   await Dialogs.setContext('warpengine.inDevContainer', services.devContainers.inside())
   void LateInstallHint.offer(context.extensionPath, services.devContainers.inside())
   return { ...workspace, ...views, platforms: services.platforms, hosts: services.hosts, scaffold: services.scaffold, sync: services.sync, signIn: services.signIn, localCi: services.localCi, servers: services.servers }

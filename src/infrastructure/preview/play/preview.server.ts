@@ -43,6 +43,13 @@ export class PreviewServer implements PreviewRepository {
   private readonly cache: Map<string, Cached> = new Map<string, Cached>()
 
   /**
+   * Creates the server; it listens from the first {@link PreviewServer.serve}.
+   *
+   * @param timeoutMs - Gives the time limit of a forwarded request in milliseconds; two minutes when left out.
+   */
+  public constructor(private readonly timeoutMs: () => number = (): number => UPSTREAM_TIMEOUT_MS) {}
+
+  /**
    * Serves a folder, starting the server on a free loopback port the first time.
    *
    * @param root - The folder to serve; replaces the earlier one.
@@ -136,7 +143,7 @@ export class PreviewServer implements PreviewRepository {
 
   private async fetchUpstream(url: string): Promise<Cached | number> {
     try {
-      const upstream: Response = await fetch(Loopback.reach(url), { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) })
+      const upstream: Response = await fetch(Loopback.reach(url), { signal: AbortSignal.timeout(this.timeoutMs()) })
       if (!upstream.ok) return upstream.status
       const entry: Cached = { type: upstream.headers.get('content-type') ?? BINARY, body: Buffer.from(await upstream.arrayBuffer()) }
       this.cache.set(url, entry)

@@ -14,7 +14,6 @@ import { ToolEngine } from '@/webview/paint/tool.engine'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 64
-const PIXEL_GRID_ZOOM = 4
 const CHECKER_SIZE = 8
 const CHECKER_LIGHT = '#ddd'
 const CHECKER_DARK = '#999'
@@ -53,6 +52,7 @@ export class CanvasView {
   public draw(): void {
     const sprite: Sprite | null = this.state.sprite
     if (sprite === null) return
+    if (this.state.fitPending) this.fit(sprite)
     const [scale, tiles] = [this.scale(sprite), this.tiles()]
     this.canvas.width = sprite.width * tiles.x * scale.x
     this.canvas.height = sprite.height * tiles.y * scale.y
@@ -73,7 +73,7 @@ export class CanvasView {
   }
 
   private grids(sprite: Sprite, scale: PixelPoint): void {
-    if (Math.min(scale.x, scale.y) >= PIXEL_GRID_ZOOM) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
+    if (Math.min(scale.x, scale.y) >= this.state.prefs.pixelGridZoom) this.grid(sprite, { x: 1, y: 1 }, 'rgba(128, 128, 128, 0.25)')
     if (sprite.grid !== null) this.grid(sprite, { x: sprite.grid.width, y: sprite.grid.height }, 'rgba(128, 128, 255, 0.6)')
   }
 
@@ -101,8 +101,8 @@ export class CanvasView {
     const context: CanvasRenderingContext2D = CanvasView.context2d(this.frame)
     context.clearRect(0, 0, sprite.width, sprite.height)
     const { onionBefore, onionAfter, onionOpacity } = this.state.animation
-    for (let step: number = onionBefore; step >= 1; step--) this.onion(sprite, { frame: this.state.frame - step, tint: [255, 64, 64], alpha: onionOpacity / step })
-    for (let step: number = onionAfter; step >= 1; step--) this.onion(sprite, { frame: this.state.frame + step, tint: [64, 128, 255], alpha: onionOpacity / step })
+    for (let step: number = onionBefore; step >= 1; step--) this.onion(sprite, { frame: this.state.frame - step, tint: this.state.prefs.tintBefore, alpha: onionOpacity / step })
+    for (let step: number = onionAfter; step >= 1; step--) this.onion(sprite, { frame: this.state.frame + step, tint: this.state.prefs.tintAfter, alpha: onionOpacity / step })
     this.layer(context, Composite.frame(sprite, this.state.frame), 1)
     OverlayRenderer.floating(context, this.state, sprite)
   }
@@ -129,6 +129,18 @@ export class CanvasView {
 
   private origin(sprite: Sprite): PixelPoint {
     return { x: this.state.options.tileX ? -sprite.width : 0, y: this.state.options.tileY ? -sprite.height : 0 }
+  }
+
+  private fit(sprite: Sprite): void {
+    const room: HTMLElement | null = this.canvas.parentElement
+    if (room === null || room.clientWidth === 0) return
+    const style: CSSStyleDeclaration = getComputedStyle(room)
+    const space: PixelPoint = { x: room.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), y: room.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) }
+    const [width, height] = [sprite.width * sprite.pixelRatio.width, sprite.height * sprite.pixelRatio.height]
+    let zoom: number = MIN_ZOOM
+    while (zoom * 2 <= MAX_ZOOM && width * zoom * 2 <= space.x && height * zoom * 2 <= space.y) zoom *= 2
+    this.state.zoom = zoom
+    this.state.fitPending = false
   }
 
   private scale(sprite: Sprite): PixelPoint {

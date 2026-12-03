@@ -20,9 +20,8 @@ import { PlatformFormatter } from '@/extension/view/host/platform.formatter'
 import { ReleaseNode } from '@/extension/view/catalog/release.node'
 import { TreeNode } from '@/extension/view/shared/tree.node'
 import type { TreeView } from '@/extension/view/shared/tree.provider'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
-const RUN_LIMIT = 10
-const RELEASE_LIMIT = 15
 
 /** What {@link ProjectTreeView} reads. */
 export interface ProjectTreeDependencies {
@@ -140,7 +139,7 @@ export class ProjectTreeView implements TreeView {
     const description: string = run ? `#${String(run.number)} ${run.status}${state.headRun ? '' : ` ${t('(not HEAD)')}`}` : t('no runs')
     return new TreeNode(t('Pipeline'), {
       description, icon: 'server-process', context: 'ciRepository', data: state.ciRepository, expanded: false,
-      load: (): TreeNode[] => state.runs.slice(0, RUN_LIMIT).map((item: PipelineRun) => ProjectTreeView.runNode(item))
+      load: (): TreeNode[] => state.runs.slice(0, ToolboxSettings.projectRuns()).map((item: PipelineRun) => ProjectTreeView.runNode(item))
     })
   }
 
@@ -171,7 +170,7 @@ export class ProjectTreeView implements TreeView {
     const releases: Release[] = Releases.listed(state.releases)
     return new TreeNode(t('Releases'), {
       description: String(releases.length), icon: 'versions', expanded: true,
-      load: (): TreeNode[] => releases.slice(0, RELEASE_LIMIT).map((release: Release) =>
+      load: (): TreeNode[] => releases.slice(0, ToolboxSettings.projectReleases()).map((release: Release) =>
         ReleaseNode.create({ release, name: project.name, platform: project.platform }, this.play.playUrl(project.name, release.version)))
     })
   }

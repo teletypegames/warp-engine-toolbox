@@ -13,6 +13,7 @@ import type { Controllers } from '@/extension/bootstrap/controllers.factory'
 import type { Disposer } from '@/extension/bootstrap/disposer'
 import type { Views } from '@/extension/bootstrap/views.factory'
 import type { Workspace } from '@/extension/bootstrap/workspace.factory'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
 /** The objects {@link wireEvents} connects. */
 export interface Wiring {
@@ -35,7 +36,8 @@ export interface Wiring {
  * state change redraws the project view, redraws the catalog view when the project's software, pipeline or
  * releases changed (such as after a connect or a finished build), the health view and the Dashboard when those, the
  * latest run or the authorization changed, and offers the local CI or, to a new game, Connect; a session change redraws the catalog, sync and health
- * views and announces the MCP server; a host change forgets the host data and refreshes everything; a focused
+ * views and announces the MCP server; a host change forgets the host data and refreshes everything; a change of the `warpengine.projectView` settings
+ * redraws the project view; a focused
  * window and a git change refresh or poll the remote state; a built branch and the end of
  * the `HEAD` run are announced.
  *
@@ -51,6 +53,7 @@ export function wireEvents(wiring: Wiring): Disposer[] {
     states.onDidChange((state: RemoteState | null) => { views.projectTree.refresh(); redrawCatalog(state); redrawHealth(state); void controllers.localCi.offer(state); void controllers.connect.offer(state) }),
     auth.onDidChangeSessions(() => { views.catalogTree.refresh(); views.syncTree.refresh(); views.healthTree.refresh(); void views.dashboard.refresh(); views.mcp.announce(); void states.refresh() }),
     hostWatcher.onDidChange(() => { wiring.hostInfo.forget(); views.schemas.forgetHost(); views.mcp.announce(); void controllers.refresh.refresh() }),
+    vscode.workspace.onDidChangeConfiguration((event: vscode.ConfigurationChangeEvent) => { if (event.affectsConfiguration(ToolboxSettings.PROJECT_VIEW)) views.projectTree.refresh() }),
     vscode.window.onDidChangeWindowState((state: vscode.WindowState) => { if (state.focused) void states.refresh() }),
     new GitWatcher(() => { states.watch() }),
     states.onDidBuildBranch((state: RemoteState) => { void controllers.project.announceBranchBuild(state) }),

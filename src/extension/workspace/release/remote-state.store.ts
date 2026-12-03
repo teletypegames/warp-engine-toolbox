@@ -10,16 +10,15 @@ import type { Project } from '@/domain/model/project/project.model'
 import type { RemoteState } from '@/domain/model/release/remote-state.model'
 import type { RemoteStateService } from '@/domain/service/release/remote-state.service'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
-const POLL_MS = 10_000
-const POLL_LIMIT_MS: number = 20 * 60_000
 
 /**
  * Holds the {@link domain/model/release/remote-state.model!RemoteState} of the current project (its software, releases and
  * pipeline runs on the host) and tells the views when it changes.
  *
  * After {@link RemoteStateStore.watch}, or whenever a load finds the run of `HEAD` running (a push from a
- * terminal, a run started on the host), it polls every 10 seconds, for at most 20 minutes, while a run for
+ * terminal, a run started on the host), it polls every `warpengine.pipeline.pollSeconds` (10 seconds), for at most `warpengine.pipeline.pollLimitMinutes` (20 minutes), while a run for
  * `HEAD` is running or, after a watch, has not appeared yet. When a run of `HEAD` it saw running has ended, it
  * fires {@link RemoteStateStore.onDidFinishRun}.
  */
@@ -113,9 +112,9 @@ export class RemoteStateStore implements vscode.Disposable {
 
   private schedule(state: RemoteState): void {
     if (this.pollingSince === 0 && PipelineRuns.isRunning(state.headRun)) this.pollingSince = Date.now()
-    const polling: boolean = Date.now() - this.pollingSince < POLL_LIMIT_MS
+    const polling: boolean = Date.now() - this.pollingSince < ToolboxSettings.pipelinePollLimitMs()
     const waiting: boolean = state.headRun === null ? this.pollingSince > 0 : PipelineRuns.isRunning(state.headRun)
-    if (polling && waiting) this.timer = setTimeout(() => { void this.refresh() }, POLL_MS)
+    if (polling && waiting) this.timer = setTimeout(() => { void this.refresh() }, ToolboxSettings.pipelinePollMs())
     else this.pollingSince = 0
   }
 

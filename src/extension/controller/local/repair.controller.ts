@@ -19,9 +19,8 @@ import { t } from '@/extension/ui/shared/l10n'
 import type { LocalEngineController } from '@/extension/controller/local/local-engine.controller'
 import type { Refresher } from '@/extension/controller/shared/refresher'
 import type { ServersController } from '@/extension/controller/local/servers.controller'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
-const DOCKER_WAIT_MS = 90_000
-const ENGINE_WAIT_MS = 90_000
 const GET_DOCKER = 'https://docs.docker.com/get-started/get-docker/'
 const SELECT_HOST = 'warpengine.selectHost'
 
@@ -103,7 +102,7 @@ export class RepairController {
       return
     }
     if (availability === 'down' && !(await this.deps.servers.launchDocker())) RepairController.startDockerService()
-    const up: boolean = await Dialogs.progress(t('Waiting for Docker…'), async (): Promise<boolean> => this.deps.repair.waitForDocker(DOCKER_WAIT_MS))
+    const up: boolean = await Dialogs.progress(t('Waiting for Docker…'), async (): Promise<boolean> => this.deps.repair.waitForDocker(ToolboxSettings.localStartTimeoutMs()))
     if (!up) {
       Dialogs.error(t('Docker does not answer yet; start it, then try again.'))
       return
@@ -214,7 +213,7 @@ export class RepairController {
     const local: boolean = this.deps.repair.isLocalHost()
     const up: boolean = await Dialogs.progress(title, async (): Promise<boolean> => {
       await step()
-      return !local || this.deps.repair.waitForHost(ENGINE_WAIT_MS)
+      return !local || this.deps.repair.waitForHost(ToolboxSettings.localStartTimeoutMs())
     })
     if (up) await this.deps.refresh.refresh()
     else await this.repair()

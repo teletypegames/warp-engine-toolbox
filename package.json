@@ -1013,85 +1013,337 @@
         }
       }
     ],
-    "configuration": {
-      "title": "WarpEngine",
-      "properties": {
-        "warpengine.sprite.exportOnSave": {
-          "type": "boolean",
-          "default": false,
-          "markdownDescription": "%config.sprite.exportOnSave%"
-        },
-        "warpengine.paint.showGrid": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "%config.paint.showGrid%"
-        },
-        "warpengine.paint.showCheckerboard": {
-          "type": "boolean",
-          "default": false,
-          "markdownDescription": "%config.paint.showCheckerboard%"
-        },
-        "warpengine.paint.showGuides": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "%config.paint.showGuides%"
-        },
-        "warpengine.url": {
-          "type": "string",
-          "default": "",
-          "format": "uri",
-          "markdownDescription": "%config.url%"
-        },
-        "warpengine.hosts": {
-          "type": "array",
-          "description": "%config.hosts%",
-          "items": {
-            "type": "object",
-            "required": [
-              "name",
-              "url"
-            ],
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "url": {
-                "type": "string",
-                "format": "uri"
-              }
-            }
+    "configuration": [
+      {
+        "id": "warpengine.host",
+        "title": "%config.category.host%",
+        "order": 1,
+        "properties": {
+          "warpengine.url": {
+            "type": "string",
+            "default": "",
+            "format": "uri",
+            "markdownDescription": "%config.url%",
+            "order": 0
           },
-          "default": []
-        },
-        "warpengine.localPort": {
-          "type": "number",
-          "default": 0,
-          "minimum": 0,
-          "maximum": 65535,
-          "markdownDescription": "%config.localPort%"
-        },
-        "warpengine.localData": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "%config.localData%"
-        },
-        "warpengine.checkOnSave": {
-          "type": "boolean",
-          "description": "%config.checkOnSave%",
-          "default": true
-        },
-        "warpengine.docker": {
-          "type": "string",
-          "description": "%config.docker%",
-          "default": "docker"
-        },
-        "warpengine.defaultLocation": {
-          "type": "string",
-          "description": "%config.defaultLocation%",
-          "default": ""
+          "warpengine.hosts": {
+            "type": "array",
+            "description": "%config.hosts%",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "url"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "default": [],
+            "order": 1
+          },
+          "warpengine.http.timeoutSeconds": {
+            "type": "number",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 600,
+            "markdownDescription": "%config.http.timeoutSeconds%",
+            "order": 2
+          },
+          "warpengine.discovery.probeTimeoutMs": {
+            "type": "number",
+            "default": 1500,
+            "minimum": 100,
+            "maximum": 30000,
+            "markdownDescription": "%config.discovery.probeTimeoutMs%",
+            "order": 3
+          }
+        }
+      },
+      {
+        "id": "warpengine.local",
+        "title": "%config.category.local%",
+        "order": 2,
+        "properties": {
+          "warpengine.localPort": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 65535,
+            "markdownDescription": "%config.localPort%",
+            "order": 0
+          },
+          "warpengine.localData": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.localData%",
+            "order": 1
+          },
+          "warpengine.docker": {
+            "type": "string",
+            "description": "%config.docker%",
+            "default": "docker",
+            "order": 2
+          },
+          "warpengine.local.startTimeoutSeconds": {
+            "type": "integer",
+            "default": 90,
+            "minimum": 5,
+            "maximum": 900,
+            "markdownDescription": "%config.local.startTimeoutSeconds%",
+            "order": 3
+          },
+          "warpengine.local.offerSetup": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "%config.local.offerSetup%",
+            "order": 4
+          },
+          "warpengine.localCi.offer": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "%config.localCi.offer%",
+            "order": 5
+          },
+          "warpengine.localCi.timeoutMinutes": {
+            "type": "number",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 240,
+            "markdownDescription": "%config.localCi.timeoutMinutes%",
+            "order": 6
+          }
+        }
+      },
+      {
+        "id": "warpengine.release",
+        "title": "%config.category.release%",
+        "order": 3,
+        "properties": {
+          "warpengine.checkOnSave": {
+            "type": "boolean",
+            "description": "%config.checkOnSave%",
+            "default": true,
+            "order": 0
+          },
+          "warpengine.pipeline.pollSeconds": {
+            "type": "number",
+            "default": 10,
+            "minimum": 2,
+            "maximum": 600,
+            "markdownDescription": "%config.pipeline.pollSeconds%",
+            "order": 1
+          },
+          "warpengine.pipeline.pollLimitMinutes": {
+            "type": "number",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 240,
+            "markdownDescription": "%config.pipeline.pollLimitMinutes%",
+            "order": 2
+          },
+          "warpengine.pipeline.showStatusBar": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "%config.pipeline.showStatusBar%",
+            "order": 3
+          },
+          "warpengine.projectView.runs": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 100,
+            "markdownDescription": "%config.projectView.runs%",
+            "order": 4
+          },
+          "warpengine.projectView.releases": {
+            "type": "integer",
+            "default": 15,
+            "minimum": 1,
+            "maximum": 100,
+            "markdownDescription": "%config.projectView.releases%",
+            "order": 5
+          }
+        }
+      },
+      {
+        "id": "warpengine.project",
+        "title": "%config.category.project%",
+        "order": 4,
+        "properties": {
+          "warpengine.defaultLocation": {
+            "type": "string",
+            "description": "%config.defaultLocation%",
+            "default": "",
+            "order": 0
+          },
+          "warpengine.template.downloadTimeoutSeconds": {
+            "type": "number",
+            "default": 120,
+            "minimum": 5,
+            "maximum": 1800,
+            "markdownDescription": "%config.template.downloadTimeoutSeconds%",
+            "order": 1
+          },
+          "warpengine.dashboard.openOnStartup": {
+            "type": "string",
+            "enum": [
+              "firstStart",
+              "always",
+              "never"
+            ],
+            "default": "firstStart",
+            "markdownEnumDescriptions": [
+              "%config.dashboard.openOnStartup.firstStart%",
+              "%config.dashboard.openOnStartup.always%",
+              "%config.dashboard.openOnStartup.never%"
+            ],
+            "markdownDescription": "%config.dashboard.openOnStartup%",
+            "order": 2
+          }
+        }
+      },
+      {
+        "id": "warpengine.paint",
+        "title": "%config.category.paint%",
+        "order": 5,
+        "properties": {
+          "warpengine.sprite.exportOnSave": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "%config.sprite.exportOnSave%",
+            "order": 0
+          },
+          "warpengine.paint.showGrid": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "%config.paint.showGrid%",
+            "order": 1
+          },
+          "warpengine.paint.showCheckerboard": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "%config.paint.showCheckerboard%",
+            "order": 2
+          },
+          "warpengine.paint.showGuides": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "%config.paint.showGuides%",
+            "order": 3
+          },
+          "warpengine.paint.defaultZoom": {
+            "type": "string",
+            "enum": [
+              "fit",
+              "1",
+              "2",
+              "4",
+              "8",
+              "16",
+              "32",
+              "64"
+            ],
+            "default": "1",
+            "enumItemLabels": [
+              "Fit",
+              "100%",
+              "200%",
+              "400%",
+              "800%",
+              "1600%",
+              "3200%",
+              "6400%"
+            ],
+            "markdownDescription": "%config.paint.defaultZoom%",
+            "order": 4
+          },
+          "warpengine.paint.pixelGridZoom": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 1,
+            "maximum": 64,
+            "markdownDescription": "%config.paint.pixelGridZoom%",
+            "order": 5
+          },
+          "warpengine.paint.onionSkin.before": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 3,
+            "markdownDescription": "%config.paint.onionSkin.before%",
+            "order": 6
+          },
+          "warpengine.paint.onionSkin.after": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 3,
+            "markdownDescription": "%config.paint.onionSkin.after%",
+            "order": 7
+          },
+          "warpengine.paint.onionSkin.opacity": {
+            "type": "number",
+            "default": 0.35,
+            "minimum": 0,
+            "maximum": 1,
+            "markdownDescription": "%config.paint.onionSkin.opacity%",
+            "order": 8
+          },
+          "warpengine.paint.onionSkin.tintBefore": {
+            "type": "string",
+            "default": "#ff4040",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "format": "color-hex",
+            "markdownDescription": "%config.paint.onionSkin.tintBefore%",
+            "order": 9
+          },
+          "warpengine.paint.onionSkin.tintAfter": {
+            "type": "string",
+            "default": "#4080ff",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "format": "color-hex",
+            "markdownDescription": "%config.paint.onionSkin.tintAfter%",
+            "order": 10
+          },
+          "warpengine.paint.pixelPerfect": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "%config.paint.pixelPerfect%",
+            "order": 11
+          },
+          "warpengine.paint.tooltipDelayMs": {
+            "type": "number",
+            "default": 350,
+            "minimum": 0,
+            "maximum": 5000,
+            "markdownDescription": "%config.paint.tooltipDelayMs%",
+            "order": 12
+          }
+        }
+      },
+      {
+        "id": "warpengine.play",
+        "title": "%config.category.play%",
+        "order": 6,
+        "properties": {
+          "warpengine.play.upstreamTimeoutSeconds": {
+            "type": "number",
+            "default": 120,
+            "minimum": 5,
+            "maximum": 1800,
+            "markdownDescription": "%config.play.upstreamTimeoutSeconds%",
+            "order": 0
+          }
         }
       }
-    },
+    ],
     "mcpServerDefinitionProviders": [
       {
         "id": "warpengine",

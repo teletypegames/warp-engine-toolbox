@@ -13,6 +13,7 @@ import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'
 import { HostMachineDialog } from '@/extension/ui/local/host-machine.dialog'
 import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import { ToolboxSettings } from '@/extension/workspace/shared/toolbox.settings'
 
 const OFFERED_KEY = 'warpengine.localEngineOffered'
 const TERMINAL = 'WarpEngine Local'
@@ -109,7 +110,7 @@ export class LocalEngineController {
   }
 
   private async offerInstall(): Promise<void> {
-    if (this.deps.hosts.current() || this.deps.state.get<boolean>(OFFERED_KEY)) return
+    if (!ToolboxSettings.offerLocalSetup() || this.deps.hosts.current() || this.deps.state.get<boolean>(OFFERED_KEY)) return
     await this.deps.state.update(OFFERED_KEY, true)
     const install: string = t('Install a local engine')
     const host: string = t('Set Host…')

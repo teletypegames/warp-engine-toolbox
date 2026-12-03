@@ -30,6 +30,13 @@ class ExtractedTree implements TemplateTree {
  */
 export class TarTemplateRepository implements TemplateRepository {
   /**
+   * Creates the repository.
+   *
+   * @param timeoutMs - Gives the time limit of a download in milliseconds; two minutes when left out.
+   */
+  public constructor(private readonly timeoutMs: () => number = (): number => DOWNLOAD_TIMEOUT_MS) {}
+
+  /**
    * Builds the archive URL of a repository at a ref.
    *
    * @param repositoryUrl - The repository URL; a `.git` suffix and trailing slashes are removed.
@@ -60,7 +67,7 @@ export class TarTemplateRepository implements TemplateRepository {
   }
 
   /**
-   * Downloads the archive (two-minute timeout), unpacks it into a temporary folder, and
+   * Downloads the archive (within the time limit), unpacks it into a temporary folder, and
    * steps into its single top folder when it has one.
    *
    * @param repositoryUrl - The repository URL, with or without `.git`.
@@ -80,7 +87,7 @@ export class TarTemplateRepository implements TemplateRepository {
   }
 
   private async fetchArchive(repositoryUrl: string, ref: string): Promise<Buffer> {
-    const response: Response = await fetch(Loopback.reach(TarTemplateRepository.archiveUrl(repositoryUrl, ref)), { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
+    const response: Response = await fetch(Loopback.reach(TarTemplateRepository.archiveUrl(repositoryUrl, ref)), { signal: AbortSignal.timeout(this.timeoutMs()) })
     if (!response.ok) throw new Error(`${repositoryUrl} (${ref}): ${String(response.status)} ${response.statusText}`)
     return Buffer.from(await response.arrayBuffer())
   }
