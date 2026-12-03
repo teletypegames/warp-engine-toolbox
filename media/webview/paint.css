@@ -84,3 +84,13 @@ canvas.preview{display:block;max-width:100%;image-rendering:pixelated;margin:0 a
 .info dd{margin:0;overflow-wrap:anywhere}
 .panel .hint{margin:6px 0 0;color:var(--muted);line-height:1.35}
 .tooltip{position:fixed;z-index:1000;max-width:320px;padding:4px 8px;white-space:pre-line;pointer-events:none;font-size:12px;line-height:1.4;color:var(--vscode-editorHoverWidget-foreground,var(--vscode-foreground));background:var(--vscode-editorHoverWidget-background,#252526);border:1px solid var(--vscode-editorHoverWidget-border,#454545);border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.36)}
+.app.still .timeline,.app.still .anim-only,.app:not(.still) .layers{display:none}
+.layers .layer-list{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
+.layers .head{display:flex;align-items:center;gap:2px;padding:1px 4px;border-radius:3px;cursor:pointer}
+.layers .head.active{background:var(--on);outline:1px solid var(--on-line)}
+.layers .head .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.layers .buttons{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.layers .opacity{display:flex;align-items:center;gap:4px}
+.layers .opacity input{width:90px}
+.context .export{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;margin-left:8px;font-weight:600;color:var(--vscode-button-foreground);background:var(--vscode-button-background);border:1px solid var(--vscode-button-border,transparent);border-radius:3px}
+.context .export:hover:not(:disabled){background:var(--vscode-button-hoverBackground)}

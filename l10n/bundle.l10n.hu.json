@@ -999,5 +999,8 @@
   "Tag color": "Tag színe",
   "The layer's name: double-click it to rename the layer, Enter keeps the new name.": "A réteg neve: dupla kattintással átnevezhető, az Enter megtartja az új nevet.",
   "Changes the primary color's palette entry (in an RGB sprite: picks the primary color).": "Megváltoztatja az elsődleges szín palettabejegyzését (RGB-sprite-ban az elsődleges színt választja ki).",
-  "Click: the primary color; right-click: the secondary; drag it to move it in the palette.": "Kattintás: elsődleges szín; jobb gomb: másodlagos; húzással áthelyezhető a palettán."
+  "Click: the primary color; right-click: the secondary; drag it to move it in the palette.": "Kattintás: elsődleges szín; jobb gomb: másodlagos; húzással áthelyezhető a palettán.",
+  "Animation": "Animáció",
+  "The animation layout: the timeline with frames, tags and the onion skin at the bottom. Off, the layout of a still picture, with the layers in the side bar.": "Az animációs elrendezés: lent az idővonal a kockákkal, tagekkel és a hagymahéjjal. Kikapcsolva állókép-elrendezés, a rétegek a jobb oldali sávban.",
+  "Writes the sprite where its export goes: the TIC-80 cart, the gfx file or the PNG (WarpEngine: Export Sprite).": "Kiírja a sprite-ot oda, ahová az exportja megy: a TIC-80 cartba, a gfx-fájlba vagy a PNG-be (WarpEngine: Export Sprite)."
 }

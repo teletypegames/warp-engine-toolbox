@@ -14,6 +14,7 @@ import { AnimationSettingsRules } from './animation-settings'
 import type { AnimationSettings } from './animation-settings'
 import { element, icon, iconButton } from './dom'
 import type { EditorState } from './editor.state'
+import type { LayerControls } from './layer.controls'
 import { tip } from './tooltip'
 
 /** Draws the timeline's buttons. */
@@ -22,8 +23,9 @@ export class TimelineBar {
    * Creates the bar.
    *
    * @param state - The editor state.
+   * @param layers - The layer controls (the layer buttons, the opacity).
    */
-  public constructor(private readonly state: EditorState) {}
+  public constructor(private readonly state: EditorState, private readonly layers: LayerControls) {}
 
   /**
    * The bar's groups.
@@ -32,7 +34,7 @@ export class TimelineBar {
    * @returns The elements.
    */
   public draw(sprite: Sprite): HTMLElement[] {
-    return [this.frames(sprite), this.layers(sprite), this.loop(), this.onion(), this.values(sprite)]
+    return [this.frames(sprite), this.layers.buttons(sprite), this.loop(), this.onion(), this.values(sprite)]
   }
 
   private frames(sprite: Sprite): HTMLElement {
@@ -45,16 +47,6 @@ export class TimelineBar {
       this.edit('link', 'Link to previous frame', () => Animation.link(sprite, cel, at - 1)),
       this.edit('unlink', 'Unlink', () => Animation.unlink(sprite, cel)),
       this.edit('reverse', 'Reverse frames', () => Animation.reverse(sprite, range))
-    ])
-  }
-
-  private layers(sprite: Sprite): HTMLElement {
-    const at: number = this.state.layer
-    return element('div', { className: 'section' }, [
-      this.edit('add', 'New layer', () => SpriteStructure.addLayer(sprite, at + 1, `Layer ${String(sprite.layers.length + 1)}`), () => { this.state.layer = at + 1 }),
-      this.edit('delete', 'Delete layer', () => SpriteStructure.removeLayer(sprite, at), () => { this.state.layer = at - 1 }),
-      this.edit('up', 'Move up', () => SpriteStructure.moveLayer(sprite, at, at + 1), () => { this.state.layer = at + 1 }),
-      this.edit('down', 'Move down', () => SpriteStructure.moveLayer(sprite, at, at - 1), () => { this.state.layer = at - 1 })
     ])
   }
 
@@ -83,9 +75,7 @@ export class TimelineBar {
     const duration: HTMLInputElement = element('input', { title: tip(this.state, 'Duration (ms)'), attributes: { type: 'number', min: '1', value: String(sprite.frames[this.state.frame]?.duration ?? 100) } })
     duration.disabled = !this.state.editable
     duration.addEventListener('change', () => { this.commit(SpriteStructure.frameDuration(sprite, this.state.frame, Number(duration.value))) })
-    const opacity: HTMLInputElement = element('input', { title: tip(this.state, 'Opacity'), attributes: { type: 'range', min: '0', max: '255', value: String(sprite.layers[this.state.layer]?.opacity ?? 255) } })
-    opacity.disabled = !this.state.editable
-    opacity.addEventListener('change', () => { this.commit(SpriteStructure.layerProperties(sprite, this.state.layer, { opacity: Number(opacity.value) })) })
+    const opacity: HTMLElement = this.layers.opacity(sprite)
     return element('div', { className: 'section' }, [element('label', { text: 'ms ' }, [duration]), element('label', { title: tip(this.state, 'Opacity') }, [icon('eye'), opacity])])
   }
 

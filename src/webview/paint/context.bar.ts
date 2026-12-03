@@ -52,7 +52,7 @@ export class ContextBar {
       ...(FILLED.includes(tool) ? [this.toggle('filled', 'filled', 'Filled')] : []),
       ...(SELECTING.includes(tool) || this.state.selection !== null ? [this.actions()] : [])
     ]
-    this.root.replaceChildren(...parts, element('span', { className: 'spacer' }), this.switches(), this.zoom())
+    this.root.replaceChildren(...parts, element('span', { className: 'spacer' }), this.layout(), this.switches(), this.zoom(), this.export())
   }
 
   private brush(): HTMLElement {
@@ -86,6 +86,20 @@ export class ContextBar {
     return element('div', { className: 'section' }, SELECTION_ACTIONS.map(([label, name, action]: ActionEntry) => iconButton({
       icon: name, title: tip(this.state, label, ACTION_KEYS[label]), disabled: !this.state.editable, onClick: (event: MouseEvent) => { action(this.state, event) }
     })))
+  }
+
+  private layout(): HTMLElement {
+    const on: boolean = this.state.animation.timeline
+    return element('div', { className: 'section' }, [iconButton({ icon: 'film', title: tip(this.state, 'Animation'), active: on, onClick: () => {
+      this.state.animation = { ...this.state.animation, timeline: !on }
+      this.state.changed()
+    } })])
+  }
+
+  private export(): HTMLElement {
+    const button: HTMLButtonElement = element('button', { className: 'primary export', title: tip(this.state, 'Export'), onClick: () => { this.state.send({ kind: 'runCommand', command: 'export' }) } }, [icon('export'), element('span', { text: this.state.text('Export') })])
+    button.disabled = this.state.sprite === null
+    return button
   }
 
   private switches(): HTMLElement {

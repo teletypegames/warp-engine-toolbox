@@ -174,7 +174,7 @@ export interface ChangeExportMessage {
 }
 
 /** The Paint commands the Info panel's buttons run on the sprite. */
-export type SpriteCommand = 'canvasSize' | 'spriteSize' | 'removeBackground'
+export type SpriteCommand = 'canvasSize' | 'spriteSize' | 'removeBackground' | 'export'
 
 /** The user pressed one of the Info panel's command buttons; the host runs `warpengine.sprite.<command>`. */
 export interface RunCommandMessage {

@@ -44,6 +44,7 @@ export class PreviewPanel {
     zoom.value = String(this.zoom)
     zoom.addEventListener('change', () => { this.zoom = Number(zoom.value); this.paint() })
     const gif: HTMLElement = iconButton({ icon: 'gif', title: tip(this.state, 'Save as GIF…'), onClick: () => { this.state.send({ kind: 'exportGif', frames: AnimationSettingsRules.playOrder(this.state.animation, sprite), scale: this.zoom }) } })
+    for (const only of [play, step, gif]) only.classList.add('anim-only')
     this.root.replaceChildren(element('h2', { text: this.state.text('Preview') }), this.canvas, element('div', { className: 'buttons' }, [play, step, zoom, gif]))
     this.paint()
   }

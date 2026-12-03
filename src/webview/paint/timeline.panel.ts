@@ -7,6 +7,7 @@
 import type { Sprite } from '../../domain/model/paint/sprite.model'
 import { element } from './dom'
 import type { EditorState } from './editor.state'
+import { LayerControls } from './layer.controls'
 import { TagsPanel } from './tags.panel'
 import { TimelineBar } from './timeline.bar'
 import { TimelineGrid } from './timeline.grid'
@@ -26,8 +27,9 @@ export class TimelinePanel {
    */
   public constructor(private readonly state: EditorState, private readonly root: HTMLElement) {
     this.tagRoot = element('div', { className: 'tag-editor' })
-    this.bar = new TimelineBar(state)
-    this.grid = new TimelineGrid(state)
+    const layers: LayerControls = new LayerControls(state)
+    this.bar = new TimelineBar(state, layers)
+    this.grid = new TimelineGrid(state, layers)
     this.tags = new TagsPanel(state, this.tagRoot)
   }
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Paint has a still-picture layout**: a picture with one frame and no tags opens without the timeline, with
+  its layers in a *Layers* panel on the right; an animation opens as before. The film button of the top bar
+  switches between the two.
+- **Paint's Export button is in sight**: a blue *Export* button at the right end of the top bar, on every
+  platform (the title bar's icon was easy to miss).
 - **Every control of Paint has a tooltip that says what it does**: the name, the key, and a sentence on what it
   does, in the editor's own box (on a greyed-out button too). The two zoom buttons, the frame numbers, the cels,
   the tag fields, the palette swatches and the Info panel's buttons got one too.

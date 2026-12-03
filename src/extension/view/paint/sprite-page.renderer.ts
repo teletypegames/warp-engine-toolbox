@@ -32,7 +32,7 @@ export class SpritePage {
 <header id="context" class="context"></header>
 <nav id="tools" class="tools"></nav>
 <section id="stage" class="stage"><canvas id="canvas"></canvas></section>
-<aside class="side"><section id="colors" class="panel colors"></section><section id="palette" class="panel"></section><section id="preview" class="panel"></section><section id="info" class="panel"></section></aside>
+<aside class="side"><section id="colors" class="panel colors"></section><section id="palette" class="panel"></section><section id="layers" class="panel layers"></section><section id="preview" class="panel"></section><section id="info" class="panel"></section></aside>
 <section id="timeline" class="timeline"></section>
 <footer id="status" class="status"></footer>
 </div>

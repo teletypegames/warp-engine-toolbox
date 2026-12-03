@@ -16,7 +16,7 @@ export class SpriteHints {
   public static all(): Record<string, string> {
     return {
       'Custom brush': t('Custom brush'), 'Zoom out': t('Zoom out'), 'Zoom in': t('Zoom in'), 'Preview zoom': t('Preview zoom'),
-      'Cel': t('Cel'), 'Tag': t('Tag'), 'Tag color': t('Tag color'),
+      'Cel': t('Cel'), 'Tag': t('Tag'), 'Tag color': t('Tag color'), 'Animation': t('Animation'),
       ...SpriteHints.tools(), ...SpriteHints.brush(), ...SpriteHints.selection(), ...SpriteHints.view(), ...SpriteHints.colors(), ...SpriteHints.preview(), ...SpriteHints.timeline(), ...SpriteHints.layers(), ...SpriteHints.tags(), ...SpriteHints.info()
     }
   }
@@ -77,6 +77,7 @@ export class SpriteHints {
 
   private static view(): Record<string, string> {
     return {
+      'hint:Animation': t('The animation layout: the timeline with frames, tags and the onion skin at the bottom. Off, the layout of a still picture, with the layers in the side bar.'),
       'hint:Mirror X': t('Draws mirrored left ↔ right as well.'),
       'hint:Mirror Y': t('Draws mirrored top ↔ bottom as well.'),
       'hint:Tile X': t('Drawing wraps around the left and right edges, and the sprite shows repeated: for seamless tiles.'),
@@ -168,6 +169,7 @@ export class SpriteHints {
 
   private static info(): Record<string, string> {
     return {
+      'hint:Export': t('Writes the sprite where its export goes: the TIC-80 cart, the gfx file or the PNG (WarpEngine: Export Sprite).'),
       'hint:Change export…': t('Sets where the export writes and in which form; saved into we.paint.json.'),
       'hint:Canvas Size…': t('Widens or cuts the canvas around an anchor; the pixels keep their size.'),
       'hint:Sprite Size…': t('Resizes every layer and frame by the nearest pixel.'),

@@ -171,6 +171,12 @@ it does not edit.
   layer with its visibility, lock and background switches, a cell per frame — filled for a cel
   with pixels, a ring for a linked one — the tags as bars over their frames), and a status bar
   with the pixel and color under the pointer. Every button has a tooltip with its key.
+- **Two layouts**: a picture with one frame and no tags opens in the layout of a still picture —
+  no timeline, the layers (visibility, lock, background, name, new, delete, up, down, opacity) in
+  a *Layers* panel on the right, the preview without its play buttons. A sprite with more frames
+  or a tag opens with the timeline. The film button of the top bar switches between the two.
+- **Export**: the blue *Export* button at the right end of the top bar writes the sprite where its
+  export goes (*WarpEngine: Export Sprite*; also the export icon of the editor's title bar).
 - **WarpEngine: Import Image…** makes a new sprite of a PNG on the project's palette: the whole
   image as one frame, or a sprite sheet cut into frames (cell size, offset, gap; empty cells left
   out). The PNG is not touched; Paint says first how many pixels change color.

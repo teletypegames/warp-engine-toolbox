@@ -1,6 +1,6 @@
 /**
- * The animation settings of the Paint webview: the onion skin, the selected tag and the loop section, and which
- * frames the preview plays.
+ * The animation settings of the Paint webview: the onion skin, the selected tag and the loop section, which frames
+ * the preview plays, and whether the editor shows the animation layout.
  *
  * @module
  */
@@ -20,6 +20,8 @@ export interface AnimationSettings {
   tag: number | null
   /** The loop section the preview plays, or `null`. */
   loop: FrameRange | null
+  /** The animation layout: the timeline at the bottom; off, a still picture's layout with the Layers panel in the side bar. */
+  timeline: boolean
 }
 
 /** Reads the animation settings. */
@@ -30,7 +32,17 @@ export class AnimationSettingsRules {
    * @returns The settings.
    */
   public static defaults(): AnimationSettings {
-    return { onionBefore: 0, onionAfter: 0, onionOpacity: 0.35, tag: null, loop: null }
+    return { onionBefore: 0, onionAfter: 0, onionOpacity: 0.35, tag: null, loop: null, timeline: false }
+  }
+
+  /**
+   * Whether a sprite opens in the animation layout: when it has more than one frame or a tag.
+   *
+   * @param sprite - The sprite, or `null`.
+   * @returns `true` for an animation.
+   */
+  public static animated(sprite: Sprite | null): boolean {
+    return sprite !== null && (sprite.frames.length > 1 || sprite.tags.length > 0)
   }
 
   /**

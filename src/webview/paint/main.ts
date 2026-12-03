@@ -14,6 +14,7 @@ import { ContextBar } from './context.bar'
 import { byId, element } from './dom'
 import { EditorState } from './editor.state'
 import { InfoPanel } from './info.panel'
+import { LayersPanel } from './layers.panel'
 import { PalettePanel } from './palette.panel'
 import { PreviewPanel } from './preview.panel'
 import { StatusBar } from './status.bar'
@@ -40,7 +41,8 @@ const palette: PalettePanel = new PalettePanel(state, byId('palette'))
 const info: InfoPanel = new InfoPanel(state, byId('info'))
 const views: { draw(): void }[] = [
   canvas, new ContextBar(state, byId('context')), new ToolsBar(state, byId('tools'), cancel), new ColorsPanel(state, byId('colors')), palette,
-  new PreviewPanel(state, byId('preview')), info, new TimelinePanel(state, byId('timeline')), status
+  new LayersPanel(state, byId('layers')), new PreviewPanel(state, byId('preview')), info, new TimelinePanel(state, byId('timeline')), status,
+  { draw: (): void => { document.querySelector('.app')?.classList.toggle('still', !state.animation.timeline) } }
 ]
 new ActionKeys(state, cancel)
 new Tooltip(document.body)
