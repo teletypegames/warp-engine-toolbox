@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Paint's Info panel shows where a TIC-80 sprite goes in the cart**: the cart file, the place (`SPRITES:0:46`)
+  and the `spr()` id, from the sprite's own properties. It used to say *No export yet* for every TIC-80 sprite,
+  because a cart export keeps nothing in `we.paint.json`.
+
 ## 2.15.1
 
 - **The Files tab takes the CI marker the project was found by**: a project whose marker is

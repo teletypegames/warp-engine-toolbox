@@ -1,13 +1,13 @@
 /**
  * The Info panel of the Paint webview: the sprite's profile, preset, palette and shared color set, and its export
- * settings from the project's `we.paint.json` (target and form, a sheet's frames per row, padding and extrusion, and
+ * settings from the project's `we.paint.json` (target and form, or for a TIC-80 sprite its cart, place and `spr()` id, a sheet's frames per row, padding and extrusion, and
  * how many tiles a character set exports) and its size,
  * with *Change export…*, *Canvas Size…* and *Sprite Size…* (on a platform that allows any size) and
  * *Remove Background…*.
  *
  * @module
  */
-import type { InfoMessage, SpriteCommand } from '../../domain/model/paint/sprite-message.model'
+import type { InfoMessage, SpriteCommand, Tic80Info } from '../../domain/model/paint/sprite-message.model'
 import { element } from './dom'
 import type { EditorState } from './editor.state'
 
@@ -69,11 +69,17 @@ export class InfoPanel {
   }
 
   private exportRows(info: InfoMessage): HTMLElement[] {
+    if (info.tic80 !== null) return this.cartRows(info.tic80)
     const entry = info.export
     if (entry === null) return [this.row('Export', this.state.text('No export yet'))]
     const target: string = [entry['path'], entry['wrapper']].filter((value) => value !== undefined).map(String).join(' · ')
     const sheet: HTMLElement[] = SHEET_KEYS.flatMap(([key, label]) => (entry[key] === undefined ? [] : [this.row(label, String(entry[key]))]))
     return [this.row('Export', target === '' ? this.state.text('No export yet') : target), ...sheet]
+  }
+
+  private cartRows(cart: Tic80Info): HTMLElement[] {
+    const target: string = cart.exported && cart.cart !== null ? cart.cart : this.state.text('No export yet')
+    return [this.row('Export', target), this.row('Place', cart.place), this.row('spr()', String(cart.spr))]
   }
 
   private row(label: string, value: string | null): HTMLElement {

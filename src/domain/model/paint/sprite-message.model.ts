@@ -201,10 +201,24 @@ export interface InfoMessage {
   readonly colorSet: string | null
   /** The export settings (`path`, `wrapper`, `columns`, `padding`, `extrude`) from `we.paint.json`, or `null` before the first export. */
   readonly export: PaintExportEntry | null
+  /** Where a TIC-80 sprite's tiles go in the cart, or `null` for another platform or before its place is chosen. */
+  readonly tic80: Tic80Info | null
   /** `true` when the export settings can be changed (*Change export…*). */
   readonly changeable: boolean
   /** `true` when the platform allows any size, so *Canvas Size…* and *Sprite Size…* work. */
   readonly resizable: boolean
+}
+
+/** Where a TIC-80 sprite's tiles go: the sprite keeps it, not `we.paint.json`. */
+export interface Tic80Info {
+  /** The text cart, relative to the project folder (`warpengine.tic80.cart`), or `null` before the first export picks it. */
+  readonly cart: string | null
+  /** The section, bank and first tile, as `SPRITES:0:46` (`warpengine.tic80.place`). */
+  readonly place: string
+  /** The id `spr()` takes for the first frame. */
+  readonly spr: number
+  /** `true` once the tiles were written into the cart (`warpengine.tic80.hash`). */
+  readonly exported: boolean
 }
 
 /** The cell rule of the sprite's export, for the editor's red frames around cells with too many colors. */

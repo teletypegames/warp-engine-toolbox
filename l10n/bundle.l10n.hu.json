@@ -886,5 +886,7 @@
   "What it is for": "Mire való",
   "What the game is and how to build it.": "Mi a játék, és hogyan kell buildelni.",
   "More metadata, beside the Lua header, for the catalog entry.": "További metaadat a Lua-fejléc mellé, a katalógusbejegyzéshez.",
-  "The Lua header the software's metadata is read from.": "A Lua-fejléc, amelyből a szoftver metaadatait olvassuk."
+  "The Lua header the software's metadata is read from.": "A Lua-fejléc, amelyből a szoftver metaadatait olvassuk.",
+  "Place": "Hely",
+  "spr()": "spr()"
 }
