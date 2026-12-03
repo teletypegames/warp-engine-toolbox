@@ -295,7 +295,8 @@ it does not edit.
   sprite is exported each time it is saved.
 - The **Info** panel (right sidebar) shows the sprite's profile, preset, palette, shared color set
   (C64, Plus/4) and its export: the target file and form, a sheet's columns, padding and extrusion,
-  a character set's tile count, or *No export yet*. **Change export…** asks the form, then the target
+  a character set's tile count — for a TIC-80 sprite the cart, the place (`SPRITES:0:46`) and the
+  `spr()` id of its first frame — or *No export yet*. **Change export…** asks the form, then the target
   path (with the form's extension: `.asm`, `.c`, a binary's `.bin`, `.prg`, `.kla`, `.koa`, `.raw`, `.chr`,
   `.spr` or `.64c`, a PNG's `.png`), saves them into `we.paint.json` and offers to delete what the
   export wrote at the old target.
