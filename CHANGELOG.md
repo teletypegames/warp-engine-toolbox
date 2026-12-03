@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.18.0
 
 - **Palette presets**: on an editable palette (TIC-80, DOS, the modern engines) Paint offers the profile's own
   palette and the 38 built-in palettes of LibreSprite (`palettes/source/libresprite`, GPL-2.0), those that fit
