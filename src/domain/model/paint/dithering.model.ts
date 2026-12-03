@@ -5,12 +5,12 @@
  *
  * @module
  */
-import { CellChecks } from './cell-check.model'
-import { ColorConversion } from './color-conversion.model'
-import { Palettes } from './palette.model'
-import type { CellRule } from './cell-check.model'
-import type { PixelImage, RgbaImage } from './pixel-image.model'
-import type { Palette, PaletteColor } from './palette.model'
+import { CellChecks } from '@/domain/model/paint/cell-check.model'
+import { ColorConversion } from '@/domain/model/paint/color-conversion.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { CellRule } from '@/domain/model/paint/cell-check.model'
+import type { PixelImage, RgbaImage } from '@/domain/model/paint/pixel-image.model'
+import type { Palette, PaletteColor } from '@/domain/model/paint/palette.model'
 
 /** How true color becomes palette indexes. */
 export type DitherMode = 'none' | 'ordered' | 'diffusion'

@@ -4,13 +4,13 @@
  *
  * @module
  */
-import { Composite } from '../../domain/model/paint/composite.model'
-import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import type { EditorState } from './editor.state'
-import { OverlayRenderer } from './overlay.renderer'
-import type { OverlayPlace } from './overlay.renderer'
-import { ToolEngine } from './tool.engine'
+import { Composite } from '@/domain/model/paint/composite.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { OverlayRenderer } from '@/webview/paint/overlay.renderer'
+import type { OverlayPlace } from '@/webview/paint/overlay.renderer'
+import { ToolEngine } from '@/webview/paint/tool.engine'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 64

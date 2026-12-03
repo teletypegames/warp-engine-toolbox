@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { WellKnown } from './local-engine.model'
+import type { WellKnown } from '@/domain/model/host/local-engine.model'
 
 /** Every release channel a sync peer can be limited to. */
 export const CHANNELS: readonly string[] = ['stable', 'beta', 'dev']

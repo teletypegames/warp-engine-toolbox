@@ -7,19 +7,19 @@
  * @packageDocumentation
  */
 import * as vscode from 'vscode'
-import { PaintAccess } from '../../../domain/model/paint/paint-access.model'
-import { DomainError, msg } from '../../../domain/model/shared/message.model'
-import { FilePath } from '../../../domain/model/shared/path.model'
-import type { GraphicsDescription, GraphicsPresetDescription } from '../../../domain/model/host/graphics-description.model'
-import type { ImportDifference, ResolvedSection } from '../../../domain/model/paint/import-source.model'
-import type { ImportOutcome, ImportRequest, ImportedSprite } from '../../../domain/model/paint/paint-import.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { PaintImportService } from '../../../domain/service/paint/paint-import.service'
-import { ExportDialogs } from '../../ui/paint/export.dialogs'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { SPRITE_EDITOR_VIEW } from '../../view/paint/sprite-editor.provider'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
+import { PaintAccess } from '@/domain/model/paint/paint-access.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
+import type { ImportDifference, ResolvedSection } from '@/domain/model/paint/import-source.model'
+import type { ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/paint-import.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PaintImportService } from '@/domain/service/paint/paint-import.service'
+import { ExportDialogs } from '@/extension/ui/paint/export.dialogs'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { SPRITE_EDITOR_VIEW } from '@/extension/view/paint/sprite-editor.provider'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /** What {@link SpriteImportController} works with. */
 export interface SpriteImportDependencies {

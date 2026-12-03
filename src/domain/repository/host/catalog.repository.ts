@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { SoftwareLink, Principal, Release, ScaffoldRequest, ScaffoldResult, Software } from '../../model/host/catalog.model'
+import type { SoftwareLink, Principal, Release, ScaffoldRequest, ScaffoldResult, Software } from '@/domain/model/host/catalog.model'
 
 /**
  * Port to the software catalog of a WarpEngine host through its admin API: the signed-in

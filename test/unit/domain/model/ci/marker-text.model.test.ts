@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { MarkerText } from '../../../../../src/domain/model/ci/marker-text.model'
+import { MarkerText } from '@/domain/model/ci/marker-text.model'
 
 const MARKER = [
   '# One-line marker: the WarpEngine host serves the full pipeline.',

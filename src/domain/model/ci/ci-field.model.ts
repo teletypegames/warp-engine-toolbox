@@ -3,8 +3,8 @@
  *
  * @module
  */
-import type { MarkerOptionDescription } from '../host/platform-description.model'
-import { msg, type Message } from '../shared/message.model'
+import type { MarkerOptionDescription } from '@/domain/model/host/platform-description.model'
+import { msg, type Message } from '@/domain/model/shared/message.model'
 
 /**
  * How a field takes its value: one of the host's values (`choice`), several of them separated by spaces (`multi`, the

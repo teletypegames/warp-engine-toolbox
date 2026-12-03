@@ -5,8 +5,8 @@
  */
 import { execFile, spawn } from 'node:child_process'
 import { access } from 'node:fs/promises'
-import type { DevContainerOutput, DevContainerRepository, DevContainerStart } from '../../../domain/repository/project/dev-container.repository'
-import { Loopback } from '../../http/shared/loopback'
+import type { DevContainerOutput, DevContainerRepository, DevContainerStart } from '@/domain/repository/project/dev-container.repository'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
 
 const DEFAULT_SOCKET = '/var/run/docker.sock'
 const LOCAL_FOLDER_LABEL = 'devcontainer.local_folder'

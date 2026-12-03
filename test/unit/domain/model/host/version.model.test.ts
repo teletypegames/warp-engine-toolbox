@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { Version } from '../../../../../src/domain/model/host/version.model'
+import { Version } from '@/domain/model/host/version.model'
 
 describe('Version', () => {
   it('bumps each part', () => {

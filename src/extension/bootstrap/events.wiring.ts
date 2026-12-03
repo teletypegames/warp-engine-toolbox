@@ -5,14 +5,14 @@
  */
 
 import * as vscode from 'vscode'
-import { RemoteStates, type RemoteState } from '../../domain/model/release/remote-state.model'
-import type { HostInfoService } from '../../domain/service/host/host-info.service'
-import { GitWatcher } from '../workspace/project/git.watcher'
-import type { HostWatcher } from '../workspace/host/host.watcher'
-import type { Controllers } from './controllers.factory'
-import type { Disposer } from './disposer'
-import type { Views } from './views.factory'
-import type { Workspace } from './workspace.factory'
+import { RemoteStates, type RemoteState } from '@/domain/model/release/remote-state.model'
+import type { HostInfoService } from '@/domain/service/host/host-info.service'
+import { GitWatcher } from '@/extension/workspace/project/git.watcher'
+import type { HostWatcher } from '@/extension/workspace/host/host.watcher'
+import type { Controllers } from '@/extension/bootstrap/controllers.factory'
+import type { Disposer } from '@/extension/bootstrap/disposer'
+import type { Views } from '@/extension/bootstrap/views.factory'
+import type { Workspace } from '@/extension/bootstrap/workspace.factory'
 
 /** The objects {@link wireEvents} connects. */
 export interface Wiring {

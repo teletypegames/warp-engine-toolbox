@@ -5,14 +5,14 @@
  */
 
 import * as vscode from 'vscode'
-import type { Message, Remedy } from '../../../domain/model/shared/message.model'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t, translate } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { KnownProjectsStore } from '../../workspace/project/known-projects.store'
-import { WebviewHtml } from '../shared/webview.html'
-import type { DashboardCollector } from './dashboard.collector'
-import { DashboardRenderer, type DashboardText } from './dashboard.renderer'
+import type { Message, Remedy } from '@/domain/model/shared/message.model'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t, translate } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { KnownProjectsStore } from '@/extension/workspace/project/known-projects.store'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
+import type { DashboardCollector } from '@/extension/view/app/dashboard.collector'
+import { DashboardRenderer, type DashboardText } from '@/extension/view/app/dashboard.renderer'
 
 const VIEW_TYPE = 'warpengine.dashboard'
 const COMMAND_PREFIX = 'warpengine.'

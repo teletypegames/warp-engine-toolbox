@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { AssetChecklist, type ChecklistEntry } from '../../../../../src/domain/model/release/asset-checklist.model'
-import { Changelog } from '../../../../../src/domain/model/release/changelog.model'
-import { C64 } from '../../../fixtures'
+import { AssetChecklist, type ChecklistEntry } from '@/domain/model/release/asset-checklist.model'
+import { Changelog } from '@/domain/model/release/changelog.model'
+import { C64 } from '@test/unit/fixtures'
 
 describe('AssetChecklist', () => {
   it('marks what a release has, misses, and what the pipeline does not build', () => {

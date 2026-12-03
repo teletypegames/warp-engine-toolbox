@@ -3,8 +3,8 @@
  *
  * @module
  */
-import type { Commit } from '../../model/project/commit.model'
-import type { GitRemote } from '../../model/project/git-remote.model'
+import type { Commit } from '@/domain/model/project/commit.model'
+import type { GitRemote } from '@/domain/model/project/git-remote.model'
 
 /**
  * Port to the git repository of one folder.

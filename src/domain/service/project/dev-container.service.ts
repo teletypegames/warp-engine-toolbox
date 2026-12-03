@@ -3,10 +3,10 @@
  *
  * @module
  */
-import { DevContainer } from '../../model/shared/dev-container.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { DevContainerOutput, DevContainerRepository, DevContainerStart } from '../../repository/project/dev-container.repository'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
+import { DevContainer } from '@/domain/model/shared/dev-container.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { DevContainerOutput, DevContainerRepository, DevContainerStart } from '@/domain/repository/project/dev-container.repository'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /**
  * Decides where a project's commands run and runs them in its dev container.

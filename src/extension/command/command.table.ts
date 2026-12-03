@@ -4,10 +4,10 @@
  * @module
  */
 import type * as vscode from 'vscode'
-import type { Controllers } from '../bootstrap/controllers.factory'
-import { Project } from '../../domain/model/project/project.model'
-import type { TreeNode } from '../view/shared/tree.node'
-import type { CommandHandler } from './command.registry'
+import type { Controllers } from '@/extension/bootstrap/controllers.factory'
+import { Project } from '@/domain/model/project/project.model'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
+import type { CommandHandler } from '@/extension/command/command.registry'
 
 /** One command: its id, as contributed in `package.json`, and the handler that runs it. */
 export type CommandRow = readonly [string, CommandHandler]

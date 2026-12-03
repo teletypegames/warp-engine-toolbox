@@ -3,11 +3,11 @@
  *
  * @module
  */
-import type { PlatformDescription } from '../../model/host/platform-description.model'
-import { Platform } from '../../model/host/platform.model'
-import type { PlatformCacheRepository } from '../../repository/host/platform-cache.repository'
-import type { ConnectionService } from './connection.service'
-import type { HostService } from './host.service'
+import type { PlatformDescription } from '@/domain/model/host/platform-description.model'
+import { Platform } from '@/domain/model/host/platform.model'
+import type { PlatformCacheRepository } from '@/domain/repository/host/platform-cache.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { HostService } from '@/domain/service/host/host.service'
 
 /** Loads the platforms of the current host once per host, falling back to the cached copy when the host cannot be reached. */
 export class PlatformService {

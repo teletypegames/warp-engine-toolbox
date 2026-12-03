@@ -5,14 +5,14 @@
  * @packageDocumentation
  */
 import * as vscode from 'vscode'
-import { DomainError, msg } from '../../../domain/model/shared/message.model'
-import { FilePath } from '../../../domain/model/shared/path.model'
-import type { PaletteColor } from '../../../domain/model/paint/palette.model'
-import type { ReferenceMessage } from '../../../domain/model/paint/sprite-message.model'
-import type { GifJob } from '../../../domain/model/paint/gif-writer.model'
-import type { Sprite, SpriteProperty } from '../../../domain/model/paint/sprite.model'
-import type { SpriteFileService } from '../../../domain/service/paint/sprite-file.service'
-import { t } from '../../ui/shared/l10n'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { ReferenceMessage } from '@/domain/model/paint/sprite-message.model'
+import type { GifJob } from '@/domain/model/paint/gif-writer.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
+import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** The sprite property holding the reference image's path, relative to the sprite file. */
 export const REFERENCE_PROPERTY = 'warpengine.reference'

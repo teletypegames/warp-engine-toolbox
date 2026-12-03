@@ -5,11 +5,11 @@
  *
  * @module
  */
-import { Transforms } from '../../domain/model/paint/transform.model'
-import type { PixelImage } from '../../domain/model/paint/pixel-image.model'
-import type { EditorState } from './editor.state'
-import { FloatActions } from './float.actions'
-import { SelectionActions } from './selection.actions'
+import { Transforms } from '@/domain/model/paint/transform.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { FloatActions } from '@/webview/paint/float.actions'
+import { SelectionActions } from '@/webview/paint/selection.actions'
 
 /** A command run from the context bar. */
 export type Action = (state: EditorState, event: MouseEvent) => void

@@ -1,14 +1,14 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { Marker } from '../../../../../src/domain/model/project/marker.model'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import { Metadata } from '../../../../../src/domain/model/host/metadata.model'
-import { Project } from '../../../../../src/domain/model/project/project.model'
-import { TasksDocument } from '../../../../../src/domain/model/project/tasks-document.model'
-import type { TemplateRepository, TemplateTree } from '../../../../../src/domain/repository/project/template.repository'
-import { ScaffoldService, type WriteResult } from '../../../../../src/domain/service/project/scaffold.service'
-import { FakeGitFactory, MemoryFiles } from '../../../fakes'
-import { C64 } from '../../../fixtures'
+import { Marker } from '@/domain/model/project/marker.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import { Metadata } from '@/domain/model/host/metadata.model'
+import { Project } from '@/domain/model/project/project.model'
+import { TasksDocument } from '@/domain/model/project/tasks-document.model'
+import type { TemplateRepository, TemplateTree } from '@/domain/repository/project/template.repository'
+import { ScaffoldService, type WriteResult } from '@/domain/service/project/scaffold.service'
+import { FakeGitFactory, MemoryFiles } from '@test/unit/fakes'
+import { C64 } from '@test/unit/fixtures'
 
 const TEMPLATE: TemplateRepository = {
   download: async (): Promise<TemplateTree> => Promise.resolve({

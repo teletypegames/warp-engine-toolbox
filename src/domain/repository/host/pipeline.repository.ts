@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { CiRepository, PipelineRun } from '../../model/host/pipeline.model'
+import type { CiRepository, PipelineRun } from '@/domain/model/host/pipeline.model'
 
 /**
  * Port to the CI repositories the host knows and their pipeline runs, through its admin API.

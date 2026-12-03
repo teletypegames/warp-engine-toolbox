@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { Commit } from '../project/commit.model'
+import type { Commit } from '@/domain/model/project/commit.model'
 
 const SKIPPED = /^(Merge |Bump version|Release v?\d)/
 const TITLE = '# Changelog\n\n'

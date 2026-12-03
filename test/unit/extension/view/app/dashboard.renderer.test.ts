@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { PaintIntegrity } from '../../../../../src/domain/model/paint/paint-integrity.model'
-import type { FileReport } from '../../../../../src/domain/model/files/file-check.model'
-import { FileRules } from '../../../../../src/domain/model/files/file-rule.model'
-import type { Software } from '../../../../../src/domain/model/host/catalog.model'
-import type { Message } from '../../../../../src/domain/model/shared/message.model'
-import type { DashboardData } from '../../../../../src/extension/view/app/dashboard.collector'
-import { DashboardRenderer } from '../../../../../src/extension/view/app/dashboard.renderer'
+import type { PaintIntegrity } from '@/domain/model/paint/paint-integrity.model'
+import type { FileReport } from '@/domain/model/files/file-check.model'
+import { FileRules } from '@/domain/model/files/file-rule.model'
+import type { Software } from '@/domain/model/host/catalog.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { DashboardData } from '@/extension/view/app/dashboard.collector'
+import { DashboardRenderer } from '@/extension/view/app/dashboard.renderer'
 
 const fill = (text: string, args: readonly (string | number)[]): string => text.replace(/\{(\d+)\}/g, (_: string, index: string) => String(args[Number(index)] ?? ''))
 const RENDERER: DashboardRenderer = new DashboardRenderer({

@@ -4,16 +4,16 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Category } from '../../../domain/model/host/catalog.model'
-import { FIRST_VERSION, GameName, LICENSES, type GameAnswers } from '../../../domain/model/project/game-answers.model'
-import type { AppDescription } from '../../../domain/model/host/platform-description.model'
-import type { Platform } from '../../../domain/model/host/platform.model'
-import type { CatalogService } from '../../../domain/service/catalog/catalog.service'
-import type { PlatformService } from '../../../domain/service/host/platform.service'
-import type { ScaffoldService } from '../../../domain/service/project/scaffold.service'
-import { PlatformFormatter } from '../../view/host/platform.formatter'
-import { Dialogs, type PickItem } from '../shared/dialogs'
-import { t } from '../shared/l10n'
+import type { Category } from '@/domain/model/host/catalog.model'
+import { FIRST_VERSION, GameName, LICENSES, type GameAnswers } from '@/domain/model/project/game-answers.model'
+import type { AppDescription } from '@/domain/model/host/platform-description.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { CatalogService } from '@/domain/service/catalog/catalog.service'
+import type { PlatformService } from '@/domain/service/host/platform.service'
+import type { ScaffoldService } from '@/domain/service/project/scaffold.service'
+import { PlatformFormatter } from '@/extension/view/host/platform.formatter'
+import { Dialogs, type PickItem } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 interface Texts {
   readonly name: string

@@ -4,13 +4,13 @@
  *
  * @module
  */
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { element } from './dom'
-import type { EditorState } from './editor.state'
-import { LayerControls } from './layer.controls'
-import { TagsPanel } from './tags.panel'
-import { TimelineBar } from './timeline.bar'
-import { TimelineGrid } from './timeline.grid'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { element } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { LayerControls } from '@/webview/paint/layer.controls'
+import { TagsPanel } from '@/webview/paint/tags.panel'
+import { TimelineBar } from '@/webview/paint/timeline.bar'
+import { TimelineGrid } from '@/webview/paint/timeline.grid'
 
 /** Draws the timeline. */
 export class TimelinePanel {

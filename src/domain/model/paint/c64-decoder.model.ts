@@ -6,11 +6,11 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { ExportSpecs } from './export-spec.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { ExportSpec } from './export-spec.model'
-import type { PixelImage } from './pixel-image.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { ExportSpecs } from '@/domain/model/paint/export-spec.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
 
 /** What a decoder reads. */
 export interface DecodeJob {

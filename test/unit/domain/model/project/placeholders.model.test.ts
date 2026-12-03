@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { GameAnswers } from '../../../../../src/domain/model/project/game-answers.model'
-import { Placeholders } from '../../../../../src/domain/model/project/placeholders.model'
+import type { GameAnswers } from '@/domain/model/project/game-answers.model'
+import { Placeholders } from '@/domain/model/project/placeholders.model'
 
 const ANSWERS: GameAnswers = { name: 'mystore', title: 'My Store', author: 'Studio', license: 'MIT', category: 'app', description: 'Our games', version: '0.1.0' }
 

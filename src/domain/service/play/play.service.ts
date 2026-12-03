@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { FilePath } from '../../model/shared/path.model'
-import type { WebBindingDescription } from '../../model/host/platform-description.model'
-import type { Project } from '../../model/project/project.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { ConnectionService } from '../host/connection.service'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { WebBindingDescription } from '@/domain/model/host/platform-description.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 /** How a project is played: which player binding, which payload to look for, and which Makefile target builds it. */
 export interface PlayPlan {

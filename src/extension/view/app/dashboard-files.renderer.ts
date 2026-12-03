@@ -5,11 +5,11 @@
  * @packageDocumentation
  */
 
-import { FileChecks, type FileCheckRow, type FileReport, type FileStatus } from '../../../domain/model/files/file-check.model'
-import type { FileGroup, FileNeed } from '../../../domain/model/files/file-rule.model'
-import type { HealthStatus } from '../../../domain/model/app/health.model'
-import { WebviewHtml } from '../shared/webview.html'
-import type { DashboardText } from './dashboard.renderer'
+import { FileChecks, type FileCheckRow, type FileReport, type FileStatus } from '@/domain/model/files/file-check.model'
+import type { FileGroup, FileNeed } from '@/domain/model/files/file-rule.model'
+import type { HealthStatus } from '@/domain/model/app/health.model'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
+import type { DashboardText } from '@/extension/view/app/dashboard.renderer'
 
 const esc = (text: string): string => WebviewHtml.escape(text)
 

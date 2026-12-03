@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { Palettes } from './palette.model'
-import type { PaletteColor } from './palette.model'
-import type { Sprite } from './sprite.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** Reads and makes pixel values. */
 export class PixelValues {

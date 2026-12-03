@@ -4,10 +4,10 @@
  * @packageDocumentation
  */
 
-import type { Host } from '../../../domain/model/host/host.model'
-import type { ConnectionService } from '../../../domain/service/host/connection.service'
-import type { WarpEngineAuthProvider } from '../../auth/host/warp-engine.auth-provider'
-import type { Refresher } from '../shared/refresher'
+import type { Host } from '@/domain/model/host/host.model'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { WarpEngineAuthProvider } from '@/extension/auth/host/warp-engine.auth-provider'
+import type { Refresher } from '@/extension/controller/shared/refresher'
 
 /** Serves `warpengine.signIn`, `warpengine.signOut` and `warpengine.reauthorize`, and the sign-in that follows Set Host…. */
 export class SignInController {

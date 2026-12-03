@@ -3,15 +3,15 @@
  *
  * @module
  */
-import { DevContainer } from '../../model/shared/dev-container.model'
-import { Forks, type CloneAddress, type PublicSoftware, type SoftwareFork, type SoftwareSource } from '../../model/host/fork.model'
-import { GitFailures } from '../../model/project/git-failure.model'
-import { GitRemotes } from '../../model/project/git-remote.model'
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { ConnectionService } from '../host/connection.service'
+import { DevContainer } from '@/domain/model/shared/dev-container.model'
+import { Forks, type CloneAddress, type PublicSoftware, type SoftwareFork, type SoftwareSource } from '@/domain/model/host/fork.model'
+import { GitFailures } from '@/domain/model/project/git-failure.model'
+import { GitRemotes } from '@/domain/model/project/git-remote.model'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 /** What {@link CloneService.clone} clones and where. */
 export interface CloneInput {

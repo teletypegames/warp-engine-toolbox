@@ -3,18 +3,18 @@
  *
  * @module
  */
-import { CiForms, type CiForm } from '../../model/ci/ci-form.model'
-import { CiFields, type CiProblem } from '../../model/ci/ci-field.model'
-import { MarkerText } from '../../model/ci/marker-text.model'
-import type { MarkerOptionDescription } from '../../model/host/platform-description.model'
-import type { Platform } from '../../model/host/platform.model'
-import { Marker } from '../../model/project/marker.model'
-import type { Project } from '../../model/project/project.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import type { BuildRepository } from '../../repository/host/build.repository'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { ConnectionService } from '../host/connection.service'
-import type { PlatformService } from '../host/platform.service'
+import { CiForms, type CiForm } from '@/domain/model/ci/ci-form.model'
+import { CiFields, type CiProblem } from '@/domain/model/ci/ci-field.model'
+import { MarkerText } from '@/domain/model/ci/marker-text.model'
+import type { MarkerOptionDescription } from '@/domain/model/host/platform-description.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import { Marker } from '@/domain/model/project/marker.model'
+import type { Project } from '@/domain/model/project/project.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { BuildRepository } from '@/domain/repository/host/build.repository'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { PlatformService } from '@/domain/service/host/platform.service'
 
 /** A project's CI settings as the form shows them. */
 export interface CiSettings {

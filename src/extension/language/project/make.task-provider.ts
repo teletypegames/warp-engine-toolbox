@@ -4,12 +4,12 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { DevContainerService } from '../../../domain/service/project/dev-container.service'
-import type { MakeService } from '../../../domain/service/project/make.service'
-import { t } from '../../ui/shared/l10n'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import { TaskTerminal, type TaskWork } from './task.terminal'
+import type { Project } from '@/domain/model/project/project.model'
+import type { DevContainerService } from '@/domain/service/project/dev-container.service'
+import type { MakeService } from '@/domain/service/project/make.service'
+import { t } from '@/extension/ui/shared/l10n'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import { TaskTerminal, type TaskWork } from '@/extension/language/project/task.terminal'
 
 /** The task type the provider is registered for and its task definitions carry, `warpengine`. */
 export const TASK_TYPE = 'warpengine'

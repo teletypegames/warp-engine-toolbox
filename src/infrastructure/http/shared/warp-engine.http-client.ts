@@ -3,8 +3,8 @@
  *
  * @module
  */
-import { WarpEngineError } from './warp-engine.error'
-import { Loopback } from './loopback'
+import { WarpEngineError } from '@/infrastructure/http/shared/warp-engine.error'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
 
 const TIMEOUT_MS = 30_000
 const ADMIN = '/api/admin/v2'

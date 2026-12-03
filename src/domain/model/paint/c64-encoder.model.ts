@@ -6,17 +6,17 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { CellChecks } from './cell-check.model'
-import { Composite } from './composite.model'
-import { ExportSpecs } from './export-spec.model'
-import { Tilemaps } from './tilemap.model'
-import type { Tilemap } from './tilemap.model'
-import type { CellRule, SharedSlot } from './cell-check.model'
-import type { ExportSpec } from './export-spec.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { ColorFamily } from './paint-settings.model'
-import type { Sprite } from './sprite.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { CellChecks } from '@/domain/model/paint/cell-check.model'
+import { Composite } from '@/domain/model/paint/composite.model'
+import { ExportSpecs } from '@/domain/model/paint/export-spec.model'
+import { Tilemaps } from '@/domain/model/paint/tilemap.model'
+import type { Tilemap } from '@/domain/model/paint/tilemap.model'
+import type { CellRule, SharedSlot } from '@/domain/model/paint/cell-check.model'
+import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { ColorFamily } from '@/domain/model/paint/paint-settings.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 
 const SLOT_LABELS: Readonly<Record<string, Readonly<Record<keyof C64Colors, string>>>> = {

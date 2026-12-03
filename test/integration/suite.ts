@@ -3,9 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as vscode from 'vscode'
-import type { Project } from '../../src/domain/model/project/project.model'
-import type { PublishProblem } from '../../src/domain/model/host/publish-check.model'
-import type { ToolboxApi } from '../../src/extension/bootstrap/toolbox.api'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PublishProblem } from '@/domain/model/host/publish-check.model'
+import type { ToolboxApi } from '@/extension/bootstrap/toolbox.api'
 
 async function until<T>(what: string, probe: () => T | null | undefined | Promise<T | null | undefined>, timeout: number = 20_000): Promise<T> {
   const deadline: number = Date.now() + timeout

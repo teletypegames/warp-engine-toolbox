@@ -1,14 +1,14 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import { Sprites } from '../../../../../src/domain/model/paint/sprite.model'
-import { PaintEditService } from '../../../../../src/domain/service/paint/paint-edit.service'
-import { SpriteFileService } from '../../../../../src/domain/service/paint/sprite-file.service'
-import { MemoryBytes } from '../../../fakes'
-import type { CompressionRepository } from '../../../../../src/domain/repository/paint/compression.repository'
-import { ZlibCompressionRepository } from '../../../../../src/infrastructure/zlib/paint/compression.zlib-repository'
-import type { EditPlan } from '../../../../../src/domain/service/paint/paint-edit.service'
-import type { Sprite } from '../../../../../src/domain/model/paint/sprite.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { PaintEditService } from '@/domain/service/paint/paint-edit.service'
+import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { MemoryBytes } from '@test/unit/fakes'
+import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
+import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compression.zlib-repository'
+import type { EditPlan } from '@/domain/service/paint/paint-edit.service'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const ZLIB: CompressionRepository = new ZlibCompressionRepository()
 const PALETTE = { colors: [{ red: 0, green: 0, blue: 0, alpha: 0 }, { red: 255, green: 255, blue: 255, alpha: 255 }, { red: 0, green: 0, blue: 0, alpha: 255 }] }

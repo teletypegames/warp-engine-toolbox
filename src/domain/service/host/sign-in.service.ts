@@ -3,13 +3,13 @@
  *
  * @module
  */
-import type { Principal } from '../../model/host/catalog.model'
-import { HostError } from '../../model/shared/host-error.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import { TOOL_SCOPES, type DeviceGrant, type Session, type TokenPoll } from '../../model/host/sign-in.model'
-import type { SessionRepository } from '../../repository/host/session.repository'
-import type { SignInRepository } from '../../repository/host/sign-in.repository'
-import type { ConnectionService } from './connection.service'
+import type { Principal } from '@/domain/model/host/catalog.model'
+import { HostError } from '@/domain/model/shared/host-error.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { TOOL_SCOPES, type DeviceGrant, type Session, type TokenPoll } from '@/domain/model/host/sign-in.model'
+import type { SessionRepository } from '@/domain/repository/host/session.repository'
+import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 /** A pending device grant to wait for, with the means to cancel the wait. */
 export interface Approval {

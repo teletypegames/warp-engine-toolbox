@@ -4,20 +4,20 @@
  * @packageDocumentation
  */
 
-import type { Software } from '../../../domain/model/host/catalog.model'
-import { Forks, type PublicSoftware } from '../../../domain/model/host/fork.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { CloneService } from '../../../domain/service/catalog/clone.service'
-import type { ForkService, ForkTarget } from '../../../domain/service/catalog/fork.service'
-import type { HostService } from '../../../domain/service/host/host.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { FolderOpenDialog } from '../../ui/project/folder-open.dialog'
-import { ForkDialog, type ForkAnswers } from '../../ui/catalog/fork.dialog'
-import { t } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { TreeNode } from '../../view/shared/tree.node'
-import { CloneController } from './clone.controller'
-import type { ConnectController } from '../release/connect.controller'
+import type { Software } from '@/domain/model/host/catalog.model'
+import { Forks, type PublicSoftware } from '@/domain/model/host/fork.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { CloneService } from '@/domain/service/catalog/clone.service'
+import type { ForkService, ForkTarget } from '@/domain/service/catalog/fork.service'
+import type { HostService } from '@/domain/service/host/host.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { FolderOpenDialog } from '@/extension/ui/project/folder-open.dialog'
+import { ForkDialog, type ForkAnswers } from '@/extension/ui/catalog/fork.dialog'
+import { t } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
+import { CloneController } from '@/extension/controller/catalog/clone.controller'
+import type { ConnectController } from '@/extension/controller/release/connect.controller'
 
 /** What {@link ForkController} works with. */
 export interface ForkControllerDependencies {

@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { ReleaseChannel } from './catalog.model'
+import type { ReleaseChannel } from '@/domain/model/host/catalog.model'
 
 /** Which part of a semantic version to raise. */
 export type Bump = 'patch' | 'minor' | 'major'

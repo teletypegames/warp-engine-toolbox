@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { PublicSoftware, SoftwareFork } from '../../model/host/fork.model'
+import type { PublicSoftware, SoftwareFork } from '@/domain/model/host/fork.model'
 
 /**
  * Port to the public catalog of a WarpEngine host, readable without signing in. The fields a host older than WECP

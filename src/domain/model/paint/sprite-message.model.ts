@@ -4,12 +4,12 @@
  *
  * @module
  */
-import type { PaintGuide } from './paint-guide.model'
-import type { CellRule, SharedSlot } from './cell-check.model'
-import type { PaintExportEntry } from './paint-export-entry.model'
-import type { PaletteColor } from './palette.model'
-import type { Sprite } from './sprite.model'
-import type { SpriteEdit } from './sprite-edit.model'
+import type { PaintGuide } from '@/domain/model/paint/paint-guide.model'
+import type { CellRule, SharedSlot } from '@/domain/model/paint/cell-check.model'
+import type { PaintExportEntry } from '@/domain/model/paint/paint-export-entry.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
 
 /** The webview has loaded and waits for the sprite. */
 export interface ReadyMessage {

@@ -6,9 +6,9 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { TemplateRepository, TemplateTree } from '../../../domain/repository/project/template.repository'
-import { ProcessRunner } from '../../process/shared/process.runner'
-import { Loopback } from '../../http/shared/loopback'
+import type { TemplateRepository, TemplateTree } from '@/domain/repository/project/template.repository'
+import { ProcessRunner } from '@/infrastructure/process/shared/process.runner'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
 
 const DOWNLOAD_TIMEOUT_MS = 120_000
 

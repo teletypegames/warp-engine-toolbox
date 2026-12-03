@@ -4,18 +4,18 @@
  * @packageDocumentation
  */
 
-import type { PurgePlan } from '../../../domain/model/local/server.model'
-import { Servers } from '../../../domain/model/local/server.model'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import type { RepairService } from '../../../domain/service/local/repair.service'
-import type { ServerService } from '../../../domain/service/local/server.service'
-import type { WarpEngineAuthProvider } from '../../auth/host/warp-engine.auth-provider'
-import type { TreeNode } from '../../view/shared/tree.node'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { HostMachineDialog } from '../../ui/local/host-machine.dialog'
-import { t } from '../../ui/shared/l10n'
-import type { LocalEngineController } from './local-engine.controller'
-import type { Refresher } from '../shared/refresher'
+import type { PurgePlan } from '@/domain/model/local/server.model'
+import { Servers } from '@/domain/model/local/server.model'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import type { RepairService } from '@/domain/service/local/repair.service'
+import type { ServerService } from '@/domain/service/local/server.service'
+import type { WarpEngineAuthProvider } from '@/extension/auth/host/warp-engine.auth-provider'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { HostMachineDialog } from '@/extension/ui/local/host-machine.dialog'
+import { t } from '@/extension/ui/shared/l10n'
+import type { LocalEngineController } from '@/extension/controller/local/local-engine.controller'
+import type { Refresher } from '@/extension/controller/shared/refresher'
 
 /** What {@link ServersController} works with. */
 export interface ServersDependencies {

@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { ImagePalettes } from '../../../../../src/domain/model/paint/image-palette.model'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import type { RgbaImage } from '../../../../../src/domain/model/paint/pixel-image.model'
+import { ImagePalettes } from '@/domain/model/paint/image-palette.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import type { RgbaImage } from '@/domain/model/paint/pixel-image.model'
 
 function image(colors: readonly (readonly [number, number, number, number])[]): RgbaImage {
   return { width: colors.length, height: 1, pixels: Uint8Array.from(colors.flat()) }

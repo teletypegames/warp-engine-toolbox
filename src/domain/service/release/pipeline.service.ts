@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { CiRepository, PipelineRun } from '../../model/host/pipeline.model'
-import type { Project } from '../../model/project/project.model'
-import type { SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { ConnectionService } from '../host/connection.service'
+import type { CiRepository, PipelineRun } from '@/domain/model/host/pipeline.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 const DEFAULT_BRANCH = 'master'
 

@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { msg, type Message } from '../shared/message.model'
+import { msg, type Message } from '@/domain/model/shared/message.model'
 
 /** The kind of a failed clone or fetch: the remote refused the credentials, could not be reached, has no such repository, or something else. */
 export type GitFailureKind = 'auth' | 'unreachable' | 'missing' | 'other'

@@ -4,15 +4,15 @@
  * @packageDocumentation
  */
 
-import { HealthChecks, type HealthCheck, type HealthSection, type HealthStatus } from '../../../domain/model/app/health.model'
-import type { Message, Remedy } from '../../../domain/model/shared/message.model'
-import { PipelineRuns, type PipelineRun } from '../../../domain/model/host/pipeline.model'
-import { Servers, type ServerContainer } from '../../../domain/model/local/server.model'
-import type { SyncLink } from '../../../domain/model/host/sync.model'
-import { WebviewHtml } from '../shared/webview.html'
-import { DashboardPaintRenderer } from './dashboard-paint.renderer'
-import { DashboardFilesRenderer } from './dashboard-files.renderer'
-import type { DashboardCatalog, DashboardData, DashboardRelease, DashboardSoftware } from './dashboard.collector'
+import { HealthChecks, type HealthCheck, type HealthSection, type HealthStatus } from '@/domain/model/app/health.model'
+import type { Message, Remedy } from '@/domain/model/shared/message.model'
+import { PipelineRuns, type PipelineRun } from '@/domain/model/host/pipeline.model'
+import { Servers, type ServerContainer } from '@/domain/model/local/server.model'
+import type { SyncLink } from '@/domain/model/host/sync.model'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
+import { DashboardPaintRenderer } from '@/extension/view/app/dashboard-paint.renderer'
+import { DashboardFilesRenderer } from '@/extension/view/app/dashboard-files.renderer'
+import type { DashboardCatalog, DashboardData, DashboardRelease, DashboardSoftware } from '@/extension/view/app/dashboard.collector'
 
 /** The button of a remedy on the page. */
 export interface RemedyButton {

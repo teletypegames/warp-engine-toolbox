@@ -4,12 +4,12 @@
  * @module
  */
 import { homedir } from 'node:os'
-import type { Commit } from '../../../domain/model/project/commit.model'
-import type { GitRemote } from '../../../domain/model/project/git-remote.model'
-import type { ShellResult } from '../../../domain/repository/shared/shell.repository'
-import type { CloneRequest, MergeOutcome, SourceControl, SourceControlFactory } from '../../../domain/repository/project/source-control.repository'
-import { Loopback } from '../../http/shared/loopback'
-import { ProcessRunner } from '../../process/shared/process.runner'
+import type { Commit } from '@/domain/model/project/commit.model'
+import type { GitRemote } from '@/domain/model/project/git-remote.model'
+import type { ShellResult } from '@/domain/repository/shared/shell.repository'
+import type { CloneRequest, MergeOutcome, SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
+import { ProcessRunner } from '@/infrastructure/process/shared/process.runner'
 
 const ORIGIN = 'origin'
 const NETWORK_COMMANDS: ReadonlySet<string> = new Set<string>(['push', 'fetch', 'pull', 'ls-remote'])

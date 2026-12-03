@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import { Selections } from './selection.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { PixelMask } from './selection.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { PixelMask } from '@/domain/model/paint/selection.model'
 
 /** Pixels lifted off a cel, floating at a position until they are dropped. */
 export interface FloatingPixels {

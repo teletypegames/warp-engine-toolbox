@@ -3,12 +3,12 @@
  *
  * @module
  */
-import type { GameAnswers } from './game-answers.model'
-import { Marker } from './marker.model'
-import type { JsonEdits } from './placeholders.model'
-import type { Platform } from '../host/platform.model'
-import { ProjectFiles } from './project-files.model'
-import { TasksDocument } from './tasks-document.model'
+import type { GameAnswers } from '@/domain/model/project/game-answers.model'
+import { Marker } from '@/domain/model/project/marker.model'
+import type { JsonEdits } from '@/domain/model/project/placeholders.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import { ProjectFiles } from '@/domain/model/project/project-files.model'
+import { TasksDocument } from '@/domain/model/project/tasks-document.model'
 
 /** Which downloaded archive a planned file is copied from. */
 export type PlanRoot = 'template' | 'demo'

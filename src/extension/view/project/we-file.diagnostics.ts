@@ -5,10 +5,10 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { WeFiles } from '../../../domain/model/schema/we-file.model'
-import { translate } from '../../ui/shared/l10n'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
+import { WeFiles } from '@/domain/model/schema/we-file.model'
+import { translate } from '@/extension/ui/shared/l10n'
+import type { Project } from '@/domain/model/project/project.model'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /**
  * Shows one warning at the start of every unknown `we.*.json` at the root of a workspace project, naming the known

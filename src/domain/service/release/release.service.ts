@@ -3,19 +3,19 @@
  *
  * @module
  */
-import { Changelog } from '../../model/release/changelog.model'
-import type { Commit } from '../../model/project/commit.model'
-import type { GitRemote } from '../../model/project/git-remote.model'
-import { msg, type Message } from '../../model/shared/message.model'
-import { MetadataDocument } from '../../model/project/metadata-document.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { Project } from '../../model/project/project.model'
-import { PublishChecks, type PublishCheck, type PublishProblem } from '../../model/host/publish-check.model'
-import { Version } from '../../model/host/version.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { ConnectionService } from '../host/connection.service'
-import type { ProjectService } from '../project/project.service'
+import { Changelog } from '@/domain/model/release/changelog.model'
+import type { Commit } from '@/domain/model/project/commit.model'
+import type { GitRemote } from '@/domain/model/project/git-remote.model'
+import { msg, type Message } from '@/domain/model/shared/message.model'
+import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { Project } from '@/domain/model/project/project.model'
+import { PublishChecks, type PublishCheck, type PublishProblem } from '@/domain/model/host/publish-check.model'
+import { Version } from '@/domain/model/host/version.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { ProjectService } from '@/domain/service/project/project.service'
 
 /** Whether a project can be released now: `unconnected` (no repository or remote), `dirty` (uncommitted changes), `unwritable` (no file to write the version into) or `ready`. */
 export type Readiness = 'unconnected' | 'dirty' | 'unwritable' | 'ready'

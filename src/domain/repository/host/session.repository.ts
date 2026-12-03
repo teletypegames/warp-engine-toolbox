@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { Session } from '../../model/host/sign-in.model'
+import type { Session } from '@/domain/model/host/sign-in.model'
 
 /** Port to the sign-in sessions kept in secret storage. */
 export interface SessionRepository {

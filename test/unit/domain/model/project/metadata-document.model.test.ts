@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { ForkOrigin } from '../../../../../src/domain/model/host/fork.model'
-import { MetadataDocument } from '../../../../../src/domain/model/project/metadata-document.model'
+import type { ForkOrigin } from '@/domain/model/host/fork.model'
+import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
 
 const ORIGIN: ForkOrigin = { engine: 'https://teletypegames.org', name: 'rabbit', version: '1.2.0', repo: 'https://git.example/games/rabbit.git' }
 

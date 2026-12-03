@@ -4,15 +4,15 @@
  *
  * @module
  */
-import { AsepriteAssembly } from './aseprite-assembly.model'
-import { AsepriteChunks } from './aseprite-chunks.model'
-import { AsepriteHeaders } from './aseprite-header.model'
-import { ByteReader } from './byte-reader.model'
-import type { Message } from '../shared/message.model'
-import type { AsepriteReadState } from './aseprite-chunks.model'
-import type { AsepriteDepth, AsepriteFrameHeader, AsepriteHeader } from './aseprite-header.model'
-import type { Inflate } from './compression.model'
-import type { Sprite } from './sprite.model'
+import { AsepriteAssembly } from '@/domain/model/paint/aseprite-assembly.model'
+import { AsepriteChunks } from '@/domain/model/paint/aseprite-chunks.model'
+import { AsepriteHeaders } from '@/domain/model/paint/aseprite-header.model'
+import { ByteReader } from '@/domain/model/paint/byte-reader.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { AsepriteReadState } from '@/domain/model/paint/aseprite-chunks.model'
+import type { AsepriteDepth, AsepriteFrameHeader, AsepriteHeader } from '@/domain/model/paint/aseprite-header.model'
+import type { Inflate } from '@/domain/model/paint/compression.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** An Aseprite file as read: a sprite Paint edits, indexed or RGB. */
 export interface AsepriteFile {

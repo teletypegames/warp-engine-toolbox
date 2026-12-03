@@ -4,9 +4,9 @@
  * @packageDocumentation
  */
 
-import type { KindDescription, WebBindingDescription } from '../../../domain/model/host/platform-description.model'
-import type { Platform } from '../../../domain/model/host/platform.model'
-import { t } from '../../ui/shared/l10n'
+import type { KindDescription, WebBindingDescription } from '@/domain/model/host/platform-description.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** Turns the host's description of a platform into the texts the views show. */
 export class PlatformFormatter {

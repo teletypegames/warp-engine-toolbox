@@ -4,7 +4,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Project } from '../../../domain/model/project/project.model'
+import type { Project } from '@/domain/model/project/project.model'
 
 const KEY = 'warpengine.knownProjects'
 

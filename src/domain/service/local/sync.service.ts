@@ -3,17 +3,17 @@
  *
  * @module
  */
-import type { Host } from '../../model/host/host.model'
-import type { LocalEngine, WellKnown } from '../../model/host/local-engine.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import type { Session } from '../../model/host/sign-in.model'
-import { CHANNELS, SyncLink, type SyncCheck, type SyncEvent, type SyncPairing, type SyncPeer, type SyncPush } from '../../model/host/sync.model'
-import type { DiscoveryRepository } from '../../repository/host/discovery.repository'
-import type { SyncPeerRepository } from '../../repository/host/sync.repository'
-import type { AdminRepositories, WarpEngineGateway } from '../../repository/host/warp-engine.gateway'
-import type { HostService } from '../host/host.service'
-import type { LocalEngineService } from '../host/local-engine.service'
-import type { SignInService } from '../host/sign-in.service'
+import type { Host } from '@/domain/model/host/host.model'
+import type { LocalEngine, WellKnown } from '@/domain/model/host/local-engine.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { Session } from '@/domain/model/host/sign-in.model'
+import { CHANNELS, SyncLink, type SyncCheck, type SyncEvent, type SyncPairing, type SyncPeer, type SyncPush } from '@/domain/model/host/sync.model'
+import type { DiscoveryRepository } from '@/domain/repository/host/discovery.repository'
+import type { SyncPeerRepository } from '@/domain/repository/host/sync.repository'
+import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import type { SignInService } from '@/domain/service/host/sign-in.service'
 
 /** A host the local engine could sync to. */
 export interface SyncTarget {

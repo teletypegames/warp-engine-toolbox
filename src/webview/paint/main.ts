@@ -5,22 +5,22 @@
  *
  * @module
  */
-import type { CellsMessage, HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '../../domain/model/paint/sprite-message.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { ActionKeys } from './actions.view'
-import { CanvasView } from './canvas.view'
-import { ColorsPanel } from './colors.panel'
-import { ContextBar } from './context.bar'
-import { byId, element } from './dom'
-import { EditorState } from './editor.state'
-import { InfoPanel } from './info.panel'
-import { LayersPanel } from './layers.panel'
-import { PalettePanel } from './palette.panel'
-import { PreviewPanel } from './preview.panel'
-import { StatusBar } from './status.bar'
-import { TimelinePanel } from './timeline.panel'
-import { ToolsBar } from './tools.bar'
-import { Tooltip } from './tooltip'
+import type { CellsMessage, HostMessage, InitMessage, PaletteMessage, ReferenceMessage, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { ActionKeys } from '@/webview/paint/actions.view'
+import { CanvasView } from '@/webview/paint/canvas.view'
+import { ColorsPanel } from '@/webview/paint/colors.panel'
+import { ContextBar } from '@/webview/paint/context.bar'
+import { byId, element } from '@/webview/paint/dom'
+import { EditorState } from '@/webview/paint/editor.state'
+import { InfoPanel } from '@/webview/paint/info.panel'
+import { LayersPanel } from '@/webview/paint/layers.panel'
+import { PalettePanel } from '@/webview/paint/palette.panel'
+import { PreviewPanel } from '@/webview/paint/preview.panel'
+import { StatusBar } from '@/webview/paint/status.bar'
+import { TimelinePanel } from '@/webview/paint/timeline.panel'
+import { ToolsBar } from '@/webview/paint/tools.bar'
+import { Tooltip } from '@/webview/paint/tooltip'
 
 /** The part of the VS Code webview API Paint uses. */
 interface VsCodeApi {

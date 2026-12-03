@@ -3,9 +3,9 @@
  *
  * @module
  */
-import { LocalEngine, type WellKnown } from '../../../domain/model/host/local-engine.model'
-import type { DiscoveryRepository } from '../../../domain/repository/host/discovery.repository'
-import { Loopback } from '../shared/loopback'
+import { LocalEngine, type WellKnown } from '@/domain/model/host/local-engine.model'
+import type { DiscoveryRepository } from '@/domain/repository/host/discovery.repository'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
 
 const PROBE_TIMEOUT_MS = 1500
 const PATH = '/.well-known/warp-engine'

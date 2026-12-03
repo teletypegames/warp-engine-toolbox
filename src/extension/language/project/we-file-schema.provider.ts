@@ -5,12 +5,12 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { WeFiles } from '../../../domain/model/schema/we-file.model'
-import type { Host } from '../../../domain/model/host/host.model'
-import type { WeFile } from '../../../domain/model/schema/we-file.model'
-import type { ConnectionService } from '../../../domain/service/host/connection.service'
-import type { HostService } from '../../../domain/service/host/host.service'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
+import { WeFiles } from '@/domain/model/schema/we-file.model'
+import type { Host } from '@/domain/model/host/host.model'
+import type { WeFile } from '@/domain/model/schema/we-file.model'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 const EMPTY: string = JSON.stringify({ $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object' })
 

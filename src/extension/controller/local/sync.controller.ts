@@ -6,15 +6,15 @@
 
 import * as os from 'node:os'
 import * as vscode from 'vscode'
-import type { Host } from '../../../domain/model/host/host.model'
-import { HostUrl } from '../../../domain/model/host/host.model'
-import { CHANNELS, DEFAULT_CHANNELS, type SyncLink, type SyncPush } from '../../../domain/model/host/sync.model'
-import type { HostService } from '../../../domain/service/host/host.service'
-import type { Paired, SyncService, SyncTarget } from '../../../domain/service/local/sync.service'
-import { Dialogs, type PickItem } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import type { TreeNode } from '../../view/shared/tree.node'
-import type { TreeProvider } from '../../view/shared/tree.provider'
+import type { Host } from '@/domain/model/host/host.model'
+import { HostUrl } from '@/domain/model/host/host.model'
+import { CHANNELS, DEFAULT_CHANNELS, type SyncLink, type SyncPush } from '@/domain/model/host/sync.model'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { Paired, SyncService, SyncTarget } from '@/domain/service/local/sync.service'
+import { Dialogs, type PickItem } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
+import type { TreeProvider } from '@/extension/view/shared/tree.provider'
 
 /** What {@link SyncController} works with. */
 export interface SyncDependencies {

@@ -5,18 +5,18 @@
  */
 
 import * as vscode from 'vscode'
-import type { Remedy } from '../../../domain/model/shared/message.model'
-import { GitRemotes, type GitRemote } from '../../../domain/model/project/git-remote.model'
-import { Version } from '../../../domain/model/host/version.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { PublishProblem } from '../../../domain/model/host/publish-check.model'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import type { Readiness, ReleaseService } from '../../../domain/service/release/release.service'
-import { Dialogs, type PickItem } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import type { RemoteStateStore } from '../../workspace/release/remote-state.store'
+import type { Remedy } from '@/domain/model/shared/message.model'
+import { GitRemotes, type GitRemote } from '@/domain/model/project/git-remote.model'
+import { Version } from '@/domain/model/host/version.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PublishProblem } from '@/domain/model/host/publish-check.model'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import type { Readiness, ReleaseService } from '@/domain/service/release/release.service'
+import { Dialogs, type PickItem } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
 
 const ANOTHER: string | null = null
 

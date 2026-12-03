@@ -4,12 +4,12 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { Marker } from '../../../domain/model/project/marker.model'
-import type { MarkerOptionDescription } from '../../../domain/model/host/platform-description.model'
-import type { Platform } from '../../../domain/model/host/platform.model'
-import type { PlatformService } from '../../../domain/service/host/platform.service'
-import { t } from '../../ui/shared/l10n'
-import { PlatformFormatter } from '../../view/host/platform.formatter'
+import { Marker } from '@/domain/model/project/marker.model'
+import type { MarkerOptionDescription } from '@/domain/model/host/platform-description.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { PlatformService } from '@/domain/service/host/platform.service'
+import { t } from '@/extension/ui/shared/l10n'
+import { PlatformFormatter } from '@/extension/view/host/platform.formatter'
 
 const FALLBACK_KEYS: readonly string[] = ['release', 'build']
 

@@ -3,9 +3,9 @@
  *
  * @module
  */
-import type { GameAnswers } from './game-answers.model'
-import { Metadata } from '../host/metadata.model'
-import type { Platform } from '../host/platform.model'
+import type { GameAnswers } from '@/domain/model/project/game-answers.model'
+import { Metadata } from '@/domain/model/host/metadata.model'
+import type { Platform } from '@/domain/model/host/platform.model'
 
 const MIT_LICENSE: string = [
   'MIT License',

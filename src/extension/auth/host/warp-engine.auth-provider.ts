@@ -4,14 +4,14 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Host } from '../../../domain/model/host/host.model'
-import type { DeviceGrant, Session } from '../../../domain/model/host/sign-in.model'
-import type { HostService } from '../../../domain/service/host/host.service'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import type { SignInService } from '../../../domain/service/host/sign-in.service'
-import type { HostController } from '../../controller/host/host.controller'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
+import type { Host } from '@/domain/model/host/host.model'
+import type { DeviceGrant, Session } from '@/domain/model/host/sign-in.model'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import type { SignInService } from '@/domain/service/host/sign-in.service'
+import type { HostController } from '@/extension/controller/host/host.controller'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** The id the provider is registered under, `warpengine`; `vscode.authentication.getSession` takes it. */
 export const AUTH_PROVIDER_ID = 'warpengine'

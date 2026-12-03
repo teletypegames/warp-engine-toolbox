@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { Composite } from '../../domain/model/paint/composite.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { AnimationSettingsRules } from './animation-settings'
-import { element, iconButton } from './dom'
-import type { EditorState } from './editor.state'
-import { tip } from './tooltip'
+import { Composite } from '@/domain/model/paint/composite.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
+import { element, iconButton } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { tip } from '@/webview/paint/tooltip'
 
 /** Draws and plays the preview. */
 export class PreviewPanel {

@@ -3,19 +3,19 @@
  *
  * @module
  */
-import type { BuildRepository } from '../../../domain/repository/host/build.repository'
-import type { PublicCatalogRepository } from '../../../domain/repository/host/public-catalog.repository'
-import type { SignInRepository } from '../../../domain/repository/host/sign-in.repository'
-import type { AdminRepositories, WarpEngineGateway } from '../../../domain/repository/host/warp-engine.gateway'
-import { HttpBuildRepository } from './build.http-repository'
-import { HttpCatalogRepository } from './catalog.http-repository'
-import { HttpImageRepository } from './image.http-repository'
-import { HttpLocalProviderRepository } from './local-provider.http-repository'
-import { HttpPipelineRepository } from './pipeline.http-repository'
-import { HttpPublicCatalogRepository } from './public-catalog.http-repository'
-import { HttpSignInRepository } from './sign-in.http-repository'
-import { HttpSyncPairingRepository, HttpSyncPeerRepository } from './sync.http-repository'
-import { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { BuildRepository } from '@/domain/repository/host/build.repository'
+import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
+import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
+import { HttpBuildRepository } from '@/infrastructure/http/host/build.http-repository'
+import { HttpCatalogRepository } from '@/infrastructure/http/host/catalog.http-repository'
+import { HttpImageRepository } from '@/infrastructure/http/host/image.http-repository'
+import { HttpLocalProviderRepository } from '@/infrastructure/http/host/local-provider.http-repository'
+import { HttpPipelineRepository } from '@/infrastructure/http/host/pipeline.http-repository'
+import { HttpPublicCatalogRepository } from '@/infrastructure/http/host/public-catalog.http-repository'
+import { HttpSignInRepository } from '@/infrastructure/http/host/sign-in.http-repository'
+import { HttpSyncPairingRepository, HttpSyncPeerRepository } from '@/infrastructure/http/host/sync.http-repository'
+import { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 /**
  * Hands out the HTTP repositories for a host and token, each on a fresh

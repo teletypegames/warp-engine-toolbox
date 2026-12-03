@@ -5,9 +5,9 @@
  */
 import { homedir } from 'node:os'
 import * as vscode from 'vscode'
-import type { DevContainerService } from '../../../domain/service/project/dev-container.service'
-import { Dialogs } from '../shared/dialogs'
-import { t } from '../shared/l10n'
+import type { DevContainerService } from '@/domain/service/project/dev-container.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** What {@link FolderOpenDialog.offer} offers to open. */
 export interface FolderOffer {

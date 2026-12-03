@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { ForkOrigin } from './fork.model'
+import type { ForkOrigin } from '@/domain/model/host/fork.model'
 
 /** A file attached to a release on the WarpEngine host, as the admin API sends it. */
 export interface ReleaseAsset {

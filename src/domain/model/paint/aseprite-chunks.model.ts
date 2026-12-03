@@ -4,13 +4,13 @@
  *
  * @module
  */
-import { AsepriteUserDatas } from './aseprite-user-data.model'
-import type { AsepriteHeader } from './aseprite-header.model'
-import type { AsepriteUserData } from './aseprite-user-data.model'
-import type { ByteReader } from './byte-reader.model'
-import type { Inflate } from './compression.model'
-import type { PaletteColor } from './palette.model'
-import type { SpriteProperty, SpriteTag, TagDirection } from './sprite.model'
+import { AsepriteUserDatas } from '@/domain/model/paint/aseprite-user-data.model'
+import type { AsepriteHeader } from '@/domain/model/paint/aseprite-header.model'
+import type { AsepriteUserData } from '@/domain/model/paint/aseprite-user-data.model'
+import type { ByteReader } from '@/domain/model/paint/byte-reader.model'
+import type { Inflate } from '@/domain/model/paint/compression.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { SpriteProperty, SpriteTag, TagDirection } from '@/domain/model/paint/sprite.model'
 
 /** A layer chunk as read. */
 export interface RawLayer {

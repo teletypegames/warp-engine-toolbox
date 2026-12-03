@@ -4,10 +4,10 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Platform } from '../../../domain/model/host/platform.model'
-import type { PlatformService } from '../../../domain/service/host/platform.service'
-import { PlatformFormatter } from '../../view/host/platform.formatter'
-import { PLATFORM_LINE } from './marker.selector'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { PlatformService } from '@/domain/service/host/platform.service'
+import { PlatformFormatter } from '@/extension/view/host/platform.formatter'
+import { PLATFORM_LINE } from '@/extension/language/project/marker.selector'
 
 /** Describes the platform when the pointer rests on the `platform:` line of a pipeline file. */
 export class MarkerHoverProvider implements vscode.HoverProvider {

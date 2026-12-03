@@ -4,16 +4,16 @@
  * @packageDocumentation
  */
 
-import { FilePath } from '../../../domain/model/shared/path.model'
-import { Servers, type ServerContainer, type ServerRole } from '../../../domain/model/local/server.model'
-import type { DevContainerService } from '../../../domain/service/project/dev-container.service'
-import type { ServerService } from '../../../domain/service/local/server.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { HostMachineDialog } from '../../ui/local/host-machine.dialog'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import { TreeNode } from '../shared/tree.node'
-import type { TreeView } from '../shared/tree.provider'
+import { FilePath } from '@/domain/model/shared/path.model'
+import { Servers, type ServerContainer, type ServerRole } from '@/domain/model/local/server.model'
+import type { DevContainerService } from '@/domain/service/project/dev-container.service'
+import type { ServerService } from '@/domain/service/local/server.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { HostMachineDialog } from '@/extension/ui/local/host-machine.dialog'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import { TreeNode } from '@/extension/view/shared/tree.node'
+import type { TreeView } from '@/extension/view/shared/tree.provider'
 
 const ROLE_ICONS: Readonly<Record<ServerRole, string>> = { engine: 'server', git: 'git-merge', ci: 'server-process', agent: 'run-all', other: 'package' }
 

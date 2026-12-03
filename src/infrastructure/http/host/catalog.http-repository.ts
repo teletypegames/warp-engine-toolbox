@@ -3,10 +3,10 @@
  *
  * @module
  */
-import { AssetKinds } from '../../../domain/model/host/asset-kind.model'
-import type { SoftwareLink, Principal, Release, ScaffoldRequest, ScaffoldResult, Software } from '../../../domain/model/host/catalog.model'
-import type { CatalogRepository } from '../../../domain/repository/host/catalog.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import { AssetKinds } from '@/domain/model/host/asset-kind.model'
+import type { SoftwareLink, Principal, Release, ScaffoldRequest, ScaffoldResult, Software } from '@/domain/model/host/catalog.model'
+import type { CatalogRepository } from '@/domain/repository/host/catalog.repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 const PAGE = { perPage: '200' }
 

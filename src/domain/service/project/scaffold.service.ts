@@ -3,18 +3,18 @@
  *
  * @module
  */
-import type { GameAnswers } from '../../model/project/game-answers.model'
-import { Makefile } from '../../model/project/makefile.model'
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { Platform } from '../../model/host/platform.model'
-import type { Project } from '../../model/project/project.model'
-import { Placeholders } from '../../model/project/placeholders.model'
-import { ProjectPlan, TEMPLATE_MANIFEST, type PlannedFile, type TemplateManifest } from '../../model/project/project-plan.model'
-import { TasksDocument, type TasksMerge } from '../../model/project/tasks-document.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { TemplateRepository, TemplateTree } from '../../repository/project/template.repository'
+import type { GameAnswers } from '@/domain/model/project/game-answers.model'
+import { Makefile } from '@/domain/model/project/makefile.model'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { Project } from '@/domain/model/project/project.model'
+import { Placeholders } from '@/domain/model/project/placeholders.model'
+import { ProjectPlan, TEMPLATE_MANIFEST, type PlannedFile, type TemplateManifest } from '@/domain/model/project/project-plan.model'
+import { TasksDocument, type TasksMerge } from '@/domain/model/project/tasks-document.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { TemplateRepository, TemplateTree } from '@/domain/repository/project/template.repository'
 
 /** What {@link ScaffoldService.write} and {@link ScaffoldService.createGame} need. */
 export interface ScaffoldInput {

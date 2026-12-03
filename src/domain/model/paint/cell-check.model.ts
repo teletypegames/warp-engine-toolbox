@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { PixelRect } from './pixel-image.model'
+import type { PixelRect } from '@/domain/model/paint/pixel-image.model'
 
 /** A cell rule. */
 export interface CellRule {

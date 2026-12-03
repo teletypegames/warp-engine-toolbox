@@ -4,14 +4,14 @@
  *
  * @module
  */
-import { NewSprites } from './new-sprite.model'
-import { PaintSettingsFiles } from './paint-settings.model'
-import { Tic80Carts } from './tic80-cart.model'
-import type { GraphicsDescription } from '../host/graphics-description.model'
-import type { ExportSettings } from './paint-export.model'
-import type { InfoMessage, Tic80Info } from './sprite-message.model'
-import type { Tic80Place } from './tic80-cart.model'
-import type { Sprite, SpriteProperty } from './sprite.model'
+import { NewSprites } from '@/domain/model/paint/new-sprite.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
+import { Tic80Carts } from '@/domain/model/paint/tic80-cart.model'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
+import type { ExportSettings } from '@/domain/model/paint/paint-export.model'
+import type { InfoMessage, Tic80Info } from '@/domain/model/paint/sprite-message.model'
+import type { Tic80Place } from '@/domain/model/paint/tic80-cart.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
 
 /** A named entry of the profile: a preset or a palette. */
 interface Named {

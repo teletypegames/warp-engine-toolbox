@@ -4,21 +4,21 @@
  *
  * @module
  */
-import { ForkNames } from '../../model/catalog/fork-name.model'
-import { Forks, type ForkOrigin, type PublicSoftware } from '../../model/host/fork.model'
-import { HostUrl, type Host } from '../../model/host/host.model'
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import { MetadataDocument } from '../../model/project/metadata-document.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { Project } from '../../model/project/project.model'
-import type { Session } from '../../model/host/sign-in.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { AdminRepositories, WarpEngineGateway } from '../../repository/host/warp-engine.gateway'
-import type { CloneService } from './clone.service'
-import type { HostService } from '../host/host.service'
-import type { ProjectService } from '../project/project.service'
-import type { SignInService } from '../host/sign-in.service'
+import { ForkNames } from '@/domain/model/catalog/fork-name.model'
+import { Forks, type ForkOrigin, type PublicSoftware } from '@/domain/model/host/fork.model'
+import { HostUrl, type Host } from '@/domain/model/host/host.model'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { Session } from '@/domain/model/host/sign-in.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
+import type { CloneService } from '@/domain/service/catalog/clone.service'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { ProjectService } from '@/domain/service/project/project.service'
+import type { SignInService } from '@/domain/service/host/sign-in.service'
 
 /** A host a fork can be connected to: one with a session, and who that session signs in as. */
 export interface ForkTarget {

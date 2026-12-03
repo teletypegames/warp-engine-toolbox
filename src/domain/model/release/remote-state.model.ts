@@ -3,9 +3,9 @@
  *
  * @module
  */
-import { Releases, type Release, type Software } from '../host/catalog.model'
-import { PipelineRuns, type CiRepository, type PipelineRun } from '../host/pipeline.model'
-import type { Project } from '../project/project.model'
+import { Releases, type Release, type Software } from '@/domain/model/host/catalog.model'
+import { PipelineRuns, type CiRepository, type PipelineRun } from '@/domain/model/host/pipeline.model'
+import type { Project } from '@/domain/model/project/project.model'
 
 /** Where the local git checkout of a project stands. */
 export interface GitPosition {

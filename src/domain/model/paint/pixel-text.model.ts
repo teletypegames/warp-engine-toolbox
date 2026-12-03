@@ -15,10 +15,10 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { PixelImages } from './pixel-image.model'
-import type { PixelImage } from './pixel-image.model'
-import type { Sprite } from './sprite.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 

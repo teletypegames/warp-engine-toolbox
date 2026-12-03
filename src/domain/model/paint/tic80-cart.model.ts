@@ -6,9 +6,9 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { Composite } from './composite.model'
-import type { Sprite } from './sprite.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { Composite } from '@/domain/model/paint/composite.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** Where a sprite's tiles go. */
 export interface Tic80Place {

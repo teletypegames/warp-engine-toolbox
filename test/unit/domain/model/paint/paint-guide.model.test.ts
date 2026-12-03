@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { PaintGuides } from '../../../../../src/domain/model/paint/paint-guide.model'
-import { PaintSettingsFiles } from '../../../../../src/domain/model/paint/paint-settings.model'
+import { PaintGuides } from '@/domain/model/paint/paint-guide.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
 
 const GUIDES = [
   { every: 320, axis: 'x', when: { width: 960, height: 150 } },

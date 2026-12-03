@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { ReleaseAsset } from '../host/catalog.model'
-import { msg, type Message } from '../shared/message.model'
-import type { KindDescription } from '../host/platform-description.model'
-import type { Platform } from '../host/platform.model'
+import type { ReleaseAsset } from '@/domain/model/host/catalog.model'
+import { msg, type Message } from '@/domain/model/shared/message.model'
+import type { KindDescription } from '@/domain/model/host/platform-description.model'
+import type { Platform } from '@/domain/model/host/platform.model'
 
 /**
  * Where one asset kind of a release stands: uploaded, missing, to be uploaded by

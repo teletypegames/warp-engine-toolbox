@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Platform } from '../../../../../src/domain/model/host/platform.model'
-import type { Project } from '../../../../../src/domain/model/project/project.model'
-import type { PlatformService } from '../../../../../src/domain/service/host/platform.service'
-import { ProjectService } from '../../../../../src/domain/service/project/project.service'
-import type { ShellRepository } from '../../../../../src/domain/repository/shared/shell.repository'
-import { MemoryFiles } from '../../../fakes'
-import { C64, TIC80 } from '../../../fixtures'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PlatformService } from '@/domain/service/host/platform.service'
+import { ProjectService } from '@/domain/service/project/project.service'
+import type { ShellRepository } from '@/domain/repository/shared/shell.repository'
+import { MemoryFiles } from '@test/unit/fakes'
+import { C64, TIC80 } from '@test/unit/fixtures'
 
 function platforms(...known: Platform[]): PlatformService {
   return { find: async (name: string | null) => Promise.resolve(known.find((platform: Platform) => platform.name === name) ?? null) } as unknown as PlatformService

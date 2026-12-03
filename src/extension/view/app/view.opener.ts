@@ -5,10 +5,10 @@
  */
 
 import type * as vscode from 'vscode'
-import type { ServerContainer } from '../../../domain/model/local/server.model'
-import type { ServerService } from '../../../domain/service/local/server.service'
-import type { TreeNode } from '../shared/tree.node'
-import type { TreeProvider } from '../shared/tree.provider'
+import type { ServerContainer } from '@/domain/model/local/server.model'
+import type { ServerService } from '@/domain/service/local/server.service'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
+import type { TreeProvider } from '@/extension/view/shared/tree.provider'
 
 const CATALOG_OPENED_KEY = 'warpengine.catalogOpened'
 

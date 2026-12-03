@@ -5,20 +5,20 @@
  *
  * @module
  */
-import { PixelImages } from '../../domain/model/paint/pixel-image.model'
-import { Selections } from '../../domain/model/paint/selection.model'
-import { ShapeTools } from '../../domain/model/paint/shape-tools.model'
-import { Sprites } from '../../domain/model/paint/sprite.model'
-import { Transforms } from '../../domain/model/paint/transform.model'
-import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
-import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
-import type { PixelMask, SelectionMode } from '../../domain/model/paint/selection.model'
-import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
-import type { FloatingPixels } from '../../domain/model/paint/transform.model'
-import type { EditorState } from './editor.state'
-import { FloatActions } from './float.actions'
-import type { Tool, ToolPress } from './tool'
-import { ToolSettings } from './tool-options'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import { ShapeTools } from '@/domain/model/paint/shape-tools.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { Transforms } from '@/domain/model/paint/transform.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
+import type { PixelMask, SelectionMode } from '@/domain/model/paint/selection.model'
+import type { CelPosition, Sprite } from '@/domain/model/paint/sprite.model'
+import type { FloatingPixels } from '@/domain/model/paint/transform.model'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { FloatActions } from '@/webview/paint/float.actions'
+import type { Tool, ToolPress } from '@/webview/paint/tool'
+import { ToolSettings } from '@/webview/paint/tool-options'
 
 /** Makes selections and moves pixels. */
 export class SelectTool implements Tool {

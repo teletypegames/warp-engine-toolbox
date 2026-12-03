@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { JsonSchemaValidator } from '../../../../../src/domain/model/schema/json-schema-validator.model'
-import { JsonPointers, JsonSchemas } from '../../../../../src/domain/model/schema/json-schema.model'
-import { WeFiles } from '../../../../../src/domain/model/schema/we-file.model'
-import { formatMessage } from '../../../../../src/domain/model/shared/message.model'
-import { PaintSettingsFiles } from '../../../../../src/domain/model/paint/paint-settings.model'
-import rabbit from './rabbitc64.we.paint.json'
-import type { SchemaProblem } from '../../../../../src/domain/model/schema/json-schema.model'
+import { JsonSchemaValidator } from '@/domain/model/schema/json-schema-validator.model'
+import { JsonPointers, JsonSchemas } from '@/domain/model/schema/json-schema.model'
+import { WeFiles } from '@/domain/model/schema/we-file.model'
+import { formatMessage } from '@/domain/model/shared/message.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
+import rabbit from '@test/unit/domain/model/schema/rabbitc64.we.paint.json'
+import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
 
 const PAINT: unknown = WeFiles.of('we.paint.json')?.schema
 

@@ -5,16 +5,16 @@
  */
 
 import type * as vscode from 'vscode'
-import type { LocalCiSetup } from '../../../domain/model/host/local-ci.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { RemoteState } from '../../../domain/model/release/remote-state.model'
-import type { LocalCiService } from '../../../domain/service/local/local-ci.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { TreeProvider } from '../../view/shared/tree.provider'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import type { RemoteStateStore } from '../../workspace/release/remote-state.store'
+import type { LocalCiSetup } from '@/domain/model/host/local-ci.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { RemoteState } from '@/domain/model/release/remote-state.model'
+import type { LocalCiService } from '@/domain/service/local/local-ci.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { TreeProvider } from '@/extension/view/shared/tree.provider'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
 
 /** What {@link LocalCiController} works with. */
 export interface LocalCiDependencies {

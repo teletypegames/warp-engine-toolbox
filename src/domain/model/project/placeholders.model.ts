@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { GameAnswers } from './game-answers.model'
+import type { GameAnswers } from '@/domain/model/project/game-answers.model'
 
 /** JSON edits a template manifest asks for: a dotted key path mapped to the value to set there, its strings filled with placeholders. */
 export type JsonEdits = Readonly<Record<string, unknown>>

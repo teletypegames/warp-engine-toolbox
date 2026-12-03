@@ -4,8 +4,8 @@
  * @module
  */
 import type * as vscode from 'vscode'
-import type { Session } from '../../../domain/model/host/sign-in.model'
-import type { SessionRepository } from '../../../domain/repository/host/session.repository'
+import type { Session } from '@/domain/model/host/sign-in.model'
+import type { SessionRepository } from '@/domain/repository/host/session.repository'
 
 const STORE_KEY = 'warpengine.sessions'
 

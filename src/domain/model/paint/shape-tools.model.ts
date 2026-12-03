@@ -4,8 +4,8 @@
  *
  * @module
  */
-import { PixelTools } from './pixel-tools.model'
-import type { PixelPoint } from './pixel-tools.model'
+import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
 
 /** Computes the pixels of shapes. */
 export class ShapeTools {

@@ -5,15 +5,15 @@
  */
 
 import * as vscode from 'vscode'
-import { LuaHeader, type HeaderLine } from '../../../domain/model/host/lua-header.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { PublishCheck, PublishProblem } from '../../../domain/model/host/publish-check.model'
-import type { HostService } from '../../../domain/service/host/host.service'
-import type { PublishCheckService } from '../../../domain/service/release/publish-check.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
+import { LuaHeader, type HeaderLine } from '@/domain/model/host/lua-header.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PublishCheck, PublishProblem } from '@/domain/model/host/publish-check.model'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { PublishCheckService } from '@/domain/service/release/publish-check.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /**
  * Shows what the host would refuse on a publish as diagnostics on the metadata file (`we.metadata.json` or the TIC-80 Lua header), checked on every save while `warpengine.checkOnSave` is on.

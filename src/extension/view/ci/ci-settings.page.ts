@@ -4,11 +4,11 @@
  * @packageDocumentation
  */
 
-import type { CiField, CiProblem } from '../../../domain/model/ci/ci-field.model'
-import type { CiSection } from '../../../domain/model/ci/ci-form.model'
-import type { CiSettings } from '../../../domain/service/ci/ci-settings.service'
-import { t, translate } from '../../ui/shared/l10n'
-import { WebviewHtml } from '../shared/webview.html'
+import type { CiField, CiProblem } from '@/domain/model/ci/ci-field.model'
+import type { CiSection } from '@/domain/model/ci/ci-form.model'
+import type { CiSettings } from '@/domain/service/ci/ci-settings.service'
+import { t, translate } from '@/extension/ui/shared/l10n'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
 
 /** A problem as the form shows it: the key it is about and the translated text. */
 export interface CiProblemText {

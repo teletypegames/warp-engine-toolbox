@@ -5,8 +5,8 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
 
 /** A pixel position. */
 export interface PixelPoint {

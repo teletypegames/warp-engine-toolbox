@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { FilePath } from '../../../../../src/domain/model/shared/path.model'
-import { Platform } from '../../../../../src/domain/model/host/platform.model'
-import { C64, C64_DESCRIPTION, TIC80 } from '../../../fixtures'
+import { FilePath } from '@/domain/model/shared/path.model'
+import { Platform } from '@/domain/model/host/platform.model'
+import { C64, C64_DESCRIPTION, TIC80 } from '@test/unit/fixtures'
 
 describe('Platform', () => {
   it('reads the tooling the host gives', () => {

@@ -3,10 +3,10 @@
  *
  * @module
  */
-import { Makefile } from '../../model/project/makefile.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { Project } from '../../model/project/project.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
+import { Makefile } from '@/domain/model/project/makefile.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /** Reads the targets of a project's Makefile. */
 export class MakeService {

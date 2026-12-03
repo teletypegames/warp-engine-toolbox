@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { SyncCheck, SyncEvent, SyncPairing, SyncPeer, SyncPeerInput, SyncPush } from '../../model/host/sync.model'
+import type { SyncCheck, SyncEvent, SyncPairing, SyncPeer, SyncPeerInput, SyncPush } from '@/domain/model/host/sync.model'
 
 /**
  * Port to the sync peers of a host (the engines it pushes releases to or receives them from), through its admin API.

@@ -5,11 +5,11 @@
  *
  * @module
  */
-import { Tic80Carts } from './tic80-cart.model'
-import { Tic80Maps } from './tic80-map.model'
-import type { Tic80Place } from './tic80-cart.model'
-import type { MapPlace } from './tic80-map.model'
-import type { Sprite, SpriteProperty } from './sprite.model'
+import { Tic80Carts } from '@/domain/model/paint/tic80-cart.model'
+import { Tic80Maps } from '@/domain/model/paint/tic80-map.model'
+import type { Tic80Place } from '@/domain/model/paint/tic80-cart.model'
+import type { MapPlace } from '@/domain/model/paint/tic80-map.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
 
 /** The cells a background takes on the map. */
 export interface MapArea extends MapPlace {

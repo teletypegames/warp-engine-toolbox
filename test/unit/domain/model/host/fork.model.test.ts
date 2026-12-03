@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { ForkNames } from '../../../../../src/domain/model/catalog/fork-name.model'
-import { Forks, type PublicSoftware } from '../../../../../src/domain/model/host/fork.model'
-import { GitFailures } from '../../../../../src/domain/model/project/git-failure.model'
+import { ForkNames } from '@/domain/model/catalog/fork-name.model'
+import { Forks, type PublicSoftware } from '@/domain/model/host/fork.model'
+import { GitFailures } from '@/domain/model/project/git-failure.model'
 
 const SOFTWARE: PublicSoftware = {
   name: 'rabbit', title: 'Rabbit', author: 'Ann', license: 'MIT', latestVersion: '1.2.0',

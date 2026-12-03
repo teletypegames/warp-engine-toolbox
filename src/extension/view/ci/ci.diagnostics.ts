@@ -5,8 +5,8 @@
  */
 
 import * as vscode from 'vscode'
-import type { CiProblem } from '../../../domain/model/ci/ci-field.model'
-import { translate } from '../../ui/shared/l10n'
+import type { CiProblem } from '@/domain/model/ci/ci-field.model'
+import { translate } from '@/extension/ui/shared/l10n'
 
 /** Shows what is wrong in a CI marker (the form's own rules or the host's check) as errors on the marker file, on the line of each key. */
 export class CiDiagnostics implements vscode.Disposable {

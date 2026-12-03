@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { Host } from './host.model'
+import type { Host } from '@/domain/model/host/host.model'
 
 /** How an engine runs: a public `server`, or a `local` one on the developer's machine. */
 export type EngineProfile = 'server' | 'local'

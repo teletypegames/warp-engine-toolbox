@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { Marker } from '../../../../../src/domain/model/project/marker.model'
+import { Marker } from '@/domain/model/project/marker.model'
 
 describe('Marker', () => {
   it('reads the platform, the name and the options of a marker', () => {

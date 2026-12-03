@@ -4,7 +4,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { RemedyDialog } from '../ui/shared/remedy.dialog'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
 
 /** The function a command runs: a controller method, given the command's arguments. */
 export type CommandHandler = (...args: never[]) => Promise<void>

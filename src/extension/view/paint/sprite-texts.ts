@@ -4,8 +4,8 @@
  *
  * @packageDocumentation
  */
-import { t } from '../../ui/shared/l10n'
-import { SpriteHints } from './sprite-hints'
+import { t } from '@/extension/ui/shared/l10n'
+import { SpriteHints } from '@/extension/view/paint/sprite-hints'
 
 /** The editor's texts, in groups. */
 export class SpriteTexts {

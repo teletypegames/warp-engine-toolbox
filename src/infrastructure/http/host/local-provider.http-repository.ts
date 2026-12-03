@@ -3,9 +3,9 @@
  *
  * @module
  */
-import type { LocalProvider, LocalTask } from '../../../domain/model/host/local-ci.model'
-import type { LocalProviderRepository } from '../../../domain/repository/host/local-provider.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { LocalProvider, LocalTask } from '@/domain/model/host/local-ci.model'
+import type { LocalProviderRepository } from '@/domain/repository/host/local-provider.repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 /**
  * The local providers of a WarpEngine Local (its Gitea and Woodpecker) and their

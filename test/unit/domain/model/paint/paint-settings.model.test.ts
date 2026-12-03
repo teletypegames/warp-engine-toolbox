@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { PaintExportEntries } from '../../../../../src/domain/model/paint/paint-export-entry.model'
-import { PaintSettingsFiles } from '../../../../../src/domain/model/paint/paint-settings.model'
-import { C64, PLUS4 } from '../../service/paint/profiles.fixture'
+import { PaintExportEntries } from '@/domain/model/paint/paint-export-entry.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
+import { C64, PLUS4 } from '@test/unit/domain/service/paint/profiles.fixture'
 
 const SET = { background: 0, d022: 11, d023: 12, d025: 1, d026: 2 }
 

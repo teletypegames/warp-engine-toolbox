@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { DevContainer } from '../../../../../src/domain/model/shared/dev-container.model'
+import { DevContainer } from '@/domain/model/shared/dev-container.model'
 
 describe('DevContainer.browserUrl', () => {
   it('turns the computer loopback into its mapped form, which VS Code does not forward into the container', () => {

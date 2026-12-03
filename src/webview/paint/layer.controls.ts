@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import type { Sprite, SpriteLayer } from '../../domain/model/paint/sprite.model'
-import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
-import { element, iconButton } from './dom'
-import type { EditorState } from './editor.state'
-import { tip } from './tooltip'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import type { Sprite, SpriteLayer } from '@/domain/model/paint/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import { element, iconButton } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { tip } from '@/webview/paint/tooltip'
 
 /** Draws the layer controls and makes their edits. */
 export class LayerControls {

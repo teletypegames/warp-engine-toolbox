@@ -5,11 +5,11 @@
  */
 
 import * as vscode from 'vscode'
-import { HostError } from '../../../domain/model/shared/host-error.model'
-import type { Remedy } from '../../../domain/model/shared/message.model'
-import { errorText } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import { TreeNode } from './tree.node'
+import { HostError } from '@/domain/model/shared/host-error.model'
+import type { Remedy } from '@/domain/model/shared/message.model'
+import { errorText } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import { TreeNode } from '@/extension/view/shared/tree.node'
 
 /** The content of a tree view: its root nodes. */
 export interface TreeView {

@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Release, Software } from '../../../../../src/domain/model/host/catalog.model'
-import type { Project } from '../../../../../src/domain/model/project/project.model'
-import { RemoteStates, type RemoteState } from '../../../../../src/domain/model/release/remote-state.model'
+import type { Release, Software } from '@/domain/model/host/catalog.model'
+import type { Project } from '@/domain/model/project/project.model'
+import { RemoteStates, type RemoteState } from '@/domain/model/release/remote-state.model'
 
 const project = { name: 'rabbit', folder: '/tmp/rabbit' } as unknown as Project
 const software: Software = { id: 7, name: 'rabbit', title: 'Rabbit', platform: 'tic80', status: 'draft', category: null, author: null, desc: null, license: null }

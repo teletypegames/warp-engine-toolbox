@@ -5,12 +5,12 @@
  * @packageDocumentation
  */
 import type * as vscode from 'vscode'
-import { SpriteEdits } from '../../../domain/model/paint/sprite-edits.model'
-import type { AsepriteDepth } from '../../../domain/model/paint/aseprite-header.model'
-import type { AsepriteFile } from '../../../domain/model/paint/aseprite-reader.model'
-import type { Sprite } from '../../../domain/model/paint/sprite.model'
-import type { SpriteEdit } from '../../../domain/model/paint/sprite-edit.model'
-import type { Message } from '../../../domain/model/shared/message.model'
+import { SpriteEdits } from '@/domain/model/paint/sprite-edits.model'
+import type { AsepriteDepth } from '@/domain/model/paint/aseprite-header.model'
+import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import type { Message } from '@/domain/model/shared/message.model'
 
 /** One open sprite file. */
 export class SpriteDocument implements vscode.CustomDocument {

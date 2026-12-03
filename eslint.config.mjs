@@ -5,6 +5,8 @@ const DOMAIN_FORBIDDEN = ['vscode', 'node:*', '**/infrastructure/**', '**/extens
 
 const LAYER_MESSAGE = 'This import crosses a layer boundary: see STRUCTURE.md.'
 const MODULE_MESSAGE = 'This import crosses a module boundary: see STRUCTURE.md, "Modules".'
+// Every import of the toolbox's own code goes through the root aliases of tsconfig.json: @/ (src) and @test/ (test).
+const RELATIVE = [{ group: ['./*', '../*', '.', '..'], message: 'Import through the root alias (@/… for src, @test/… for test), not a relative path.' }]
 
 // The modules and the ones each may import: STRUCTURE.md, "Modules". The app level (bootstrap, command, the app
 // folders) may import every module; no module imports the app level, paint, ci or files.
@@ -36,7 +38,7 @@ const LAYERS = [
 ]
 
 function restrict(files, groups, ignores = []) {
-  return { files, ignores, rules: { 'no-restricted-imports': ['error', { patterns: groups }] } }
+  return { files, ignores, rules: { 'no-restricted-imports': ['error', { patterns: [...RELATIVE, ...groups] }] } }
 }
 
 function groups(patterns, message) {
@@ -48,10 +50,10 @@ function forbiddenModules(module) {
 }
 
 function layers() {
-  return LAYERS.flatMap(({ folder, patterns, ignores = [] }) => [
+  return [restrict(['**/*.ts'], []), ...LAYERS.flatMap(({ folder, patterns, ignores = [] }) => [
     restrict([`${folder}/**`], groups(patterns, LAYER_MESSAGE), ignores),
     ...Object.keys(MODULES).map((module) => restrict([`${folder}/${module}/**`], [...groups(patterns, LAYER_MESSAGE), ...groups(forbiddenModules(module).map((other) => `**/${other}/**`), MODULE_MESSAGE)], ignores))
-  ])
+  ])]
 }
 
 export default tseslint.config(

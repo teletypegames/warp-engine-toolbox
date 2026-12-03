@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { LuaHeader } from '../host/lua-header.model'
-import { Metadata, type MetadataValues } from '../host/metadata.model'
-import type { MetadataFormat } from '../host/platform-description.model'
-import type { ForkOrigin } from '../host/fork.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { LuaHeader } from '@/domain/model/host/lua-header.model'
+import { Metadata, type MetadataValues } from '@/domain/model/host/metadata.model'
+import type { MetadataFormat } from '@/domain/model/host/platform-description.model'
+import type { ForkOrigin } from '@/domain/model/host/fork.model'
 
 /** What {@link MetadataDocument.asFork} writes into a fork's metadata. */
 export interface ForkRewrite {

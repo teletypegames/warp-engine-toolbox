@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import type { Message } from '../shared/message.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { PixelImage } from './pixel-image.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
 
 /** A section of a source with its data resolved (the `!bin` includes read). */
 export interface ResolvedSection {

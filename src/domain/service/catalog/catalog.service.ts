@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { DEFAULT_STATUSES, type Category, type SoftwareLink, type Principal, type Release, type Software, type SoftwareField } from '../../model/host/catalog.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import type { CiRepository } from '../../model/host/pipeline.model'
-import type { AdminRepositories } from '../../repository/host/warp-engine.gateway'
-import type { ConnectionService } from '../host/connection.service'
+import { DEFAULT_STATUSES, type Category, type SoftwareLink, type Principal, type Release, type Software, type SoftwareField } from '@/domain/model/host/catalog.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { CiRepository } from '@/domain/model/host/pipeline.model'
+import type { AdminRepositories } from '@/domain/repository/host/warp-engine.gateway'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 /** What the Catalog view draws: who is signed in and the softwares, also grouped by platform. */
 export interface CatalogOverview {

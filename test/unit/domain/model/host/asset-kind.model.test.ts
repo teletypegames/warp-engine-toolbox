@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { AssetKinds } from '../../../../../src/domain/model/host/asset-kind.model'
-import type { Release } from '../../../../../src/domain/model/host/catalog.model'
-import type { KindDescription, PlatformDescription } from '../../../../../src/domain/model/host/platform-description.model'
-import { C64_DESCRIPTION } from '../../../fixtures'
+import { AssetKinds } from '@/domain/model/host/asset-kind.model'
+import type { Release } from '@/domain/model/host/catalog.model'
+import type { KindDescription, PlatformDescription } from '@/domain/model/host/platform-description.model'
+import { C64_DESCRIPTION } from '@test/unit/fixtures'
 
 describe('AssetKinds', () => {
   it('reads the cartridge of a host before api 6 as package', () => {

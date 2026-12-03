@@ -5,9 +5,9 @@
  */
 
 import * as vscode from 'vscode'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { TreeNode } from '../../view/shared/tree.node'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { TreeNode } from '@/extension/view/shared/tree.node'
 
 const STATUS_MS = 4000
 

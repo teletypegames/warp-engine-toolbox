@@ -3,8 +3,8 @@
  *
  * @module
  */
-import { LuaHeader, type HeaderLine } from './lua-header.model'
-import type { MetadataFormat } from './platform-description.model'
+import { LuaHeader, type HeaderLine } from '@/domain/model/host/lua-header.model'
+import type { MetadataFormat } from '@/domain/model/host/platform-description.model'
 
 /** A project's metadata as a key → value record (title, author, desc, version, …). */
 export type MetadataValues = Record<string, unknown>

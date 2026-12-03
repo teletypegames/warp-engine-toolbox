@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { SpriteEdits } from '../../../../../src/domain/model/paint/sprite-edits.model'
-import { SpriteReshape } from '../../../../../src/domain/model/paint/sprite-reshape.model'
-import { Sprites } from '../../../../../src/domain/model/paint/sprite.model'
-import { Transforms } from '../../../../../src/domain/model/paint/transform.model'
-import type { PixelImage } from '../../../../../src/domain/model/paint/pixel-image.model'
-import type { Sprite } from '../../../../../src/domain/model/paint/sprite.model'
+import { SpriteEdits } from '@/domain/model/paint/sprite-edits.model'
+import { SpriteReshape } from '@/domain/model/paint/sprite-reshape.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { Transforms } from '@/domain/model/paint/transform.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const PALETTE = { colors: [{ red: 0, green: 0, blue: 0, alpha: 0 }, { red: 255, green: 255, blue: 255, alpha: 255 }, { red: 250, green: 250, blue: 250, alpha: 255 }, { red: 0, green: 0, blue: 0, alpha: 255 }] }
 

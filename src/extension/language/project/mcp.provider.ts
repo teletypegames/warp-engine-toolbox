@@ -4,9 +4,9 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Host } from '../../../domain/model/host/host.model'
-import type { ConnectionService } from '../../../domain/service/host/connection.service'
-import type { HostService } from '../../../domain/service/host/host.service'
+import type { Host } from '@/domain/model/host/host.model'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { HostService } from '@/domain/service/host/host.service'
 
 /** Offers the current host's admin MCP endpoint (`/api/admin/v2/mcp`) to VS Code's MCP clients, with the signed-in token. */
 export class McpProvider implements vscode.McpServerDefinitionProvider<vscode.McpHttpServerDefinition>, vscode.Disposable {

@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { GraphicsDescription } from './graphics-description.model'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
 
 /** A build kind of a platform: one artifact a release can carry. */
 export interface KindDescription {

@@ -5,12 +5,12 @@
  *
  * @module
  */
-import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
-import { PaintSettingsFiles } from '../../model/paint/paint-settings.model'
-import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
-import type { PaintSettings } from '../../model/paint/paint-settings.model'
-import type { SpriteExportService } from './sprite-export.service'
-import type { SpriteFileService } from './sprite-file.service'
+import { PaintExportEntries } from '@/domain/model/paint/paint-export-entry.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
+import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
+import type { PaintSettings } from '@/domain/model/paint/paint-settings.model'
+import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
 
 /** What {@link PaintMigrationService} works with. */
 export interface PaintMigrationDependencies {

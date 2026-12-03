@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { WeFileValidationService } from '../../../../../src/domain/service/project/we-file-validation.service'
-import { JsonPointers } from '../../../../../src/domain/model/schema/json-schema.model'
-import { formatMessage } from '../../../../../src/domain/model/shared/message.model'
-import { MemoryFiles } from '../../../fakes'
-import type { SchemaProblem } from '../../../../../src/domain/model/schema/json-schema.model'
-import type { WeFileCheck } from '../../../../../src/domain/service/project/we-file-validation.service'
+import { WeFileValidationService } from '@/domain/service/project/we-file-validation.service'
+import { JsonPointers } from '@/domain/model/schema/json-schema.model'
+import { formatMessage } from '@/domain/model/shared/message.model'
+import { MemoryFiles } from '@test/unit/fakes'
+import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
+import type { WeFileCheck } from '@/domain/service/project/we-file-validation.service'
 
 const METADATA_SCHEMA = { type: 'object', properties: { name: { type: 'string', minLength: 1 }, shelf_name: { type: 'string', deprecated: true } }, required: ['name'] }
 

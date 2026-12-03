@@ -4,7 +4,7 @@
  * @module
  */
 import { execFile, spawn } from 'node:child_process'
-import type { ShellResult } from '../../../domain/repository/shared/shell.repository'
+import type { ShellResult } from '@/domain/repository/shared/shell.repository'
 
 const MAX_BUFFER = 32 * 1024 * 1024
 

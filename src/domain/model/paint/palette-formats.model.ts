@@ -3,9 +3,9 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { Palettes } from './palette.model'
-import type { PaletteColor } from './palette.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
 
 /** The palette file formats, by extension. */
 export type PaletteFormat = 'pal' | 'gpl' | 'hex'

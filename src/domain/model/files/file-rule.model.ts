@@ -4,8 +4,8 @@
  *
  * @module
  */
-import type { Message } from '../shared/message.model'
-import type { Project } from '../project/project.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { Project } from '@/domain/model/project/project.model'
 
 /**
  * How much a project needs a file: a build or a publish fails without a `required` one, a `recommended` one is

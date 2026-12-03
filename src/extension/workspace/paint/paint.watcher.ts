@@ -5,9 +5,9 @@
  * @module
  */
 import type * as vscode from 'vscode'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { ProjectRegistry } from '../project/project.registry'
-import { Dialogs } from '../../ui/shared/dialogs'
+import type { Project } from '@/domain/model/project/project.model'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
 
 /** Sets `warpengine.paint.available` from the current project, again whenever the projects are detected again. */
 export class PaintWatcher implements vscode.Disposable {

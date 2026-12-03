@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
 
 /** A background cut into tiles. */
 export interface Tilemap {

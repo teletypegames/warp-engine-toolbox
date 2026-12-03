@@ -4,7 +4,7 @@
  * @module
  */
 import { applyEdits, modify, parse, type Edit, type FormattingOptions, type ParseError } from 'jsonc-parser'
-import { DomainError, msg } from '../shared/message.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
 
 /** What {@link TasksDocument.merge} gives back. */
 export interface TasksMerge {

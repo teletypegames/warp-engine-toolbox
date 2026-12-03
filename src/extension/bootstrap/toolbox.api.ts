@@ -4,19 +4,19 @@
  * @packageDocumentation
  */
 
-import type { Platform } from '../../domain/model/host/platform.model'
-import type { Host } from '../../domain/model/host/host.model'
-import type { ServerService } from '../../domain/service/local/server.service'
-import type { LocalCiService } from '../../domain/service/local/local-ci.service'
-import type { ScaffoldService } from '../../domain/service/project/scaffold.service'
-import type { SignInService } from '../../domain/service/host/sign-in.service'
-import type { SyncService } from '../../domain/service/local/sync.service'
-import type { WarpEngineAuthProvider } from '../auth/host/warp-engine.auth-provider'
-import type { WeFileSchemaProvider } from '../language/project/we-file-schema.provider'
-import type { CiSettingsPanel } from '../view/ci/ci-settings.panel'
-import type { PublishDiagnostics } from '../view/release/publish.diagnostics'
-import type { PlayPanel } from '../view/play/play.panel'
-import type { ProjectRegistry } from '../workspace/project/project.registry'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { Host } from '@/domain/model/host/host.model'
+import type { ServerService } from '@/domain/service/local/server.service'
+import type { LocalCiService } from '@/domain/service/local/local-ci.service'
+import type { ScaffoldService } from '@/domain/service/project/scaffold.service'
+import type { SignInService } from '@/domain/service/host/sign-in.service'
+import type { SyncService } from '@/domain/service/local/sync.service'
+import type { WarpEngineAuthProvider } from '@/extension/auth/host/warp-engine.auth-provider'
+import type { WeFileSchemaProvider } from '@/extension/language/project/we-file-schema.provider'
+import type { CiSettingsPanel } from '@/extension/view/ci/ci-settings.panel'
+import type { PublishDiagnostics } from '@/extension/view/release/publish.diagnostics'
+import type { PlayPanel } from '@/extension/view/play/play.panel'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /** The objects of a running toolbox that `activate` returns for the integration tests. */
 export interface ToolboxApi {

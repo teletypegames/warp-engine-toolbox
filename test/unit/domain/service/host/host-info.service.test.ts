@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Software } from '../../../../../src/domain/model/host/catalog.model'
-import type { WellKnown } from '../../../../../src/domain/model/host/local-engine.model'
-import { HostInfoService } from '../../../../../src/domain/service/host/host-info.service'
-import { HostService } from '../../../../../src/domain/service/host/host.service'
+import type { Software } from '@/domain/model/host/catalog.model'
+import type { WellKnown } from '@/domain/model/host/local-engine.model'
+import { HostInfoService } from '@/domain/service/host/host-info.service'
+import { HostService } from '@/domain/service/host/host.service'
 
 function service(url: string, info: WellKnown | null): HostInfoService {
   const hosts: HostService = new HostService({ configuredUrl: () => url, configuredHosts: () => [], saveUrl: async () => Promise.resolve(), saveHosts: async () => Promise.resolve() })

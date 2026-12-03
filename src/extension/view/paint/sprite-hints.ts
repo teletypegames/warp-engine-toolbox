@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { t } from '../../ui/shared/l10n'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** The tooltips' descriptions, in groups. */
 export class SpriteHints {

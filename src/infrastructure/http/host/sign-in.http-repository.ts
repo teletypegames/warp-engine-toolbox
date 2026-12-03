@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { Principal } from '../../../domain/model/host/catalog.model'
-import type { DeviceGrant, TokenPoll, TokenState } from '../../../domain/model/host/sign-in.model'
-import type { SignInRepository } from '../../../domain/repository/host/sign-in.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { Principal } from '@/domain/model/host/catalog.model'
+import type { DeviceGrant, TokenPoll, TokenState } from '@/domain/model/host/sign-in.model'
+import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 /**
  * Signs in to a host with its device grant (`/api/auth/device`) and reads who a token belongs to.

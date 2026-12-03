@@ -4,16 +4,16 @@
  *
  * @module
  */
-import { DomainError, msg } from '../../model/shared/message.model'
-import { SpriteEdits } from '../../model/paint/sprite-edits.model'
-import { SpriteOps } from '../../model/paint/sprite-ops.model'
-import { SpriteReshape } from '../../model/paint/sprite-reshape.model'
-import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
-import type { GraphicsDescription } from '../../model/host/graphics-description.model'
-import type { SpriteEdit } from '../../model/paint/sprite-edit.model'
-import type { SpriteSize } from '../../model/paint/sprite-reshape.model'
-import type { Sprite } from '../../model/paint/sprite.model'
-import type { SpriteFileService } from './sprite-file.service'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { SpriteEdits } from '@/domain/model/paint/sprite-edits.model'
+import { SpriteOps } from '@/domain/model/paint/sprite-ops.model'
+import { SpriteReshape } from '@/domain/model/paint/sprite-reshape.model'
+import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import type { SpriteSize } from '@/domain/model/paint/sprite-reshape.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
 
 /** A new size in pixels. */
 export interface PixelSize {

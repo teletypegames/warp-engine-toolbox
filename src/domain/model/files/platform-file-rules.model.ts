@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { FileRules } from './file-rule.model'
-import { msg } from '../shared/message.model'
-import type { FileRule, FileRuleSource } from './file-rule.model'
-import type { Platform } from '../host/platform.model'
-import type { Project } from '../project/project.model'
-import type { ProjectFileDescription } from '../host/platform-description.model'
+import { FileRules } from '@/domain/model/files/file-rule.model'
+import { msg } from '@/domain/model/shared/message.model'
+import type { FileRule, FileRuleSource } from '@/domain/model/files/file-rule.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { ProjectFileDescription } from '@/domain/model/host/platform-description.model'
 
 /** The rules of the project's platform; none when the host does not know the platform. */
 export class PlatformFileRules implements FileRuleSource {

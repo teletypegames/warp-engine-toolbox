@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { PlayPageRenderer, type PlayAssets } from '../../../../../src/extension/view/play/play-page.renderer'
+import { PlayPageRenderer, type PlayAssets } from '@/extension/view/play/play-page.renderer'
 
 const MEDIA: string = join(process.cwd(), 'media', 'webview')
 const read = (file: string): string => readFileSync(join(MEDIA, file), 'utf8')

@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { SpriteInfos } from '../../../../../src/domain/model/paint/sprite-info.model'
-import { Sprites } from '../../../../../src/domain/model/paint/sprite.model'
-import type { InfoMessage } from '../../../../../src/domain/model/paint/sprite-message.model'
-import type { Sprite, SpriteProperty } from '../../../../../src/domain/model/paint/sprite.model'
+import { SpriteInfos } from '@/domain/model/paint/sprite-info.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { InfoMessage } from '@/domain/model/paint/sprite-message.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
 
 const PALETTE = { colors: [{ red: 0, green: 0, blue: 0, alpha: 0 }, { red: 255, green: 255, blue: 255, alpha: 255 }] }
 

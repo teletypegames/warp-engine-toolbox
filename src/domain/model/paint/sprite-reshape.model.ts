@@ -4,16 +4,16 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import { PixelTools } from './pixel-tools.model'
-import { PixelValues } from './pixel-value.model'
-import { SpriteOps } from './sprite-ops.model'
-import { SpriteStructure } from './sprite-structure.model'
-import { Transforms } from './transform.model'
-import type { PaletteColor } from './palette.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { CelPosition, Sprite, SpriteCel } from './sprite.model'
-import type { BatchEdit, PixelPatch, ResizeEdit } from './sprite-edit.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import { SpriteOps } from '@/domain/model/paint/sprite-ops.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import { Transforms } from '@/domain/model/paint/transform.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { CelPosition, Sprite, SpriteCel } from '@/domain/model/paint/sprite.model'
+import type { BatchEdit, PixelPatch, ResizeEdit } from '@/domain/model/paint/sprite-edit.model'
 
 type Cel = SpriteCel<PixelImage> | null
 

@@ -4,8 +4,8 @@
  * @module
  */
 import type * as vscode from 'vscode'
-import type { PlatformDescription } from '../../../domain/model/host/platform-description.model'
-import type { PlatformCacheRepository } from '../../../domain/repository/host/platform-cache.repository'
+import type { PlatformDescription } from '@/domain/model/host/platform-description.model'
+import type { PlatformCacheRepository } from '@/domain/repository/host/platform-cache.repository'
 
 const CACHE_KEY = 'warpengine.platforms'
 

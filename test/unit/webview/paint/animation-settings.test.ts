@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { Sprites } from '../../../../src/domain/model/paint/sprite.model'
-import { SpriteEdits } from '../../../../src/domain/model/paint/sprite-edits.model'
-import { SpriteStructure } from '../../../../src/domain/model/paint/sprite-structure.model'
-import { AnimationSettingsRules } from '../../../../src/webview/paint/animation-settings'
-import type { Sprite } from '../../../../src/domain/model/paint/sprite.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { SpriteEdits } from '@/domain/model/paint/sprite-edits.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 function still(): Sprite {
   return Sprites.create({ width: 8, height: 8, palette: { colors: [{ red: 0, green: 0, blue: 0, alpha: 0 }] }, pixelRatio: { width: 1, height: 1 } })

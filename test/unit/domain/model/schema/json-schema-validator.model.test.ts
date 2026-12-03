@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { JsonSchemaValidator } from '../../../../../src/domain/model/schema/json-schema-validator.model'
-import { JsonPointers, JsonSchemas } from '../../../../../src/domain/model/schema/json-schema.model'
-import { DomainError, formatMessage } from '../../../../../src/domain/model/shared/message.model'
-import type { SchemaProblem } from '../../../../../src/domain/model/schema/json-schema.model'
+import { JsonSchemaValidator } from '@/domain/model/schema/json-schema-validator.model'
+import { JsonPointers, JsonSchemas } from '@/domain/model/schema/json-schema.model'
+import { DomainError, formatMessage } from '@/domain/model/shared/message.model'
+import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
 
 function lines(schema: unknown, value: unknown): string[] {
   return JsonSchemaValidator.validate(schema, value).map((problem: SchemaProblem) => `${problem.severity} ${JsonPointers.display(problem.pointer)} ${formatMessage(problem.message)}`)

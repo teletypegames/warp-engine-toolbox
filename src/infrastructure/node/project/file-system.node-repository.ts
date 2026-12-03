@@ -5,7 +5,7 @@
  */
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, sep } from 'node:path'
-import type { FileQuery, FileSystemRepository } from '../../../domain/repository/project/file-system.repository'
+import type { FileQuery, FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 const SKIPPED: ReadonlySet<string> = new Set(['.git', 'node_modules', 'dist'])
 

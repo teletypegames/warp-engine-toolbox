@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { C64Colors } from '../../domain/model/paint/c64-encoder.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
 
 /** The parsed command line. */
 export interface CliArgs {

@@ -5,14 +5,14 @@
  *
  * @module
  */
-import { msg } from '../shared/message.model'
-import type { Message } from '../shared/message.model'
-import type { AsepriteReadState, RawCel, RawLayer } from './aseprite-chunks.model'
-import { Palettes } from './palette.model'
-import { PixelValues } from './pixel-value.model'
-import type { PaletteColor } from './palette.model'
-import type { PixelImage } from './pixel-image.model'
-import type { ColorMode, Sprite, SpriteCel, SpriteLayer } from './sprite.model'
+import { msg } from '@/domain/model/shared/message.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { AsepriteReadState, RawCel, RawLayer } from '@/domain/model/paint/aseprite-chunks.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { ColorMode, Sprite, SpriteCel, SpriteLayer } from '@/domain/model/paint/sprite.model'
 
 const WARNINGS: ReadonlyMap<string, Message> = new Map([
   ['groups', msg('Group layers are flattened when saved: their layers move to the top level.')],

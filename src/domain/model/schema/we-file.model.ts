@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { msg } from '../shared/message.model'
-import paintSchema from './we.paint.schema.json'
-import type { Message } from '../shared/message.model'
-import type { JsonSchema } from './json-schema.model'
+import { msg } from '@/domain/model/shared/message.model'
+import paintSchema from '@/domain/model/schema/we.paint.schema.json'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { JsonSchema } from '@/domain/model/schema/json-schema.model'
 
 /** Where a file's schema comes from: the host's metadata schema of the project's platform, or a schema shipped with the toolbox. */
 export type WeFileSchemaSource = 'host-metadata' | 'bundled'

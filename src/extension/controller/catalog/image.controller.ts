@@ -5,14 +5,14 @@
  */
 
 import * as vscode from 'vscode'
-import type { Software } from '../../../domain/model/host/catalog.model'
-import { ImageTypes } from '../../../domain/model/host/image.model'
-import type { Direction, ImageService } from '../../../domain/service/catalog/image.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import type { ImageData } from '../../view/catalog/catalog.tree-view'
-import type { TreeNode } from '../../view/shared/tree.node'
-import type { TreeProvider } from '../../view/shared/tree.provider'
+import type { Software } from '@/domain/model/host/catalog.model'
+import { ImageTypes } from '@/domain/model/host/image.model'
+import type { Direction, ImageService } from '@/domain/service/catalog/image.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import type { ImageData } from '@/extension/view/catalog/catalog.tree-view'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
+import type { TreeProvider } from '@/extension/view/shared/tree.provider'
 
 /**
  * Serves the gallery commands of the catalog view: `warpengine.addImage`, `warpengine.imageMakeDefault`, `warpengine.imageMoveUp`, `warpengine.imageMoveDown` and `warpengine.imageRemove`.

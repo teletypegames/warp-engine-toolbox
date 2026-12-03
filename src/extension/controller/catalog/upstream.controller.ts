@@ -4,11 +4,11 @@
  * @packageDocumentation
  */
 
-import type { Project } from '../../../domain/model/project/project.model'
-import type { PullResult, UpstreamService } from '../../../domain/service/catalog/upstream.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PullResult, UpstreamService } from '@/domain/service/catalog/upstream.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /** Serves `warpengine.pullUpstream`. */
 export class UpstreamController {

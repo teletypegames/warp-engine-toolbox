@@ -179,6 +179,9 @@ are hand-written scripts in `media/webview/`; their styles stay there too.
   implementation is named `<Technology><Port>`: `HttpDiscoveryRepository`,
   `VsCodeLocalEngineRepository`, `DockerContainerRuntime`.
 - Tests mirror the source: `test/unit/domain/model/host/version.model.test.ts`.
+- Imports of the toolbox's own code go from the root, never relative: `@/` is `src/`, `@test/`
+  is `test/` (`tsconfig.json` `paths`, which esbuild, TypeScript and TypeDoc all read):
+  `import { HostUrl } from '@/domain/model/host/host.model'`. ESLint refuses `./` and `../`.
 - Webview assets are real files in `media/webview/` (`metadata-form.js`,
   `metadata-form.css`, `ci-settings.js`, `ci-settings.css`, `play-toolbar.js`, `play.css`), never strings in TypeScript.
 

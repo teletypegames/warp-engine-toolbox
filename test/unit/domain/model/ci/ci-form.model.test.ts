@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { CiFields, type CiField, type CiProblem } from '../../../../../src/domain/model/ci/ci-field.model'
-import { CiForms, type CiForm, type CiSection } from '../../../../../src/domain/model/ci/ci-form.model'
-import type { MarkerOptionDescription } from '../../../../../src/domain/model/host/platform-description.model'
-import { C64_OPTIONS, DOS_OPTIONS } from '../../../fixtures'
+import { CiFields, type CiField, type CiProblem } from '@/domain/model/ci/ci-field.model'
+import { CiForms, type CiForm, type CiSection } from '@/domain/model/ci/ci-form.model'
+import type { MarkerOptionDescription } from '@/domain/model/host/platform-description.model'
+import { C64_OPTIONS, DOS_OPTIONS } from '@test/unit/fixtures'
 
 function keys(problems: readonly CiProblem[]): (string | null)[] {
   return problems.map((problem: CiProblem) => problem.key)

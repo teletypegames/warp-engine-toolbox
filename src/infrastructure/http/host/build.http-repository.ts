@@ -3,14 +3,14 @@
  *
  * @module
  */
-import { AssetKinds } from '../../../domain/model/host/asset-kind.model'
-import type { Category } from '../../../domain/model/host/catalog.model'
-import { DomainError, msg } from '../../../domain/model/shared/message.model'
-import type { PlatformDescription } from '../../../domain/model/host/platform-description.model'
-import type { PublishCheck } from '../../../domain/model/host/publish-check.model'
-import type { BuildRepository, MarkerCheckRequest, PlayPreviewRequest, PublishCheckRequest } from '../../../domain/repository/host/build.repository'
-import type { HttpAnswer, WarpEngineHttpClient } from '../shared/warp-engine.http-client'
-import { Loopback } from '../shared/loopback'
+import { AssetKinds } from '@/domain/model/host/asset-kind.model'
+import type { Category } from '@/domain/model/host/catalog.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { PlatformDescription } from '@/domain/model/host/platform-description.model'
+import type { PublishCheck } from '@/domain/model/host/publish-check.model'
+import type { BuildRepository, MarkerCheckRequest, PlayPreviewRequest, PublishCheckRequest } from '@/domain/repository/host/build.repository'
+import type { HttpAnswer, WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
 
 const PAGE_TIMEOUT_MS = 30_000
 const UNPROCESSABLE = 422

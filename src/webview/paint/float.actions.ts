@@ -4,16 +4,16 @@
  *
  * @module
  */
-import { PixelImages } from '../../domain/model/paint/pixel-image.model'
-import { Selections } from '../../domain/model/paint/selection.model'
-import { Sprites } from '../../domain/model/paint/sprite.model'
-import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import { Transforms } from '../../domain/model/paint/transform.model'
-import type { PixelImage } from '../../domain/model/paint/pixel-image.model'
-import type { PixelMask } from '../../domain/model/paint/selection.model'
-import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
-import type { FloatingPixels } from '../../domain/model/paint/transform.model'
-import type { EditorState, Float } from './editor.state'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import { Transforms } from '@/domain/model/paint/transform.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { PixelMask } from '@/domain/model/paint/selection.model'
+import type { CelPosition, Sprite } from '@/domain/model/paint/sprite.model'
+import type { FloatingPixels } from '@/domain/model/paint/transform.model'
+import type { EditorState, Float } from '@/webview/paint/editor.state'
 
 /** Acts on floating pixels. */
 export class FloatActions {

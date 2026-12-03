@@ -5,8 +5,8 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import type { Tilemap } from './tilemap.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { Tilemap } from '@/domain/model/paint/tilemap.model'
 
 /** The map's width in cells. */
 const MAP_WIDTH = 240

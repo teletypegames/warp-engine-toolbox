@@ -4,8 +4,8 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { TOOL_SCOPES } from '../../../domain/model/host/sign-in.model'
-import type { TokenRepository } from '../../../domain/repository/host/token.repository'
+import { TOOL_SCOPES } from '@/domain/model/host/sign-in.model'
+import type { TokenRepository } from '@/domain/repository/host/token.repository'
 
 /**
  * Gets the API token from the session of an authentication provider, with the {@link domain/model/host/sign-in.model!TOOL_SCOPES}.

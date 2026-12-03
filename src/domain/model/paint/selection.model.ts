@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import { ShapeTools } from './shape-tools.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { PixelPoint } from './pixel-tools.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { ShapeTools } from '@/domain/model/paint/shape-tools.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
 
 /** Which pixels are selected: one byte per pixel, 1 for selected. */
 export interface PixelMask {

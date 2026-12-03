@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { DevContainerOutput, DevContainerRepository, DevContainerStart } from '../../../../../src/domain/repository/project/dev-container.repository'
-import { DevContainerService } from '../../../../../src/domain/service/project/dev-container.service'
-import { MemoryFiles } from '../../../fakes'
+import type { DevContainerOutput, DevContainerRepository, DevContainerStart } from '@/domain/repository/project/dev-container.repository'
+import { DevContainerService } from '@/domain/service/project/dev-container.service'
+import { MemoryFiles } from '@test/unit/fakes'
 
 class FakeContainers implements DevContainerRepository {
   public calls: string[] = []

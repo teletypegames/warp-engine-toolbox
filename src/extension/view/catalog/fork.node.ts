@@ -4,11 +4,11 @@
  * @packageDocumentation
  */
 
-import type { PublicSoftware, SoftwareFork } from '../../../domain/model/host/fork.model'
-import { Forks } from '../../../domain/model/host/fork.model'
-import { HostUrl } from '../../../domain/model/host/host.model'
-import { t } from '../../ui/shared/l10n'
-import { TreeNode } from '../shared/tree.node'
+import type { PublicSoftware, SoftwareFork } from '@/domain/model/host/fork.model'
+import { Forks } from '@/domain/model/host/fork.model'
+import { HostUrl } from '@/domain/model/host/host.model'
+import { t } from '@/extension/ui/shared/l10n'
+import { TreeNode } from '@/extension/view/shared/tree.node'
 
 /** Builds the fork nodes of the catalog view. */
 export class ForkNode {

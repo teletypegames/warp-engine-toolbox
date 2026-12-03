@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { Sheets } from '../../../../../src/domain/model/paint/sheet.model'
-import { Sprites } from '../../../../../src/domain/model/paint/sprite.model'
-import { SpriteExportService } from '../../../../../src/domain/service/paint/sprite-export.service'
-import { ZlibCompressionRepository } from '../../../../../src/infrastructure/zlib/paint/compression.zlib-repository'
-import { MemoryBytes } from '../../../fakes'
-import type { Sprite, SpriteLayer } from '../../../../../src/domain/model/paint/sprite.model'
+import { Sheets } from '@/domain/model/paint/sheet.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compression.zlib-repository'
+import { MemoryBytes } from '@test/unit/fakes'
+import type { Sprite, SpriteLayer } from '@/domain/model/paint/sprite.model'
 
 const PALETTE = { colors: [{ red: 0, green: 0, blue: 0, alpha: 0 }, { red: 255, green: 0, blue: 0, alpha: 255 }, { red: 0, green: 0, blue: 255, alpha: 255 }] }
 

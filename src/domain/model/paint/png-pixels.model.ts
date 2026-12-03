@@ -4,8 +4,8 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import type { PaletteColor } from './palette.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
 
 /** The PNG image header (IHDR) Paint needs. */
 export interface PngHeader {

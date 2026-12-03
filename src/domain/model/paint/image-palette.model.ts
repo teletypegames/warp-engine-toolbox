@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { ColorConversion } from './color-conversion.model'
-import { Palettes } from './palette.model'
-import type { GraphicsPaletteDescription } from '../host/graphics-description.model'
-import type { RgbaImage } from './pixel-image.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { ColorConversion } from '@/domain/model/paint/color-conversion.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { GraphicsPaletteDescription } from '@/domain/model/host/graphics-description.model'
+import type { RgbaImage } from '@/domain/model/paint/pixel-image.model'
 
 /** Reads the palette of an image. */
 export class ImagePalettes {

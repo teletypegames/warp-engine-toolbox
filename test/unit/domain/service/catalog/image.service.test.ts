@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Software } from '../../../../../src/domain/model/host/catalog.model'
-import type { ImageFile, SoftwareImage } from '../../../../../src/domain/model/host/image.model'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import type { ImageRepository } from '../../../../../src/domain/repository/host/image.repository'
-import type { AdminRepositories } from '../../../../../src/domain/repository/host/warp-engine.gateway'
-import type { ConnectionService } from '../../../../../src/domain/service/host/connection.service'
-import { ImageService } from '../../../../../src/domain/service/catalog/image.service'
+import type { Software } from '@/domain/model/host/catalog.model'
+import type { ImageFile, SoftwareImage } from '@/domain/model/host/image.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import type { ImageRepository } from '@/domain/repository/host/image.repository'
+import type { AdminRepositories } from '@/domain/repository/host/warp-engine.gateway'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import { ImageService } from '@/domain/service/catalog/image.service'
 
 class Gallery implements ImageRepository {
   public uploaded: ImageFile[] = []

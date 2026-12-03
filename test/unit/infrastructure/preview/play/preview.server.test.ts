@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
-import { PreviewServer } from '../../../../../src/infrastructure/preview/play/preview.server'
+import { PreviewServer } from '@/infrastructure/preview/play/preview.server'
 
 describe('preview server', () => {
   const root: string = mkdtempSync(join(tmpdir(), 'warp-preview-'))

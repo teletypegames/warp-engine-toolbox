@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { Marker } from './marker.model'
-import type { Metadata } from '../host/metadata.model'
-import type { MetadataFormat } from '../host/platform-description.model'
-import type { Platform } from '../host/platform.model'
+import type { Marker } from '@/domain/model/project/marker.model'
+import type { Metadata } from '@/domain/model/host/metadata.model'
+import type { MetadataFormat } from '@/domain/model/host/platform-description.model'
+import type { Platform } from '@/domain/model/host/platform.model'
 
 /** The CI files that mark a folder as a WarpEngine project, in the order they are looked for. */
 export const MARKER_FILES: readonly string[] = ['.woodpecker.yaml', '.woodpecker.yml', '.woodpecker/warp.yaml', '.gitlab-ci.yml']

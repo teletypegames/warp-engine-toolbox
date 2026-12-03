@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { ExportWrappers } from '../../../../../src/domain/model/paint/export-wrapper.model'
+import { ExportWrappers } from '@/domain/model/paint/export-wrapper.model'
 
 describe('ExportWrappers targets', () => {
   it('gives a source its form\'s extension and keeps a known binary one', () => {

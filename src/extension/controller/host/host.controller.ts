@@ -5,10 +5,10 @@
  */
 
 import * as vscode from 'vscode'
-import { HostUrl, type Host } from '../../../domain/model/host/host.model'
-import type { HostService } from '../../../domain/service/host/host.service'
-import { Dialogs, type ActionPickItem, type PickAction, type PickAnswer } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
+import { HostUrl, type Host } from '@/domain/model/host/host.model'
+import type { HostService } from '@/domain/service/host/host.service'
+import { Dialogs, type ActionPickItem, type PickAction, type PickAnswer } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 const ANOTHER: string | null = null
 const EDIT = 'edit'

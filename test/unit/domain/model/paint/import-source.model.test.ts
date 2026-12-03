@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { ImportSources } from '../../../../../src/domain/model/paint/import-source.model'
+import { ImportSources } from '@/domain/model/paint/import-source.model'
 
 describe('ImportSources colors', () => {
   it('checks the given colors: the needed keys, the range, the others 0', () => {

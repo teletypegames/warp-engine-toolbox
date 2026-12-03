@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { Sprites } from './sprite.model'
-import type { RgbaImage } from './pixel-image.model'
-import type { TrueColorSprite } from './sprite.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { RgbaImage } from '@/domain/model/paint/pixel-image.model'
+import type { TrueColorSprite } from '@/domain/model/paint/sprite.model'
 
 /** How a sheet is cut. */
 export interface SheetLayout {

@@ -5,10 +5,10 @@
  * @packageDocumentation
  */
 
-import { PaintIntegrities, type PaintCounts, type PaintIntegrity, type PaintOutput, type PaintOutputState, type PaintSource, type PaintSourceState } from '../../../domain/model/paint/paint-integrity.model'
-import type { HealthStatus } from '../../../domain/model/app/health.model'
-import { WebviewHtml } from '../shared/webview.html'
-import type { DashboardText } from './dashboard.renderer'
+import { PaintIntegrities, type PaintCounts, type PaintIntegrity, type PaintOutput, type PaintOutputState, type PaintSource, type PaintSourceState } from '@/domain/model/paint/paint-integrity.model'
+import type { HealthStatus } from '@/domain/model/app/health.model'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
+import type { DashboardText } from '@/extension/view/app/dashboard.renderer'
 
 const esc = (text: string): string => WebviewHtml.escape(text)
 

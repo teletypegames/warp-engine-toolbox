@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { msg } from '../shared/message.model'
-import { JsonPointers, JsonSchemas } from './json-schema.model'
-import type { JsonSchema, JsonSchemaType, SchemaProblem } from './json-schema.model'
-import type { Message } from '../shared/message.model'
+import { msg } from '@/domain/model/shared/message.model'
+import { JsonPointers, JsonSchemas } from '@/domain/model/schema/json-schema.model'
+import type { JsonSchema, JsonSchemaType, SchemaProblem } from '@/domain/model/schema/json-schema.model'
+import type { Message } from '@/domain/model/shared/message.model'
 
 const URI = /^[A-Za-z][A-Za-z0-9+.-]*:\S*$/
 

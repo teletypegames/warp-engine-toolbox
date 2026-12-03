@@ -4,12 +4,12 @@
  *
  * @module
  */
-import type { GraphicsDescription } from '../host/graphics-description.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { ExportSpec } from './export-spec.model'
-import type { ImportDifference } from './import-source.model'
-import type { ColorFamily } from './paint-settings.model'
-import type { Sprite } from './sprite.model'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
+import type { ImportDifference } from '@/domain/model/paint/import-source.model'
+import type { ColorFamily } from '@/domain/model/paint/paint-settings.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** One import to run. */
 export interface ImportRequest {

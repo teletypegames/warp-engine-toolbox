@@ -3,9 +3,9 @@
  *
  * @module
  */
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import { Servers, type DevContainerPlan, type PurgePlan, type ServerContainer } from '../../model/local/server.model'
-import type { ContainerRuntime, DockerAvailability } from '../../repository/local/container-runtime.repository'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import { Servers, type DevContainerPlan, type PurgePlan, type ServerContainer } from '@/domain/model/local/server.model'
+import type { ContainerRuntime, DockerAvailability } from '@/domain/repository/local/container-runtime.repository'
 
 /** Receives each step of a purge, for the progress notification. */
 export type PurgeReport = (message: Message) => void

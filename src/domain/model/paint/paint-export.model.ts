@@ -5,16 +5,16 @@
  *
  * @module
  */
-import type { GraphicsDescription, GraphicsPresetDescription } from '../host/graphics-description.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { EngineMeta } from './engine-metadata.model'
-import type { ExportSpec } from './export-spec.model'
-import type { PaintExportEntry } from './paint-export-entry.model'
-import type { ColorFamily } from './paint-settings.model'
-import type { Sprite, SpriteProperty } from './sprite.model'
-import type { BackgroundCheck, MapArea } from './tic80-background.model'
-import type { Tic80Place } from './tic80-cart.model'
-import type { MapPlace } from './tic80-map.model'
+import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { EngineMeta } from '@/domain/model/paint/engine-metadata.model'
+import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
+import type { PaintExportEntry } from '@/domain/model/paint/paint-export-entry.model'
+import type { ColorFamily } from '@/domain/model/paint/paint-settings.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
+import type { BackgroundCheck, MapArea } from '@/domain/model/paint/tic80-background.model'
+import type { Tic80Place } from '@/domain/model/paint/tic80-cart.model'
+import type { MapPlace } from '@/domain/model/paint/tic80-map.model'
 
 /** One export to run. */
 export interface ExportRequest {

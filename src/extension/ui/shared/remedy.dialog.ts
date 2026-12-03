@@ -4,10 +4,10 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { HostError } from '../../../domain/model/shared/host-error.model'
-import { DomainError, type Remedy } from '../../../domain/model/shared/message.model'
-import { Dialogs } from './dialogs'
-import { errorText, t } from './l10n'
+import { HostError } from '@/domain/model/shared/host-error.model'
+import { DomainError, type Remedy } from '@/domain/model/shared/message.model'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { errorText, t } from '@/extension/ui/shared/l10n'
 
 const COMMANDS: Readonly<Record<Remedy, string>> = {
   selectHost: 'warpengine.selectHost',

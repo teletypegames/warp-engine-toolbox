@@ -5,17 +5,17 @@
  */
 
 import * as vscode from 'vscode'
-import type { ScaffoldResult } from '../../../domain/model/host/catalog.model'
-import { msg } from '../../../domain/model/shared/message.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { RemoteState } from '../../../domain/model/release/remote-state.model'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import type { ConnectService, RemoteOption } from '../../../domain/service/release/connect.service'
-import { Dialogs, type PickItem } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import type { RemoteStateStore } from '../../workspace/release/remote-state.store'
+import type { ScaffoldResult } from '@/domain/model/host/catalog.model'
+import { msg } from '@/domain/model/shared/message.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { RemoteState } from '@/domain/model/release/remote-state.model'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import type { ConnectService, RemoteOption } from '@/domain/service/release/connect.service'
+import { Dialogs, type PickItem } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
 
 const OFFER_KEY = 'warpengine.connectOffer'
 

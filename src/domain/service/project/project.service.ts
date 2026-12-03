@@ -3,16 +3,16 @@
  *
  * @module
  */
-import { LuaHeader } from '../../model/host/lua-header.model'
-import { Marker } from '../../model/project/marker.model'
-import { Metadata } from '../../model/host/metadata.model'
-import type { MetadataFormat } from '../../model/host/platform-description.model'
-import { LEGACY_METADATA_FILE, METADATA_FILE, type Platform } from '../../model/host/platform.model'
-import { FilePath } from '../../model/shared/path.model'
-import { MARKER_FILES, Project } from '../../model/project/project.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { ShellRepository, ShellResult } from '../../repository/shared/shell.repository'
-import type { PlatformService } from '../host/platform.service'
+import { LuaHeader } from '@/domain/model/host/lua-header.model'
+import { Marker } from '@/domain/model/project/marker.model'
+import { Metadata } from '@/domain/model/host/metadata.model'
+import type { MetadataFormat } from '@/domain/model/host/platform-description.model'
+import { LEGACY_METADATA_FILE, METADATA_FILE, type Platform } from '@/domain/model/host/platform.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import { MARKER_FILES, Project } from '@/domain/model/project/project.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { ShellRepository, ShellResult } from '@/domain/repository/shared/shell.repository'
+import type { PlatformService } from '@/domain/service/host/platform.service'
 
 /** A workspace folder to look for a project in. */
 export interface ProjectFolder {

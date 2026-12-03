@@ -4,14 +4,14 @@
  * @packageDocumentation
  */
 
-import type { SyncEvent } from '../../../domain/model/host/sync.model'
-import type { SyncLink } from '../../../domain/model/host/sync.model'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import type { SyncService } from '../../../domain/service/local/sync.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { TreeNode } from '../shared/tree.node'
-import type { TreeView } from '../shared/tree.provider'
+import type { SyncEvent } from '@/domain/model/host/sync.model'
+import type { SyncLink } from '@/domain/model/host/sync.model'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import type { SyncService } from '@/domain/service/local/sync.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { TreeNode } from '@/extension/view/shared/tree.node'
+import type { TreeView } from '@/extension/view/shared/tree.provider'
 
 const STATUS_ICONS: Readonly<Record<SyncEvent['status'], string>> = {
   queued: 'clock', running: 'sync', succeeded: 'pass', failed: 'error', skipped: 'circle-slash'

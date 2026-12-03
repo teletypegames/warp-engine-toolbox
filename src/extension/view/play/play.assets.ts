@@ -5,8 +5,8 @@
  */
 
 import * as vscode from 'vscode'
-import { t } from '../../ui/shared/l10n'
-import { PlayPageRenderer, type PlayAssets } from './play-page.renderer'
+import { t } from '@/extension/ui/shared/l10n'
+import { PlayPageRenderer, type PlayAssets } from '@/extension/view/play/play-page.renderer'
 
 const FILES: Readonly<Record<keyof PlayAssets, string>> = {
   style: 'play.css', toolbar: 'play-toolbar.js', start: 'play-start.js', relay: 'play-relay.js', handoff: 'play-handoff.js'

@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { Sprites } from './sprite.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { CelPosition, Sprite, SpriteCel } from './sprite.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { CelPosition, Sprite, SpriteCel } from '@/domain/model/paint/sprite.model'
 import type {
   BatchEdit, CelEdit, GridEdit, PropertiesEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PaletteEdit, PixelPatch, ResizeEdit, SpriteEdit, TagEdit
-} from './sprite-edit.model'
+} from '@/domain/model/paint/sprite-edit.model'
 
 type Handler<TEdit> = (sprite: Sprite, edit: TEdit, forward: boolean) => void
 

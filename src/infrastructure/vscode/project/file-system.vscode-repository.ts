@@ -4,7 +4,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { FileQuery, FileSystemRepository } from '../../../domain/repository/project/file-system.repository'
+import type { FileQuery, FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /**
  * Reads and writes files by absolute path through `vscode.workspace.fs`, and searches

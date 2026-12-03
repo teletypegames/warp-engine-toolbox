@@ -3,9 +3,9 @@
  *
  * @module
  */
-import type { CiRepository, PipelineRun } from '../../../domain/model/host/pipeline.model'
-import type { PipelineRepository } from '../../../domain/repository/host/pipeline.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { CiRepository, PipelineRun } from '@/domain/model/host/pipeline.model'
+import type { PipelineRepository } from '@/domain/repository/host/pipeline.repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 /**
  * The CI repositories the host knows and their pipeline runs, over `/api/admin/v2`.

@@ -5,14 +5,14 @@
  *
  * @module
  */
-import { PixelTools } from '../../domain/model/paint/pixel-tools.model'
-import type { InkKind } from '../../domain/model/paint/ink.model'
-import { SELECTION_ACTIONS } from './actions.view'
-import type { ActionEntry } from './actions.view'
-import { element, icon, iconButton } from './dom'
-import type { EditorState } from './editor.state'
-import type { ToolName, ToolOptions } from './tool-options'
-import { tip } from './tooltip'
+import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
+import type { InkKind } from '@/domain/model/paint/ink.model'
+import { SELECTION_ACTIONS } from '@/webview/paint/actions.view'
+import type { ActionEntry } from '@/webview/paint/actions.view'
+import { element, icon, iconButton } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import type { ToolName, ToolOptions } from '@/webview/paint/tool-options'
+import { tip } from '@/webview/paint/tooltip'
 
 const BRUSH: readonly ToolName[] = ['pencil', 'eraser', 'line', 'rectangle', 'ellipse', 'curve', 'polygon']
 const INK: readonly ToolName[] = ['pencil', 'line', 'rectangle', 'ellipse', 'curve', 'polygon', 'contour']

@@ -5,13 +5,13 @@
  */
 
 import * as vscode from 'vscode'
-import { MetadataDocument } from '../../../domain/model/project/metadata-document.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { WeFileSchemaProvider } from '../../language/project/we-file-schema.provider'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { errorText, t } from '../../ui/shared/l10n'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import { WebviewHtml } from '../shared/webview.html'
+import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { WeFileSchemaProvider } from '@/extension/language/project/we-file-schema.provider'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { errorText, t } from '@/extension/ui/shared/l10n'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
 
 /** The view type of the metadata form custom editor. */
 export const METADATA_VIEW = 'warpengine.metadata'

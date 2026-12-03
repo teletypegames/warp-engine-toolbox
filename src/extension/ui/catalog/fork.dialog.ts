@@ -3,12 +3,12 @@
  *
  * @module
  */
-import { ForkNames } from '../../../domain/model/catalog/fork-name.model'
-import type { PublicSoftware } from '../../../domain/model/host/fork.model'
-import { HostUrl } from '../../../domain/model/host/host.model'
-import type { ForkService, ForkTarget } from '../../../domain/service/catalog/fork.service'
-import { Dialogs, type PickItem } from '../shared/dialogs'
-import { t } from '../shared/l10n'
+import { ForkNames } from '@/domain/model/catalog/fork-name.model'
+import type { PublicSoftware } from '@/domain/model/host/fork.model'
+import { HostUrl } from '@/domain/model/host/host.model'
+import type { ForkService, ForkTarget } from '@/domain/service/catalog/fork.service'
+import { Dialogs, type PickItem } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** What the user answered for a fork. */
 export interface ForkAnswers {

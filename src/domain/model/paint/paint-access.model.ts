@@ -3,15 +3,15 @@
  *
  * @module
  */
-import { msg } from '../shared/message.model'
-import type { Message } from '../shared/message.model'
-import { NewSprites } from './new-sprite.model'
-import { Palettes } from './palette.model'
-import type { Palette } from './palette.model'
-import type { GraphicsDescription, GraphicsPaletteDescription } from '../host/graphics-description.model'
-import type { ProfilePalette } from './sprite-message.model'
-import type { Sprite, SpriteProperty } from './sprite.model'
-import type { Project } from '../project/project.model'
+import { msg } from '@/domain/model/shared/message.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import { NewSprites } from '@/domain/model/paint/new-sprite.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { Palette } from '@/domain/model/paint/palette.model'
+import type { GraphicsDescription, GraphicsPaletteDescription } from '@/domain/model/host/graphics-description.model'
+import type { ProfilePalette } from '@/domain/model/paint/sprite-message.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
+import type { Project } from '@/domain/model/project/project.model'
 
 /** Decides whether Paint may edit a file. */
 export class PaintAccess {

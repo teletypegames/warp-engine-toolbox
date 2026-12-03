@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { PlatformDescription } from '../../model/host/platform-description.model'
+import type { PlatformDescription } from '@/domain/model/host/platform-description.model'
 
 /** Port to the platform descriptions remembered per host, so the toolbox works before the host answers. */
 export interface PlatformCacheRepository {

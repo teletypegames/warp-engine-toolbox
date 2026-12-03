@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { DryRunFileSystemRepository, FileQuery, FileSystemRepository } from '../../../domain/repository/project/file-system.repository'
+import type { DryRunFileSystemRepository, FileQuery, FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /** A file a dry run would change. */
 export interface OverlayChange {

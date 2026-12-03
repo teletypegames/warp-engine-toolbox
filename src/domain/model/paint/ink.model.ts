@@ -5,7 +5,7 @@
  *
  * @module
  */
-import type { PixelPoint } from './pixel-tools.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
 
 /** The inks of the pencil and the shapes. */
 export type InkKind = 'paint' | 'dither' | 'shading'

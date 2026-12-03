@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { FilePath } from '../../../../../src/domain/model/shared/path.model'
+import { FilePath } from '@/domain/model/shared/path.model'
 
 describe('FilePath.isInside', () => {
   it('tells a path below a folder from one beside it', () => {

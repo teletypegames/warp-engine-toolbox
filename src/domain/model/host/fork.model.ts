@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { HostUrl } from './host.model'
+import { HostUrl } from '@/domain/model/host/host.model'
 
 /** The one cloneable git address of a software, as the public catalog sends it (`software.source`). */
 export interface SoftwareSource {

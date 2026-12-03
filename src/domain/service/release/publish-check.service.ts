@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { Metadata } from '../../model/host/metadata.model'
-import type { Project } from '../../model/project/project.model'
-import type { PublishCheck } from '../../model/host/publish-check.model'
-import type { ConnectionService } from '../host/connection.service'
-import type { ProjectService } from '../project/project.service'
+import { Metadata } from '@/domain/model/host/metadata.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PublishCheck } from '@/domain/model/host/publish-check.model'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { ProjectService } from '@/domain/service/project/project.service'
 
 /** Asks the host what it would refuse in a project's metadata, for the diagnostics of the metadata file. */
 export class PublishCheckService {

@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { NewSprites } from '../../../../../src/domain/model/paint/new-sprite.model'
-import { PixelTexts } from '../../../../../src/domain/model/paint/pixel-text.model'
-import { PaintExportService } from '../../../../../src/domain/service/paint/paint-export.service'
-import { SpriteExportService } from '../../../../../src/domain/service/paint/sprite-export.service'
-import { MemoryFiles } from '../../../fakes'
-import type { GraphicsDescription } from '../../../../../src/domain/model/host/graphics-description.model'
-import type { CompressionRepository } from '../../../../../src/domain/repository/paint/compression.repository'
-import type { Sprite } from '../../../../../src/domain/model/paint/sprite.model'
+import { NewSprites } from '@/domain/model/paint/new-sprite.model'
+import { PixelTexts } from '@/domain/model/paint/pixel-text.model'
+import { PaintExportService } from '@/domain/service/paint/paint-export.service'
+import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import { MemoryFiles } from '@test/unit/fakes'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
+import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const PROFILE: GraphicsDescription = {
   profile: 'c64', meta: null, freeSize: null,

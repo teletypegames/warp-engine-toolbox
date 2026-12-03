@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import { MetadataDocument } from '../../../../../src/domain/model/project/metadata-document.model'
-import { Metadata } from '../../../../../src/domain/model/host/metadata.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
+import { Metadata } from '@/domain/model/host/metadata.model'
 
 describe('Metadata', () => {
   it('reads JSON and Lua headers, an invalid JSON as empty', () => {

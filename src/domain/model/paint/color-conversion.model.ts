@@ -4,11 +4,11 @@
  *
  * @module
  */
-import type { PixelImage, RgbaImage } from './pixel-image.model'
-import { Palettes } from './palette.model'
-import type { Palette, PaletteColor } from './palette.model'
-import { PixelValues } from './pixel-value.model'
-import type { Sprite, SpriteCel, TrueColorSprite } from './sprite.model'
+import type { PixelImage, RgbaImage } from '@/domain/model/paint/pixel-image.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { Palette, PaletteColor } from '@/domain/model/paint/palette.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import type { Sprite, SpriteCel, TrueColorSprite } from '@/domain/model/paint/sprite.model'
 
 /** A sprite converted to a palette. */
 export interface ConvertedSprite {

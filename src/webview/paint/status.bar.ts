@@ -4,14 +4,14 @@
  *
  * @module
  */
-import { PixelImages } from '../../domain/model/paint/pixel-image.model'
-import { PixelValues } from '../../domain/model/paint/pixel-value.model'
-import { Selections } from '../../domain/model/paint/selection.model'
-import { Sprites } from '../../domain/model/paint/sprite.model'
-import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { element } from './dom'
-import type { EditorState } from './editor.state'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { element } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
 
 /** Draws the status bar. */
 export class StatusBar {

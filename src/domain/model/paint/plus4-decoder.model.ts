@@ -5,9 +5,9 @@
  *
  * @module
  */
-import { C64Decoder } from './c64-decoder.model'
-import type { DecodeJob } from './c64-decoder.model'
-import type { PixelImage } from './pixel-image.model'
+import { C64Decoder } from '@/domain/model/paint/c64-decoder.model'
+import type { DecodeJob } from '@/domain/model/paint/c64-decoder.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
 
 /** Reads Plus/4 bitmaps back into pictures. */
 export class Plus4Decoder {

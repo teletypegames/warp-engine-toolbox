@@ -3,9 +3,9 @@
  *
  * @module
  */
-import type { MarkerOptionDescription } from '../host/platform-description.model'
-import { msg } from '../shared/message.model'
-import { CiFields, type CiField, type CiProblem } from './ci-field.model'
+import type { MarkerOptionDescription } from '@/domain/model/host/platform-description.model'
+import { msg } from '@/domain/model/shared/message.model'
+import { CiFields, type CiField, type CiProblem } from '@/domain/model/ci/ci-field.model'
 
 /** The sections in the order the form shows them; a group the host adds later comes after them. */
 const GROUP_ORDER: readonly string[] = ['build', 'check', 'release']

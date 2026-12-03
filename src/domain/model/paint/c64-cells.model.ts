@@ -7,12 +7,12 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { CellChecks } from './cell-check.model'
-import { Composite } from './composite.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { PixelRect } from './pixel-image.model'
-import type { Sprite } from './sprite.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { CellChecks } from '@/domain/model/paint/cell-check.model'
+import { Composite } from '@/domain/model/paint/composite.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** The pixels of a frame as palette indexes, with the cell size of the sprite's mode. */
 interface CellGrid {

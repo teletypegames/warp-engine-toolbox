@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { GameAnswers } from '../../../../../src/domain/model/project/game-answers.model'
-import { Makefile } from '../../../../../src/domain/model/project/makefile.model'
-import { ProjectPlan, type PlannedFile } from '../../../../../src/domain/model/project/project-plan.model'
-import { C64, TIC80 } from '../../../fixtures'
+import type { GameAnswers } from '@/domain/model/project/game-answers.model'
+import { Makefile } from '@/domain/model/project/makefile.model'
+import { ProjectPlan, type PlannedFile } from '@/domain/model/project/project-plan.model'
+import { C64, TIC80 } from '@test/unit/fixtures'
 
 const ANSWERS: GameAnswers = { name: 'rabbit', title: 'Rabbit', author: 'Teletype', license: 'MIT', category: 'game', description: 'Hops', version: '0.1.0' }
 

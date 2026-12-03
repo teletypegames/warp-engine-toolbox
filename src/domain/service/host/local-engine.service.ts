@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { LocalEngine, type WellKnown } from '../../model/host/local-engine.model'
-import { DomainError, msg, type Remedy } from '../../model/shared/message.model'
-import type { DiscoveryRepository } from '../../repository/host/discovery.repository'
-import type { LocalEngineRepository } from '../../repository/host/local-engine.repository'
-import type { HostService } from './host.service'
+import { LocalEngine, type WellKnown } from '@/domain/model/host/local-engine.model'
+import { DomainError, msg, type Remedy } from '@/domain/model/shared/message.model'
+import type { DiscoveryRepository } from '@/domain/repository/host/discovery.repository'
+import type { LocalEngineRepository } from '@/domain/repository/host/local-engine.repository'
+import type { HostService } from '@/domain/service/host/host.service'
 
 /** Discovers the WarpEngine Local on this machine, offers it as a host and finds its admin token. */
 export class LocalEngineService {

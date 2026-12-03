@@ -4,12 +4,12 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Release } from '../../../domain/model/host/catalog.model'
-import { PipelineRuns, type PipelineRun } from '../../../domain/model/host/pipeline.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { RemoteState } from '../../../domain/model/release/remote-state.model'
-import type { RemoteStateService } from '../../../domain/service/release/remote-state.service'
-import type { ProjectRegistry } from '../project/project.registry'
+import type { Release } from '@/domain/model/host/catalog.model'
+import { PipelineRuns, type PipelineRun } from '@/domain/model/host/pipeline.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { RemoteState } from '@/domain/model/release/remote-state.model'
+import type { RemoteStateService } from '@/domain/service/release/remote-state.service'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 const POLL_MS = 10_000
 const POLL_LIMIT_MS: number = 20 * 60_000

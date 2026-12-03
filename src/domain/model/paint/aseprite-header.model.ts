@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import type { ByteReader } from './byte-reader.model'
-import type { ByteWriter } from './byte-writer.model'
-import type { PixelRect } from './pixel-image.model'
-import type { PixelRatio } from './sprite.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { ByteReader } from '@/domain/model/paint/byte-reader.model'
+import type { ByteWriter } from '@/domain/model/paint/byte-writer.model'
+import type { PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { PixelRatio } from '@/domain/model/paint/sprite.model'
 
 /** The color depth of an Aseprite file. */
 export type AsepriteDepth = 8 | 16 | 32

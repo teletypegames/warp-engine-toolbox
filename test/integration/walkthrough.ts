@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import * as vscode from 'vscode'
-import type { ToolboxApi } from '../../src/extension/bootstrap/toolbox.api'
+import type { ToolboxApi } from '@/extension/bootstrap/toolbox.api'
 
 const exec = promisify(execFile)
 

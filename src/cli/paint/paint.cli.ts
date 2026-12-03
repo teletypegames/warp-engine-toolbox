@@ -6,14 +6,14 @@
  *
  * @module
  */
-import { FilePath } from '../../domain/model/shared/path.model'
-import type { GraphicsDescription, GraphicsPresetDescription } from '../../domain/model/host/graphics-description.model'
-import type { ExportOutcome, ExportResult } from '../../domain/model/paint/paint-export.model'
-import type { BatchItem, NewSpriteRequest, PaintBatchService } from '../../domain/service/paint/paint-batch.service'
-import type { PaintMigration, PaintMigrationService } from '../../domain/service/paint/paint-migration.service'
-import type { ImportOutcome, ImportRequest, ImportedSprite } from '../../domain/model/paint/paint-import.model'
-import type { PaintImportService } from '../../domain/service/paint/paint-import.service'
-import type { OverlayChange } from '../../infrastructure/node/project/overlay.file-system-repository'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
+import type { ExportOutcome, ExportResult } from '@/domain/model/paint/paint-export.model'
+import type { BatchItem, NewSpriteRequest, PaintBatchService } from '@/domain/service/paint/paint-batch.service'
+import type { PaintMigration, PaintMigrationService } from '@/domain/service/paint/paint-migration.service'
+import type { ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/paint-import.model'
+import type { PaintImportService } from '@/domain/service/paint/paint-import.service'
+import type { OverlayChange } from '@/infrastructure/node/project/overlay.file-system-repository'
 
 /** What a command works with. */
 export interface PaintCliContext {

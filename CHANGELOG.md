@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Imports from the root**: the toolbox's own code is imported as `@/…` (src) and `@test/…` (test), never by a
+  relative path; ESLint refuses `./` and `../`. Nothing changes for users.
+
 ## 2.15.2
 
 - **Paint has a still-picture layout**: a picture with one frame and no tags opens without the timeline, with

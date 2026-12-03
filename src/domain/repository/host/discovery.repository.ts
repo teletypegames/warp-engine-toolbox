@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { WellKnown } from '../../model/host/local-engine.model'
+import type { WellKnown } from '@/domain/model/host/local-engine.model'
 
 /** Port that probes a URL for a WarpEngine host. */
 export interface DiscoveryRepository {

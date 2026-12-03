@@ -5,14 +5,14 @@
  */
 
 import type * as vscode from 'vscode'
-import { HealthChecks, type HealthCheck, type HealthSection, type HealthStatus } from '../../../domain/model/app/health.model'
-import type { HealthService } from '../../../domain/service/app/health.service'
-import { t, translate } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import type { RemoteStateStore } from '../../workspace/release/remote-state.store'
-import { TreeNode } from '../shared/tree.node'
-import type { TreeView } from '../shared/tree.provider'
+import { HealthChecks, type HealthCheck, type HealthSection, type HealthStatus } from '@/domain/model/app/health.model'
+import type { HealthService } from '@/domain/service/app/health.service'
+import { t, translate } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
+import { TreeNode } from '@/extension/view/shared/tree.node'
+import type { TreeView } from '@/extension/view/shared/tree.provider'
 
 const LOOK: Readonly<Record<HealthStatus, { readonly icon: string; readonly color: string }>> = {
   ok: { icon: 'pass-filled', color: 'testing.iconPassed' },

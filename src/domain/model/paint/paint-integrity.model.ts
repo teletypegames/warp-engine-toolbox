@@ -5,8 +5,8 @@
  *
  * @module
  */
-import type { Message } from '../shared/message.model'
-import type { PaintExportEntry } from './paint-export-entry.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { PaintExportEntry } from '@/domain/model/paint/paint-export-entry.model'
 
 /** The state of one file an export writes: `ok` as Paint writes it, `changed` when Paint would write it differently, `missing` when it is not there. */
 export type PaintOutputState = 'ok' | 'changed' | 'missing'

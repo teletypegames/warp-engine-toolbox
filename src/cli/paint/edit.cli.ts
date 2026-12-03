@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { CliArgsParser } from './cli-args'
-import { EXIT } from './paint.cli'
-import type { GraphicsDescription } from '../../domain/model/host/graphics-description.model'
-import type { EditOutcome, EditPlan, PaintEditService, SizeSpec } from '../../domain/service/paint/paint-edit.service'
-import type { CliArgs } from './cli-args'
+import { CliArgsParser } from '@/cli/paint/cli-args'
+import { EXIT } from '@/cli/paint/paint.cli'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
+import type { EditOutcome, EditPlan, PaintEditService, SizeSpec } from '@/domain/service/paint/paint-edit.service'
+import type { CliArgs } from '@/cli/paint/cli-args'
 
 const ANCHORS: Readonly<Record<string, { readonly x: number, readonly y: number }>> = {
   'top-left': { x: 0, y: 0 }, 'top': { x: 0.5, y: 0 }, 'top-right': { x: 1, y: 0 }, 'left': { x: 0, y: 0.5 }, 'center': { x: 0.5, y: 0.5 },

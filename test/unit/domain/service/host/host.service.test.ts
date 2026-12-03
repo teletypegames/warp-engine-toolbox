@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Host } from '../../../../../src/domain/model/host/host.model'
-import type { HostRepository } from '../../../../../src/domain/repository/host/host.repository'
-import { HostService } from '../../../../../src/domain/service/host/host.service'
+import type { Host } from '@/domain/model/host/host.model'
+import type { HostRepository } from '@/domain/repository/host/host.repository'
+import { HostService } from '@/domain/service/host/host.service'
 
 class MemoryHosts implements HostRepository {
   public url = ''

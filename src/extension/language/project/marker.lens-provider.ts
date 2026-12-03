@@ -4,7 +4,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { t } from '../../ui/shared/l10n'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** Puts a *Preview the pipeline WarpEngine serves* lens on the `platform:` line of a pipeline file. */
 export class MarkerLensProvider implements vscode.CodeLensProvider {

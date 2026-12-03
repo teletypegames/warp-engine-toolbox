@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { Animation } from '../../domain/model/paint/animation.model'
-import type { Sprite, SpriteTag, TagDirection } from '../../domain/model/paint/sprite.model'
-import { element, iconButton } from './dom'
-import type { EditorState } from './editor.state'
-import { tip } from './tooltip'
+import { Animation } from '@/domain/model/paint/animation.model'
+import type { Sprite, SpriteTag, TagDirection } from '@/domain/model/paint/sprite.model'
+import { element, iconButton } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { tip } from '@/webview/paint/tooltip'
 
 const DIRECTIONS: readonly (readonly [TagDirection, string])[] = [['forward', 'Forward'], ['reverse', 'Reverse'], ['pingPong', 'Ping-pong'], ['pingPongReverse', 'Ping-pong reverse']]
 

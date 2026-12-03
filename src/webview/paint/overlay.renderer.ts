@@ -4,17 +4,17 @@
  *
  * @module
  */
-import { PaintGuides } from '../../domain/model/paint/paint-guide.model'
-import type { PaintGuide } from '../../domain/model/paint/paint-guide.model'
-import { CellChecks } from '../../domain/model/paint/cell-check.model'
-import { Composite } from '../../domain/model/paint/composite.model'
-import { PixelValues } from '../../domain/model/paint/pixel-value.model'
-import { Selections } from '../../domain/model/paint/selection.model'
-import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
-import type { PixelMask } from '../../domain/model/paint/selection.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { cssColor } from './dom'
-import type { EditorState } from './editor.state'
+import { PaintGuides } from '@/domain/model/paint/paint-guide.model'
+import type { PaintGuide } from '@/domain/model/paint/paint-guide.model'
+import { CellChecks } from '@/domain/model/paint/cell-check.model'
+import { Composite } from '@/domain/model/paint/composite.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
+import type { PixelMask } from '@/domain/model/paint/selection.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { cssColor } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
 
 
 const GUIDE_COLOR = 'rgba(255, 176, 0, 0.9)'

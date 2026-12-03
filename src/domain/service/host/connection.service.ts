@@ -3,12 +3,12 @@
  *
  * @module
  */
-import type { AdminRepositories, WarpEngineGateway } from '../../repository/host/warp-engine.gateway'
-import type { BuildRepository } from '../../repository/host/build.repository'
-import type { PublicCatalogRepository } from '../../repository/host/public-catalog.repository'
-import type { SignInRepository } from '../../repository/host/sign-in.repository'
-import type { TokenRepository } from '../../repository/host/token.repository'
-import type { HostService } from './host.service'
+import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
+import type { BuildRepository } from '@/domain/repository/host/build.repository'
+import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
+import type { TokenRepository } from '@/domain/repository/host/token.repository'
+import type { HostService } from '@/domain/service/host/host.service'
 
 /** Hands out the host repositories for the current host and the signed-in session; the one place that pairs a host URL with a token. */
 export class ConnectionService {

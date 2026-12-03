@@ -4,7 +4,7 @@
  * @module
  */
 import { deflateSync, inflateSync } from 'node:zlib'
-import type { CompressionRepository } from '../../../domain/repository/paint/compression.repository'
+import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
 
 /** Compresses and decompresses with Node's zlib, synchronously. */
 export class ZlibCompressionRepository implements CompressionRepository {

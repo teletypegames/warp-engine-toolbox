@@ -5,11 +5,11 @@
  *
  * @module
  */
-import { PixelValues } from './pixel-value.model'
-import { Sprites } from './sprite.model'
-import type { PixelImage } from './pixel-image.model'
-import type { PaletteColor } from './palette.model'
-import type { ImageCel, Sprite, SpriteLayer } from './sprite.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { ImageCel, Sprite, SpriteLayer } from '@/domain/model/paint/sprite.model'
 
 /** Composites frames. */
 export class Composite {

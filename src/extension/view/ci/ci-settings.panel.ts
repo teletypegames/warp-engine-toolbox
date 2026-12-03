@@ -5,12 +5,12 @@
  */
 
 import * as vscode from 'vscode'
-import type { CiProblem } from '../../../domain/model/ci/ci-field.model'
-import type { CiSettings } from '../../../domain/service/ci/ci-settings.service'
-import { errorText } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import { WebviewHtml } from '../shared/webview.html'
-import { CiSettingsPage } from './ci-settings.page'
+import type { CiProblem } from '@/domain/model/ci/ci-field.model'
+import type { CiSettings } from '@/domain/service/ci/ci-settings.service'
+import { errorText } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
+import { CiSettingsPage } from '@/extension/view/ci/ci-settings.page'
 
 const VIEW_TYPE = 'warpengine.ciSettings'
 

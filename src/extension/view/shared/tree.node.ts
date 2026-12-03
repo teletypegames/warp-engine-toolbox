@@ -5,7 +5,7 @@
  */
 
 import * as vscode from 'vscode'
-import { t } from '../../ui/shared/l10n'
+import { t } from '@/extension/ui/shared/l10n'
 
 /** Loads the children of a node when it is expanded. */
 export type Children = () => TreeNode[] | Promise<TreeNode[]>

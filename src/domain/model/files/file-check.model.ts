@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { FileRules } from './file-rule.model'
-import { msg } from '../shared/message.model'
-import type { FileGroup, FileRule } from './file-rule.model'
-import type { Message } from '../shared/message.model'
+import { FileRules } from '@/domain/model/files/file-rule.model'
+import { msg } from '@/domain/model/shared/message.model'
+import type { FileGroup, FileRule } from '@/domain/model/files/file-rule.model'
+import type { Message } from '@/domain/model/shared/message.model'
 
 /**
  * The state of one row: `ok` when it is as it should be, `info` for a note, `warning` when something is missed but

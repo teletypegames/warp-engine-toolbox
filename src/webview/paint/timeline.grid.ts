@@ -6,14 +6,14 @@
  *
  * @module
  */
-import { Sprites } from '../../domain/model/paint/sprite.model'
-import type { FrameRange } from '../../domain/model/paint/animation.model'
-import type { Sprite, SpriteLayer, SpriteTag } from '../../domain/model/paint/sprite.model'
-import { AnimationSettingsRules } from './animation-settings'
-import { element } from './dom'
-import type { LayerControls } from './layer.controls'
-import type { EditorState } from './editor.state'
-import { tip } from './tooltip'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { FrameRange } from '@/domain/model/paint/animation.model'
+import type { Sprite, SpriteLayer, SpriteTag } from '@/domain/model/paint/sprite.model'
+import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
+import { element } from '@/webview/paint/dom'
+import type { LayerControls } from '@/webview/paint/layer.controls'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { tip } from '@/webview/paint/tooltip'
 
 /** Draws the timeline grid. */
 export class TimelineGrid {

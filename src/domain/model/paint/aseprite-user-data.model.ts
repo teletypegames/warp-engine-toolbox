@@ -4,9 +4,9 @@
  *
  * @module
  */
-import type { ByteReader } from './byte-reader.model'
-import type { ByteWriter } from './byte-writer.model'
-import type { SpriteProperty } from './sprite.model'
+import type { ByteReader } from '@/domain/model/paint/byte-reader.model'
+import type { ByteWriter } from '@/domain/model/paint/byte-writer.model'
+import type { SpriteProperty } from '@/domain/model/paint/sprite.model'
 
 /** What Paint keeps of a user data chunk. */
 export interface AsepriteUserData {

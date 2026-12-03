@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { Palettes } from '../../../../../src/domain/model/paint/palette.model'
-import { PixelImages } from '../../../../../src/domain/model/paint/pixel-image.model'
-import { PixelTexts } from '../../../../../src/domain/model/paint/pixel-text.model'
-import { Sprites } from '../../../../../src/domain/model/paint/sprite.model'
-import type { Sprite } from '../../../../../src/domain/model/paint/sprite.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { PixelTexts } from '@/domain/model/paint/pixel-text.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const BLANK: Sprite = Sprites.create({ width: 8, height: 4, palette: Palettes.fromHex(['000000', 'ffffff', 'ff0000']), pixelRatio: { width: 1, height: 1 } })
 

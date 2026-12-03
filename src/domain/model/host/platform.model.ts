@@ -3,9 +3,9 @@
  *
  * @module
  */
-import { LuaHeader } from './lua-header.model'
-import type { GraphicsDescription } from './graphics-description.model'
-import type { AppDescription, KindDescription, MarkerOptionDescription, MetadataFormat, PlatformDescription, ProjectFileDescription, WebBindingDescription } from './platform-description.model'
+import { LuaHeader } from '@/domain/model/host/lua-header.model'
+import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
+import type { AppDescription, KindDescription, MarkerOptionDescription, MetadataFormat, PlatformDescription, ProjectFileDescription, WebBindingDescription } from '@/domain/model/host/platform-description.model'
 
 const DEFAULT_MARKER = '.woodpecker.yaml'
 

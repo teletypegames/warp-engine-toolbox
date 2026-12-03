@@ -4,11 +4,11 @@
  * @packageDocumentation
  */
 
-import { AssetChecklist, type ChecklistEntry } from '../../../domain/model/release/asset-checklist.model'
-import type { Release, ReleaseAsset } from '../../../domain/model/host/catalog.model'
-import type { Platform } from '../../../domain/model/host/platform.model'
-import { t, translate } from '../../ui/shared/l10n'
-import { TreeNode } from '../shared/tree.node'
+import { AssetChecklist, type ChecklistEntry } from '@/domain/model/release/asset-checklist.model'
+import type { Release, ReleaseAsset } from '@/domain/model/host/catalog.model'
+import type { Platform } from '@/domain/model/host/platform.model'
+import { t, translate } from '@/extension/ui/shared/l10n'
+import { TreeNode } from '@/extension/view/shared/tree.node'
 
 /** The data of a release node, for `warpengine.showChecklist` and `warpengine.deleteRelease`. */
 export interface ReleaseData {

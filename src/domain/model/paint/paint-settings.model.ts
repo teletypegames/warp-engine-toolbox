@@ -7,13 +7,13 @@
  *
  * @module
  */
-import { PaintGuides } from './paint-guide.model'
-import type { PaintGuide } from './paint-guide.model'
-import { PaintExportEntries } from './paint-export-entry.model'
-import type { GraphicsDescription, GraphicsPresetDescription } from '../host/graphics-description.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { PaintExportEntry } from './paint-export-entry.model'
-import type { SpriteProperty } from './sprite.model'
+import { PaintGuides } from '@/domain/model/paint/paint-guide.model'
+import type { PaintGuide } from '@/domain/model/paint/paint-guide.model'
+import { PaintExportEntries } from '@/domain/model/paint/paint-export-entry.model'
+import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { PaintExportEntry } from '@/domain/model/paint/paint-export-entry.model'
+import type { SpriteProperty } from '@/domain/model/paint/sprite.model'
 
 /** The key the shared colors of a profile are kept under: the graphics profile's name (`c64`, `plus4`, …). */
 export type ColorFamily = string

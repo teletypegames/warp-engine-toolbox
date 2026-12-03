@@ -6,8 +6,8 @@
  *
  * @module
  */
-import { FilePath } from '../shared/path.model'
-import type { SpriteProperty } from './sprite.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { SpriteProperty } from '@/domain/model/paint/sprite.model'
 
 /** One sprite's export settings: `path`, `wrapper`, `columns`, `padding`, `extrude`, `count`, and any other key kept as it is. */
 export type PaintExportEntry = Readonly<Record<string, string | number>>

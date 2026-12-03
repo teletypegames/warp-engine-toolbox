@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { HttpBuildRepository } from '../../../../../src/infrastructure/http/host/build.http-repository'
-import type { WarpEngineHttpClient } from '../../../../../src/infrastructure/http/shared/warp-engine.http-client'
+import { HttpBuildRepository } from '@/infrastructure/http/host/build.http-repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 describe('play preview URL', () => {
   const repository: HttpBuildRepository = new HttpBuildRepository({ baseUrl: 'https://games.example.org' } as unknown as WarpEngineHttpClient)

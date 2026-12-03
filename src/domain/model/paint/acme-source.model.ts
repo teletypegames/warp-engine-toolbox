@@ -7,9 +7,9 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import type { Message } from '../shared/message.model'
-import { AcmeExpressions } from './acme-expression.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import { AcmeExpressions } from '@/domain/model/paint/acme-expression.model'
 
 /** A piece of a section's data. */
 export type AcmeItem =

@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { LocalProvider, LocalTask } from '../../model/host/local-ci.model'
+import type { LocalProvider, LocalTask } from '@/domain/model/host/local-ci.model'
 
 /**
  * Port to the providers a local WarpEngine runs beside itself, through its admin API.

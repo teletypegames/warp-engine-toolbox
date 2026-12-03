@@ -5,19 +5,19 @@
  *
  * @module
  */
-import { PixelImages } from '../../domain/model/paint/pixel-image.model'
-import { PixelTools } from '../../domain/model/paint/pixel-tools.model'
-import { Selections } from '../../domain/model/paint/selection.model'
-import { Sprites } from '../../domain/model/paint/sprite.model'
-import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
-import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
-import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
-import type { EditorState } from './editor.state'
-import { SelectTool } from './select.tool'
-import { ShapeTool } from './shape.tool'
-import { StrokeTool } from './stroke.tool'
-import type { Tool, ToolPress } from './tool'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
+import type { CelPosition, Sprite } from '@/domain/model/paint/sprite.model'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { SelectTool } from '@/webview/paint/select.tool'
+import { ShapeTool } from '@/webview/paint/shape.tool'
+import { StrokeTool } from '@/webview/paint/stroke.tool'
+import type { Tool, ToolPress } from '@/webview/paint/tool'
 
 const SELECTING: readonly string[] = ['select', 'lasso', 'wand', 'move']
 

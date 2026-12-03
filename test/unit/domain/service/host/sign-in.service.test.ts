@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Principal } from '../../../../../src/domain/model/host/catalog.model'
-import { HostError } from '../../../../../src/domain/model/shared/host-error.model'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import type { Session } from '../../../../../src/domain/model/host/sign-in.model'
-import type { SessionRepository } from '../../../../../src/domain/repository/host/session.repository'
-import type { ConnectionService } from '../../../../../src/domain/service/host/connection.service'
-import { SignInService } from '../../../../../src/domain/service/host/sign-in.service'
+import type { Principal } from '@/domain/model/host/catalog.model'
+import { HostError } from '@/domain/model/shared/host-error.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import type { Session } from '@/domain/model/host/sign-in.model'
+import type { SessionRepository } from '@/domain/repository/host/session.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import { SignInService } from '@/domain/service/host/sign-in.service'
 
 class MemorySessions implements SessionRepository {
   public stored: Session[] = []

@@ -3,16 +3,16 @@
  *
  * @module
  */
-import type { ScaffoldResult, Software } from '../../model/host/catalog.model'
-import { LocalCi, type LocalCiSetup, type LocalProvider, type LocalTask, type TaskStep } from '../../model/host/local-ci.model'
-import type { LocalEngine } from '../../model/host/local-engine.model'
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import type { Project } from '../../model/project/project.model'
-import type { RemoteState } from '../../model/release/remote-state.model'
-import type { LocalProviderRepository } from '../../repository/host/local-provider.repository'
-import type { SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { AdminRepositories, WarpEngineGateway } from '../../repository/host/warp-engine.gateway'
-import type { LocalEngineService } from '../host/local-engine.service'
+import type { ScaffoldResult, Software } from '@/domain/model/host/catalog.model'
+import { LocalCi, type LocalCiSetup, type LocalProvider, type LocalTask, type TaskStep } from '@/domain/model/host/local-ci.model'
+import type { LocalEngine } from '@/domain/model/host/local-engine.model'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { RemoteState } from '@/domain/model/release/remote-state.model'
+import type { LocalProviderRepository } from '@/domain/repository/host/local-provider.repository'
+import type { SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
 
 /** What {@link LocalCiService} works with. */
 export interface LocalCiDependencies {

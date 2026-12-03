@@ -4,8 +4,8 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { HostService } from '../../../domain/service/host/host.service'
-import { Dialogs } from '../../ui/shared/dialogs'
+import type { HostService } from '@/domain/service/host/host.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
 
 const SETTINGS: readonly string[] = ['warpengine.url', 'warpengine.hosts']
 

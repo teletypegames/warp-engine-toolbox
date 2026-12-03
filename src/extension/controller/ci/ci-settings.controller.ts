@@ -4,14 +4,14 @@
  * @packageDocumentation
  */
 
-import type { CiProblem } from '../../../domain/model/ci/ci-field.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { CiCheck, CiSettings, CiSettingsService } from '../../../domain/service/ci/ci-settings.service'
-import { t } from '../../ui/shared/l10n'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { CiDiagnostics } from '../../view/ci/ci.diagnostics'
-import type { CiReply, CiSettingsPanel } from '../../view/ci/ci-settings.panel'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
+import type { CiProblem } from '@/domain/model/ci/ci-field.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { CiCheck, CiSettings, CiSettingsService } from '@/domain/service/ci/ci-settings.service'
+import { t } from '@/extension/ui/shared/l10n'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { CiDiagnostics } from '@/extension/view/ci/ci.diagnostics'
+import type { CiReply, CiSettingsPanel } from '@/extension/view/ci/ci-settings.panel'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /** What {@link CiSettingsController} works with. */
 export interface CiSettingsDependencies {

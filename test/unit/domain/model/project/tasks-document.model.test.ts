@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import { TasksDocument, type TasksMerge } from '../../../../../src/domain/model/project/tasks-document.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import { TasksDocument, type TasksMerge } from '@/domain/model/project/tasks-document.model'
 
 const ADDITIONS = JSON.stringify({ version: '2.0.0', tasks: [{ label: 'dev image', type: 'warpengine', action: 'devImage' }, { label: 'play', type: 'warpengine', action: 'play' }] })
 

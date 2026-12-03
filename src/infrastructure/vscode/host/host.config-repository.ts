@@ -4,8 +4,8 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { Host } from '../../../domain/model/host/host.model'
-import type { HostRepository } from '../../../domain/repository/host/host.repository'
+import type { Host } from '@/domain/model/host/host.model'
+import type { HostRepository } from '@/domain/repository/host/host.repository'
 
 const SECTION = 'warpengine'
 

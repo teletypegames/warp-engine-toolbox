@@ -4,13 +4,13 @@
  * @packageDocumentation
  */
 
-import type { PlatformService } from '../../../domain/service/host/platform.service'
-import type { DashboardPanel } from '../../view/app/dashboard.panel'
-import type { TreeProvider } from '../../view/shared/tree.provider'
-import type { ProjectRegistry } from '../../workspace/project/project.registry'
-import type { RemoteStateStore } from '../../workspace/release/remote-state.store'
-import type { LocalEngineController } from '../local/local-engine.controller'
-import type { Refresher } from '../shared/refresher'
+import type { PlatformService } from '@/domain/service/host/platform.service'
+import type { DashboardPanel } from '@/extension/view/app/dashboard.panel'
+import type { TreeProvider } from '@/extension/view/shared/tree.provider'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
+import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
+import type { LocalEngineController } from '@/extension/controller/local/local-engine.controller'
+import type { Refresher } from '@/extension/controller/shared/refresher'
 
 /** What {@link RefreshController} refreshes. */
 export interface RefreshDependencies {

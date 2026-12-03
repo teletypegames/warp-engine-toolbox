@@ -4,8 +4,8 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import type { Message } from '../shared/message.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { Message } from '@/domain/model/shared/message.model'
 
 /** A JSON type name of the `type` keyword. */
 export type JsonSchemaType = 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array' | 'null'

@@ -3,12 +3,12 @@
  *
  * @module
  */
-import type { Software } from '../../model/host/catalog.model'
-import { ImageTypes, type ImageFile, type SoftwareImage } from '../../model/host/image.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import type { ImageRepository } from '../../repository/host/image.repository'
-import type { AdminRepositories } from '../../repository/host/warp-engine.gateway'
-import type { ConnectionService } from '../host/connection.service'
+import type { Software } from '@/domain/model/host/catalog.model'
+import { ImageTypes, type ImageFile, type SoftwareImage } from '@/domain/model/host/image.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { ImageRepository } from '@/domain/repository/host/image.repository'
+import type { AdminRepositories } from '@/domain/repository/host/warp-engine.gateway'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 /** Which way {@link ImageService.move} moves an image: `-1` earlier, `1` later. */
 export type Direction = -1 | 1

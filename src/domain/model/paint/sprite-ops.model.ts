@@ -4,15 +4,15 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import { PixelTools } from './pixel-tools.model'
-import { Selections } from './selection.model'
-import { Sprites } from './sprite.model'
-import { SpriteStructure } from './sprite-structure.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { PixelMask } from './selection.model'
-import type { CelPosition, Sprite, SpriteCel } from './sprite.model'
-import type { BatchEdit, PixelPatch, ResizeEdit } from './sprite-edit.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
+import { Selections } from '@/domain/model/paint/selection.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { PixelMask } from '@/domain/model/paint/selection.model'
+import type { CelPosition, Sprite, SpriteCel } from '@/domain/model/paint/sprite.model'
+import type { BatchEdit, PixelPatch, ResizeEdit } from '@/domain/model/paint/sprite-edit.model'
 
 type Cel = SpriteCel<PixelImage> | null
 

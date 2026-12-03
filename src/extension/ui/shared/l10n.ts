@@ -4,7 +4,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { DomainError, type Message, type MessageArgument } from '../../../domain/model/shared/message.model'
+import { DomainError, type Message, type MessageArgument } from '@/domain/model/shared/message.model'
 
 /**
  * Translates an English text with `vscode.l10n.t`.

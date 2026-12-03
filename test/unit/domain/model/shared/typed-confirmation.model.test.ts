@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { TypedConfirmation } from '../../../../../src/domain/model/shared/typed-confirmation.model'
+import { TypedConfirmation } from '@/domain/model/shared/typed-confirmation.model'
 
 describe('TypedConfirmation', () => {
   const confirmation: TypedConfirmation = new TypedConfirmation('blessingofra')

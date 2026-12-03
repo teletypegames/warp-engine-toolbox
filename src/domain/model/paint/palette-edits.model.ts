@@ -5,12 +5,12 @@
  *
  * @module
  */
-import { ColorConversion } from './color-conversion.model'
-import { Palettes } from './palette.model'
-import type { PixelImage } from './pixel-image.model'
-import type { PaletteColor } from './palette.model'
-import type { Sprite, SpriteCel } from './sprite.model'
-import type { BatchEdit, PaletteEdit, PixelPatch } from './sprite-edit.model'
+import { ColorConversion } from '@/domain/model/paint/color-conversion.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { Sprite, SpriteCel } from '@/domain/model/paint/sprite.model'
+import type { BatchEdit, PaletteEdit, PixelPatch } from '@/domain/model/paint/sprite-edit.model'
 
 type Cel = SpriteCel<PixelImage> | null
 

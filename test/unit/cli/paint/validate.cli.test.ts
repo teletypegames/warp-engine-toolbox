@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { ValidateCli } from '../../../../src/cli/paint/validate.cli'
-import { msg } from '../../../../src/domain/model/shared/message.model'
+import { ValidateCli } from '@/cli/paint/validate.cli'
+import { msg } from '@/domain/model/shared/message.model'
 
 describe('ValidateCli.report', () => {
   it('prints <file>: <pointer>: <message> lines and fails only on an error', () => {

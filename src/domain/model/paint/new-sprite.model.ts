@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { Palettes } from './palette.model'
-import { Sprites } from './sprite.model'
-import type { GraphicsPaletteDescription, GraphicsPresetDescription } from '../host/graphics-description.model'
-import type { Palette } from './palette.model'
-import type { Sprite } from './sprite.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { GraphicsPaletteDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
+import type { Palette } from '@/domain/model/paint/palette.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** What {@link NewSprites.fromPreset} starts from. */
 export interface SpriteStart {

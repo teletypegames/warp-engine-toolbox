@@ -4,13 +4,13 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { ByteReader } from './byte-reader.model'
-import { PngPixels } from './png-pixels.model'
-import type { Inflate } from './compression.model'
-import type { PixelImage, RgbaImage } from './pixel-image.model'
-import type { Palette, PaletteColor } from './palette.model'
-import type { PngHeader } from './png-pixels.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { ByteReader } from '@/domain/model/paint/byte-reader.model'
+import { PngPixels } from '@/domain/model/paint/png-pixels.model'
+import type { Inflate } from '@/domain/model/paint/compression.model'
+import type { PixelImage, RgbaImage } from '@/domain/model/paint/pixel-image.model'
+import type { Palette, PaletteColor } from '@/domain/model/paint/palette.model'
+import type { PngHeader } from '@/domain/model/paint/png-pixels.model'
 
 /** A PNG as read. */
 export interface PngImage {

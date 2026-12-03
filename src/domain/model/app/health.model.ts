@@ -3,15 +3,15 @@
  *
  * @module
  */
-import type { Principal } from '../host/catalog.model'
-import type { Host } from '../host/host.model'
-import type { WellKnown } from '../host/local-engine.model'
-import { msg, type Message, type Remedy } from '../shared/message.model'
-import { PipelineRuns, type PipelineRun } from '../host/pipeline.model'
-import type { Project } from '../project/project.model'
-import type { PublishCheck, PublishProblem } from '../host/publish-check.model'
-import { RemoteStates, type RemoteState } from '../release/remote-state.model'
-import { Servers, type ServerContainer, type ServerRole } from '../local/server.model'
+import type { Principal } from '@/domain/model/host/catalog.model'
+import type { Host } from '@/domain/model/host/host.model'
+import type { WellKnown } from '@/domain/model/host/local-engine.model'
+import { msg, type Message, type Remedy } from '@/domain/model/shared/message.model'
+import { PipelineRuns, type PipelineRun } from '@/domain/model/host/pipeline.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { PublishCheck, PublishProblem } from '@/domain/model/host/publish-check.model'
+import { RemoteStates, type RemoteState } from '@/domain/model/release/remote-state.model'
+import { Servers, type ServerContainer, type ServerRole } from '@/domain/model/local/server.model'
 
 /** How a check came out, from the best to the worst; `info` is neither good nor bad (nothing to do). */
 export type HealthStatus = 'ok' | 'info' | 'warning' | 'error'

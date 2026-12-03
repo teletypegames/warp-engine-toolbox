@@ -3,8 +3,8 @@
  *
  * @module
  */
-import type { ShellRepository, ShellResult } from '../../../domain/repository/shared/shell.repository'
-import { ProcessRunner } from './process.runner'
+import type { ShellRepository, ShellResult } from '@/domain/repository/shared/shell.repository'
+import { ProcessRunner } from '@/infrastructure/process/shared/process.runner'
 
 /**
  * Runs command lines in the system shell through {@link infrastructure/process/shared/process.runner!ProcessRunner.shell}.

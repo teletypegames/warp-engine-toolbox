@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
 
 /** A cursor over little-endian bytes: every read advances it, and reading past the end is a {@link domain/model/shared/message.model!DomainError}. */
 export class ByteReader {

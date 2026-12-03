@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { DevContainer } from '../../../domain/model/shared/dev-container.model'
+import { DevContainer } from '@/domain/model/shared/dev-container.model'
 
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set<string>(['127.0.0.1', 'localhost', '[::1]'])
 const DOCKER_HOST_NAME = 'host.docker.internal'

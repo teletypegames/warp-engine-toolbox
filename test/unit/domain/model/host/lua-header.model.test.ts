@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { LuaHeader } from '../../../../../src/domain/model/host/lua-header.model'
-import { TIC80 } from '../../../fixtures'
+import { LuaHeader } from '@/domain/model/host/lua-header.model'
+import { TIC80 } from '@test/unit/fixtures'
 
 describe('LuaHeader', () => {
   const source = '-- title: Rabbit\n-- version: 1.0.0\n-- script: lua\nfunction TIC() end\n-- version: 9\n'

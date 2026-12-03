@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { GitFailures } from '../../model/project/git-failure.model'
-import { GitRemotes } from '../../model/project/git-remote.model'
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import type { Project } from '../../model/project/project.model'
-import type { MergeOutcome, SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
+import { GitFailures } from '@/domain/model/project/git-failure.model'
+import { GitRemotes } from '@/domain/model/project/git-remote.model'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { MergeOutcome, SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
 
 /** What {@link UpstreamService.pull} did, with the branch it merged. */
 export interface PullResult extends MergeOutcome {

@@ -4,20 +4,20 @@
  *
  * @module
  */
-import { ImagePalettes } from '../../model/paint/image-palette.model'
-import { NewSprites } from '../../model/paint/new-sprite.model'
-import { PaintExportEntries } from '../../model/paint/paint-export-entry.model'
-import { PixelTexts } from '../../model/paint/pixel-text.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import { FilePath } from '../../model/shared/path.model'
-import type { AsepriteFile } from '../../model/paint/aseprite-reader.model'
-import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '../../model/host/graphics-description.model'
-import type { ExportOutcome } from '../../model/paint/paint-export.model'
-import type { PaintExportEntry } from '../../model/paint/paint-export-entry.model'
-import type { Sprite, SpriteProperty } from '../../model/paint/sprite.model'
-import type { PaintExportService } from './paint-export.service'
-import type { SpriteExportService } from './sprite-export.service'
-import type { SpriteFileService } from './sprite-file.service'
+import { ImagePalettes } from '@/domain/model/paint/image-palette.model'
+import { NewSprites } from '@/domain/model/paint/new-sprite.model'
+import { PaintExportEntries } from '@/domain/model/paint/paint-export-entry.model'
+import { PixelTexts } from '@/domain/model/paint/pixel-text.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
+import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
+import type { ExportOutcome } from '@/domain/model/paint/paint-export.model'
+import type { PaintExportEntry } from '@/domain/model/paint/paint-export-entry.model'
+import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite.model'
+import type { PaintExportService } from '@/domain/service/paint/paint-export.service'
+import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
 
 /** What {@link PaintBatchService} works with. */
 export interface PaintBatchDependencies {

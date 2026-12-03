@@ -8,9 +8,9 @@ import { stat } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join, normalize, resolve, sep } from 'node:path'
-import type { PreviewRepository } from '../../../domain/repository/play/preview.repository'
-import { BINARY, contentType } from './content-types'
-import { Loopback } from '../../http/shared/loopback'
+import type { PreviewRepository } from '@/domain/repository/play/preview.repository'
+import { BINARY, contentType } from '@/infrastructure/preview/play/content-types'
+import { Loopback } from '@/infrastructure/http/shared/loopback'
 
 interface Cached {
   readonly type: string

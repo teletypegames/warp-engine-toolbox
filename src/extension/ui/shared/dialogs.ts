@@ -4,10 +4,10 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { DevContainer } from '../../../domain/model/shared/dev-container.model'
-import type { Message } from '../../../domain/model/shared/message.model'
-import { TypedConfirmation } from '../../../domain/model/shared/typed-confirmation.model'
-import { t, translate } from './l10n'
+import { DevContainer } from '@/domain/model/shared/dev-container.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import { TypedConfirmation } from '@/domain/model/shared/typed-confirmation.model'
+import { t, translate } from '@/extension/ui/shared/l10n'
 
 const DASHBOARD_COMMAND = 'warpengine.openDashboard'
 

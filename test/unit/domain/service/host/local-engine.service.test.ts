@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { Host } from '../../../../../src/domain/model/host/host.model'
-import { LocalEngine, type WellKnown } from '../../../../../src/domain/model/host/local-engine.model'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import type { DiscoveryRepository } from '../../../../../src/domain/repository/host/discovery.repository'
-import type { HostRepository } from '../../../../../src/domain/repository/host/host.repository'
-import type { LocalEngineRepository } from '../../../../../src/domain/repository/host/local-engine.repository'
-import { HostService } from '../../../../../src/domain/service/host/host.service'
-import { LocalEngineService } from '../../../../../src/domain/service/host/local-engine.service'
+import type { Host } from '@/domain/model/host/host.model'
+import { LocalEngine, type WellKnown } from '@/domain/model/host/local-engine.model'
+import { DomainError } from '@/domain/model/shared/message.model'
+import type { DiscoveryRepository } from '@/domain/repository/host/discovery.repository'
+import type { HostRepository } from '@/domain/repository/host/host.repository'
+import type { LocalEngineRepository } from '@/domain/repository/host/local-engine.repository'
+import { HostService } from '@/domain/service/host/host.service'
+import { LocalEngineService } from '@/domain/service/host/local-engine.service'
 
 function wellKnown(profile: 'local' | 'server'): WellKnown {
   return { engine: 'warp-engine', version: '5.2.0', api: 2, name: 'Local', profile, signIn: ['token-file'], adminApi: '/api/admin/v2',

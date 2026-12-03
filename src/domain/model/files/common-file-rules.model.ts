@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { FilePath } from '../shared/path.model'
-import { FileRules } from './file-rule.model'
-import { LEGACY_METADATA_FILE, METADATA_FILE } from '../host/platform.model'
-import { msg } from '../shared/message.model'
-import type { FileRule, FileRuleSource } from './file-rule.model'
-import type { Project } from '../project/project.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import { FileRules } from '@/domain/model/files/file-rule.model'
+import { LEGACY_METADATA_FILE, METADATA_FILE } from '@/domain/model/host/platform.model'
+import { msg } from '@/domain/model/shared/message.model'
+import type { FileRule, FileRuleSource } from '@/domain/model/files/file-rule.model'
+import type { Project } from '@/domain/model/project/project.model'
 
 /** The WarpEngine Paint settings file of a project. */
 export const PAINT_SETTINGS_FILE = 'we.paint.json'

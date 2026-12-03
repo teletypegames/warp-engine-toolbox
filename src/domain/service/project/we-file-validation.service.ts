@@ -4,15 +4,15 @@
  *
  * @module
  */
-import { FilePath } from '../../model/shared/path.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import { JsonSchemaValidator } from '../../model/schema/json-schema-validator.model'
-import { WeFiles } from '../../model/schema/we-file.model'
-import type { Message } from '../../model/shared/message.model'
-import type { SchemaProblem } from '../../model/schema/json-schema.model'
-import type { WeFile } from '../../model/schema/we-file.model'
-import type { BuildRepository } from '../../repository/host/build.repository'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
+import { FilePath } from '@/domain/model/shared/path.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { JsonSchemaValidator } from '@/domain/model/schema/json-schema-validator.model'
+import { WeFiles } from '@/domain/model/schema/we-file.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
+import type { WeFile } from '@/domain/model/schema/we-file.model'
+import type { BuildRepository } from '@/domain/repository/host/build.repository'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /** The outcome of one file. */
 export interface WeFileCheck {

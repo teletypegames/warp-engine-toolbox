@@ -3,15 +3,15 @@
  *
  * @module
  */
-import { Releases, type Release, type Software } from '../../model/host/catalog.model'
-import type { CiRepository, PipelineRun } from '../../model/host/pipeline.model'
-import type { Project } from '../../model/project/project.model'
-import { HostError } from '../../model/shared/host-error.model'
-import { RemoteStates, type GitPosition, type RemoteState } from '../../model/release/remote-state.model'
-import { Version } from '../../model/host/version.model'
-import type { AdminRepositories } from '../../repository/host/warp-engine.gateway'
-import type { SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { ConnectionService } from '../host/connection.service'
+import { Releases, type Release, type Software } from '@/domain/model/host/catalog.model'
+import type { CiRepository, PipelineRun } from '@/domain/model/host/pipeline.model'
+import type { Project } from '@/domain/model/project/project.model'
+import { HostError } from '@/domain/model/shared/host-error.model'
+import { RemoteStates, type GitPosition, type RemoteState } from '@/domain/model/release/remote-state.model'
+import { Version } from '@/domain/model/host/version.model'
+import type { AdminRepositories } from '@/domain/repository/host/warp-engine.gateway'
+import type { SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 const DEFAULT_BRANCH = 'master'
 

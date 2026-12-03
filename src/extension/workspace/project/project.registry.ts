@@ -4,10 +4,10 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { DomainError, msg } from '../../../domain/model/shared/message.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { ProjectService } from '../../../domain/service/project/project.service'
-import { Dialogs } from '../../ui/shared/dialogs'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { ProjectService } from '@/domain/service/project/project.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
 
 const WATCHED = '**/{.woodpecker.yaml,.woodpecker.yml,.woodpecker/warp.yaml,.gitlab-ci.yml,we.metadata.json,metadata.json,*.lua}'
 const DEBOUNCE_MS = 300

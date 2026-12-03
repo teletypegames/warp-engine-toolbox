@@ -5,18 +5,18 @@
  *
  * @module
  */
-import { PixelImages } from '../../domain/model/paint/pixel-image.model'
-import { Inks } from '../../domain/model/paint/ink.model'
-import { PixelTools } from '../../domain/model/paint/pixel-tools.model'
-import { Sprites } from '../../domain/model/paint/sprite.model'
-import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import type { PixelImage, PixelRect } from '../../domain/model/paint/pixel-image.model'
-import type { Ink, StrokeRepeat } from '../../domain/model/paint/ink.model'
-import type { PixelPoint } from '../../domain/model/paint/pixel-tools.model'
-import type { CelPosition, Sprite } from '../../domain/model/paint/sprite.model'
-import type { EditorState } from './editor.state'
-import type { Tool, ToolPress } from './tool'
-import { ToolSettings } from './tool-options'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Inks } from '@/domain/model/paint/ink.model'
+import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { Ink, StrokeRepeat } from '@/domain/model/paint/ink.model'
+import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
+import type { CelPosition, Sprite } from '@/domain/model/paint/sprite.model'
+import type { EditorState } from '@/webview/paint/editor.state'
+import type { Tool, ToolPress } from '@/webview/paint/tool'
+import { ToolSettings } from '@/webview/paint/tool-options'
 
 /** A stroke in progress. */
 interface Stroke {

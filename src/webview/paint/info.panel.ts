@@ -7,10 +7,10 @@
  *
  * @module
  */
-import type { InfoMessage, SpriteCommand, Tic80Info } from '../../domain/model/paint/sprite-message.model'
-import { element } from './dom'
-import type { EditorState } from './editor.state'
-import { tip } from './tooltip'
+import type { InfoMessage, SpriteCommand, Tic80Info } from '@/domain/model/paint/sprite-message.model'
+import { element } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { tip } from '@/webview/paint/tooltip'
 
 const SHEET_KEYS: readonly (readonly [string, string])[] = [['columns', 'Columns'], ['padding', 'Padding'], ['extrude', 'Extrude'], ['layers', 'Layers'], ['count', 'Tiles']]
 

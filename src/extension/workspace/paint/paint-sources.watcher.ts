@@ -5,11 +5,11 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { PaintExportEntries } from '../../../domain/model/paint/paint-export-entry.model'
-import type { Project } from '../../../domain/model/project/project.model'
-import type { SpriteExportService } from '../../../domain/service/paint/sprite-export.service'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
-import type { ProjectRegistry } from '../project/project.registry'
+import { PaintExportEntries } from '@/domain/model/paint/paint-export-entry.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
+import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /** Follows the renames and deletes of the workspace into the projects' `we.paint.json`. */
 export class PaintSourcesWatcher implements vscode.Disposable {

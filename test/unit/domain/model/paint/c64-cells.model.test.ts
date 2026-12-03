@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { C64Cells } from '../../../../../src/domain/model/paint/c64-cells.model'
-import { Palettes } from '../../../../../src/domain/model/paint/palette.model'
-import { PixelImages } from '../../../../../src/domain/model/paint/pixel-image.model'
-import { Sprites } from '../../../../../src/domain/model/paint/sprite.model'
-import type { PixelImage } from '../../../../../src/domain/model/paint/pixel-image.model'
-import type { Sprite } from '../../../../../src/domain/model/paint/sprite.model'
+import { C64Cells } from '@/domain/model/paint/c64-cells.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const BLACK = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
 

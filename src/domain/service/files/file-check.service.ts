@@ -4,20 +4,20 @@
  *
  * @module
  */
-import { FileChecks } from '../../model/files/file-check.model'
-import { FilePath } from '../../model/shared/path.model'
-import { FileRules } from '../../model/files/file-rule.model'
-import { WeFileValidationService } from '../project/we-file-validation.service'
-import { WeFiles } from '../../model/schema/we-file.model'
-import { formatMessage, msg } from '../../model/shared/message.model'
-import type { FileCheckRow, FileReport, MarkerVerdict } from '../../model/files/file-check.model'
-import type { FileRule, FileRuleSource } from '../../model/files/file-rule.model'
-import type { Message } from '../../model/shared/message.model'
-import type { Project } from '../../model/project/project.model'
-import type { SchemaProblem } from '../../model/schema/json-schema.model'
-import type { WeFileCheck } from '../project/we-file-validation.service'
-import type { BuildRepository } from '../../repository/host/build.repository'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
+import { FileChecks } from '@/domain/model/files/file-check.model'
+import { FilePath } from '@/domain/model/shared/path.model'
+import { FileRules } from '@/domain/model/files/file-rule.model'
+import { WeFileValidationService } from '@/domain/service/project/we-file-validation.service'
+import { WeFiles } from '@/domain/model/schema/we-file.model'
+import { formatMessage, msg } from '@/domain/model/shared/message.model'
+import type { FileCheckRow, FileReport, MarkerVerdict } from '@/domain/model/files/file-check.model'
+import type { FileRule, FileRuleSource } from '@/domain/model/files/file-rule.model'
+import type { Message } from '@/domain/model/shared/message.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
+import type { WeFileCheck } from '@/domain/service/project/we-file-validation.service'
+import type { BuildRepository } from '@/domain/repository/host/build.repository'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /** The host API the Files check asks: the metadata schema and the marker check. */
 export type FileCheckHost = Pick<BuildRepository, 'metadataSchema' | 'markerProblems'>

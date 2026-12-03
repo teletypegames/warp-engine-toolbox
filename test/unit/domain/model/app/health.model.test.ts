@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { HealthChecks, type HealthCheck, type HealthSection } from '../../../../../src/domain/model/app/health.model'
-import type { WellKnown } from '../../../../../src/domain/model/host/local-engine.model'
-import type { Project } from '../../../../../src/domain/model/project/project.model'
-import { RemoteStates, type RemoteState } from '../../../../../src/domain/model/release/remote-state.model'
-import type { ServerContainer } from '../../../../../src/domain/model/local/server.model'
+import { HealthChecks, type HealthCheck, type HealthSection } from '@/domain/model/app/health.model'
+import type { WellKnown } from '@/domain/model/host/local-engine.model'
+import type { Project } from '@/domain/model/project/project.model'
+import { RemoteStates, type RemoteState } from '@/domain/model/release/remote-state.model'
+import type { ServerContainer } from '@/domain/model/local/server.model'
 
 const info = { version: '5.5.3', profile: 'local' } as WellKnown
 const host = { name: 'Local', url: 'http://127.0.0.1:7470' }

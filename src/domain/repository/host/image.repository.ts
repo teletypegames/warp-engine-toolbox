@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { ImageFile, SoftwareImage } from '../../model/host/image.model'
+import type { ImageFile, SoftwareImage } from '@/domain/model/host/image.model'
 
 /**
  * Port to the images of a software through the host's admin API. Needs an admin token.

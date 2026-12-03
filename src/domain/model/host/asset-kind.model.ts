@@ -3,8 +3,8 @@
  *
  * @module
  */
-import type { Release, ReleaseAsset } from './catalog.model'
-import type { AppDescription, KindDescription, PlatformDescription, WebBindingDescription } from './platform-description.model'
+import type { Release, ReleaseAsset } from '@/domain/model/host/catalog.model'
+import type { AppDescription, KindDescription, PlatformDescription, WebBindingDescription } from '@/domain/model/host/platform-description.model'
 
 const ALIASES: Readonly<Record<string, string>> = { cartridge: 'package' }
 

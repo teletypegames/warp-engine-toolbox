@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import type { PixelImage, PixelRect, RgbaImage } from './pixel-image.model'
-import type { Palette } from './palette.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import type { PixelImage, PixelRect, RgbaImage } from '@/domain/model/paint/pixel-image.model'
+import type { Palette } from '@/domain/model/paint/palette.model'
 
 /** The animation direction of a tag, as Aseprite has it. */
 export type TagDirection = 'forward' | 'reverse' | 'pingPong' | 'pingPongReverse'

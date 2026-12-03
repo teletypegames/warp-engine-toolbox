@@ -5,8 +5,8 @@
  */
 import { stat } from 'node:fs/promises'
 import * as vscode from 'vscode'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 /**
  * Offers *Reload Window* when the toolbox was installed after this window's extension host started, as on the first

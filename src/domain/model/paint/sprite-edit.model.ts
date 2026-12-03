@@ -4,9 +4,9 @@
  *
  * @module
  */
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { Palette } from './palette.model'
-import type { SpriteCel, SpriteFrame, SpriteLayer, SpriteProperty, SpriteTag } from './sprite.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { Palette } from '@/domain/model/paint/palette.model'
+import type { SpriteCel, SpriteFrame, SpriteLayer, SpriteProperty, SpriteTag } from '@/domain/model/paint/sprite.model'
 
 /** Pixels changed in one rectangle of one cel: a brush stroke, a fill, a shape. */
 export interface PixelPatch {

@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import { WebviewHtml } from '../shared/webview.html'
+import { WebviewHtml } from '@/extension/view/shared/webview.html'
 
 /** The contents of the Play webview assets in `media/webview`, inlined into the pages. */
 export interface PlayAssets {

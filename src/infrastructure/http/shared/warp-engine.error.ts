@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { HostError } from '../../../domain/model/shared/host-error.model'
+import { HostError } from '@/domain/model/shared/host-error.model'
 
 /**
  * A {@link domain/model/shared/host-error.model!HostError} raised by the HTTP client: the host's own error text when it

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { tip } from '../../../../src/webview/paint/tooltip'
+import { tip } from '@/webview/paint/tooltip'
 
 const texts = (table: Readonly<Record<string, string>>): { text(english: string): string } => ({ text: (english: string): string => table[english] ?? english })
 

@@ -4,13 +4,13 @@
  *
  * @module
  */
-import { DomainError, msg } from '../shared/message.model'
-import { C64CellsDecoder } from './c64-cells-decoder.model'
-import { C64Decoder } from './c64-decoder.model'
-import { C64Encoder } from './c64-encoder.model'
-import { Plus4Decoder } from './plus4-decoder.model'
-import type { DecodeJob } from './c64-decoder.model'
-import type { PixelImage } from './pixel-image.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { C64CellsDecoder } from '@/domain/model/paint/c64-cells-decoder.model'
+import { C64Decoder } from '@/domain/model/paint/c64-decoder.model'
+import { C64Encoder } from '@/domain/model/paint/c64-encoder.model'
+import { Plus4Decoder } from '@/domain/model/paint/plus4-decoder.model'
+import type { DecodeJob } from '@/domain/model/paint/c64-decoder.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
 
 const ENCODERS: ReadonlyMap<string, (job: DecodeJob) => PixelImage> = new Map<string, (job: DecodeJob) => PixelImage>([
   ['tilemap', (job: DecodeJob): PixelImage => C64Decoder.charscreen(job)],

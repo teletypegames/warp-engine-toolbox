@@ -5,10 +5,10 @@
  */
 import { access, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import type { ServerContainer } from '../../../domain/model/local/server.model'
-import type { ContainerRuntime, DockerAvailability, DockerObject } from '../../../domain/repository/local/container-runtime.repository'
-import type { ShellResult } from '../../../domain/repository/shared/shell.repository'
-import { ProcessRunner } from '../shared/process.runner'
+import type { ServerContainer } from '@/domain/model/local/server.model'
+import type { ContainerRuntime, DockerAvailability, DockerObject } from '@/domain/repository/local/container-runtime.repository'
+import type { ShellResult } from '@/domain/repository/shared/shell.repository'
+import { ProcessRunner } from '@/infrastructure/process/shared/process.runner'
 
 interface PsRow {
   readonly id: string

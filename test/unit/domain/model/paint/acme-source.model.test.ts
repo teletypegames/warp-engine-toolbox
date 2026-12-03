@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { AcmeExpressions } from '../../../../../src/domain/model/paint/acme-expression.model'
-import { AcmeSources } from '../../../../../src/domain/model/paint/acme-source.model'
-import type { AcmeItem, AcmeSection } from '../../../../../src/domain/model/paint/acme-source.model'
+import { AcmeExpressions } from '@/domain/model/paint/acme-expression.model'
+import { AcmeSources } from '@/domain/model/paint/acme-source.model'
+import type { AcmeItem, AcmeSection } from '@/domain/model/paint/acme-source.model'
 
 const NONE: ReadonlyMap<string, number> = new Map<string, number>()
 

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { CliArgsParser } from '../../../../src/cli/paint/cli-args'
-import { EditCli } from '../../../../src/cli/paint/edit.cli'
+import { CliArgsParser } from '@/cli/paint/cli-args'
+import { EditCli } from '@/cli/paint/edit.cli'
 
 describe('CliArgsParser.colors', () => {
   it('keeps only the keys given, checks the names and the profile\'s limit', () => {

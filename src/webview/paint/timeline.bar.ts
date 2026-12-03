@@ -5,17 +5,17 @@
  *
  * @module
  */
-import { Animation } from '../../domain/model/paint/animation.model'
-import { SpriteStructure } from '../../domain/model/paint/sprite-structure.model'
-import type { FrameRange } from '../../domain/model/paint/animation.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
-import { AnimationSettingsRules } from './animation-settings'
-import type { AnimationSettings } from './animation-settings'
-import { element, icon, iconButton } from './dom'
-import type { EditorState } from './editor.state'
-import type { LayerControls } from './layer.controls'
-import { tip } from './tooltip'
+import { Animation } from '@/domain/model/paint/animation.model'
+import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
+import type { FrameRange } from '@/domain/model/paint/animation.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
+import type { AnimationSettings } from '@/webview/paint/animation-settings'
+import { element, icon, iconButton } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import type { LayerControls } from '@/webview/paint/layer.controls'
+import { tip } from '@/webview/paint/tooltip'
 
 /** Draws the timeline's buttons. */
 export class TimelineBar {

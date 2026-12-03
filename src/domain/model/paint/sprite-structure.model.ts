@@ -5,11 +5,11 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import { Sprites } from './sprite.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { CelPosition, Sprite, SpriteCel, SpriteLayer } from './sprite.model'
-import type { BatchEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PixelPatch } from './sprite-edit.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { CelPosition, Sprite, SpriteCel, SpriteLayer } from '@/domain/model/paint/sprite.model'
+import type { BatchEdit, FrameEdit, FramePropertiesEdit, LayerEdit, LayerPropertiesEdit, PixelPatch } from '@/domain/model/paint/sprite-edit.model'
 
 type Cel = SpriteCel<PixelImage> | null
 

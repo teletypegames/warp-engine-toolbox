@@ -5,9 +5,9 @@
  *
  * @module
  */
-import { Composite } from './composite.model'
-import type { PixelImage, PixelRect } from './pixel-image.model'
-import type { Sprite, SpriteLayer } from './sprite.model'
+import { Composite } from '@/domain/model/paint/composite.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite, SpriteLayer } from '@/domain/model/paint/sprite.model'
 
 /** A sheet and where its frames are. */
 export interface SpriteSheet {

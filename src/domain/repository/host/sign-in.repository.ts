@@ -3,8 +3,8 @@
  *
  * @module
  */
-import type { Principal } from '../../model/host/catalog.model'
-import type { DeviceGrant, TokenPoll } from '../../model/host/sign-in.model'
+import type { Principal } from '@/domain/model/host/catalog.model'
+import type { DeviceGrant, TokenPoll } from '@/domain/model/host/sign-in.model'
 
 /**
  * Port to the OAuth-style device grant of a WarpEngine host, which yields an admin token.

@@ -5,14 +5,14 @@
  */
 
 import * as vscode from 'vscode'
-import { LocalEngine } from '../../../domain/model/host/local-engine.model'
-import type { ConnectionService } from '../../../domain/service/host/connection.service'
-import type { HostService } from '../../../domain/service/host/host.service'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { t } from '../../ui/shared/l10n'
-import { HostMachineDialog } from '../../ui/local/host-machine.dialog'
-import { RemedyDialog } from '../../ui/shared/remedy.dialog'
+import { LocalEngine } from '@/domain/model/host/local-engine.model'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
+import type { HostService } from '@/domain/service/host/host.service'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
+import { HostMachineDialog } from '@/extension/ui/local/host-machine.dialog'
+import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
 
 const OFFERED_KEY = 'warpengine.localEngineOffered'
 const TERMINAL = 'WarpEngine Local'

@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { ForkOrigin, PublicSoftware, SoftwareFork, SoftwareSource } from '../../../domain/model/host/fork.model'
-import type { PublicCatalogRepository } from '../../../domain/repository/host/public-catalog.repository'
-import { WarpEngineError } from '../shared/warp-engine.error'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { ForkOrigin, PublicSoftware, SoftwareFork, SoftwareSource } from '@/domain/model/host/fork.model'
+import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import { WarpEngineError } from '@/infrastructure/http/shared/warp-engine.error'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 type Json = Readonly<Record<string, unknown>>
 

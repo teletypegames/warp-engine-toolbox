@@ -5,9 +5,9 @@
  *
  * @module
  */
-import { Animation } from './animation.model'
-import type { PixelRect } from './pixel-image.model'
-import type { Sprite, SpriteTag, TagDirection } from './sprite.model'
+import { Animation } from '@/domain/model/paint/animation.model'
+import type { PixelRect } from '@/domain/model/paint/pixel-image.model'
+import type { Sprite, SpriteTag, TagDirection } from '@/domain/model/paint/sprite.model'
 
 /** The animation data formats, by the profile's `meta`. */
 export type EngineMeta = 'aseprite_json' | 'godot_tres' | 'love_lua'

@@ -5,7 +5,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import type { ViewSwitches } from '../../../domain/model/paint/sprite-message.model'
+import type { ViewSwitches } from '@/domain/model/paint/sprite-message.model'
 
 const KEYS: Readonly<Record<keyof ViewSwitches, string>> = { grid: 'showGrid', checker: 'showCheckerboard', guides: 'showGuides' }
 

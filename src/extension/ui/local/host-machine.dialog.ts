@@ -5,8 +5,8 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { Dialogs } from '../shared/dialogs'
-import { t } from '../shared/l10n'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { t } from '@/extension/ui/shared/l10n'
 
 const REOPEN_LOCALLY = 'remote-containers.reopenLocally'
 

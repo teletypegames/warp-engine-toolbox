@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { PixelImages } from './pixel-image.model'
-import { Sprites } from './sprite.model'
-import type { PixelImage } from './pixel-image.model'
-import type { CelPosition, Sprite, SpriteCel, SpriteTag } from './sprite.model'
-import type { BatchEdit, CelEdit, FramePropertiesEdit, TagEdit } from './sprite-edit.model'
+import { PixelImages } from '@/domain/model/paint/pixel-image.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { CelPosition, Sprite, SpriteCel, SpriteTag } from '@/domain/model/paint/sprite.model'
+import type { BatchEdit, CelEdit, FramePropertiesEdit, TagEdit } from '@/domain/model/paint/sprite-edit.model'
 
 type Cel = SpriteCel<PixelImage> | null
 

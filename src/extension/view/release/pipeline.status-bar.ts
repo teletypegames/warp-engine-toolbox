@@ -5,13 +5,13 @@
  */
 
 import * as vscode from 'vscode'
-import { PipelineRuns, type PipelineRun } from '../../../domain/model/host/pipeline.model'
-import { RemoteStates, type RemoteState } from '../../../domain/model/release/remote-state.model'
-import type { HostInfoService } from '../../../domain/service/host/host-info.service'
-import type { LocalEngineService } from '../../../domain/service/host/local-engine.service'
-import { t } from '../../ui/shared/l10n'
-import type { RemoteStateStore } from '../../workspace/release/remote-state.store'
-import { TreeNode } from '../shared/tree.node'
+import { PipelineRuns, type PipelineRun } from '@/domain/model/host/pipeline.model'
+import { RemoteStates, type RemoteState } from '@/domain/model/release/remote-state.model'
+import type { HostInfoService } from '@/domain/service/host/host-info.service'
+import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
+import { t } from '@/extension/ui/shared/l10n'
+import type { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
+import { TreeNode } from '@/extension/view/shared/tree.node'
 
 const PRIORITY = 50
 

@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { Category } from '../../model/host/catalog.model'
-import type { PlatformDescription } from '../../model/host/platform-description.model'
-import type { PublishCheck } from '../../model/host/publish-check.model'
-import type { MetadataValues } from '../../model/host/metadata.model'
+import type { Category } from '@/domain/model/host/catalog.model'
+import type { PlatformDescription } from '@/domain/model/host/platform-description.model'
+import type { PublishCheck } from '@/domain/model/host/publish-check.model'
+import type { MetadataValues } from '@/domain/model/host/metadata.model'
 
 /** What {@link BuildRepository.check} sends to the host: a project's platform, metadata and version to dry-run a publish. */
 export interface PublishCheckRequest {

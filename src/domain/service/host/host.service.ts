@@ -3,10 +3,10 @@
  *
  * @module
  */
-import { HostUrl, type Host } from '../../model/host/host.model'
-import { LocalEngine } from '../../model/host/local-engine.model'
-import { DomainError, msg } from '../../model/shared/message.model'
-import type { HostRepository } from '../../repository/host/host.repository'
+import { HostUrl, type Host } from '@/domain/model/host/host.model'
+import { LocalEngine } from '@/domain/model/host/local-engine.model'
+import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { HostRepository } from '@/domain/repository/host/host.repository'
 
 /** Keeps track of the current host and the hosts to choose from; stores choices in the user settings. */
 export class HostService {

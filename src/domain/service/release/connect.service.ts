@@ -3,14 +3,14 @@
  *
  * @module
  */
-import type { ScaffoldResult } from '../../model/host/catalog.model'
-import type { ForkOrigin } from '../../model/host/fork.model'
-import { DomainError, msg, type Message } from '../../model/shared/message.model'
-import { MetadataDocument } from '../../model/project/metadata-document.model'
-import type { Project } from '../../model/project/project.model'
-import type { FileSystemRepository } from '../../repository/project/file-system.repository'
-import type { SourceControl, SourceControlFactory } from '../../repository/project/source-control.repository'
-import type { ConnectionService } from '../host/connection.service'
+import type { ScaffoldResult } from '@/domain/model/host/catalog.model'
+import type { ForkOrigin } from '@/domain/model/host/fork.model'
+import { DomainError, msg, type Message } from '@/domain/model/shared/message.model'
+import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
+import type { Project } from '@/domain/model/project/project.model'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import type { SourceControl, SourceControlFactory } from '@/domain/repository/project/source-control.repository'
+import type { ConnectionService } from '@/domain/service/host/connection.service'
 
 /** A git remote URL the user can pick for the new repository. */
 export interface RemoteOption {

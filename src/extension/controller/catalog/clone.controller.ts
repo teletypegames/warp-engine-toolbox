@@ -4,13 +4,13 @@
  * @packageDocumentation
  */
 
-import type { Software } from '../../../domain/model/host/catalog.model'
-import type { PublicSoftware } from '../../../domain/model/host/fork.model'
-import type { CloneService } from '../../../domain/service/catalog/clone.service'
-import { Dialogs } from '../../ui/shared/dialogs'
-import { FolderOpenDialog } from '../../ui/project/folder-open.dialog'
-import { t } from '../../ui/shared/l10n'
-import type { TreeNode } from '../../view/shared/tree.node'
+import type { Software } from '@/domain/model/host/catalog.model'
+import type { PublicSoftware } from '@/domain/model/host/fork.model'
+import type { CloneService } from '@/domain/service/catalog/clone.service'
+import { Dialogs } from '@/extension/ui/shared/dialogs'
+import { FolderOpenDialog } from '@/extension/ui/project/folder-open.dialog'
+import { t } from '@/extension/ui/shared/l10n'
+import type { TreeNode } from '@/extension/view/shared/tree.node'
 
 /**
  * Serves `warpengine.cloneSoftware` and `warpengine.retryClone`. The failures of a clone carry the remedy *Try Again…*,

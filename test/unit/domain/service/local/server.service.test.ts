@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { DomainError, type Message } from '../../../../../src/domain/model/shared/message.model'
-import { Servers, type ServerContainer } from '../../../../../src/domain/model/local/server.model'
-import type { ContainerRuntime, DockerObject } from '../../../../../src/domain/repository/local/container-runtime.repository'
-import { ServerService } from '../../../../../src/domain/service/local/server.service'
+import { DomainError, type Message } from '@/domain/model/shared/message.model'
+import { Servers, type ServerContainer } from '@/domain/model/local/server.model'
+import type { ContainerRuntime, DockerObject } from '@/domain/repository/local/container-runtime.repository'
+import { ServerService } from '@/domain/service/local/server.service'
 
 function container(name: string, image: string, ports: number[] = []): ServerContainer {
   return { id: name, name, image, state: 'running', status: 'Up', hostPorts: ports, folder: null }

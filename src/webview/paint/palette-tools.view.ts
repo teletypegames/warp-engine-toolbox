@@ -6,16 +6,16 @@
  *
  * @module
  */
-import { PaletteEdits } from '../../domain/model/paint/palette-edits.model'
-import { Palettes } from '../../domain/model/paint/palette.model'
-import { PixelValues } from '../../domain/model/paint/pixel-value.model'
-import type { PaletteColor } from '../../domain/model/paint/palette.model'
-import type { ProfilePalette } from '../../domain/model/paint/sprite-message.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
-import { cssColor, element, iconButton } from './dom'
-import type { EditorState } from './editor.state'
-import { tip } from './tooltip'
+import { PaletteEdits } from '@/domain/model/paint/palette-edits.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { ProfilePalette } from '@/domain/model/paint/sprite-message.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import { cssColor, element, iconButton } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { tip } from '@/webview/paint/tooltip'
 
 const REFERENCE = 'warpengine.reference'
 const PALETTE_KEY = 'warpengine.palette'

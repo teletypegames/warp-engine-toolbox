@@ -4,13 +4,13 @@
  *
  * @module
  */
-import { ByteWriter } from './byte-writer.model'
-import { Crc32 } from './crc32.model'
-import type { Deflate } from './compression.model'
-import type { PixelImage } from './pixel-image.model'
-import type { Palette, PaletteColor } from './palette.model'
-import { PixelValues } from './pixel-value.model'
-import type { Sprite } from './sprite.model'
+import { ByteWriter } from '@/domain/model/paint/byte-writer.model'
+import { Crc32 } from '@/domain/model/paint/crc32.model'
+import type { Deflate } from '@/domain/model/paint/compression.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { Palette, PaletteColor } from '@/domain/model/paint/palette.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 const SIGNATURE: Uint8Array = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])
 

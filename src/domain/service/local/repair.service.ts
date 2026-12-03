@@ -3,14 +3,14 @@
  *
  * @module
  */
-import type { Host } from '../../model/host/host.model'
-import { LocalEngine } from '../../model/host/local-engine.model'
-import type { HostDiagnosis } from '../../model/local/repair.model'
-import { Servers, type ServerContainer } from '../../model/local/server.model'
-import type { ContainerRuntime, DockerAvailability } from '../../repository/local/container-runtime.repository'
-import type { DiscoveryRepository } from '../../repository/host/discovery.repository'
-import type { LocalEngineRepository } from '../../repository/host/local-engine.repository'
-import type { HostService } from '../host/host.service'
+import type { Host } from '@/domain/model/host/host.model'
+import { LocalEngine } from '@/domain/model/host/local-engine.model'
+import type { HostDiagnosis } from '@/domain/model/local/repair.model'
+import { Servers, type ServerContainer } from '@/domain/model/local/server.model'
+import type { ContainerRuntime, DockerAvailability } from '@/domain/repository/local/container-runtime.repository'
+import type { DiscoveryRepository } from '@/domain/repository/host/discovery.repository'
+import type { LocalEngineRepository } from '@/domain/repository/host/local-engine.repository'
+import type { HostService } from '@/domain/service/host/host.service'
 
 /** What {@link RepairService} works with. */
 export interface RepairDependencies {

@@ -5,11 +5,11 @@
  *
  * @module
  */
-import { ByteWriter } from './byte-writer.model'
-import { Composite } from './composite.model'
-import { Lzw } from './lzw.model'
-import { Sprites } from './sprite.model'
-import type { Sprite } from './sprite.model'
+import { ByteWriter } from '@/domain/model/paint/byte-writer.model'
+import { Composite } from '@/domain/model/paint/composite.model'
+import { Lzw } from '@/domain/model/paint/lzw.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** What {@link GifWriter.write} writes. */
 export interface GifJob {

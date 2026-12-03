@@ -1,5 +1,5 @@
-import type { MarkerOptionDescription, PlatformDescription } from '../../src/domain/model/host/platform-description.model'
-import { Platform } from '../../src/domain/model/host/platform.model'
+import type { MarkerOptionDescription, PlatformDescription } from '@/domain/model/host/platform-description.model'
+import { Platform } from '@/domain/model/host/platform.model'
 
 export const C64_DESCRIPTION: PlatformDescription = {
   name: 'c64',

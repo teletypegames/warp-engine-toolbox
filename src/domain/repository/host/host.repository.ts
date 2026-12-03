@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { Host } from '../../model/host/host.model'
+import type { Host } from '@/domain/model/host/host.model'
 
 /** Port to the user settings that name the current WarpEngine host and the known ones. */
 export interface HostRepository {

@@ -3,9 +3,9 @@
  *
  * @module
  */
-import type { SyncCheck, SyncEvent, SyncPairing, SyncPeer, SyncPeerInput, SyncPush } from '../../../domain/model/host/sync.model'
-import type { SyncPairingRepository, SyncPeerRepository } from '../../../domain/repository/host/sync.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { SyncCheck, SyncEvent, SyncPairing, SyncPeer, SyncPeerInput, SyncPush } from '@/domain/model/host/sync.model'
+import type { SyncPairingRepository, SyncPeerRepository } from '@/domain/repository/host/sync.repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 const ADMIN = '/api/admin/v2'
 

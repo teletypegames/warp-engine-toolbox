@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { ServerContainer } from '../../model/local/server.model'
+import type { ServerContainer } from '@/domain/model/local/server.model'
 
 /** Whether Docker can be used: `ok`, `missing` (no Docker command) or `down` (the command runs, the daemon does not answer). */
 export type DockerAvailability = 'ok' | 'missing' | 'down'

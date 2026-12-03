@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { Animation } from '../../domain/model/paint/animation.model'
-import type { FrameRange } from '../../domain/model/paint/animation.model'
-import type { Sprite, SpriteTag } from '../../domain/model/paint/sprite.model'
+import { Animation } from '@/domain/model/paint/animation.model'
+import type { FrameRange } from '@/domain/model/paint/animation.model'
+import type { Sprite, SpriteTag } from '@/domain/model/paint/sprite.model'
 
 /** The onion skin, the tag and the loop section. */
 export interface AnimationSettings {

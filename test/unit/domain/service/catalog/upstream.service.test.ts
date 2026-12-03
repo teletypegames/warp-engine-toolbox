@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { DomainError } from '../../../../../src/domain/model/shared/message.model'
-import { Metadata } from '../../../../../src/domain/model/host/metadata.model'
-import { Marker } from '../../../../../src/domain/model/project/marker.model'
-import { Project } from '../../../../../src/domain/model/project/project.model'
-import { UpstreamService, type PullResult } from '../../../../../src/domain/service/catalog/upstream.service'
-import { FakeGit, FakeGitFactory } from '../../../fakes'
-import { C64 } from '../../../fixtures'
+import { DomainError } from '@/domain/model/shared/message.model'
+import { Metadata } from '@/domain/model/host/metadata.model'
+import { Marker } from '@/domain/model/project/marker.model'
+import { Project } from '@/domain/model/project/project.model'
+import { UpstreamService, type PullResult } from '@/domain/service/catalog/upstream.service'
+import { FakeGit, FakeGitFactory } from '@test/unit/fakes'
+import { C64 } from '@test/unit/fixtures'
 
 const PROJECT: Project = new Project({
   folder: '/w/rabbit-bob', folderName: 'rabbit-bob', markerPath: '/w/rabbit-bob/.woodpecker.yaml', marker: Marker.parse('platform: c64\n'), platform: C64,

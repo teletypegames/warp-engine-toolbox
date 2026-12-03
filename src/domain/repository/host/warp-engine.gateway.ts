@@ -3,14 +3,14 @@
  *
  * @module
  */
-import type { BuildRepository } from './build.repository'
-import type { CatalogRepository } from './catalog.repository'
-import type { ImageRepository } from './image.repository'
-import type { LocalProviderRepository } from './local-provider.repository'
-import type { PipelineRepository } from './pipeline.repository'
-import type { PublicCatalogRepository } from './public-catalog.repository'
-import type { SignInRepository } from './sign-in.repository'
-import type { SyncPairingRepository, SyncPeerRepository } from './sync.repository'
+import type { BuildRepository } from '@/domain/repository/host/build.repository'
+import type { CatalogRepository } from '@/domain/repository/host/catalog.repository'
+import type { ImageRepository } from '@/domain/repository/host/image.repository'
+import type { LocalProviderRepository } from '@/domain/repository/host/local-provider.repository'
+import type { PipelineRepository } from '@/domain/repository/host/pipeline.repository'
+import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
+import type { SyncPairingRepository, SyncPeerRepository } from '@/domain/repository/host/sync.repository'
 
 /** The admin API repositories of one host, all sharing one token. */
 export interface AdminRepositories {

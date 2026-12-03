@@ -5,7 +5,7 @@
  *
  * @module
  */
-import type { PixelImage } from './pixel-image.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
 
 /** How the pixels are walked: `rows`, `tiles` of a size (each tile row by row), or an encoder's layout name. */
 export interface PackLayout {

@@ -3,10 +3,10 @@
  *
  * @module
  */
-import type { Software } from '../../model/host/catalog.model'
-import type { WellKnown } from '../../model/host/local-engine.model'
-import type { DiscoveryRepository } from '../../repository/host/discovery.repository'
-import type { HostService } from './host.service'
+import type { Software } from '@/domain/model/host/catalog.model'
+import type { WellKnown } from '@/domain/model/host/local-engine.model'
+import type { DiscoveryRepository } from '@/domain/repository/host/discovery.repository'
+import type { HostService } from '@/domain/service/host/host.service'
 
 /** Reads the well-known document of the current host, once per host, to know what it offers. */
 export class HostInfoService {

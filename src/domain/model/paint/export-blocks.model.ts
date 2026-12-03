@@ -6,16 +6,16 @@
  *
  * @module
  */
-import { C64Cells } from './c64-cells.model'
-import { C64Encoder } from './c64-encoder.model'
-import { ExportWrappers } from './export-wrapper.model'
-import { Plus4Encoder } from './plus4-encoder.model'
-import { VgaEncoder } from './vga-encoder.model'
-import type { C64Colors } from './c64-encoder.model'
-import type { ExportSpec } from './export-spec.model'
-import type { LabeledBytes } from './export-wrapper.model'
-import type { TedBitmap } from './plus4-encoder.model'
-import type { Sprite } from './sprite.model'
+import { C64Cells } from '@/domain/model/paint/c64-cells.model'
+import { C64Encoder } from '@/domain/model/paint/c64-encoder.model'
+import { ExportWrappers } from '@/domain/model/paint/export-wrapper.model'
+import { Plus4Encoder } from '@/domain/model/paint/plus4-encoder.model'
+import { VgaEncoder } from '@/domain/model/paint/vga-encoder.model'
+import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
+import type { LabeledBytes } from '@/domain/model/paint/export-wrapper.model'
+import type { TedBitmap } from '@/domain/model/paint/plus4-encoder.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
 
 /** What an export's blocks are made with. */
 export interface BlocksJob {

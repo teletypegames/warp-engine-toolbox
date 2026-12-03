@@ -5,16 +5,16 @@
  *
  * @module
  */
-import { AsepriteHeaders } from './aseprite-header.model'
-import { AsepriteUserDatas } from './aseprite-user-data.model'
-import { PixelValues } from './pixel-value.model'
-import { ByteWriter } from './byte-writer.model'
-import { Sprites } from './sprite.model'
-import type { AsepriteDepth } from './aseprite-header.model'
-import type { Deflate } from './compression.model'
-import type { PixelImage } from './pixel-image.model'
-import type { PaletteColor } from './palette.model'
-import type { Sprite, SpriteCel, SpriteLayer, SpriteTag, TagDirection } from './sprite.model'
+import { AsepriteHeaders } from '@/domain/model/paint/aseprite-header.model'
+import { AsepriteUserDatas } from '@/domain/model/paint/aseprite-user-data.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import { ByteWriter } from '@/domain/model/paint/byte-writer.model'
+import { Sprites } from '@/domain/model/paint/sprite.model'
+import type { AsepriteDepth } from '@/domain/model/paint/aseprite-header.model'
+import type { Deflate } from '@/domain/model/paint/compression.model'
+import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { Sprite, SpriteCel, SpriteLayer, SpriteTag, TagDirection } from '@/domain/model/paint/sprite.model'
 
 const DIRECTIONS: readonly TagDirection[] = ['forward', 'reverse', 'pingPong', 'pingPongReverse']
 

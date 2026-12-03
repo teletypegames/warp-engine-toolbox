@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { formatMessage } from '../../domain/model/shared/message.model'
-import { JsonPointers } from '../../domain/model/schema/json-schema.model'
-import { EXIT } from './paint.cli'
-import type { SchemaProblem } from '../../domain/model/schema/json-schema.model'
-import type { WeFileCheck } from '../../domain/service/project/we-file-validation.service'
+import { formatMessage } from '@/domain/model/shared/message.model'
+import { JsonPointers } from '@/domain/model/schema/json-schema.model'
+import { EXIT } from '@/cli/paint/paint.cli'
+import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
+import type { WeFileCheck } from '@/domain/service/project/we-file-validation.service'
 
 /** Prints the outcome of the validation. */
 export class ValidateCli {

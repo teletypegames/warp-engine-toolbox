@@ -6,16 +6,16 @@
  *
  * @module
  */
-import { PaletteEdits } from '../../domain/model/paint/palette-edits.model'
-import { Palettes } from '../../domain/model/paint/palette.model'
-import { PixelValues } from '../../domain/model/paint/pixel-value.model'
-import type { SharedSlot } from '../../domain/model/paint/cell-check.model'
-import type { SpriteEdit } from '../../domain/model/paint/sprite-edit.model'
-import type { PaletteColor } from '../../domain/model/paint/palette.model'
-import type { Sprite } from '../../domain/model/paint/sprite.model'
-import { cssColor, element } from './dom'
-import type { EditorState } from './editor.state'
-import { PaletteToolsView } from './palette-tools.view'
+import { PaletteEdits } from '@/domain/model/paint/palette-edits.model'
+import { Palettes } from '@/domain/model/paint/palette.model'
+import { PixelValues } from '@/domain/model/paint/pixel-value.model'
+import type { SharedSlot } from '@/domain/model/paint/cell-check.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import type { PaletteColor } from '@/domain/model/paint/palette.model'
+import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { cssColor, element } from '@/webview/paint/dom'
+import type { EditorState } from '@/webview/paint/editor.state'
+import { PaletteToolsView } from '@/webview/paint/palette-tools.view'
 
 /** Draws the palette. */
 export class PalettePanel {

@@ -3,9 +3,9 @@
  *
  * @module
  */
-import type { ImageFile, SoftwareImage } from '../../../domain/model/host/image.model'
-import type { ImageRepository } from '../../../domain/repository/host/image.repository'
-import type { WarpEngineHttpClient } from '../shared/warp-engine.http-client'
+import type { ImageFile, SoftwareImage } from '@/domain/model/host/image.model'
+import type { ImageRepository } from '@/domain/repository/host/image.repository'
+import type { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 
 /**
  * The images (screenshots, covers) of a software over `/api/admin/v2`.
