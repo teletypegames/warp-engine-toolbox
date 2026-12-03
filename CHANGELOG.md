@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.15.2
 
 - **Paint has a still-picture layout**: a picture with one frame and no tags opens without the timeline, with
   its layers in a *Layers* panel on the right; an animation opens as before. The film button of the top bar
