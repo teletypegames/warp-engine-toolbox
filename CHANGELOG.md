@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.15.3
 
 - **Imports from the root**: the toolbox's own code is imported as `@/…` (src) and `@test/…` (test), never by a
   relative path; ESLint refuses `./` and `../`. Nothing changes for users.
