@@ -21,7 +21,8 @@
   --c-danger: 185 28 28;
 }
 
-[data-theme='dark'] {
+[data-theme='dark'],
+[data-retro='1'] {
   --c-page: 9 9 11;
   --c-surface: 24 24 27;
   --c-raised: 39 39 42;

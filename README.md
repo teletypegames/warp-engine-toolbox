@@ -105,7 +105,7 @@ Three color themes in the look of teletypegames.org come with the toolbox; pick 
 |---|---|
 | **WarpEngine - Dark** | zinc greys and the green accent of the site's dark mode |
 | **WarpEngine - Light** | the same in the site's light mode |
-| **WarpEngine - Retro** | the wiki's retro mode: black editor, CGA-blue panels, white lines, bright yellow, cyan and green code |
+| **WarpEngine - Retro** | teletypegames.org's retro mode: the dark palette with green borders, green phosphor code and amber numbers |
 
 And one per platform, in its own colors:
 

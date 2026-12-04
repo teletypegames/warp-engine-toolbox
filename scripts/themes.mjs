@@ -3,7 +3,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const TOKENS = 'themes/source/tokens.css'
-const RETRO = 'themes/source/retro.css'
 const PLATFORMS = 'themes/source/platforms.json'
 const MIN_TEXT = 4.5
 const MIN_QUIET = 3
@@ -21,7 +20,7 @@ function blocks(file) {
     for (const [, name, value] of body.matchAll(/--c-([a-z-]+):\s*(\d+)\s+(\d+)\s+(\d+)\s*;/g).map((m) => [m[0], m[1], [m[2], m[3], m[4]]])) {
       vars[name] = `#${value.map((part) => Number(part).toString(16).padStart(2, '0')).join('')}`
     }
-    result[selector.trim()] = vars
+    for (const one of selector.split(',')) result[one.trim()] = { ...result[one.trim()], ...vars }
   }
   return result
 }
@@ -30,11 +29,11 @@ function palettes() {
   const tokens = blocks(TOKENS)
   const light = tokens[':root']
   const dark = { ...light, ...tokens["[data-theme='dark']"] }
-  const retro = { ...dark, info: '#00a8a8', ...blocks(RETRO)["[data-theme='retro']"], danger: '#ff5555' }
+  const retro = { ...light, ...tokens["[data-retro='1']"] }
   return {
     dark: { label: 'WarpEngine - Dark', ui: 'vs-dark', c: dark, code: { keyword: dark.accent, type: dark['accent-hover'], string: dark.warn, number: dark.info, comment: dark['fg-subtle'] } },
     light: { label: 'WarpEngine - Light', ui: 'vs', c: light, code: { keyword: light.accent, type: light['accent-hover'], string: light.warn, number: light.info, comment: light['fg-subtle'] } },
-    retro: { label: 'WarpEngine - Retro', ui: 'vs-dark', c: retro, code: { keyword: '#ffff55', type: '#ffffff', string: '#55ffff', number: '#55ff55', comment: retro['fg-subtle'] } },
+    retro: { label: 'WarpEngine - Retro', ui: 'vs-dark', c: retro, code: { keyword: retro.accent, type: retro['accent-hover'], string: '#bbf7d0', number: '#ffb000', comment: retro['fg-subtle'] }, colors: { 'titleBar.border': `${retro.accent}73`, 'statusBar.border': `${retro.accent}73`, 'panel.border': `${retro.accent}59`, 'tab.activeBorderTop': retro.accent, 'editorCursor.foreground': retro.accent } },
     ...platforms()
   }
 }
