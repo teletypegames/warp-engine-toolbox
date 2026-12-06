@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.19.0
 
+- **WECP api 9 hosts**: the toolbox works with engines that speak WECP api 9 as with api 8 ones; tests cover
+  the well-known discovery of both.
 - **WarpEngine - Retro follows teletypegames.org's new retro mode**: the site's dark palette with green borders on
   the title bar, status bar and panels, green phosphor code and amber numbers, in place of the wiki's old CGA look.
 
