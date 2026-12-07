@@ -8,11 +8,13 @@
  */
 import { C64Cells } from '@/domain/model/paint/c64-cells.model'
 import { C64Encoder } from '@/domain/model/paint/c64-encoder.model'
+import { ScreenSets } from '@/domain/model/paint/c64-screen-set.model'
 import { C64Screens } from '@/domain/model/paint/c64-screens.model'
 import { ExportWrappers } from '@/domain/model/paint/export-wrapper.model'
 import { Plus4Encoder } from '@/domain/model/paint/plus4-encoder.model'
 import { VgaEncoder } from '@/domain/model/paint/vga-encoder.model'
 import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
+import type { ScreenOptions } from '@/domain/model/paint/c64-screen-set.model'
 import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
 import type { LabeledBytes } from '@/domain/model/paint/export-wrapper.model'
 import type { TedBitmap } from '@/domain/model/paint/plus4-encoder.model'
@@ -26,10 +28,8 @@ export interface BlocksJob {
   readonly colors: C64Colors
   /** How many tiles a tile layout (a character set) writes, from the first; `null` or left out for all of them. */
   readonly count?: number | null
-  /** A screen set's bands as `we.paint.json` keeps them (`rows:first:limit …`), `null` or left out for one band. */
-  readonly bands?: string | null
-  /** A screen set's row colors as `we.paint.json` keeps them (`background,d022,d023 …`). */
-  readonly rows?: string | null
+  /** A screen set's settings as `we.paint.json` keeps them, with the current export; left out for other exports. */
+  readonly screen?: ScreenOptions | null
 }
 
 const TILE_BYTES = 8
@@ -50,7 +50,7 @@ const ENCODERS: ReadonlyMap<string, Encoder> = new Map<string, Encoder>([
   ['cell_attributes', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]],
   ['cell_dictionary', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Cells.packed(sprite, job.colors) }]],
   ['cell_figure', (sprite: Sprite, _job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Cells.figure(sprite) }]],
-  ['screen_set', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => C64Screens.encode(sprite, { bands: C64Screens.bands(job.bands ?? null), rows: C64Screens.rows(job.rows ?? null) }, label)]
+  ['screen_set', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => C64Screens.encode(sprite, ScreenSets.setup(job.screen ?? ScreenSets.NONE), label)]
 ])
 
 /** Makes the blocks and the file of an export. */

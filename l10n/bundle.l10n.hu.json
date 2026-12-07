@@ -1013,5 +1013,12 @@
   "The band \"{0}\" is not rows:first:limit with the codes in 0–255.": "A(z) \"{0}\" sáv nem sorok:első:limit alakú, 0–255 közötti kódokkal.",
   "The bands have other than the {0} character rows of the canvas.": "A sávok sorainak összege nem a vászon {0} karaktersora.",
   "The cell at {0},{1} of frame {2} needs a color of its own that is not one 0–7 for the whole cell.": "A(z) {2}. képkocka {0},{1} cellájának saját színe nem egyetlen 0–7 közötti szín az egész cellára.",
-  "The row colors \"{0}\" are not background,d022,d023 with colors 0–15.": "A(z) \"{0}\" sorszínek nem háttér,d022,d023 alakúak, 0–15 közötti színekkel."
+  "The row colors \"{0}\" are not background,d022,d023 with colors 0–15.": "A(z) \"{0}\" sorszínek nem háttér,d022,d023 alakúak, 0–15 közötti színekkel.",
+  "\"{0}\" is not one of {1}.": "A(z) \"{0}\" nem ezek egyike: {1}.",
+  "Band {0}: the pinned code {1} is outside the band or taken twice.": "{0}. sáv: a rögzített {1} kód a sávon kívül esik, vagy kétszer szerepel.",
+  "The pinned cell {0},{1} of frame {2} is not on the canvas.": "A(z) {2}. képkocka rögzített {0},{1} cellája nincs a vásznon.",
+  "The pinned character \"{0}\" is not code@frame:column,row with a code 0–255.": "A(z) \"{0}\" rögzített karakter nem kód@képkocka:oszlop,sor alakú, 0–255 közötti kóddal.",
+  "The screen set ends early, at byte {0}.": "A képernyő-készlet idő előtt véget ér, a(z) {0}. bájtnál.",
+  "The screen set goes on after its last frame, at byte {0}.": "A képernyő-készlet az utolsó képkocka után is folytatódik, a(z) {0}. bájttól.",
+  "The screen set has {0} character rows; this preset's canvas has {1}.": "A képernyő-készletben {0} karaktersor van; ennek a presetnek a vásznán {1}."
 }

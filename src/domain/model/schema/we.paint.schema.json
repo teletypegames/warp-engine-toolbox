@@ -40,7 +40,11 @@
           "layers": { "enum": ["merged", "split"], "description": "A PNG sheet: merged (the default) composites the layers into one sheet; split writes one sheet per visible layer, the lowest at path and each other one beside it as <name>_<layer>.png." },
           "count": { "type": "integer", "minimum": 0, "description": "A tile layout: how many tiles the export writes." },
           "bands": { "type": "string", "pattern": "^\\s*\\d+:\\d+:\\d+(\\s+\\d+:\\d+:\\d+)*\\s*$", "description": "A C64 screen set: its bands of character rows, each rows:first code:most characters, separated by spaces (11:64:190 11:0:251); one band of every row when left out." },
-          "rows": { "type": "string", "pattern": "^\\s*\\d+,\\d+,\\d+(\\s+\\d+,\\d+,\\d+)*\\s*$", "description": "A C64 screen set: the background, $D022 and $D023 of every character row, each background,d022,d023, separated by spaces." }
+          "rows": { "type": "string", "pattern": "^\\s*\\d+,\\d+,\\d+(\\s+\\d+,\\d+,\\d+)*\\s*$", "description": "A C64 screen set: the background, $D022 and $D023 of every character row, each background,d022,d023, separated by spaces." },
+          "codes": { "enum": ["sorted", "stable"], "description": "A C64 screen set: sorted (the default) gives each band's characters their codes in ascending order; stable keeps the codes the current export gives them, a new character taking the lowest free code." },
+          "fixed": { "type": "string", "pattern": "^\\s*\\d+@\\d+:\\d+,\\d+(\\s+\\d+@\\d+:\\d+,\\d+)*\\s*$", "description": "A C64 screen set: characters pinned to a code, each code@frame:column,row (the character of that cell gets that code), separated by spaces." },
+          "colors": { "enum": ["char", "cell"], "description": "A C64 screen set: char (the default) gives each character its color RAM value; cell writes a color map a frame." },
+          "map": { "enum": ["rle", "raw"], "description": "A C64 screen set: rle (the default) packs the character codes (and color maps) by runs; raw writes them unpacked." }
         },
         "additionalProperties": { "type": ["string", "number"] }
       }

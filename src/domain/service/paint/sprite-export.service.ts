@@ -11,12 +11,9 @@ import { EngineMetadata } from '@/domain/model/paint/engine-metadata.model'
 import { Sheets } from '@/domain/model/paint/sheet.model'
 import type { EngineMeta } from '@/domain/model/paint/engine-metadata.model'
 import type { SheetPart, SpriteSheet } from '@/domain/model/paint/sheet.model'
-import { ExportBlocks } from '@/domain/model/paint/export-blocks.model'
-import { ExportWrappers } from '@/domain/model/paint/export-wrapper.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
 import { PngWriter } from '@/domain/model/paint/png-writer.model'
 import { Tic80Carts } from '@/domain/model/paint/tic80-cart.model'
-import { VgaEncoder } from '@/domain/model/paint/vga-encoder.model'
 import { Tic80Backgrounds } from '@/domain/model/paint/tic80-background.model'
 import type { BackgroundCheck, MapArea } from '@/domain/model/paint/tic80-background.model'
 import { Tic80Maps } from '@/domain/model/paint/tic80-map.model'
@@ -26,13 +23,16 @@ import type { Tilemap } from '@/domain/model/paint/tilemap.model'
 import { FilePath } from '@/domain/model/shared/path.model'
 import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
 import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
-import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
 import type { ColorFamily, PaintSettings } from '@/domain/model/paint/paint-settings.model'
 import type { PaintExportEntry } from '@/domain/model/paint/paint-export-entry.model'
 import type { Sprite } from '@/domain/model/paint/sprite.model'
 import type { Tic80Place } from '@/domain/model/paint/tic80-cart.model'
 import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
+import { C64ExportService } from '@/domain/service/paint/c64-export.service'
+import type { C64Job } from '@/domain/service/paint/c64-export.service'
+
+export type { C64Job } from '@/domain/service/paint/c64-export.service'
 
 /** The sprite property holding the hash of the cart rows the last export wrote. */
 export const TIC80_HASH = 'warpengine.tic80.hash'
@@ -288,13 +288,7 @@ export class SpriteExportService {
    * @throws {@link domain/model/shared/message.model!DomainError} When a frame or a cell has too many colors.
    */
   public async writeC64(sprite: Sprite, job: C64Job): Promise<string[]> {
-    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, job, ExportWrappers.label(FilePath.basename(job.path))), job.wrapper)
-    if (typeof content === 'string') await this.files.writeText(job.path, content)
-    else await this.files.writeBytes(job.path, content)
-    if (job.spec.encoder !== 'vga_linear') return [job.path]
-    const pal: string = job.path.replace(/\.[^./]+$/, '.pal')
-    await this.files.writeBytes(pal, VgaEncoder.palette(sprite))
-    return [job.path, pal]
+    return new C64ExportService(this.files).write(sprite, job)
   }
 
   /**
@@ -396,21 +390,4 @@ export interface SheetJob {
   readonly layers: 'merged' | 'split'
 }
 
-/** A C64 export. */
-export interface C64Job {
-  /** The export's parameters. */
-  readonly spec: ExportSpec
-  /** The shared colors. */
-  readonly colors: C64Colors
-  /** `acme`, `c` or `bin`. */
-  readonly wrapper: string
-  /** The target file's absolute path. */
-  readonly path: string
-  /** How many tiles a tile layout (a character set) writes, from the first, or `null` for all of them. */
-  readonly count: number | null
-  /** A screen set's bands (`rows:first:limit …`), or `null` for one band. */
-  readonly bands?: string | null
-  /** A screen set's row colors (`background,d022,d023 …`), or `null`. */
-  readonly rows?: string | null
-}
 

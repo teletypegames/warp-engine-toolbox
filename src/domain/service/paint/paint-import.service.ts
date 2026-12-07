@@ -19,6 +19,7 @@ import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
 import { PixelTexts } from '@/domain/model/paint/pixel-text.model'
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { FilePath } from '@/domain/model/shared/path.model'
+import type { ScreenOptions } from '@/domain/model/paint/c64-screen-set.model'
 import type { AcmeItem, AcmeSection } from '@/domain/model/paint/acme-source.model'
 import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
 import type { GraphicsPaletteDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
@@ -48,6 +49,8 @@ const NO_COLORS: C64Colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0
 interface Decoded {
   readonly images: PixelImage[]
   readonly count: number | null
+  /** A screen set's settings for its export entry, or `null`. */
+  readonly screen: ScreenOptions | null
 }
 
 /** Imports graphics data into new sprites. */
@@ -134,22 +137,28 @@ export class PaintImportService {
     const decoded: Decoded = PaintImportService.decode(job, choice)
     const sprite: Sprite = PixelTexts.fill(job.blank, decoded.images.map((image: PixelImage) => ImportSources.rows(image)), false)
     await this.deps.sprites.save(path, sprite)
-    const difference: ImportDifference | null = await this.trial(job, sprite, decoded.count)
+    const difference: ImportDifference | null = await this.trial(job, sprite, decoded)
     const { folder, file } = job.request
-    const entry: PaintExportEntry = { path: PaintExportEntries.key(folder, file), wrapper: job.wrapper, ...(decoded.count === null ? {} : { count: decoded.count }) }
+    const entry: PaintExportEntry = { path: PaintExportEntries.key(folder, file), wrapper: job.wrapper, ...(decoded.count === null ? {} : { count: decoded.count }), ...PaintImportService.screenEntry(decoded.screen) }
     if (difference === null) await this.deps.exports.saveExport(folder, PaintExportEntries.key(folder, path), entry)
     return { path, label: choice.label, frames: decoded.images.length, skipped: choice.skipped, difference, registered: difference === null }
   }
 
   private static decode(job: ImportJob, choice: ImportChoice): Decoded {
     const decode = { bytes: choice.bytes, spec: job.spec, colors: job.colors, size: { width: job.blank.width, height: job.blank.height }, multicolor: job.blank.pixelRatio.width === 2 }
-    return { images: GraphicsDecoders.decode(decode), count: GraphicsDecoders.count(decode) }
+    return { images: GraphicsDecoders.decode(decode), count: GraphicsDecoders.count(decode), screen: GraphicsDecoders.screen(decode) }
   }
 
-  private async trial(job: ImportJob, sprite: Sprite, count: number | null): Promise<ImportedSprite['difference']> {
+  private static screenEntry(screen: ScreenOptions | null): PaintExportEntry {
+    if (screen === null) return {}
+    const pairs: [string, string | null][] = [['bands', screen.bands], ['rows', screen.rows], ['codes', screen.codes], ['colors', screen.colors], ['map', screen.map]]
+    return Object.fromEntries(pairs.filter((pair): pair is [string, string] => pair[1] !== null))
+  }
+
+  private async trial(job: ImportJob, sprite: Sprite, decoded: Decoded): Promise<ImportedSprite['difference']> {
     const target: string = ExportWrappers.target(job.request.file, job.wrapper)
     if (target !== job.request.file) return { kind: 'extension', path: FilePath.relative(job.request.folder, target) }
-    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, { ...job, count }, ExportWrappers.label(FilePath.basename(target))), job.wrapper)
+    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, { ...job, count: decoded.count, screen: decoded.screen }, ExportWrappers.label(FilePath.basename(target))), job.wrapper)
     return ImportSources.difference(await this.deps.files.readBytes(job.request.file), content)
   }
 

@@ -7,17 +7,20 @@
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { C64CellsDecoder } from '@/domain/model/paint/c64-cells-decoder.model'
 import { C64Decoder } from '@/domain/model/paint/c64-decoder.model'
+import { C64ScreensDecoder } from '@/domain/model/paint/c64-screens-decoder.model'
 import { C64Encoder } from '@/domain/model/paint/c64-encoder.model'
 import { Plus4Decoder } from '@/domain/model/paint/plus4-decoder.model'
 import type { DecodeJob } from '@/domain/model/paint/c64-decoder.model'
 import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import type { ScreenOptions } from '@/domain/model/paint/c64-screen-set.model'
 
-const ENCODERS: ReadonlyMap<string, (job: DecodeJob) => PixelImage> = new Map<string, (job: DecodeJob) => PixelImage>([
-  ['tilemap', (job: DecodeJob): PixelImage => C64Decoder.charscreen(job)],
-  ['ted_attributes', (job: DecodeJob): PixelImage => Plus4Decoder.bitmap(job)],
-  ['cell_attributes', (job: DecodeJob): PixelImage => C64Decoder.bitmap(job)],
-  ['cell_dictionary', (job: DecodeJob): PixelImage => C64CellsDecoder.packed(job)],
-  ['cell_figure', (job: DecodeJob): PixelImage => C64CellsDecoder.figure(job)]
+const ENCODERS: ReadonlyMap<string, (job: DecodeJob) => PixelImage[]> = new Map<string, (job: DecodeJob) => PixelImage[]>([
+  ['tilemap', (job: DecodeJob): PixelImage[] => [C64Decoder.charscreen(job)]],
+  ['ted_attributes', (job: DecodeJob): PixelImage[] => [Plus4Decoder.bitmap(job)]],
+  ['cell_attributes', (job: DecodeJob): PixelImage[] => [C64Decoder.bitmap(job)]],
+  ['cell_dictionary', (job: DecodeJob): PixelImage[] => [C64CellsDecoder.packed(job)]],
+  ['cell_figure', (job: DecodeJob): PixelImage[] => [C64CellsDecoder.figure(job)]],
+  ['screen_set', (job: DecodeJob): PixelImage[] => C64ScreensDecoder.decode(job)]
 ])
 
 /** Reads exported data back into pictures. */
@@ -31,13 +34,25 @@ export class GraphicsDecoders {
    */
   public static decode(job: DecodeJob): PixelImage[] {
     const spec = job.spec
-    const encoder: ((job: DecodeJob) => PixelImage) | undefined = ENCODERS.get(spec.encoder ?? '')
-    if (encoder !== undefined) return [encoder(job)]
+    const encoder: ((job: DecodeJob) => PixelImage[]) | undefined = ENCODERS.get(spec.encoder ?? '')
+    if (encoder !== undefined) return encoder(job)
     if (spec.encoder === null && spec.format === null && !spec.wrappers.includes('tic80_lua')) {
       if (spec.layout.kind === 'tiles') return [C64Decoder.charset(job)]
       if (C64Encoder.isSprite(spec)) return C64Decoder.sprites(job)
     }
     throw new DomainError(msg('Importing this format is not supported yet.'))
+  }
+
+  /**
+   * The settings a screen set's export entry needs to write decoded data back the same: its bands, its row colors,
+   * stable codes (the data as the current export) and its color and map forms.
+   *
+   * @param job - The data and the preset's canvas.
+   * @returns The settings, or `null` for any other export.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the data is not a screen set.
+   */
+  public static screen(job: DecodeJob): ScreenOptions | null {
+    return job.spec.encoder === 'screen_set' ? C64ScreensDecoder.options(job.bytes, job.size.width / 4) : null
   }
 
   /**

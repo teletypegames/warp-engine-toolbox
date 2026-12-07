@@ -157,7 +157,7 @@ export class PaintExportService {
       const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]
       return typeof value === 'string' ? value : null
     }
-    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null, bands: text('bands'), rows: text('rows') })
+    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null, screen: job.spec.encoder === 'screen_set' ? { bands: text('bands'), rows: text('rows'), codes: text('codes'), fixed: text('fixed'), colors: text('colors'), map: text('map'), previous: null } : null })
     return PaintExportService.done(job, files)
   }
 

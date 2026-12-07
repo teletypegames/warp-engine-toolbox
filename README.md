@@ -262,8 +262,8 @@ it does not edit.
   it from then on. Pick the file, the preset (what the data is) and, when the source has several labels, which
   of them (one sprite each, or all the data as one sprite). The data is read back with the inverse of the
   preset's export: C64 hires and multicolor sprites (64 or 63 bytes a frame, several frames are the
-  animation), character sets, hires bitmaps and Koala pictures, packed pictures, cell figures and character
-  backgrounds; Plus/4 character sets and TED bitmaps (TIC-80, PNG sheets and DOS are not supported yet). The
+  animation), character sets, hires bitmaps and Koala pictures, packed pictures, cell figures, character
+  backgrounds and screen sets (all frames); Plus/4 character sets and TED bitmaps (TIC-80, PNG sheets and DOS are not supported yet). The
   ACME reader takes `!byte`/`!by`/`!8`, `!word`/`!wo`/`!16`, `!fill`, `!bin` (relative to the project folder
   as ACME run by the Makefile reads it, else to the source),
   `$hex`, `%binary` (also with `.` and `#`), decimals, `NAME = value` symbols and simple expressions
@@ -328,11 +328,20 @@ frame, cut into bands of character rows: `bands` gives each as `rows:first code:
 separated by spaces (`"11:64:190 11:0:251"`: 11 rows with codes from 64, then 11 rows with codes from 0;
 one band of every row when left out), `rows` the background, $D022 and $D023 of every character row
 (`"0,11,12 0,11,12 …"`). A pixel of the row's background is %00, of $D022 %01, of $D023 %10, any other
-%11: the cell's own color (0–7, one a cell). The export writes for each band its distinct characters in
-ascending order (`<name>_chars<b>`) and their color RAM values (`<name>_colors<b>`, own color + 8;
-characters without a %11 pixel are one character whatever their color), the row colors (`<name>_rows`,
-3 bytes a row) and for each frame the character codes row by row, packed by runs as a packed picture's
-tables are (`<name>_map<f>`); a band with more characters than it may is refused.
+%11: the cell's own color (0–7, one a cell). `codes` is `sorted` (the default: each band's characters in
+ascending order) or `stable` (a character keeps the code the current export gives it, a new one takes the
+lowest free code, a code no longer used stays empty — for games that know their characters by code);
+`fixed` pins characters to codes (`"32@0:5,3"`: the character of cell 5,3 of frame 0 is code 32);
+`colors` is `char` (the default: one color RAM value a character) or `cell` (a color map a frame); `map`
+is `rle` (the default) or `raw`. The export writes an info block (`<name>_info`: the number of bands, of
+frames, the flags — 1 a color map a frame, 2 unpacked — then per band its rows, first code and number of
+codes), for each band its characters by code (`<name>_chars<b>`, 8 bytes a code, an empty code zeros)
+and, with `colors: char`, their color RAM values (`<name>_colors<b>`, own color + 8; characters without a
+%11 pixel are one character whatever their color), the row colors (`<name>_rows`, 3 bytes a row) and for
+each frame the character codes row by row (`<name>_map<f>`) and with `colors: cell` the color RAM value of
+every cell (`<name>_colormap<f>`), packed by runs as a packed picture's tables are unless `map: raw`; a
+band that needs more codes than it may is refused. The import reads a screen set back by its info block
+(ACME or binary) and stores its settings with `codes: stable`, so that the export writes the same bytes.
 `"layers": "split"` writes one sheet per visible layer instead of compositing them — the lowest at
 `path`, every other beside it as `<name>_<layer>.png` (the layer's name in lower case, `Coat & Hat`
 → `paul_coat_hat.png`), all laid out alike, the animation data once beside the first — so a figure
@@ -436,7 +445,7 @@ The WarpEngine project files are the `we.<name>.json` files at a project's root,
 | File | Schema |
 |---|---|
 | `we.metadata.json` (and the older `metadata.json`) | the host's metadata schema of the project's platform (`GET /build/platforms/:platform/metadata-schema`) |
-| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`, a screen set's `bands` and `rows`) |
+| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`, a screen set's `bands`, `rows`, `codes`, `fixed`, `colors` and `map`) |
 
 In the editor, VS Code's JSON support validates and completes them against their schemas, and a
 `we.*.json` the Toolbox does not know gets one warning at its start naming the known files.
