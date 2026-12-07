@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.21.0
+
+Inside work only: Paint and the toolbox behave as in 2.20.0, the exports give the same bytes.
+
+- **Paint in parts**: the model and the services of Paint are cut into `sprite`, `file`, `format`,
+  `platform/<name>` (`commodore`, `tic80`, `dos`, `sheet`), `export`, `import` and `editor`, and ESLint keeps the
+  direction of their imports; the webview's code has the folders `panels`, `timeline`, `tools` and `canvas`.
+- **Platforms describe their codecs**: a platform folder lists its encoders and decoders in a `PaintPlatform`, and
+  the export and the import choose from the list of platforms, in place of two hand-written tables. A new machine
+  is a new folder and one more entry in the list.
+- **SpriteExportService split**: `PaintProjectService` (`we.paint.json` and the sources), `Tic80CartService`,
+  `SheetExportService` and `BlockExportService` (the C64, Plus/4 and DOS data).
+- **The composition root per module**: the `Services` interface in `bootstrap/services`, the factories of each
+  module in `bootstrap/container/`.
+- **No import cycles**: the shared colors, the palette presets' type and the Dashboard's texts got files of their
+  own.
+
 ## 2.20.0
 
 - **C64 screen sets**: the `screens_multicolor` preset's `screen_set` export writes multicolor character screens,
