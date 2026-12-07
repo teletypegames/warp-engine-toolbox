@@ -1,5 +1,5 @@
 /**
- * Applying and reverting the {@link domain/model/paint/sprite-edit.model!SpriteEdit}s on a sprite: the one piece of
+ * Applying and reverting the {@link domain/model/paint/sprite/sprite-edit.model!SpriteEdit}s on a sprite: the one piece of
  * code both the webview and the extension host run, so the two copies of a sprite never drift apart.
  *
  * @module
@@ -63,7 +63,7 @@ export class SpriteEdits {
   }
 
   /**
-   * Reads the bytes of a rectangle of a cel, for the `before` of a {@link domain/model/paint/sprite-edit.model!PixelPatch}.
+   * Reads the bytes of a rectangle of a cel, for the `before` of a {@link domain/model/paint/sprite/sprite-edit.model!PixelPatch}.
    *
    * @param sprite - The sprite.
    * @param at - The layer and frame (a link is followed).

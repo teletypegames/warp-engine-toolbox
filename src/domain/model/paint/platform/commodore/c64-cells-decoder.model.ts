@@ -1,5 +1,5 @@
 /**
- * The inverse of {@link domain/model/paint/c64-cells.model!C64Cells}: a packed picture (the dictionary of distinct
+ * The inverse of {@link domain/model/paint/platform/commodore/c64-cells.model!C64Cells}: a packed picture (the dictionary of distinct
  * cells and the run-length packed tables) and a cell figure (its size, then every cell with its own colors and
  * see-through pixels) read back into palette indexes.
  *
@@ -7,7 +7,7 @@
  */
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { C64Decoder } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
-import type { DecodeJob } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
+import type { DecodeJob } from '@/domain/model/paint/format/paint-codec.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
 
 /** One cell of a figure, as read. */
@@ -71,7 +71,7 @@ export class C64CellsDecoder {
   }
 
   /**
-   * Unpacks the run-length packing of {@link domain/model/paint/c64-cells.model!C64Cells.rle}.
+   * Unpacks the run-length packing of {@link domain/model/paint/platform/commodore/c64-cells.model!C64Cells.rle}.
    *
    * @param bytes - The packed bytes.
    * @returns The values.

@@ -1,7 +1,7 @@
 /**
  * Building the edits of a sprite's structure — layers and frames added, removed, moved, renamed, timed — and the
  * pixel patch of a finished stroke. Each returns an edit to apply with
- * {@link domain/model/paint/sprite-edits.model!SpriteEdits}; nothing here changes the sprite.
+ * {@link domain/model/paint/sprite/sprite-edits.model!SpriteEdits}; nothing here changes the sprite.
  *
  * @module
  */

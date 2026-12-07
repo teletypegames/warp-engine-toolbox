@@ -536,6 +536,7 @@
   "Padding": "Padding",
   "Paint": "Paint",
   "Paint edit": "Paint edit",
+  "Paint has no block export for this format.": "Paint has no block export for this format.",
   "Paint integrity": "Paint integrity",
   "Paired with {0}, but it does not take our pushes yet: {1}": "Paired with {0}, but it does not take our pushes yet: {1}",
   "Pairing needs a sign-in to {0}. Sign in now? The Toolbox switches to it and back.": "Pairing needs a sign-in to {0}. Sign in now? The Toolbox switches to it and back.",

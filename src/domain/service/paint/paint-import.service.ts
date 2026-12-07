@@ -19,7 +19,7 @@ import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.m
 import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { FilePath } from '@/domain/model/shared/path.model'
-import type { ScreenOptions } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
+import type { ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
 import type { AcmeItem, AcmeSection } from '@/domain/model/paint/import/acme-source.model'
 import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
 import type { GraphicsPaletteDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'

@@ -747,6 +747,7 @@
   "Imported {0} ({1} frames), not registered: {2}": "Importálva: {0} ({1} képkocka), nincs bejegyezve: {2}",
   "Imported {0} ({1} frames): the export reproduces the original byte for byte and is registered in we.paint.json.": "Importálva: {0} ({1} képkocka): az export bájtra pontosan visszaadja az eredetit, és bekerült a we.paint.json-ba.",
   "Importing this format is not supported yet.": "Ennek a formátumnak az importálása még nem támogatott.",
+  "Paint has no block export for this format.": "Ehhez a formátumhoz a Paintnek nincs blokkos exportja.",
   "Line {0}: {1} does not fit in a byte.": "{0}. sor: a(z) {1} nem fér el egy bájtban.",
   "Line {0}: {1} does not fit in a word.": "{0}. sor: a(z) {1} nem fér el egy wordben.",
   "Line {0}: the import cannot evaluate \"{1}\".": "{0}. sor: az importálás nem tudja kiértékelni ezt: „{1}”.",

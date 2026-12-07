@@ -68,7 +68,7 @@ export interface NewSpriteRequest {
   readonly preset: string
   /** The palette's key, `image` for the PNG's own colors (at most 255), or `null` for the profile's first. */
   readonly palette: string | null
-  /** Where the pixels come from: an empty canvas, text pixel art ({@link domain/model/paint/pixel-text.model!PixelTexts}) or a PNG (its colors taken to the nearest of the palette). */
+  /** Where the pixels come from: an empty canvas, text pixel art ({@link domain/model/paint/sprite/pixel-text.model!PixelTexts}) or a PNG (its colors taken to the nearest of the palette). */
   readonly source: SpriteSource
   /** Properties to store (`warpengine.*` answers: export path, wrapper, TIC-80 place, …). */
   readonly properties: Readonly<Record<string, SpriteProperty>>

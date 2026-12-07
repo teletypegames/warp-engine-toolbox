@@ -6,6 +6,7 @@
  * @module
  */
 import { DomainError, msg } from '@/domain/model/shared/message.model'
+import type { ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
 
 /** A band of character rows with its own character set. */
 export interface ScreenBand {
@@ -30,24 +31,6 @@ export interface FixedChar {
   readonly column: number
   /** The cell's character row. */
   readonly row: number
-}
-
-/** The settings of a screen set as the export entry keeps them (text values, `null` when not set). */
-export interface ScreenOptions {
-  /** `rows:first:limit …`. */
-  readonly bands: string | null
-  /** `background,d022,d023 …`. */
-  readonly rows: string | null
-  /** `sorted` (the default) or `stable`. */
-  readonly codes: string | null
-  /** `code@frame:column,row …`. */
-  readonly fixed: string | null
-  /** `char` (the default) or `cell`. */
-  readonly colors: string | null
-  /** `rle` (the default) or `raw`. */
-  readonly map: string | null
-  /** The bytes of the export as it is now (the blocks one after the other), for `stable` codes; `null` when there is none. */
-  readonly previous: Uint8Array | null
 }
 
 /** A screen set's settings, read. */

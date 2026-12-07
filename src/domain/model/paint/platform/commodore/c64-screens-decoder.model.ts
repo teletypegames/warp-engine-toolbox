@@ -1,13 +1,14 @@
 /**
- * The inverse of {@link domain/model/paint/c64-screens.model!C64Screens}: a screen set's export read back, by its info
+ * The inverse of {@link domain/model/paint/platform/commodore/c64-screens.model!C64Screens}: a screen set's export read back, by its info
  * block, into its bands, row colors and character codes, and drawn into one picture a frame.
  *
  * @module
  */
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { ScreenSets } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
-import type { DecodeJob } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
-import type { RowColors, ScreenChar, ScreenOptions } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
+import type { DecodeJob } from '@/domain/model/paint/format/paint-codec.model'
+import type { RowColors, ScreenChar } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
+import type { ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
 
 /** A band as read: its rows, its first code and its characters by code. */

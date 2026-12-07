@@ -135,7 +135,7 @@ export class PaintSettingsFiles {
    * The settings with one sprite's export settings replaced.
    *
    * @param settings - The settings.
-   * @param source - The source's key ({@link domain/model/paint/paint-export-entry.model!PaintExportEntries.key}).
+   * @param source - The source's key ({@link domain/model/paint/format/paint-export-entry.model!PaintExportEntries.key}).
    * @param entry - The export settings; an empty entry removes the source.
    * @returns The new settings.
    */

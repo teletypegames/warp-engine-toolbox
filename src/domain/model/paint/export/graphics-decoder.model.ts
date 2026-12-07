@@ -1,27 +1,14 @@
 /**
- * The import's choice of decoder: the export description of the host's profile picks the inverse of the encoder
- * that writes it (the same choice the export makes), so the Toolbox has no platform branches of its own.
+ * The import's choice of decoder: the export description of the host's profile picks the codec whose encoder writes
+ * it (the same choice the export makes, through {@link domain/model/paint/export/paint-platforms.model!PaintPlatforms}),
+ * so the import has no platform branches of its own.
  *
  * @module
  */
 import { DomainError, msg } from '@/domain/model/shared/message.model'
-import { C64CellsDecoder } from '@/domain/model/paint/platform/commodore/c64-cells-decoder.model'
-import { C64Decoder } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
-import { C64ScreensDecoder } from '@/domain/model/paint/platform/commodore/c64-screens-decoder.model'
-import { C64Encoder } from '@/domain/model/paint/platform/commodore/c64-encoder.model'
-import { Plus4Decoder } from '@/domain/model/paint/platform/commodore/plus4-decoder.model'
-import type { DecodeJob } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
+import { PaintPlatforms } from '@/domain/model/paint/export/paint-platforms.model'
+import type { DecodeJob, PaintCodec, ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
-import type { ScreenOptions } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
-
-const ENCODERS: ReadonlyMap<string, (job: DecodeJob) => PixelImage[]> = new Map<string, (job: DecodeJob) => PixelImage[]>([
-  ['tilemap', (job: DecodeJob): PixelImage[] => [C64Decoder.charscreen(job)]],
-  ['ted_attributes', (job: DecodeJob): PixelImage[] => [Plus4Decoder.bitmap(job)]],
-  ['cell_attributes', (job: DecodeJob): PixelImage[] => [C64Decoder.bitmap(job)]],
-  ['cell_dictionary', (job: DecodeJob): PixelImage[] => [C64CellsDecoder.packed(job)]],
-  ['cell_figure', (job: DecodeJob): PixelImage[] => [C64CellsDecoder.figure(job)]],
-  ['screen_set', (job: DecodeJob): PixelImage[] => C64ScreensDecoder.decode(job)]
-])
 
 /** Reads exported data back into pictures. */
 export class GraphicsDecoders {
@@ -33,14 +20,9 @@ export class GraphicsDecoders {
    * @throws {@link domain/model/shared/message.model!DomainError} When the export has no import yet (TIC-80, PNG, DOS), or the data does not fit the format.
    */
   public static decode(job: DecodeJob): PixelImage[] {
-    const spec = job.spec
-    const encoder: ((job: DecodeJob) => PixelImage[]) | undefined = ENCODERS.get(spec.encoder ?? '')
-    if (encoder !== undefined) return encoder(job)
-    if (spec.encoder === null && spec.format === null && !spec.wrappers.includes('tic80_lua')) {
-      if (spec.layout.kind === 'tiles') return [C64Decoder.charset(job)]
-      if (C64Encoder.isSprite(spec)) return C64Decoder.sprites(job)
-    }
-    throw new DomainError(msg('Importing this format is not supported yet.'))
+    const decode: ((job: DecodeJob) => PixelImage[]) | undefined = PaintPlatforms.codec(job.spec)?.decode
+    if (decode === undefined) throw new DomainError(msg('Importing this format is not supported yet.'))
+    return decode(job)
   }
 
   /**
@@ -52,7 +34,8 @@ export class GraphicsDecoders {
    * @throws {@link domain/model/shared/message.model!DomainError} When the data is not a screen set.
    */
   public static screen(job: DecodeJob): ScreenOptions | null {
-    return job.spec.encoder === 'screen_set' ? C64ScreensDecoder.options(job.bytes, job.size.width / 4) : null
+    const codec: PaintCodec | null = PaintPlatforms.codec(job.spec)
+    return codec?.screen === undefined ? null : codec.screen(job)
   }
 
   /**
@@ -63,7 +46,7 @@ export class GraphicsDecoders {
    * @returns The number of tiles to keep as the export's `count`, or `null` for all of them.
    */
   public static count(job: DecodeJob): number | null {
-    const spec = job.spec
-    return spec.encoder === null && spec.format === null && spec.layout.kind === 'tiles' ? C64Decoder.charCount(job) : null
+    const codec: PaintCodec | null = PaintPlatforms.codec(job.spec)
+    return codec?.count === undefined ? null : codec.count(job)
   }
 }

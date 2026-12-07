@@ -1,5 +1,5 @@
 /**
- * The inverse of the C64 encoders ({@link domain/model/paint/c64-encoder.model!C64Encoder}): hires and multicolor
+ * The inverse of the C64 encoders ({@link domain/model/paint/platform/commodore/c64-encoder.model!C64Encoder}): hires and multicolor
  * sprites, character sets, the hires bitmap, the Koala picture and the character background read back into palette
  * indexes (a hardware color plus one, index 0 transparent). What the data does not hold — a sprite's own color
  * ($D027 + n), a character's color RAM — becomes the first hardware color the shared ones leave free.
@@ -8,28 +8,9 @@
  */
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { ExportSpecs } from '@/domain/model/paint/format/export-spec.model'
-import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
 import type { ExportSpec } from '@/domain/model/paint/format/export-spec.model'
+import type { DecodeJob } from '@/domain/model/paint/format/paint-codec.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
-
-/** What a decoder reads. */
-export interface DecodeJob {
-  /** The data. */
-  readonly bytes: Uint8Array
-  /** The export's parameters. */
-  readonly spec: ExportSpec
-  /** The shared colors. */
-  readonly colors: C64Colors
-  /** The preset's canvas. */
-  readonly size: {
-    /** The width in pixels. */
-    readonly width: number
-    /** The height in pixels. */
-    readonly height: number
-  }
-  /** `true` for a multicolor preset (a 2:1 pixel ratio). */
-  readonly multicolor: boolean
-}
 
 const SPRITE_BYTES = 63
 

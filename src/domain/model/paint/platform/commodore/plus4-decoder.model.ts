@@ -1,12 +1,12 @@
 /**
- * The inverse of {@link domain/model/paint/plus4-encoder.model!Plus4Encoder}: a TED bitmap (8000 bytes of bitmap, the
+ * The inverse of {@link domain/model/paint/platform/commodore/plus4-encoder.model!Plus4Encoder}: a TED bitmap (8000 bytes of bitmap, the
  * screen's color codes and the attributes' luminances, 1000 bytes each) read back into palette indexes (a TED
  * attribute plus one).
  *
  * @module
  */
 import { C64Decoder } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
-import type { DecodeJob } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
+import type { DecodeJob } from '@/domain/model/paint/format/paint-codec.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
 
 /** Reads Plus/4 bitmaps back into pictures. */

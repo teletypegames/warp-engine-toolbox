@@ -109,7 +109,7 @@ export class SpriteExportService {
    * Saves one sprite's export settings into the project's `we.paint.json`.
    *
    * @param folder - The project folder.
-   * @param source - The source's key ({@link domain/model/paint/paint-export-entry.model!PaintExportEntries.key}).
+   * @param source - The source's key ({@link domain/model/paint/format/paint-export-entry.model!PaintExportEntries.key}).
    * @param entry - The export settings; an empty entry removes the source.
    */
   public async saveExport(folder: string, source: string, entry: PaintExportEntry): Promise<void> {

@@ -1,7 +1,7 @@
 /**
  * The drawing algorithms of WarpEngine Paint on an indexed image: a Bresenham line, a brush stamp, a 4-way scanline
  * flood fill and the replacement of one index everywhere. Each changes the image in place and returns the rectangle it
- * touched, so the caller can turn the change into a {@link domain/model/paint/sprite-edit.model!PixelPatch}.
+ * touched, so the caller can turn the change into a {@link domain/model/paint/sprite/sprite-edit.model!PixelPatch}.
  *
  * @module
  */

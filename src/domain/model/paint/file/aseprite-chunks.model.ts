@@ -1,6 +1,6 @@
 /**
  * Reading the chunks of an Aseprite file into a raw state — layers, cels, palette, tags, user data — that
- * {@link domain/model/paint/aseprite-assembly.model!AsepriteAssembly} turns into a sprite.
+ * {@link domain/model/paint/file/aseprite-assembly.model!AsepriteAssembly} turns into a sprite.
  *
  * @module
  */

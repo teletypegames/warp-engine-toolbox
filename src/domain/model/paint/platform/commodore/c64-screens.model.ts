@@ -37,7 +37,7 @@ const CODES = 256
 /** Encodes a C64 screen set (see the module comment). */
 export class C64Screens {
   /**
-   * Encodes every frame: the info block (`<label>_info`, see {@link domain/model/paint/c64-screen-set.model!ScreenSets.info}),
+   * Encodes every frame: the info block (`<label>_info`, see {@link domain/model/paint/platform/commodore/c64-screen-set.model!ScreenSets.info}),
    * for each band its character set (`<label>_chars<b>`, 8 bytes a code from the band's first; a free code is zeros)
    * and — unless the colors are a map a frame — the color RAM value of each character (`<label>_colors<b>`, its own
    * color plus 8), the row colors (`<label>_rows`, 3 bytes a row), and for each frame its character codes row by row
