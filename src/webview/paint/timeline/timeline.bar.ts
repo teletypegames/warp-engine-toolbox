@@ -10,11 +10,11 @@ import { SpriteStructure } from '@/domain/model/paint/editor/sprite-structure.mo
 import type { FrameRange } from '@/domain/model/paint/sprite/animation.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
-import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
-import type { AnimationSettings } from '@/webview/paint/animation-settings'
+import { AnimationSettingsRules } from '@/webview/paint/timeline/animation-settings'
+import type { AnimationSettings } from '@/webview/paint/timeline/animation-settings'
 import { element, icon, iconButton } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
-import type { LayerControls } from '@/webview/paint/layer.controls'
+import type { LayerControls } from '@/webview/paint/panels/layer.controls'
 import { tip } from '@/webview/paint/tooltip'
 
 /** Draws the timeline's buttons. */

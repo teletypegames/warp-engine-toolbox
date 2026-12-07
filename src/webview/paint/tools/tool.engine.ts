@@ -14,10 +14,10 @@ import type { PixelImage, PixelRect } from '@/domain/model/paint/sprite/pixel-im
 import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
 import type { CelPosition, Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { EditorState } from '@/webview/paint/editor.state'
-import { SelectTool } from '@/webview/paint/select.tool'
-import { ShapeTool } from '@/webview/paint/shape.tool'
-import { StrokeTool } from '@/webview/paint/stroke.tool'
-import type { Tool, ToolPress } from '@/webview/paint/tool'
+import { SelectTool } from '@/webview/paint/tools/select.tool'
+import { ShapeTool } from '@/webview/paint/tools/shape.tool'
+import { StrokeTool } from '@/webview/paint/tools/stroke.tool'
+import type { Tool, ToolPress } from '@/webview/paint/tools/tool'
 
 const SELECTING: readonly string[] = ['select', 'lasso', 'wand', 'move']
 

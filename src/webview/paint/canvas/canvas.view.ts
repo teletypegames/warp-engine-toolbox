@@ -8,9 +8,9 @@ import { Composite } from '@/domain/model/paint/sprite/composite.model'
 import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { EditorState } from '@/webview/paint/editor.state'
-import { OverlayRenderer } from '@/webview/paint/overlay.renderer'
-import type { OverlayPlace } from '@/webview/paint/overlay.renderer'
-import { ToolEngine } from '@/webview/paint/tool.engine'
+import { OverlayRenderer } from '@/webview/paint/canvas/overlay.renderer'
+import type { OverlayPlace } from '@/webview/paint/canvas/overlay.renderer'
+import { ToolEngine } from '@/webview/paint/tools/tool.engine'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 64

@@ -18,10 +18,10 @@ import type { PixelMask } from '@/domain/model/paint/editor/selection.model'
 import type { CellRule, SharedSlot } from '@/domain/model/paint/sprite/cell-check.model'
 import type { CelPosition } from '@/domain/model/paint/sprite/sprite.model'
 import type { FloatingPixels } from '@/domain/model/paint/editor/transform.model'
-import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
-import type { AnimationSettings } from '@/webview/paint/animation-settings'
-import { ToolSettings } from '@/webview/paint/tool-options'
-import type { ToolName, ToolOptions } from '@/webview/paint/tool-options'
+import { AnimationSettingsRules } from '@/webview/paint/timeline/animation-settings'
+import type { AnimationSettings } from '@/webview/paint/timeline/animation-settings'
+import { ToolSettings } from '@/webview/paint/tools/tool-options'
+import type { ToolName, ToolOptions } from '@/webview/paint/tools/tool-options'
 
 /** Pixels lifted off a cel by the move tool or a paste, until they are dropped. */
 export interface Float {

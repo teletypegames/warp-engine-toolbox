@@ -16,9 +16,9 @@ import type { PixelMask, SelectionMode } from '@/domain/model/paint/editor/selec
 import type { CelPosition, Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { FloatingPixels } from '@/domain/model/paint/editor/transform.model'
 import type { EditorState } from '@/webview/paint/editor.state'
-import { FloatActions } from '@/webview/paint/float.actions'
-import type { Tool, ToolPress } from '@/webview/paint/tool'
-import { ToolSettings } from '@/webview/paint/tool-options'
+import { FloatActions } from '@/webview/paint/tools/float.actions'
+import type { Tool, ToolPress } from '@/webview/paint/tools/tool'
+import { ToolSettings } from '@/webview/paint/tools/tool-options'
 
 /** Makes selections and moves pixels. */
 export class SelectTool implements Tool {

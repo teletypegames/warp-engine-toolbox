@@ -8,7 +8,7 @@
  */
 import { element, iconButton } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
-import type { ToolName } from '@/webview/paint/tool-options'
+import type { ToolName } from '@/webview/paint/tools/tool-options'
 import { tip } from '@/webview/paint/tooltip'
 
 /** One tool: its name, icon (the same), English label and key. */

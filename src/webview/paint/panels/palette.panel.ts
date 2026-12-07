@@ -15,7 +15,7 @@ import type { PaletteColor } from '@/domain/model/paint/sprite/palette.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import { cssColor, element } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
-import { PaletteToolsView } from '@/webview/paint/palette-tools.view'
+import { PaletteToolsView } from '@/webview/paint/panels/palette-tools.view'
 
 /** Draws the palette. */
 export class PalettePanel {

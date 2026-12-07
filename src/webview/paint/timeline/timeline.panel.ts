@@ -7,10 +7,10 @@
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import { element } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
-import { LayerControls } from '@/webview/paint/layer.controls'
-import { TagsPanel } from '@/webview/paint/tags.panel'
-import { TimelineBar } from '@/webview/paint/timeline.bar'
-import { TimelineGrid } from '@/webview/paint/timeline.grid'
+import { LayerControls } from '@/webview/paint/panels/layer.controls'
+import { TagsPanel } from '@/webview/paint/timeline/tags.panel'
+import { TimelineBar } from '@/webview/paint/timeline/timeline.bar'
+import { TimelineGrid } from '@/webview/paint/timeline/timeline.grid'
 
 /** Draws the timeline. */
 export class TimelinePanel {

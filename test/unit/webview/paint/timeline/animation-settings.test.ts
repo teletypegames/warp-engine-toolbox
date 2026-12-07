@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
 import { SpriteEdits } from '@/domain/model/paint/sprite/sprite-edits.model'
 import { SpriteStructure } from '@/domain/model/paint/editor/sprite-structure.model'
-import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
+import { AnimationSettingsRules } from '@/webview/paint/timeline/animation-settings'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 
 function still(): Sprite {

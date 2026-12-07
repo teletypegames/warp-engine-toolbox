@@ -9,9 +9,9 @@
 import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
 import type { FrameRange } from '@/domain/model/paint/sprite/animation.model'
 import type { Sprite, SpriteLayer, SpriteTag } from '@/domain/model/paint/sprite/sprite.model'
-import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
+import { AnimationSettingsRules } from '@/webview/paint/timeline/animation-settings'
 import { element } from '@/webview/paint/dom'
-import type { LayerControls } from '@/webview/paint/layer.controls'
+import type { LayerControls } from '@/webview/paint/panels/layer.controls'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { tip } from '@/webview/paint/tooltip'
 

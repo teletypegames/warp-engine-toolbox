@@ -16,8 +16,8 @@ import type { Ink } from '@/domain/model/paint/editor/ink.model'
 import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
 import type { CelPosition, Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { EditorState } from '@/webview/paint/editor.state'
-import type { Tool, ToolPress } from '@/webview/paint/tool'
-import { ToolSettings } from '@/webview/paint/tool-options'
+import type { Tool, ToolPress } from '@/webview/paint/tools/tool'
+import { ToolSettings } from '@/webview/paint/tools/tool-options'
 
 /** Draws shapes. */
 export class ShapeTool implements Tool {

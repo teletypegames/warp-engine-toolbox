@@ -14,7 +14,7 @@ import type { PixelMask } from '@/domain/model/paint/editor/selection.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import type { EditorState } from '@/webview/paint/editor.state'
-import { FloatActions } from '@/webview/paint/float.actions'
+import { FloatActions } from '@/webview/paint/tools/float.actions'
 
 /** Runs the selection commands. */
 export class SelectionActions {

@@ -11,7 +11,7 @@ import { SELECTION_ACTIONS } from '@/webview/paint/actions.view'
 import type { ActionEntry } from '@/webview/paint/actions.view'
 import { element, icon, iconButton } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
-import type { ToolName, ToolOptions } from '@/webview/paint/tool-options'
+import type { ToolName, ToolOptions } from '@/webview/paint/tools/tool-options'
 import { tip } from '@/webview/paint/tooltip'
 
 const BRUSH: readonly ToolName[] = ['pencil', 'eraser', 'line', 'rectangle', 'ellipse', 'curve', 'polygon']
