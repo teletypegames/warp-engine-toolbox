@@ -23,7 +23,7 @@ import { ProjectTreeView } from '@/extension/view/app/project.tree-view'
 import { ServersTreeView } from '@/extension/view/local/servers.tree-view'
 import { SyncTreeView } from '@/extension/view/local/sync.tree-view'
 import { TreeProvider } from '@/extension/view/shared/tree.provider'
-import type { Services } from '@/extension/bootstrap/container'
+import type { Services } from '@/extension/bootstrap/services'
 import type { Workspace } from '@/extension/bootstrap/workspace.factory'
 
 /** Everything the toolbox draws, built by {@link "extension/bootstrap/views.factory".createViews}. */

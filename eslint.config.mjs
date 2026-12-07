@@ -138,7 +138,7 @@ export default tseslint.config(
   // The layers and the modules inside them: STRUCTURE.md. Each block states the whole list for its folder, so a
   // module block repeats its layer's patterns next to the modules it may not import.
   ...layers(),
-  restrict(['src/extension/bootstrap/**', 'src/extension/command/**'], groups(['**/infrastructure/**'], LAYER_MESSAGE), ['src/extension/bootstrap/container.ts']),
+  restrict(['src/extension/bootstrap/**', 'src/extension/command/**'], groups(['**/infrastructure/**'], LAYER_MESSAGE), ['src/extension/bootstrap/container.ts', 'src/extension/bootstrap/container/**']),
   // The settings are read through the SettingsRepository port only: its adapter (and the host's own adapters) live in
   // src/infrastructure/vscode.
   {

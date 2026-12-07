@@ -37,7 +37,7 @@ import { ForkDialog } from '@/extension/ui/catalog/fork.dialog'
 import { GameAnswersDialog } from '@/extension/ui/catalog/game-answers.dialog'
 import { ToolboxState } from '@/extension/workspace/shared/toolbox.state'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
-import type { Services } from '@/extension/bootstrap/container'
+import type { Services } from '@/extension/bootstrap/services'
 import type { Views } from '@/extension/bootstrap/views.factory'
 import type { Workspace } from '@/extension/bootstrap/workspace.factory'
 

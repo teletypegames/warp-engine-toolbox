@@ -10,7 +10,7 @@ import type * as vscode from 'vscode'
 import { KnownProjectsStore } from '@/extension/workspace/project/known-projects.store'
 import { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 import { RemoteStateStore } from '@/extension/workspace/release/remote-state.store'
-import type { Services } from '@/extension/bootstrap/container'
+import type { Services } from '@/extension/bootstrap/services'
 
 /** The living state of the window, built by {@link "extension/bootstrap/workspace.factory".createWorkspace}. */
 export interface Workspace {
