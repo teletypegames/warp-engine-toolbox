@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { Composite } from '@/domain/model/paint/composite.model'
-import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { Composite } from '@/domain/model/paint/sprite/composite.model'
+import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { OverlayRenderer } from '@/webview/paint/overlay.renderer'
 import type { OverlayPlace } from '@/webview/paint/overlay.renderer'

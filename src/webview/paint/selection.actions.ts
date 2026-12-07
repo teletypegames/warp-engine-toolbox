@@ -4,15 +4,15 @@
  *
  * @module
  */
-import { PixelImages } from '@/domain/model/paint/pixel-image.model'
-import { Selections } from '@/domain/model/paint/selection.model'
-import { SpriteOps } from '@/domain/model/paint/sprite-ops.model'
-import { Sprites } from '@/domain/model/paint/sprite.model'
-import { Transforms } from '@/domain/model/paint/transform.model'
-import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
-import type { PixelMask } from '@/domain/model/paint/selection.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
-import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import { PixelImages } from '@/domain/model/paint/sprite/pixel-image.model'
+import { Selections } from '@/domain/model/paint/editor/selection.model'
+import { SpriteOps } from '@/domain/model/paint/editor/sprite-ops.model'
+import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
+import { Transforms } from '@/domain/model/paint/editor/transform.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/sprite/pixel-image.model'
+import type { PixelMask } from '@/domain/model/paint/editor/selection.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { FloatActions } from '@/webview/paint/float.actions'
 

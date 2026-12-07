@@ -5,14 +5,14 @@
  *
  * @module
  */
-import { PixelImages } from '@/domain/model/paint/pixel-image.model'
-import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
-import { Selections } from '@/domain/model/paint/selection.model'
-import { Sprites } from '@/domain/model/paint/sprite.model'
-import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
-import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
-import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
-import type { CelPosition, Sprite } from '@/domain/model/paint/sprite.model'
+import { PixelImages } from '@/domain/model/paint/sprite/pixel-image.model'
+import { PixelTools } from '@/domain/model/paint/editor/pixel-tools.model'
+import { Selections } from '@/domain/model/paint/editor/selection.model'
+import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
+import { SpriteStructure } from '@/domain/model/paint/editor/sprite-structure.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/sprite/pixel-image.model'
+import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
+import type { CelPosition, Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { SelectTool } from '@/webview/paint/select.tool'
 import { ShapeTool } from '@/webview/paint/shape.tool'

@@ -4,8 +4,8 @@
  *
  * @module
  */
-import { Composite } from '@/domain/model/paint/composite.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { Composite } from '@/domain/model/paint/sprite/composite.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
 import { element, iconButton } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'

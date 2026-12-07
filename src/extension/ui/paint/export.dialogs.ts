@@ -5,11 +5,10 @@
  * @packageDocumentation
  */
 import type { GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
-import { C64Encoder } from '@/domain/model/paint/c64-encoder.model'
-import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
-import type { ColorFamily } from '@/domain/model/paint/paint-settings.model'
-import type { Tic80Place } from '@/domain/model/paint/tic80-cart.model'
-import type { MapPlace } from '@/domain/model/paint/tic80-map.model'
+import { C64Encoder } from '@/domain/model/paint/platform/commodore/c64-encoder.model'
+import type { C64Colors, ColorFamily } from '@/domain/model/paint/format/shared-colors.model'
+import type { Tic80Place } from '@/domain/model/paint/platform/tic80/tic80-cart.model'
+import type { MapPlace } from '@/domain/model/paint/platform/tic80/tic80-map.model'
 import { FilePath } from '@/domain/model/shared/path.model'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import type { PaintIntegrity } from '@/domain/model/paint/paint-integrity.model'
+import type { PaintIntegrity } from '@/domain/model/paint/export/paint-integrity.model'
 import type { FileReport } from '@/domain/model/files/file-check.model'
 import { FileRules } from '@/domain/model/files/file-rule.model'
 import type { Software } from '@/domain/model/host/catalog.model'

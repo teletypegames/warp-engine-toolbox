@@ -7,12 +7,12 @@
  * @packageDocumentation
  */
 import * as vscode from 'vscode'
-import { PaintAccess } from '@/domain/model/paint/paint-access.model'
+import { PaintAccess } from '@/domain/model/paint/editor/paint-access.model'
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { FilePath } from '@/domain/model/shared/path.model'
 import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
-import type { ImportDifference, ResolvedSection } from '@/domain/model/paint/import-source.model'
-import type { ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/paint-import.model'
+import type { ImportDifference, ResolvedSection } from '@/domain/model/paint/import/import-source.model'
+import type { ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/import/paint-import.model'
 import type { Project } from '@/domain/model/project/project.model'
 import type { PaintImportService } from '@/domain/service/paint/paint-import.service'
 import { ExportDialogs } from '@/extension/ui/paint/export.dialogs'

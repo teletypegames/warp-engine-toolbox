@@ -5,7 +5,7 @@ import { JsonSchemaValidator } from '@/domain/model/schema/json-schema-validator
 import { JsonPointers, JsonSchemas } from '@/domain/model/schema/json-schema.model'
 import { WeFiles } from '@/domain/model/schema/we-file.model'
 import { formatMessage } from '@/domain/model/shared/message.model'
-import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import rabbit from '@test/unit/domain/model/schema/rabbitc64.we.paint.json'
 import type { SchemaProblem } from '@/domain/model/schema/json-schema.model'
 

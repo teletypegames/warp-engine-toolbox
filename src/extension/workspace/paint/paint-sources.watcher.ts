@@ -5,7 +5,7 @@
  * @module
  */
 import * as vscode from 'vscode'
-import { PaintExportEntries } from '@/domain/model/paint/paint-export-entry.model'
+import { PaintExportEntries } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { Project } from '@/domain/model/project/project.model'
 import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
 import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'

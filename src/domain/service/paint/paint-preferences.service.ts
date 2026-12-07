@@ -6,8 +6,8 @@
  * @module
  */
 import { SettingValues } from '@/domain/model/shared/setting-value.model'
-import { DEFAULT_PAINT_PREFERENCES } from '@/domain/model/paint/sprite-message.model'
-import type { PaintLayout, PaintPreferences, PaintZoom, ViewSwitches } from '@/domain/model/paint/sprite-message.model'
+import { DEFAULT_PAINT_PREFERENCES } from '@/domain/model/paint/editor/sprite-message.model'
+import type { PaintLayout, PaintPreferences, PaintZoom, ViewSwitches } from '@/domain/model/paint/editor/sprite-message.model'
 import type { SettingsRepository } from '@/domain/repository/shared/settings.repository'
 
 const SWITCH_KEYS: Readonly<Record<keyof ViewSwitches, string>> = { grid: 'paint.showGrid', checker: 'paint.showCheckerboard', guides: 'paint.showGuides' }

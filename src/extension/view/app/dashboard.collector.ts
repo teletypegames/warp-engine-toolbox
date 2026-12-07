@@ -6,9 +6,9 @@
 
 import { Releases, type Release, type Software } from '@/domain/model/host/catalog.model'
 import type { HealthSection } from '@/domain/model/app/health.model'
-import { PaintAccess } from '@/domain/model/paint/paint-access.model'
+import { PaintAccess } from '@/domain/model/paint/editor/paint-access.model'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
-import type { PaintIntegrity } from '@/domain/model/paint/paint-integrity.model'
+import type { PaintIntegrity } from '@/domain/model/paint/export/paint-integrity.model'
 import type { Host } from '@/domain/model/host/host.model'
 import type { PipelineRun } from '@/domain/model/host/pipeline.model'
 import type { Project } from '@/domain/model/project/project.model'

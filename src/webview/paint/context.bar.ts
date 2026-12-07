@@ -5,8 +5,8 @@
  *
  * @module
  */
-import { PixelTools } from '@/domain/model/paint/pixel-tools.model'
-import type { InkKind } from '@/domain/model/paint/ink.model'
+import { PixelTools } from '@/domain/model/paint/editor/pixel-tools.model'
+import type { InkKind } from '@/domain/model/paint/editor/ink.model'
 import { SELECTION_ACTIONS } from '@/webview/paint/actions.view'
 import type { ActionEntry } from '@/webview/paint/actions.view'
 import { element, icon, iconButton } from '@/webview/paint/dom'

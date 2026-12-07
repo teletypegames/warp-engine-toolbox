@@ -4,11 +4,11 @@
  *
  * @module
  */
-import type { PixelRect } from '@/domain/model/paint/pixel-image.model'
-import type { Ink, InkKind, StrokeRepeat } from '@/domain/model/paint/ink.model'
-import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
-import { PixelValues } from '@/domain/model/paint/pixel-value.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { PixelRect } from '@/domain/model/paint/sprite/pixel-image.model'
+import type { Ink, InkKind, StrokeRepeat } from '@/domain/model/paint/editor/ink.model'
+import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
+import { PixelValues } from '@/domain/model/paint/sprite/pixel-value.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 
 /** The tools. */
 export type ToolName = 'pencil' | 'eraser' | 'fill' | 'eyedropper' | 'line' | 'rectangle' | 'ellipse' | 'curve' | 'polygon' | 'contour' | 'select' | 'lasso' | 'wand' | 'move'

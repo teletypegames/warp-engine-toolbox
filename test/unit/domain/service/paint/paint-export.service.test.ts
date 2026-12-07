@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { NewSprites } from '@/domain/model/paint/new-sprite.model'
-import { PixelTexts } from '@/domain/model/paint/pixel-text.model'
+import { NewSprites } from '@/domain/model/paint/sprite/new-sprite.model'
+import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
 import { PaintExportService } from '@/domain/service/paint/paint-export.service'
 import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
 import { MemoryFiles } from '@test/unit/fakes'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
 import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 
 const PROFILE: GraphicsDescription = {
   profile: 'c64', meta: null, freeSize: null,

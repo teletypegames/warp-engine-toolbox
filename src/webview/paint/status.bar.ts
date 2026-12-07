@@ -4,12 +4,12 @@
  *
  * @module
  */
-import { PixelImages } from '@/domain/model/paint/pixel-image.model'
-import { PixelValues } from '@/domain/model/paint/pixel-value.model'
-import { Selections } from '@/domain/model/paint/selection.model'
-import { Sprites } from '@/domain/model/paint/sprite.model'
-import type { PixelImage, PixelRect } from '@/domain/model/paint/pixel-image.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { PixelImages } from '@/domain/model/paint/sprite/pixel-image.model'
+import { PixelValues } from '@/domain/model/paint/sprite/pixel-value.model'
+import { Selections } from '@/domain/model/paint/editor/selection.model'
+import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
+import type { PixelImage, PixelRect } from '@/domain/model/paint/sprite/pixel-image.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import { element } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
 

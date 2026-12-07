@@ -3,8 +3,8 @@
  *
  * @module
  */
-import type { PixelPoint } from '@/domain/model/paint/pixel-tools.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { PixelPoint } from '@/domain/model/paint/editor/pixel-tools.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 
 /** A pointer press on the canvas. */
 export interface ToolPress {

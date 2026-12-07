@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { PaintIntegrities } from '@/domain/model/paint/paint-integrity.model'
+import { PaintIntegrities } from '@/domain/model/paint/export/paint-integrity.model'
 import { PaintBatchService } from '@/domain/service/paint/paint-batch.service'
 import { PaintExportService } from '@/domain/service/paint/paint-export.service'
 import { PaintIntegrityService } from '@/domain/service/paint/paint-integrity.service'
@@ -9,7 +9,7 @@ import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
 import { OverlayFileSystemRepository } from '@/infrastructure/node/project/overlay.file-system-repository'
 import { MemoryBytes } from '@test/unit/fakes'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
-import type { PaintIntegrity, PaintSource } from '@/domain/model/paint/paint-integrity.model'
+import type { PaintIntegrity, PaintSource } from '@/domain/model/paint/export/paint-integrity.model'
 import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
 
 const ZLIB: CompressionRepository = { deflate: (bytes: Uint8Array) => bytes, inflate: (bytes: Uint8Array) => bytes }

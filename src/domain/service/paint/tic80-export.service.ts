@@ -5,17 +5,17 @@
  *
  * @module
  */
-import { Tic80Backgrounds } from '@/domain/model/paint/tic80-background.model'
-import { Tic80Carts } from '@/domain/model/paint/tic80-cart.model'
-import { Tic80Maps } from '@/domain/model/paint/tic80-map.model'
+import { Tic80Backgrounds } from '@/domain/model/paint/platform/tic80/tic80-background.model'
+import { Tic80Carts } from '@/domain/model/paint/platform/tic80/tic80-cart.model'
+import { Tic80Maps } from '@/domain/model/paint/platform/tic80/tic80-map.model'
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { FilePath } from '@/domain/model/shared/path.model'
 import { TIC80_HASH } from '@/domain/service/paint/sprite-export.service'
-import type { ExportJob, ExportOutcome } from '@/domain/model/paint/paint-export.model'
-import type { BackgroundCheck } from '@/domain/model/paint/tic80-background.model'
-import type { SprId, Tic80Place } from '@/domain/model/paint/tic80-cart.model'
-import type { MapPlace } from '@/domain/model/paint/tic80-map.model'
-import type { SpriteProperty } from '@/domain/model/paint/sprite.model'
+import type { ExportJob, ExportOutcome } from '@/domain/model/paint/export/paint-export.model'
+import type { BackgroundCheck } from '@/domain/model/paint/platform/tic80/tic80-background.model'
+import type { SprId, Tic80Place } from '@/domain/model/paint/platform/tic80/tic80-cart.model'
+import type { MapPlace } from '@/domain/model/paint/platform/tic80/tic80-map.model'
+import type { SpriteProperty } from '@/domain/model/paint/sprite/sprite.model'
 import type { BackgroundPlan, CartState, MapWritten, SpriteExportService } from '@/domain/service/paint/sprite-export.service'
 
 /** Writes sprites and backgrounds into a TIC-80 cart. */

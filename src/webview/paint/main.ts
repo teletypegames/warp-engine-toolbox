@@ -5,8 +5,8 @@
  *
  * @module
  */
-import type { CellsMessage, HostMessage, InitMessage, PaintPreferences, PaletteMessage, ReferenceMessage, WebviewMessage } from '@/domain/model/paint/sprite-message.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { CellsMessage, HostMessage, InitMessage, PaintPreferences, PaletteMessage, ReferenceMessage, WebviewMessage } from '@/domain/model/paint/editor/sprite-message.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import { ActionKeys } from '@/webview/paint/actions.view'
 import { CanvasView } from '@/webview/paint/canvas.view'
 import { ColorsPanel } from '@/webview/paint/colors.panel'

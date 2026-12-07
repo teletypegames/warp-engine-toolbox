@@ -5,7 +5,7 @@
  *
  * @module
  */
-import type { Sprite, SpriteLayer } from '@/domain/model/paint/sprite.model'
+import type { Sprite, SpriteLayer } from '@/domain/model/paint/sprite/sprite.model'
 import { element, icon } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { LayerControls } from '@/webview/paint/layer.controls'

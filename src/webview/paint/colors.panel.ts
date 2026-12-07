@@ -4,10 +4,10 @@
  *
  * @module
  */
-import { Palettes } from '@/domain/model/paint/palette.model'
-import { PixelValues } from '@/domain/model/paint/pixel-value.model'
-import type { PaletteColor } from '@/domain/model/paint/palette.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import { Palettes } from '@/domain/model/paint/sprite/palette.model'
+import { PixelValues } from '@/domain/model/paint/sprite/pixel-value.model'
+import type { PaletteColor } from '@/domain/model/paint/sprite/palette.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import { cssColor, element, iconButton } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { tip } from '@/webview/paint/tooltip'

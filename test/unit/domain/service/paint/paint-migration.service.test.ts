@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { NewSprites } from '@/domain/model/paint/new-sprite.model'
-import { PaintSettingsFiles } from '@/domain/model/paint/paint-settings.model'
-import { PixelTexts } from '@/domain/model/paint/pixel-text.model'
+import { NewSprites } from '@/domain/model/paint/sprite/new-sprite.model'
+import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
+import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
 import { PaintBatchService } from '@/domain/service/paint/paint-batch.service'
 import { PaintExportService } from '@/domain/service/paint/paint-export.service'
 import { PaintMigrationService } from '@/domain/service/paint/paint-migration.service'
@@ -13,7 +13,7 @@ import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compressi
 import { MemoryBytes } from '@test/unit/fakes'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 
 const PROFILE: GraphicsDescription = {
   profile: 'c64', meta: null, freeSize: null,

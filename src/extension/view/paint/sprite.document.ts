@@ -5,11 +5,11 @@
  * @packageDocumentation
  */
 import type * as vscode from 'vscode'
-import { SpriteEdits } from '@/domain/model/paint/sprite-edits.model'
-import type { AsepriteDepth } from '@/domain/model/paint/aseprite-header.model'
-import type { AsepriteFile } from '@/domain/model/paint/aseprite-reader.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
-import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import { SpriteEdits } from '@/domain/model/paint/sprite/sprite-edits.model'
+import type { AsepriteDepth } from '@/domain/model/paint/file/aseprite-header.model'
+import type { AsepriteFile } from '@/domain/model/paint/file/aseprite-reader.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import type { Message } from '@/domain/model/shared/message.model'
 
 /** One open sprite file. */

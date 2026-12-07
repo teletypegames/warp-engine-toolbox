@@ -5,6 +5,7 @@ const DOMAIN_FORBIDDEN = ['vscode', 'node:*', '**/infrastructure/**', '**/extens
 
 const LAYER_MESSAGE = 'This import crosses a layer boundary: see STRUCTURE.md.'
 const MODULE_MESSAGE = 'This import crosses a module boundary: see STRUCTURE.md, "Modules".'
+const PAINT_MESSAGE = 'This import goes against the direction of Paint\'s parts: see STRUCTURE.md, "Paint".'
 // Every import of the toolbox's own code goes through the root aliases of tsconfig.json: @/ (src) and @test/ (test).
 const RELATIVE = [{ group: ['./*', '../*', '.', '..'], message: 'Import through the root alias (@/… for src, @test/… for test), not a relative path.' }]
 
@@ -24,6 +25,20 @@ const MODULES = {
   files: ['shared', 'host', 'schema', 'project']
 }
 const APP = ['app', 'bootstrap', 'command']
+
+// Paint's parts inside its module folder of the domain layers, and the parts each may import: STRUCTURE.md, "Paint".
+// A platform folder (platform/<name>) may not import another platform.
+const PAINT_PARTS = {
+  sprite: [],
+  file: ['sprite'],
+  format: ['sprite'],
+  platform: ['sprite', 'format'],
+  export: ['sprite', 'format', 'platform'],
+  import: ['sprite', 'format', 'platform', 'export'],
+  editor: ['sprite', 'file', 'format', 'platform', 'export']
+}
+const PAINT_PLATFORMS = ['commodore', 'tic80', 'dos', 'sheet']
+const PAINT_FOLDERS = ['src/domain/model', 'src/domain/service']
 
 // The layers: the folder of each, a module folder inside it, and what it may not import.
 const LAYERS = [
@@ -49,10 +64,19 @@ function forbiddenModules(module) {
   return [...Object.keys(MODULES).filter((other) => other !== module && !MODULES[module].includes(other)), ...APP]
 }
 
+function paintParts(folder, patterns) {
+  const base = [...groups(patterns, LAYER_MESSAGE), ...groups(forbiddenModules('paint').map((other) => `**/${other}/**`), MODULE_MESSAGE)]
+  const forbidden = (part) => Object.keys(PAINT_PARTS).filter((other) => other !== part && !PAINT_PARTS[part].includes(other))
+  const parts = Object.keys(PAINT_PARTS).filter((part) => part !== 'platform').map((part) => restrict([`${folder}/paint/${part}/**`], [...base, ...groups(forbidden(part).map((other) => `**/paint/${other}/**`), PAINT_MESSAGE)]))
+  const platforms = PAINT_PLATFORMS.map((name) => restrict([`${folder}/paint/platform/${name}/**`], [...base, ...groups([...forbidden('platform').map((other) => `**/paint/${other}/**`), ...PAINT_PLATFORMS.filter((other) => other !== name).map((other) => `**/paint/platform/${other}/**`)], PAINT_MESSAGE)]))
+  return [...parts, ...platforms]
+}
+
 function layers() {
   return [restrict(['**/*.ts'], []), ...LAYERS.flatMap(({ folder, patterns, ignores = [] }) => [
     restrict([`${folder}/**`], groups(patterns, LAYER_MESSAGE), ignores),
-    ...Object.keys(MODULES).map((module) => restrict([`${folder}/${module}/**`], [...groups(patterns, LAYER_MESSAGE), ...groups(forbiddenModules(module).map((other) => `**/${other}/**`), MODULE_MESSAGE)], ignores))
+    ...Object.keys(MODULES).map((module) => restrict([`${folder}/${module}/**`], [...groups(patterns, LAYER_MESSAGE), ...groups(forbiddenModules(module).map((other) => `**/${other}/**`), MODULE_MESSAGE)], ignores)),
+    ...(PAINT_FOLDERS.includes(folder) ? paintParts(folder, patterns) : [])
   ])]
 }
 

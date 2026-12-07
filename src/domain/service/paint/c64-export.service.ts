@@ -4,16 +4,16 @@
  *
  * @module
  */
-import { AcmeSources } from '@/domain/model/paint/acme-source.model'
-import { ExportBlocks } from '@/domain/model/paint/export-blocks.model'
-import { ExportWrappers } from '@/domain/model/paint/export-wrapper.model'
-import { VgaEncoder } from '@/domain/model/paint/vga-encoder.model'
+import { AcmeSources } from '@/domain/model/paint/import/acme-source.model'
+import { ExportBlocks } from '@/domain/model/paint/export/export-blocks.model'
+import { ExportWrappers } from '@/domain/model/paint/format/export-wrapper.model'
+import { VgaEncoder } from '@/domain/model/paint/platform/dos/vga-encoder.model'
 import { FilePath } from '@/domain/model/shared/path.model'
-import type { AcmeItem, AcmeSection } from '@/domain/model/paint/acme-source.model'
-import type { C64Colors } from '@/domain/model/paint/c64-encoder.model'
-import type { ScreenOptions } from '@/domain/model/paint/c64-screen-set.model'
-import type { ExportSpec } from '@/domain/model/paint/export-spec.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
+import type { AcmeItem, AcmeSection } from '@/domain/model/paint/import/acme-source.model'
+import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
+import type { ScreenOptions } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
+import type { ExportSpec } from '@/domain/model/paint/format/export-spec.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 /** A C64 export. */

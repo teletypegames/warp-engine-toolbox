@@ -6,9 +6,9 @@
  *
  * @module
  */
-import { Sprites } from '@/domain/model/paint/sprite.model'
-import type { FrameRange } from '@/domain/model/paint/animation.model'
-import type { Sprite, SpriteLayer, SpriteTag } from '@/domain/model/paint/sprite.model'
+import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
+import type { FrameRange } from '@/domain/model/paint/sprite/animation.model'
+import type { Sprite, SpriteLayer, SpriteTag } from '@/domain/model/paint/sprite/sprite.model'
 import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
 import { element } from '@/webview/paint/dom'
 import type { LayerControls } from '@/webview/paint/layer.controls'

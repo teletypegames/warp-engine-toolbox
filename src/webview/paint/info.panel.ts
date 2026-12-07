@@ -7,7 +7,7 @@
  *
  * @module
  */
-import type { InfoMessage, SpriteCommand, Tic80Info } from '@/domain/model/paint/sprite-message.model'
+import type { InfoMessage, SpriteCommand, Tic80Info } from '@/domain/model/paint/editor/sprite-message.model'
 import { element } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { tip } from '@/webview/paint/tooltip'

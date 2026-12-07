@@ -5,8 +5,8 @@
  */
 import { FilePath } from '@/domain/model/shared/path.model'
 import { t } from '@/extension/ui/shared/l10n'
-import type { ExportResult } from '@/domain/model/paint/paint-export.model'
-import type { BackgroundCheck } from '@/domain/model/paint/tic80-background.model'
+import type { ExportResult } from '@/domain/model/paint/export/paint-export.model'
+import type { BackgroundCheck } from '@/domain/model/paint/platform/tic80/tic80-background.model'
 
 /** Turns export outcomes into the messages the user reads. */
 export class ExportReport {

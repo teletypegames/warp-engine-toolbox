@@ -4,8 +4,8 @@
  *
  * @module
  */
-import { Animation } from '@/domain/model/paint/animation.model'
-import type { Sprite, SpriteTag, TagDirection } from '@/domain/model/paint/sprite.model'
+import { Animation } from '@/domain/model/paint/sprite/animation.model'
+import type { Sprite, SpriteTag, TagDirection } from '@/domain/model/paint/sprite/sprite.model'
 import { element, iconButton } from '@/webview/paint/dom'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { tip } from '@/webview/paint/tooltip'

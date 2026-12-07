@@ -1,9 +1,9 @@
-// Builds the palette presets of WarpEngine Paint (src/domain/model/paint/palette-preset.data.ts) from the GIMP
+// Builds the palette presets of WarpEngine Paint (src/domain/model/paint/editor/palette-preset.data.ts) from the GIMP
 // palettes of palettes/source/libresprite/ (LibreSprite's data/palettes); --check fails when the file is out of date.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
 const SOURCE = 'palettes/source/libresprite'
-const TARGET = 'src/domain/model/paint/palette-preset.data.ts'
+const TARGET = 'src/domain/model/paint/editor/palette-preset.data.ts'
 const LABELS = {
   a64: 'A64', 'aap-16': 'AAP-16', 'aap-64': 'AAP-64', 'aap-splendor128': 'AAP-Splendor128', 'apple-ii': 'Apple II',
   'arne-paldac': 'Arne PalDAC', arne16: 'Arne 16', arne32: 'Arne 32', 'atari2600-ntsc': 'Atari 2600 (NTSC)',
@@ -38,7 +38,16 @@ function render(list) {
  *
  * @module
  */
-import type { PalettePresetSource } from '@/domain/model/paint/palette-preset.model'
+
+/** A preset as the generated data lists it. */
+export interface PalettePresetSource {
+  /** The key a sprite's \`warpengine.palette\` stores (\`libresprite.<file>\`). */
+  readonly key: string
+  /** The name shown. */
+  readonly label: string
+  /** The colors as space-separated \`rrggbb\`, without the transparent entry. */
+  readonly colors: string
+}
 
 /** The presets in file-name order, the colors as space-separated \`rrggbb\`. */
 export const PALETTE_PRESETS: readonly PalettePresetSource[] = [

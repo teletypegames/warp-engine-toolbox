@@ -5,11 +5,11 @@
  *
  * @module
  */
-import { Animation } from '@/domain/model/paint/animation.model'
-import { SpriteStructure } from '@/domain/model/paint/sprite-structure.model'
-import type { FrameRange } from '@/domain/model/paint/animation.model'
-import type { Sprite } from '@/domain/model/paint/sprite.model'
-import type { SpriteEdit } from '@/domain/model/paint/sprite-edit.model'
+import { Animation } from '@/domain/model/paint/sprite/animation.model'
+import { SpriteStructure } from '@/domain/model/paint/editor/sprite-structure.model'
+import type { FrameRange } from '@/domain/model/paint/sprite/animation.model'
+import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
+import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import { AnimationSettingsRules } from '@/webview/paint/animation-settings'
 import type { AnimationSettings } from '@/webview/paint/animation-settings'
 import { element, icon, iconButton } from '@/webview/paint/dom'

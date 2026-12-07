@@ -5,8 +5,8 @@
  *
  * @module
  */
-import { Transforms } from '@/domain/model/paint/transform.model'
-import type { PixelImage } from '@/domain/model/paint/pixel-image.model'
+import { Transforms } from '@/domain/model/paint/editor/transform.model'
+import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
 import type { EditorState } from '@/webview/paint/editor.state'
 import { FloatActions } from '@/webview/paint/float.actions'
 import { SelectionActions } from '@/webview/paint/selection.actions'
