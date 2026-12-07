@@ -408,5 +408,9 @@ export interface C64Job {
   readonly path: string
   /** How many tiles a tile layout (a character set) writes, from the first, or `null` for all of them. */
   readonly count: number | null
+  /** A screen set's bands (`rows:first:limit …`), or `null` for one band. */
+  readonly bands?: string | null
+  /** A screen set's row colors (`background,d022,d023 …`), or `null`. */
+  readonly rows?: string | null
 }
 

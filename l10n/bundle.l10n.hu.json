@@ -1005,5 +1005,13 @@
   "The animation layout: the timeline with frames, tags and the onion skin at the bottom. Off, the layout of a still picture, with the layers in the side bar.": "Az animációs elrendezés: lent az idővonal a kockákkal, tagekkel és a hagymahéjjal. Kikapcsolva állókép-elrendezés, a rétegek a jobb oldali sávban.",
   "Writes the sprite where its export goes: the TIC-80 cart, the gfx file or the PNG (WarpEngine: Export Sprite).": "Kiírja a sprite-ot oda, ahová az exportja megy: a TIC-80 cartba, a gfx-fájlba vagy a PNG-be (WarpEngine: Export Sprite).",
   "No status": "Nincs státusz",
-  "Set the address of one.": "Add meg egy host címét."
+  "Set the address of one.": "Add meg egy host címét.",
+  "A screen set is multicolor whole 4×8 cells.": "Egy képernyő-készlet multicolor, egész 4×8-as cellákból áll.",
+  "A screen set needs the colors of every character row: set rows (background,d022,d023 for each row) in we.paint.json.": "Egy képernyő-készlethez minden karaktersor színei kellenek: add meg a rows beállítást (soronként háttér,d022,d023) a we.paint.json-ban.",
+  "Band {0} has {1} distinct characters; it may have {2}.": "A(z) {0}. sávban {1} különböző karakter van; legfeljebb {2} lehet.",
+  "rows has the colors of {0} character rows; the canvas has {1}.": "A rows {0} karaktersor színeit adja meg; a vásznon {1} sor van.",
+  "The band \"{0}\" is not rows:first:limit with the codes in 0–255.": "A(z) \"{0}\" sáv nem sorok:első:limit alakú, 0–255 közötti kódokkal.",
+  "The bands have other than the {0} character rows of the canvas.": "A sávok sorainak összege nem a vászon {0} karaktersora.",
+  "The cell at {0},{1} of frame {2} needs a color of its own that is not one 0–7 for the whole cell.": "A(z) {2}. képkocka {0},{1} cellájának saját színe nem egyetlen 0–7 közötti szín az egész cellára.",
+  "The row colors \"{0}\" are not background,d022,d023 with colors 0–15.": "A(z) \"{0}\" sorszínek nem háttér,d022,d023 alakúak, 0–15 közötti színekkel."
 }

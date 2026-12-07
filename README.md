@@ -235,7 +235,9 @@ it does not edit.
     The message tells the `spr()` call for a frame. The screen preset writes an indexed PNG.
   - **C64**: hires and multicolor sprites (64 bytes a frame), character sets, hires bitmaps and
     Koala pictures, packed pictures (the distinct cells and one run-length packed table of cell indexes and colors)
-    and cell figures (cells with their own colors and see-through pixels) into a generated include file (`gfx/<name>.asm`, `.c` or `.bin`) the game pulls
+    cell figures (cells with their own colors and see-through pixels) and screen sets (multicolor
+    character screens, one a frame, sharing a character set per band of rows, with their own
+    background/$D022/$D023 per character row and one color per character) into a generated include file (`gfx/<name>.asm`, `.c` or `.bin`) the game pulls
     in with `!src`; Paint never writes into a file with code. The colors every multicolor sprite or
     cell shares ($D021, $D022/$D023, $D025/$D026) are the project's, asked once; the palette marks
     them with their registers (a multicolor sprite with its bit pairs) and follows
@@ -320,7 +322,17 @@ it does not edit.
 The project's Paint file, at the project root and committed with it: the colors every sprite or cell
 shares, in named sets, and every sprite's export settings by its source path (relative to the project,
 `/` separators). The keys of an export entry are `path`, `wrapper`, for a PNG sheet `columns`,
-`padding`, `extrude` and `layers`, and for a character set `count` (how many characters it writes).
+`padding`, `extrude` and `layers`, for a character set `count` (how many characters it writes), and for a
+C64 screen set `bands` and `rows`. A screen set (preset *Character screens (multicolor)*) is one screen a
+frame, cut into bands of character rows: `bands` gives each as `rows:first code:most characters`,
+separated by spaces (`"11:64:190 11:0:251"`: 11 rows with codes from 64, then 11 rows with codes from 0;
+one band of every row when left out), `rows` the background, $D022 and $D023 of every character row
+(`"0,11,12 0,11,12 …"`). A pixel of the row's background is %00, of $D022 %01, of $D023 %10, any other
+%11: the cell's own color (0–7, one a cell). The export writes for each band its distinct characters in
+ascending order (`<name>_chars<b>`) and their color RAM values (`<name>_colors<b>`, own color + 8;
+characters without a %11 pixel are one character whatever their color), the row colors (`<name>_rows`,
+3 bytes a row) and for each frame the character codes row by row, packed by runs as a packed picture's
+tables are (`<name>_map<f>`); a band with more characters than it may is refused.
 `"layers": "split"` writes one sheet per visible layer instead of compositing them — the lowest at
 `path`, every other beside it as `<name>_<layer>.png` (the layer's name in lower case, `Coat & Hat`
 → `paul_coat_hat.png`), all laid out alike, the animation data once beside the first — so a figure
@@ -424,7 +436,7 @@ The WarpEngine project files are the `we.<name>.json` files at a project's root,
 | File | Schema |
 |---|---|
 | `we.metadata.json` (and the older `metadata.json`) | the host's metadata schema of the project's platform (`GET /build/platforms/:platform/metadata-schema`) |
-| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`) |
+| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`, a screen set's `bands` and `rows`) |
 
 In the editor, VS Code's JSON support validates and completes them against their schemas, and a
 `we.*.json` the Toolbox does not know gets one warning at its start naming the known files.

@@ -153,7 +153,11 @@ export class PaintExportService {
     if ('kind' in colors) return colors
     const path: string = PaintExportService.target(job, (named: string) => ExportWrappers.target(named, stored), PaintExportService.extension(stored))
     const count: SpriteProperty | undefined = job.properties['warpengine.export.count']
-    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null })
+    const text = (key: string): string | null => {
+      const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]
+      return typeof value === 'string' ? value : null
+    }
+    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null, bands: text('bands'), rows: text('rows') })
     return PaintExportService.done(job, files)
   }
 

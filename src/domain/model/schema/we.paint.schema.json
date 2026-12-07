@@ -38,7 +38,9 @@
           "padding": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the pixels between the frames." },
           "extrude": { "type": "integer", "minimum": 0, "description": "A PNG sheet: the pixels each frame's edge is repeated." },
           "layers": { "enum": ["merged", "split"], "description": "A PNG sheet: merged (the default) composites the layers into one sheet; split writes one sheet per visible layer, the lowest at path and each other one beside it as <name>_<layer>.png." },
-          "count": { "type": "integer", "minimum": 0, "description": "A tile layout: how many tiles the export writes." }
+          "count": { "type": "integer", "minimum": 0, "description": "A tile layout: how many tiles the export writes." },
+          "bands": { "type": "string", "pattern": "^\\s*\\d+:\\d+:\\d+(\\s+\\d+:\\d+:\\d+)*\\s*$", "description": "A C64 screen set: its bands of character rows, each rows:first code:most characters, separated by spaces (11:64:190 11:0:251); one band of every row when left out." },
+          "rows": { "type": "string", "pattern": "^\\s*\\d+,\\d+,\\d+(\\s+\\d+,\\d+,\\d+)*\\s*$", "description": "A C64 screen set: the background, $D022 and $D023 of every character row, each background,d022,d023, separated by spaces." }
         },
         "additionalProperties": { "type": ["string", "number"] }
       }

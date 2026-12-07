@@ -1,6 +1,6 @@
 /**
  * The content of a C64, Plus/4 or DOS export: the labelled blocks of bytes every encoder writes (sprite frames, a
- * character set, a bitmap with its tables, a character background, cells, linear pixels) and the file they make in
+ * character set, a bitmap with its tables, a character background, cells, a screen set, linear pixels) and the file they make in
  * a form (an ACME source, a C source or binary). The export writes it; the import renders it in memory to compare it
  * with the original.
  *
@@ -8,6 +8,7 @@
  */
 import { C64Cells } from '@/domain/model/paint/c64-cells.model'
 import { C64Encoder } from '@/domain/model/paint/c64-encoder.model'
+import { C64Screens } from '@/domain/model/paint/c64-screens.model'
 import { ExportWrappers } from '@/domain/model/paint/export-wrapper.model'
 import { Plus4Encoder } from '@/domain/model/paint/plus4-encoder.model'
 import { VgaEncoder } from '@/domain/model/paint/vga-encoder.model'
@@ -25,9 +26,32 @@ export interface BlocksJob {
   readonly colors: C64Colors
   /** How many tiles a tile layout (a character set) writes, from the first; `null` or left out for all of them. */
   readonly count?: number | null
+  /** A screen set's bands as `we.paint.json` keeps them (`rows:first:limit …`), `null` or left out for one band. */
+  readonly bands?: string | null
+  /** A screen set's row colors as `we.paint.json` keeps them (`background,d022,d023 …`). */
+  readonly rows?: string | null
 }
 
 const TILE_BYTES = 8
+
+/** Makes the blocks of one encoder's export. */
+type Encoder = (sprite: Sprite, job: BlocksJob, label: string) => LabeledBytes[]
+
+const ENCODERS: ReadonlyMap<string, Encoder> = new Map<string, Encoder>([
+  ['tilemap', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => {
+    const background = C64Encoder.charscreen(sprite, job.colors)
+    return [{ label: `${label}_chars`, bytes: background.chars }, { label: `${label}_screen`, bytes: background.screen }, { label: `${label}_colors`, bytes: background.colors }]
+  }],
+  ['vga_linear', (sprite: Sprite, _job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: VgaEncoder.pixels(sprite) }]],
+  ['ted_attributes', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => {
+    const ted: TedBitmap = Plus4Encoder.bitmap(sprite, job.spec, job.colors)
+    return [{ label: `${label}_bitmap`, bytes: ted.bitmap }, { label: `${label}_screen`, bytes: ted.screen }, { label: `${label}_attributes`, bytes: ted.attributes }]
+  }],
+  ['cell_attributes', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }]],
+  ['cell_dictionary', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Cells.packed(sprite, job.colors) }]],
+  ['cell_figure', (sprite: Sprite, _job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Cells.figure(sprite) }]],
+  ['screen_set', (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => C64Screens.encode(sprite, { bands: C64Screens.bands(job.bands ?? null), rows: C64Screens.rows(job.rows ?? null) }, label)]
+])
 
 /** Makes the blocks and the file of an export. */
 export class ExportBlocks {
@@ -42,18 +66,8 @@ export class ExportBlocks {
    */
   public static of(sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] {
     const { spec, colors } = job
-    if (spec.encoder === 'tilemap') {
-      const background = C64Encoder.charscreen(sprite, colors)
-      return [{ label: `${label}_chars`, bytes: background.chars }, { label: `${label}_screen`, bytes: background.screen }, { label: `${label}_colors`, bytes: background.colors }]
-    }
-    if (spec.encoder === 'vga_linear') return [{ label, bytes: VgaEncoder.pixels(sprite) }]
-    if (spec.encoder === 'ted_attributes') {
-      const ted: TedBitmap = Plus4Encoder.bitmap(sprite, spec, colors)
-      return [{ label: `${label}_bitmap`, bytes: ted.bitmap }, { label: `${label}_screen`, bytes: ted.screen }, { label: `${label}_attributes`, bytes: ted.attributes }]
-    }
-    if (spec.encoder === 'cell_attributes') return [{ label, bytes: C64Encoder.bitmap(sprite, spec, colors) }]
-    if (spec.encoder === 'cell_dictionary') return [{ label, bytes: C64Cells.packed(sprite, colors) }]
-    if (spec.encoder === 'cell_figure') return [{ label, bytes: C64Cells.figure(sprite) }]
+    const encoder: Encoder | undefined = ENCODERS.get(spec.encoder ?? '')
+    if (encoder !== undefined) return encoder(sprite, job, label)
     if (spec.layout.kind === 'tiles') return [{ label, bytes: ExportBlocks.first(C64Encoder.charset(sprite, spec, colors), job.count) }]
     return C64Encoder.sprites(sprite, spec, colors).map((bytes: Uint8Array, frame: number) => ({ label: `${label}${String(frame)}`, bytes }))
   }

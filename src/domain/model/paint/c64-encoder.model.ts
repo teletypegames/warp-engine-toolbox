@@ -24,7 +24,7 @@ const SLOT_LABELS: Readonly<Record<string, Readonly<Record<keyof C64Colors, stri
   plus4: { background: '$FF15', d022: '$FF16', d023: '$FF17', d025: '', d026: '' }
 }
 
-const ENCODER_NEEDS: Readonly<Record<string, (keyof C64Colors)[]>> = { cell_attributes: ['background'], cell_dictionary: ['background'], cell_figure: [] }
+const ENCODER_NEEDS: Readonly<Record<string, (keyof C64Colors)[]>> = { cell_attributes: ['background'], cell_dictionary: ['background'], cell_figure: [], screen_set: [] }
 
 /** The shared C64 colors, hardware numbers 0–15. */
 export interface C64Colors {
