@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.20.0
+
+- **C64 screen sets**: the `screens_multicolor` preset's `screen_set` export writes multicolor character screens,
+  one a frame, that share a character set per band of character rows (`bands`: rows, first code, limit). Every
+  character row has its own background, `$D022` and `$D023` (`rows`, set by a raster interrupt), every character
+  one color of its own; the maps are in Paint's RLE. The export starts with a `<label>_info` block.
+- **Stable and pinned codes**: `codes: "stable"` keeps every character on the code the committed export gave it,
+  so a game that tests characters by code keeps working; `fixed` pins a cell's character to a code.
+- **Color maps and raw maps**: `colors: "cell"` writes a color map per frame (a pattern in two colors stays one
+  character), `map: "raw"` the codes and colors unpacked.
+- **Import of screen sets**: *Import from File* and `warpengine-paint import` read a screen set (ACME or bin)
+  back through its info block, with its settings stored as stable codes, so the export gives the same bytes.
+- Needs warp_engine 11.2 for the preset.
+
 ## 2.19.0
 
 - **WECP api 9 hosts**: the toolbox works with engines that speak WECP api 9 as with api 8 ones; tests cover
