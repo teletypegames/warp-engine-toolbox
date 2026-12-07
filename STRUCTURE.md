@@ -53,7 +53,7 @@ module folders it needs. There are no barrel files (`index.ts`): imports name th
 | `catalog` | The softwares on the host, and what starts from one. | model: fork name, `catalog-groups` (the catalog view's grouping); services catalog, clone, fork, upstream, image; extension: controllers catalog, clone, fork, upstream, image, link, new-game; the Catalog tree view, the fork and release nodes, the fork and game-answers dialogs. |
 | `local` | The local engine's machine: containers, local CI, sync, repair. | model: server, repair; repository: container runtime; services local-ci, server, sync, repair; infrastructure: the Docker container runtime; extension: controllers local-engine, local-ci, servers, sync, reset, repair; the Servers and Sync tree views, the host-machine dialog. |
 | `play` | Playing a release in the editor. | repository: preview; service play; infrastructure: the preview server; extension: the Play panel. |
-| `paint` | WarpEngine Paint, the sprite editor. | model: the sprite as plain data (`sprite` with its color mode, indexed or RGB; `pixel-image`; `pixel-value`: what a pixel value means in each mode; `palette`), its edits (`sprite-edit`: the edit kinds; `sprite-edits`: applying and reverting them), the webview ↔ host messages (`sprite-message`), the file codecs (`aseprite-*`: header, chunks, user data, reader, writer; `png-*`: reader, writer, pixels; `byte-reader`, `byte-writer`, `crc32`), `color-conversion` (RGB to a palette, ΔE in Lab) and `compression` (the zlib functions the codecs take); repository: `compression`; service `sprite-file` (open, save, convert into a new file, PNG) and `paint-preferences` (Paint's user settings: the view switches, the defaults and the look a sprite opens with, export on save); infrastructure: `zlib/paint` (`node:zlib`); extension: `workspace/paint/paint.watcher` (the `warpengine.paint.available` context key: a WarpEngine project whose platform the host gave a `graphics` profile) and `workspace/paint/paint-sources.watcher` (a renamed, moved or deleted source's `we.paint.json` entries follow it), `view/paint` (the `warpengine.spriteEditor` custom editor: `sprite-editor.provider`, `sprite.document`, `sprite-page.renderer`, style `media/webview/paint.css`), `controller/paint/sprite.controller` (*New Image…*, *Convert to indexed…* of an RGB file); model also `pixel-tools` (line, brush, flood fill, replace), `sprite-structure` (layer, frame and stroke edits), `composite` (a frame in RGBA for the canvas), `new-sprite`, `paint-access` (where Paint edits), `shape-tools`, `ink` (inks, symmetry and tiling, the pixel-perfect rule), `selection`, `transform`, `sprite-ops` (crop, extract, replace color), `animation` (play orders, tags, links, reverse), `palette-edits`, `palette-formats`, `sprite-sheet`, `gif-writer` and `lzw`, the export: `export-spec` (the profile's parameters and the bit packer), `export-wrapper` (ACME, C), `cell-check`, `c64-encoder`, `c64-cells` (packed pictures, cell figures), the screen set (`c64-screen-set`: settings and info block, `c64-screen-codes`: the character codes, `c64-screens`: the encoder), `plus4-encoder` (TED bitmaps), `vga-encoder` (DOS linear 8-bit and `.pal`), `tic80-cart`, `paint-settings` (`we.paint.json`: the shared colors and, with `paint-export-entry`, every sprite's export settings; the older `.warpengine/paint.json` still read), `sprite-info` (what the Info panel shows), the import: `acme-source` and `acme-expression` (an ACME source's data), `import-source`, `paint-import`, the decoders next to the encoders (`c64-decoder`, `c64-cells-decoder`, `c64-screens-decoder`, `plus4-decoder`, `export-spec` `unpack`) chosen by `graphics-decoder`, and `export-blocks` (an export's blocks and file, shared by the export and the import's trial), `dithering`; `sheet` and `engine-metadata` (Aseprite JSON, Godot `.tres`, LÖVE Lua); `tilemap`, `tic80-map` and `tic80-background` (backgrounds as tiles and a map, and the checks of their export); service also `sprite-export` (with `c64-export`: the C64, Plus/4 and DOS data); service also `paint-export` (one sprite's export with its stored answers: the question or conflict it stops at, or what it wrote; `tic80-export` writes into a cart) and `paint-batch` (every sprite of a project, new sprites from a preset, a PNG or `pixel-text`) and `paint-migration` (a project moved onto `we.paint.json`) and `paint-import` (*Import from File*) and `paint-integrity` (the Dashboard's Paint tab: every source exported into a dry run, model `paint-integrity`), the outcome types in model `paint-export`; controller also `sprite-export` (asks the questions, `ui/paint/export.dialogs`, and reports, `ui/paint/export.report`); controller also `sprite-batch` (Export All, export on save, Canvas Size) and `sprite-cells` (the color limits and shared C64 colors the editor shows) and `sprite-info` (the Info panel, *Change export…*) and `sprite-import` (*Import from File…*); controller also `paint-files` (palette files, the reference image, GIF, *Import Palette…*); webview: `src/webview/paint/` (`tools.bar`, `context.bar`, `colors.panel`, `palette.panel`, `preview.panel`, `info.panel`, `timeline.panel` with `timeline.bar`, `timeline.grid` and `tags.panel`, `status.bar`, the canvas and the tools; its icons are `media/webview/icons/*.svg`, drawn through `media/webview/paint-icons.css` masks). The platform's profile itself is host data: `domain/model/host/graphics-description`. |
+| `paint` | WarpEngine Paint, the sprite editor. | Cut into parts inside every layer that holds much of it: see [Paint](#paint). The platform's profile itself is host data: `domain/model/host/graphics-description`. Outside the parts: repository `compression` and its adapter `infrastructure/zlib/paint` (`node:zlib`); extension: `workspace/paint/paint.watcher` (the `warpengine.paint.available` context key) and `workspace/paint/paint-sources.watcher` (a renamed, moved or deleted source's `we.paint.json` entries follow it), `view/paint` (the `warpengine.spriteEditor` custom editor, style `media/webview/paint.css`), the controllers `sprite` (*New Image…*, *Convert to indexed…*), `sprite-export` (asks the questions, `ui/paint/export.dialogs`, and reports, `ui/paint/export.report`), `sprite-batch` (Export All, export on save, Canvas Size), `sprite-cells`, `sprite-info`, `sprite-import` and `paint-files` (palette files, the reference image, GIF). |
 | `ci` | The CI settings form (the Woodpecker marker options). | model: `ci-field` (a marker key as a form field, its kinds and checks, the host's problems), `ci-form` (the sections and values), `marker-text` (writing values into the marker, comments and order kept); service `ci-settings` (reads the marker, builds the form from the host's platform description, saves, asks the host through `BuildRepository.markerProblems`); extension: controller `ci-settings`, the CI settings panel and page (`media/webview/ci-settings.{js,css}`), the marker diagnostics. |
 | `files` | The Files check: the files a project should hold. | model: `file-rule` (a rule: path, need — required, recommended, optional, paired, obsolete —, group, the marker values that ask for it; `FileRuleSource`, what gives a group of rules), the sources `common-file-rules` (metadata, `we.paint.json` ⇔ `assets_src/`, the older files, README/LICENSE/CHANGELOG, `.gitignore`, the dev container), `ci-file-rules` (the marker) and `platform-file-rules` (the host's `files` of the platform, or the version file of an older host), `file-check` (a row's state, the report, the worst state); service `file-check` (what the project has of every rule, the `we.*.json` files through `we-file-validation`, the host's `markerProblems`); extension: the Dashboard's Files tab (`view/app/dashboard-files.renderer`). A new group of rules is one more `FileRuleSource` in the list the container gives the service. |
 
@@ -99,6 +99,39 @@ Spelled out:
 | app | every module |
 
 No module imports `paint`, `ci` or `files`.
+
+## Paint
+
+Paint is the largest module, so its model and its services are cut once more into **parts**, folders under
+`domain/model/paint/` and `domain/service/paint/`. They are cut along the import graph, and the imports go one way:
+
+| Part | Holds | May import |
+|---|---|---|
+| `sprite` | The sprite as plain data: `sprite` (color mode, layers, frames, cels), `pixel-image`, `pixel-value`, `palette`, `composite` (a frame in RGBA), `color-conversion` (RGB to a palette, ΔE in Lab), `cell-check` (the colors per cell), `dithering`, the edits (`sprite-edit`, `sprite-edits`), `animation` (play orders, tags), `new-sprite`, `pixel-text` (text pixel art), `image-palette`. | — |
+| `file` | The file codecs: `aseprite-*` (header, chunks, user data, reader, writer, assembly), `png-*`, `gif-writer` and `lzw`, `byte-reader`, `byte-writer`, `crc32`, `compression`, `palette-formats`, `sprite-sheet` (slicing a sheet for Import Image). | `sprite` |
+| `format` | What an export is told: `export-spec` (the profile's parameters and the bit packer), `export-wrapper` (ACME, C), `tilemap`, `paint-settings` and `paint-export-entry` (`we.paint.json`), `paint-guide`, `shared-colors`, and `paint-codec`: the contract of a platform (`PaintCodec`, `PaintPlatform`, `BlocksJob`, `DecodeJob`, `ScreenOptions`, the codec key of an export). | `sprite` |
+| `platform/<name>` | One folder per platform. `commodore`: the C64 encoders and decoders (`c64-encoder`, `c64-decoder`, `c64-cells`, the screen set: `c64-screen-set`, `c64-screen-codes`, `c64-screens` and their decoders) and the Plus/4's TED (`plus4-encoder`, `plus4-decoder`); `tic80`: the cart, its map and backgrounds; `dos`: `vga-encoder`; `sheet`: the sprite sheets and the engines' animation data. A platform whose exports are blocks of bytes describes its codecs in a `<name>.platform` file. A platform never imports another. | `sprite`, `format` |
+| `export` | The export across platforms: `paint-platforms` (the list of platform descriptions and the choice of an export's codec), `export-blocks` (the blocks and the file), `graphics-decoder` (the import's choice of decoder), `paint-export` (the outcome types), `paint-integrity`. | `sprite`, `file`, `format`, `platform` |
+| `import` | Reading a game's data back: `acme-source`, `acme-expression`, `import-source`, `paint-import`. | `sprite`, `file`, `format`, `platform`, `export` |
+| `editor` | What the editor does with a sprite: `pixel-tools`, `shape-tools`, `ink`, `selection`, `transform`, `sprite-ops`, `sprite-reshape`, `sprite-structure`, `palette-edits`, `palette-preset` (with its generated data), `sprite-message` (the webview ↔ host messages), `sprite-info`, `paint-access`. | every part but `import` |
+
+The services follow the same parts. `file`: `sprite-file` (open, save, convert, PNG). `format`: `paint-project`
+(`we.paint.json` and the sources). `platform/tic80`: `tic80-cart` (the project's carts) and `tic80-export`.
+`platform/sheet`: `sheet-export` (PNG, sprite sheets and their animation data). `export`: `block-export` (the
+C64, Plus/4 and DOS data), `paint-export` (one sprite's export with its stored answers), `paint-batch` and
+`paint-integrity`. `import`: `paint-import` and `paint-migration`. `editor`: `paint-preferences` and
+`paint-edit`. In the service layer ESLint checks the direction between the service parts; a service uses the
+models it needs.
+
+**A new platform** is a folder under `platform/` with its codecs in `<name>.platform.model.ts`, and one more entry
+in `export/paint-platforms`; the export and the import pick it up from there. ESLint lists the platform folders
+(`PAINT_PLATFORMS` in `eslint.config.mjs`).
+
+The webview's code (`src/webview/paint/`) has folders of its own: `panels/` (tools bar, context bar, colors,
+palette, preview, info, layers, status bar), `timeline/` (the timeline, its bar and grid, tags, the animation
+settings), `tools/` (the tool engine, the stroke, shape and select tools, the selection and float actions),
+`canvas/` (the canvas and its overlay), and at the top `main.ts`, `editor.state`, `dom`, `actions.view` and
+`tooltip`. Its icons are `media/webview/icons/*.svg`, drawn through `media/webview/paint-icons.css` masks.
 
 ## Layers
 
@@ -146,17 +179,17 @@ against their schemas). It may import the domain and the infrastructure, never
 
 | Folder | Holds |
 |---|---|
-| `bootstrap/` | `main.ts` (`activate`/`deactivate`, the registrations), `container.ts` (the composition root of the services: the only file that creates infrastructure objects), `workspace.factory.ts`, `views.factory.ts` and `controllers.factory.ts` (the extension objects, in that order; the last one also declares `Controllers`, the command table's map), `events.wiring.ts` (which store event redraws which view or starts which controller flow), `disposer.ts` and `toolbox.api.ts` (what `activate` returns to the tests). |
+| `bootstrap/` | `main.ts` (`activate`/`deactivate`, the registrations), `container.ts` (the composition root of the services) with the factories of each module in `container/` (`settings`, `infrastructure`, `remote`, `project`, `catalog`, `local`, `paint`): the only files that create infrastructure objects; `services.ts` (the `Services` the factories fill), `workspace.factory.ts`, `views.factory.ts` and `controllers.factory.ts` (the extension objects, in that order; the last one also declares `Controllers`, the command table's map), `events.wiring.ts` (which store event redraws which view or starts which controller flow), `disposer.ts` and `toolbox.api.ts` (what `activate` returns to the tests). |
 | `command/` | `command.table.ts`: command id → controller method; `command.registry.ts` registers the rows with one error handler. |
 | `controller/` | One class per user flow, thin: asks the user, calls services, reports. No decisions of its own — when a controller grows an `if` about the business, it moves into a service. |
 | `ui/` | Small helpers the controllers share: quick picks with values, progress, notifications with actions (every error one also offers *Open Dashboard*), the translation of a `Message`, `remedy.dialog.ts` (a `Remedy` as a button and the command it runs); and the multi-step questions a flow asks (`game-answers.dialog.ts`: the New Game answers). |
 | `auth/` | The VS Code authentication provider on `SignInService`. |
 | `workspace/` | Living state of the window: `ProjectRegistry` (the projects of the workspace folders, the current one), `RemoteStateStore` (polling and events), `KnownProjectsStore` (the folders of the projects ever opened), `GitWatcher`. |
-| `view/` | What is drawn: the tree views and their nodes (and `ViewOpener`, which expands the collapsed ones when due), the status bar, the Dashboard (`dashboard.collector.ts` gathers, `dashboard.renderer.ts` writes the HTML, `dashboard.panel.ts` holds the tab), the Play panel, the metadata form, the diagnostics, the report documents, the platform description. |
+| `view/` | What is drawn: the tree views and their nodes (and `ViewOpener`, which expands the collapsed ones when due), the status bar, the Dashboard (`dashboard.collector.ts` gathers, `dashboard.renderer.ts` writes the HTML with the tabs' renderers, `dashboard.text.ts` holds the texts they share, `dashboard.panel.ts` holds the tab), the Play panel, the metadata form, the diagnostics, the report documents, the platform description. |
 | `language/` | Editor features: marker completion, hover and lens, the JSON schemas of the `we.*.json` files, the Makefile task provider, the MCP server definition. |
 
 The extension may import every domain sub-layer. It does not import `infrastructure/`,
-except `bootstrap/container.ts`.
+except `bootstrap/container.ts` and `bootstrap/container/`.
 
 ### `src/webview/` — code that runs inside a webview
 
@@ -224,6 +257,9 @@ complexity 8, 4 parameters (more travel as one input object).
   of `JsonSchemas.KEYWORDS`. Then copy `WeFiles.jsonValidation()` into `contributes.jsonValidation` of `package.json`
   (a unit test fails until they match). The editor serves the schema, `warpengine-paint validate` checks it, and the
   file is no longer reported as unknown.
+- **A Paint platform or export**: a codec in the platform's `domain/model/paint/platform/<name>/<name>.platform.model.ts`
+  (a new platform: the folder, its entry in `export/paint-platforms` and in `PAINT_PLATFORMS` of `eslint.config.mjs`);
+  see [Paint](#paint).
 - **A Dashboard part**: the data in `DashboardCollector`, a card in `DashboardRenderer`
   (escape every text, buttons as `data-command`), its style in `media/webview/dashboard.css`.
 
@@ -242,7 +278,7 @@ contrast minimum.
 
 ## Palette presets
 
-`src/domain/model/paint/palette-preset.data.ts` is generated, not edited: `npm run palettes`
+`src/domain/model/paint/editor/palette-preset.data.ts` is generated, not edited: `npm run palettes`
 (`scripts/palettes.mjs`) builds it from the GIMP palettes of `palettes/source/libresprite/` (LibreSprite's
 `data/palettes`, with its source and authors in the folder's README) and the labels in the script.
 `npm run palettes:check` runs with the unit tests and fails when it is out of date.
