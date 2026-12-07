@@ -3,11 +3,11 @@ import { describe, it } from 'node:test'
 import { NewSprites } from '@/domain/model/paint/sprite/new-sprite.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
-import { PaintBatchService } from '@/domain/service/paint/paint-batch.service'
-import { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import { PaintMigrationService } from '@/domain/service/paint/paint-migration.service'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { PaintBatchService } from '@/domain/service/paint/export/paint-batch.service'
+import { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import { PaintMigrationService } from '@/domain/service/paint/import/paint-migration.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { OverlayFileSystemRepository } from '@/infrastructure/node/project/overlay.file-system-repository'
 import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compression.zlib-repository'
 import { MemoryBytes } from '@test/unit/fakes'
@@ -44,8 +44,8 @@ async function project(): Promise<MemoryBytes> {
 }
 
 function services(files: FileSystemRepository): { migration: PaintMigrationService, batch: PaintBatchService, sprites: SpriteFileService } {
-  const [sprites, exports] = [new SpriteFileService(files, ZLIB), new SpriteExportService(files, ZLIB)]
-  return { sprites, migration: new PaintMigrationService({ files: sprites, exports }), batch: new PaintBatchService({ files: sprites, exports, paint: new PaintExportService(exports) }) }
+  const [sprites, paintProject] = [new SpriteFileService(files, ZLIB), new PaintProjectService(files)]
+  return { sprites, migration: new PaintMigrationService({ files: sprites, paintProject }), batch: new PaintBatchService({ files: sprites, paintProject, paint: new PaintExportService(files, ZLIB) }) }
 }
 
 describe('PaintMigrationService', () => {

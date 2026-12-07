@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
 import { PaintIntegrities } from '@/domain/model/paint/export/paint-integrity.model'
-import { PaintBatchService } from '@/domain/service/paint/paint-batch.service'
-import { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import { PaintIntegrityService } from '@/domain/service/paint/paint-integrity.service'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { PaintBatchService } from '@/domain/service/paint/export/paint-batch.service'
+import { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import { PaintIntegrityService } from '@/domain/service/paint/export/paint-integrity.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { OverlayFileSystemRepository } from '@/infrastructure/node/project/overlay.file-system-repository'
 import { MemoryBytes } from '@test/unit/fakes'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
@@ -21,8 +21,8 @@ const PROFILE = {
 
 async function project(): Promise<{ files: MemoryBytes, service: PaintIntegrityService }> {
   const files = new MemoryBytes()
-  const exports = new SpriteExportService(files, ZLIB)
-  const batch = new PaintBatchService({ files: new SpriteFileService(files, ZLIB), exports, paint: new PaintExportService(exports) })
+  const paintProject = new PaintProjectService(files)
+  const batch = new PaintBatchService({ files: new SpriteFileService(files, ZLIB), paintProject, paint: new PaintExportService(files, ZLIB) })
   for (const name of ['hero', 'tree']) await batch.create({ path: `/game/assets_src/${name}.aseprite`, folder: '/game', profile: PROFILE, preset: 's16', palette: null, source: { kind: 'blank' }, properties: {} })
   await batch.exportAll('/game', PROFILE, null)
   return { files, service: new PaintIntegrityService({ files, compression: ZLIB, dryRun: () => new OverlayFileSystemRepository(files) }) }

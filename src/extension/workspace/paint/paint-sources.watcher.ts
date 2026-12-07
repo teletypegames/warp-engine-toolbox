@@ -7,7 +7,7 @@
 import * as vscode from 'vscode'
 import { PaintExportEntries } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { Project } from '@/domain/model/project/project.model'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
@@ -19,9 +19,9 @@ export class PaintSourcesWatcher implements vscode.Disposable {
    * Starts following `vscode.workspace.onDidRenameFiles` and `onDidDeleteFiles`.
    *
    * @param projects - The projects of the workspace (the project of a file).
-   * @param exports - Reads and writes `we.paint.json`.
+   * @param paintProject - A project's Paint settings, whose entries follow the sources.
    */
-  public constructor(private readonly projects: ProjectRegistry, private readonly exports: SpriteExportService) {
+  public constructor(private readonly projects: ProjectRegistry, private readonly paintProject: PaintProjectService) {
     this.subscriptions = [
       vscode.workspace.onDidRenameFiles((event: vscode.FileRenameEvent) => { void RemedyDialog.guard(async () => this.renamed(event.files)) }),
       vscode.workspace.onDidDeleteFiles((event: vscode.FileDeleteEvent) => { void RemedyDialog.guard(async () => this.deleted(event.files)) })
@@ -37,15 +37,15 @@ export class PaintSourcesWatcher implements vscode.Disposable {
     for (const { oldUri, newUri } of files) {
       const [before, after] = [this.projects.byFile(oldUri), this.projects.byFile(newUri)]
       if (before === null) continue
-      if (after?.folder === before.folder) await this.exports.moveSource(before.folder, PaintSourcesWatcher.key(before, oldUri), PaintSourcesWatcher.key(before, newUri))
-      else await this.exports.removeSource(before.folder, PaintSourcesWatcher.key(before, oldUri))
+      if (after?.folder === before.folder) await this.paintProject.moveSource(before.folder, PaintSourcesWatcher.key(before, oldUri), PaintSourcesWatcher.key(before, newUri))
+      else await this.paintProject.removeSource(before.folder, PaintSourcesWatcher.key(before, oldUri))
     }
   }
 
   private async deleted(files: readonly vscode.Uri[]): Promise<void> {
     for (const uri of files) {
       const project: Project | null = this.projects.byFile(uri)
-      if (project !== null) await this.exports.removeSource(project.folder, PaintSourcesWatcher.key(project, uri))
+      if (project !== null) await this.paintProject.removeSource(project.folder, PaintSourcesWatcher.key(project, uri))
     }
   }
 

@@ -17,7 +17,7 @@ import type { InfoMessage } from '@/domain/model/paint/editor/sprite-message.mod
 import type { PaintExportEntry } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { Project } from '@/domain/model/project/project.model'
-import type { PaintExportService } from '@/domain/service/paint/paint-export.service'
+import type { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
 import { ExportDialogs } from '@/extension/ui/paint/export.dialogs'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'

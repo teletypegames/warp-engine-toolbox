@@ -30,8 +30,8 @@ import type { PaintExportEntry } from '@/domain/model/paint/format/paint-export-
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 
 /** What {@link PaintImportService} works with. */
 export interface PaintImportDependencies {
@@ -40,7 +40,7 @@ export interface PaintImportDependencies {
   /** Writes the new sprites. */
   readonly sprites: SpriteFileService
   /** Reads and writes `we.paint.json`. */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
 }
 
 const NO_COLORS: C64Colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
@@ -104,12 +104,12 @@ export class PaintImportService {
   private async colors(request: ImportRequest, keys: readonly (keyof C64Colors)[]): Promise<C64Colors | ImportOutcome> {
     const { profile, colors: given } = request
     const [family, limit] = [PaintSettingsFiles.family(profile), PaintSettingsFiles.limit(profile)]
-    const stored: C64Colors | undefined = PaintSettingsFiles.colorsOf(await this.deps.exports.settings(request.folder), profile, PaintSettingsFiles.DEFAULT_SET)
+    const stored: C64Colors | undefined = PaintSettingsFiles.colorsOf(await this.deps.paintProject.settings(request.folder), profile, PaintSettingsFiles.DEFAULT_SET)
     const checked: C64Colors | null = given === null ? null : ImportSources.colors(given, keys, limit)
     PaintImportService.refuseOther(given, stored)
     if (stored !== undefined || keys.length === 0) return stored ?? checked ?? NO_COLORS
     if (checked === null) return { kind: 'colors', keys, set: PaintSettingsFiles.DEFAULT_SET, family, limit }
-    await this.deps.exports.saveColors(request.folder, family, PaintSettingsFiles.DEFAULT_SET, checked)
+    await this.deps.paintProject.saveColors(request.folder, family, PaintSettingsFiles.DEFAULT_SET, checked)
     return checked
   }
 
@@ -140,7 +140,7 @@ export class PaintImportService {
     const difference: ImportDifference | null = await this.trial(job, sprite, decoded)
     const { folder, file } = job.request
     const entry: PaintExportEntry = { path: PaintExportEntries.key(folder, file), wrapper: job.wrapper, ...(decoded.count === null ? {} : { count: decoded.count }), ...PaintImportService.screenEntry(decoded.screen) }
-    if (difference === null) await this.deps.exports.saveExport(folder, PaintExportEntries.key(folder, path), entry)
+    if (difference === null) await this.deps.paintProject.saveExport(folder, PaintExportEntries.key(folder, path), entry)
     return { path, label: choice.label, frames: decoded.images.length, skipped: choice.skipped, difference, registered: difference === null }
   }
 

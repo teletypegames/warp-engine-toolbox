@@ -14,7 +14,7 @@ import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/mo
 import type { ImportDifference, ResolvedSection } from '@/domain/model/paint/import/import-source.model'
 import type { ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/import/paint-import.model'
 import type { Project } from '@/domain/model/project/project.model'
-import type { PaintImportService } from '@/domain/service/paint/paint-import.service'
+import type { PaintImportService } from '@/domain/service/paint/import/paint-import.service'
 import { ExportDialogs } from '@/extension/ui/paint/export.dialogs'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'

@@ -17,22 +17,22 @@ import type { GraphicsDescription } from '@/domain/model/host/graphics-descripti
 import type { AsepriteFile } from '@/domain/model/paint/file/aseprite-reader.model'
 import type { BatchEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import type { Project } from '@/domain/model/project/project.model'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { errorText, t } from '@/extension/ui/shared/l10n'
 import type { SpriteEditorProvider } from '@/extension/view/paint/sprite-editor.provider'
 import type { SpriteDocument } from '@/extension/view/paint/sprite.document'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 import type { SpriteExportController } from '@/extension/controller/paint/sprite-export.controller'
-import type { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
+import type { PaintPreferencesService } from '@/domain/service/paint/editor/paint-preferences.service'
 
 /** What {@link SpriteBatchController} works with. */
 export interface SpriteBatchDependencies {
   /** Exports one sprite. */
   readonly exporter: SpriteExportController
   /** Lists the project's sprites. */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
   /** Reads the sprites no editor has open. */
   readonly files: SpriteFileService
   /** The current project. */
@@ -75,7 +75,7 @@ export class SpriteBatchController {
     const project: Project = this.deps.projects.require()
     if (PaintAccess.profile(project) === null) throw new DomainError(PaintAccess.refusal(project) ?? msg('WarpEngine Paint is not available here.'))
     const [done, skipped, failed] = [[] as string[], [] as string[], [] as string[]]
-    for (const path of await this.deps.exports.sprites(project.folder)) {
+    for (const path of await this.deps.paintProject.sprites(project.folder)) {
       const name: string = FilePath.relative(project.folder, path)
       try {
         ;((await this.exportFile(path)) === null ? skipped : done).push(name)

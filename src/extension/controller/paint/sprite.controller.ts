@@ -21,11 +21,11 @@ import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.m
 import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
 import type { CellRule } from '@/domain/model/paint/sprite/cell-check.model'
 import type { DitherMode } from '@/domain/model/paint/sprite/dithering.model'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { Project } from '@/domain/model/project/project.model'
 import type { Message } from '@/domain/model/shared/message.model'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'
 import { SPRITE_EDITOR_VIEW } from '@/extension/view/paint/sprite-editor.provider'
@@ -37,7 +37,7 @@ export interface SpriteDependencies {
   /** Reads, writes and converts the sprite files. */
   readonly files: SpriteFileService
   /** The project's Paint settings (the shared colors a cell-based import keeps to). */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
   /** The current project, and the project of a file. */
   readonly projects: ProjectRegistry
 }
@@ -148,7 +148,7 @@ export class SpriteController {
     if (preset === undefined) return 0
     sprite.pixelRatio = { width: preset.pixelRatio[0], height: preset.pixelRatio[1] }
     const folder: string = this.deps.projects.current()?.folder ?? ''
-    const colors: C64Colors | null = PaintSettingsFiles.colorsOf(await this.deps.exports.settings(folder), profile, PaintSettingsFiles.DEFAULT_SET) ?? null
+    const colors: C64Colors | null = PaintSettingsFiles.colorsOf(await this.deps.paintProject.settings(folder), profile, PaintSettingsFiles.DEFAULT_SET) ?? null
     const rule: CellRule | null = C64Encoder.cellRule(sprite, ExportSpecs.parse(profile.exports[preset.export] ?? {}), preset.cell, colors)
     return rule === null ? 0 : this.deps.files.reduceCells(sprite, rule)
   }

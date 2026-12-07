@@ -9,15 +9,15 @@ import { PaintExportEntries } from '@/domain/model/paint/format/paint-export-ent
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import type { AsepriteFile } from '@/domain/model/paint/file/aseprite-reader.model'
 import type { PaintSettings } from '@/domain/model/paint/format/paint-settings.model'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 
 /** What {@link PaintMigrationService} works with. */
 export interface PaintMigrationDependencies {
   /** Opens and saves the sprite files. */
   readonly files: SpriteFileService
   /** Finds the sprites, reads and writes the settings. */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
 }
 
 /** What a migration did. */
@@ -57,9 +57,9 @@ export class PaintMigrationService {
    * @throws {@link domain/model/shared/message.model!DomainError} When a sprite cannot be read.
    */
   public async migrate(folder: string): Promise<PaintMigration> {
-    let settings: PaintSettings = await this.deps.exports.settings(folder)
+    let settings: PaintSettings = await this.deps.paintProject.settings(folder)
     const [moves, skipped] = [[] as Move[], [] as string[]]
-    for (const path of await this.deps.exports.sprites(folder)) {
+    for (const path of await this.deps.paintProject.sprites(folder)) {
       const file: AsepriteFile = await this.deps.files.open(path)
       const key: string = PaintExportEntries.key(folder, path)
       if (!Object.keys(file.sprite.properties).some((name: string) => name.startsWith(PaintExportEntries.PREFIX))) continue
@@ -69,8 +69,8 @@ export class PaintMigrationService {
         moves.push({ path, file })
       }
     }
-    const written: boolean = await this.deps.exports.saveSettings(folder, settings)
+    const written: boolean = await this.deps.paintProject.saveSettings(folder, settings)
     for (const move of moves) await this.deps.files.save(move.path, { ...move.file.sprite, properties: PaintExportEntries.without(move.file.sprite.properties) }, move.file.depth)
-    return { written, moved: moves.map((move: Move) => PaintExportEntries.key(folder, move.path)), skipped, legacy: await this.deps.exports.hasSettingsFile(folder, true) }
+    return { written, moved: moves.map((move: Move) => PaintExportEntries.key(folder, move.path)), skipped, legacy: await this.deps.paintProject.hasSettingsFile(folder, true) }
   }
 }

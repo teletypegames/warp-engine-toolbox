@@ -1,5 +1,5 @@
 /**
- * The export of a sprite into the data of a C64, a Plus/4 or DOS (an ACME source, a C source or a binary), with the
+ * The block export of a sprite: the data of a C64, a Plus/4 or DOS (an ACME source, a C source or a binary), with the
  * current export read first when a screen set keeps its character codes.
  *
  * @module
@@ -16,8 +16,8 @@ import type { ExportSpec } from '@/domain/model/paint/format/export-spec.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
-/** A C64 export. */
-export interface C64Job {
+/** A block export (C64, Plus/4, DOS). */
+export interface BlockJob {
   /** The export's parameters. */
   readonly spec: ExportSpec
   /** The shared colors. */
@@ -32,8 +32,8 @@ export interface C64Job {
   readonly screen?: ScreenOptions | null
 }
 
-/** Writes C64, Plus/4 and DOS data. */
-export class C64ExportService {
+/** Writes the data of a block export: C64, Plus/4 and DOS. */
+export class BlockExportService {
   /**
    * Creates the service.
    *
@@ -50,7 +50,7 @@ export class C64ExportService {
    * @returns The written files.
    * @throws {@link domain/model/shared/message.model!DomainError} When the sprite does not fit the format.
    */
-  public async write(sprite: Sprite, job: C64Job): Promise<string[]> {
+  public async write(sprite: Sprite, job: BlockJob): Promise<string[]> {
     const screen: ScreenOptions | null = job.screen?.codes === 'stable' ? { ...job.screen, previous: await this.current(job.path, job.wrapper) } : job.screen ?? null
     const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, { ...job, screen }, ExportWrappers.label(FilePath.basename(job.path))), job.wrapper)
     if (typeof content === 'string') await this.files.writeText(job.path, content)

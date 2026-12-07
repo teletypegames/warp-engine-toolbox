@@ -7,7 +7,7 @@
 import { CliArgsParser } from '@/cli/paint/cli-args'
 import { EXIT } from '@/cli/paint/paint.cli'
 import type { GraphicsDescription } from '@/domain/model/host/graphics-description.model'
-import type { EditOutcome, EditPlan, PaintEditService, SizeSpec } from '@/domain/service/paint/paint-edit.service'
+import type { EditOutcome, EditPlan, PaintEditService, SizeSpec } from '@/domain/service/paint/editor/paint-edit.service'
 import type { CliArgs } from '@/cli/paint/cli-args'
 
 const ANCHORS: Readonly<Record<string, { readonly x: number, readonly y: number }>> = {

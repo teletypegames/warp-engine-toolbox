@@ -18,14 +18,14 @@ import type { CellsMessage } from '@/domain/model/paint/editor/sprite-message.mo
 import type { PaintGuide } from '@/domain/model/paint/format/paint-guide.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { Project } from '@/domain/model/project/project.model'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import { t } from '@/extension/ui/shared/l10n'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'
 
 /** What the controller works with. */
 export interface SpriteCellsDeps {
   /** Reads the project's Paint settings. */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
   /** The projects of the workspace. */
   readonly projects: ProjectRegistry
 }
@@ -50,7 +50,7 @@ export class SpriteCellsController {
    */
   public async cells(sprite: Sprite, near: vscode.Uri): Promise<CellsMessage> {
     const project: Project | null = this.deps.projects.byFile(near)
-    const guides: readonly PaintGuide[] = project === null ? [] : (await this.deps.exports.settings(project.folder)).guides ?? []
+    const guides: readonly PaintGuide[] = project === null ? [] : (await this.deps.paintProject.settings(project.folder)).guides ?? []
     return { ...(await this.limits(sprite, near)), guides }
   }
 
@@ -58,7 +58,7 @@ export class SpriteCellsController {
     const found: PresetOf | null = sprite.colorMode === 'rgb' ? null : this.presetOf(sprite, near)
     if (found === null) return { kind: 'cells', rule: null, slots: [], hint: null }
     const family: ColorFamily = PaintSettingsFiles.family(found.profile)
-    const colors: C64Colors | null = PaintSettingsFiles.colorsOf(await this.deps.exports.settings(found.project.folder), found.profile, PaintSettingsFiles.setOf(sprite.properties)) ?? null
+    const colors: C64Colors | null = PaintSettingsFiles.colorsOf(await this.deps.paintProject.settings(found.project.folder), found.profile, PaintSettingsFiles.setOf(sprite.properties)) ?? null
     const spec: ExportSpec = ExportSpecs.parse(found.profile.exports[found.preset.export] ?? {})
     const multicolor: boolean = C64Encoder.isSprite(spec) && spec.bpp === 2
     return {

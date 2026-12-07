@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
 import { DEFAULT_PAINT_PREFERENCES, type PaintPreferences } from '@/domain/model/paint/editor/sprite-message.model'
-import { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
+import { PaintPreferencesService } from '@/domain/service/paint/editor/paint-preferences.service'
 import { MemorySettings } from '@test/unit/settings.fake'
 
 describe('PaintPreferencesService', () => {

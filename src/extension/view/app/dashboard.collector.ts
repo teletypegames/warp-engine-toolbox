@@ -19,7 +19,7 @@ import type { CatalogOverview, CatalogService } from '@/domain/service/catalog/c
 import type { HealthService } from '@/domain/service/app/health.service'
 import type { HostService } from '@/domain/service/host/host.service'
 import type { LocalEngineService } from '@/domain/service/host/local-engine.service'
-import type { PaintIntegrityService } from '@/domain/service/paint/paint-integrity.service'
+import type { PaintIntegrityService } from '@/domain/service/paint/export/paint-integrity.service'
 import type { FileCheckService } from '@/domain/service/files/file-check.service'
 import type { FileReport } from '@/domain/model/files/file-check.model'
 import type { PlayService } from '@/domain/service/play/play.service'

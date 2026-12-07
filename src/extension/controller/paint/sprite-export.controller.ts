@@ -1,7 +1,7 @@
 /**
  * `WarpEngine: Export Sprite`: the active Paint sprite into the game's own format, as the platform's graphics
  * profile says — TIC-80 tiles into a text cart, C64 data into a generated include file, an indexed PNG. The export
- * itself is {@link domain/service/paint/paint-export.service!PaintExportService}; this flow asks once for what it
+ * itself is {@link domain/service/paint/export/paint-export.service!PaintExportService}; this flow asks once for what it
  * needs and keeps the answers in the sprite (undoable) or the project's `we.paint.json` (the shared colors and the export settings).
  *
  * @packageDocumentation
@@ -17,9 +17,9 @@ import type { GraphicsDescription } from '@/domain/model/host/graphics-descripti
 import type { ExportConflict, ExportOutcome, ExportQuestion } from '@/domain/model/paint/export/paint-export.model'
 import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite/sprite.model'
 import type { Project } from '@/domain/model/project/project.model'
-import type { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { Dialogs } from '@/extension/ui/shared/dialogs'
 import { t } from '@/extension/ui/shared/l10n'
 import { ExportDialogs } from '@/extension/ui/paint/export.dialogs'
@@ -33,7 +33,7 @@ export interface SpriteExportDependencies {
   /** Runs the export. */
   readonly paint: PaintExportService
   /** Keeps the project's shared colors. */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
   /** Writes the cart's version of a sprite. */
   readonly files: SpriteFileService
   /** The project of the sprite. */
@@ -135,7 +135,7 @@ export class SpriteExportController {
     if (question.kind !== 'colors') return set('warpengine.tic80.map', SpriteExportController.mapPlace(await ExportDialogs.mapPlace()))
     const colors = await ExportDialogs.colors(question)
     if (colors === undefined) return null
-    await this.deps.exports.saveColors(folder, question.family, question.set, colors)
+    await this.deps.paintProject.saveColors(folder, question.family, question.set, colors)
     return answer
   }
 

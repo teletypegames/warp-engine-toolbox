@@ -15,16 +15,16 @@ import type { GraphicsDescription, GraphicsPaletteDescription, GraphicsPresetDes
 import type { ExportOutcome } from '@/domain/model/paint/export/paint-export.model'
 import type { PaintExportEntry } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite/sprite.model'
-import type { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 
 /** What {@link PaintBatchService} works with. */
 export interface PaintBatchDependencies {
   /** Opens and saves the sprite files. */
   readonly files: SpriteFileService
   /** Finds the project's sprites. */
-  readonly exports: SpriteExportService
+  readonly paintProject: PaintProjectService
   /** Exports one sprite. */
   readonly paint: PaintExportService
 }
@@ -95,7 +95,7 @@ export class PaintBatchService {
    */
   public async exportAll(folder: string, profile: GraphicsDescription, paths: readonly string[] | null, check: boolean = false): Promise<BatchItem[]> {
     const items: BatchItem[] = []
-    for (const path of paths ?? await this.deps.exports.sprites(folder)) {
+    for (const path of paths ?? await this.deps.paintProject.sprites(folder)) {
       const file: AsepriteFile = await this.deps.files.open(path)
       const outcome: ExportOutcome = await this.deps.paint.export({ sprite: file.sprite, path, folder, profile, force: false, check })
       if (outcome.kind === 'done' && JSON.stringify(outcome.properties) !== JSON.stringify(file.sprite.properties)) {
@@ -115,8 +115,8 @@ export class PaintBatchService {
    */
   public async orphans(folder: string): Promise<string[]> {
     const found: string[] = []
-    for (const key of Object.keys((await this.deps.exports.settings(folder)).exports).sort()) {
-      if (!(await this.deps.exports.exists(FilePath.join(folder, key)))) found.push(key)
+    for (const key of Object.keys((await this.deps.paintProject.settings(folder)).exports).sort()) {
+      if (!(await this.deps.paintProject.exists(FilePath.join(folder, key)))) found.push(key)
     }
     return found
   }
@@ -135,7 +135,7 @@ export class PaintBatchService {
     const sprite: Sprite = await this.pixels(blank, request.source, request.preset !== 'free')
     await this.deps.files.save(request.path, { ...sprite, properties: { ...sprite.properties, ...PaintExportEntries.without(request.properties) } })
     const entry: PaintExportEntry = PaintExportEntries.of(request.properties)
-    if (Object.keys(entry).length > 0) await this.deps.exports.saveExport(request.folder, PaintExportEntries.key(request.folder, request.path), entry)
+    if (Object.keys(entry).length > 0) await this.deps.paintProject.saveExport(request.folder, PaintExportEntries.key(request.folder, request.path), entry)
   }
 
   private async paletteOf(request: NewSpriteRequest): Promise<GraphicsPaletteDescription> {

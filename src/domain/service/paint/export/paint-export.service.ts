@@ -14,7 +14,7 @@ import { PaintAccess } from '@/domain/model/paint/editor/paint-access.model'
 import { PaintExportEntries } from '@/domain/model/paint/format/paint-export-entry.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import { FilePath } from '@/domain/model/shared/path.model'
-import { Tic80ExportService } from '@/domain/service/paint/tic80-export.service'
+import { Tic80ExportService } from '@/domain/service/paint/platform/tic80/tic80-export.service'
 import type { GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
 import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
 import type { ConvertedSprite } from '@/domain/model/paint/sprite/color-conversion.model'
@@ -23,22 +23,34 @@ import type { ExportJob, ExportOutcome, ExportRequest, ExportSettings } from '@/
 import type { ExportSpec } from '@/domain/model/paint/format/export-spec.model'
 import type { PaintExportEntry } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { SpriteProperty } from '@/domain/model/paint/sprite/sprite.model'
-import type { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import { BlockExportService } from '@/domain/service/paint/export/block-export.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import { SheetExportService } from '@/domain/service/paint/platform/sheet/sheet-export.service'
+import { Tic80CartService } from '@/domain/service/paint/platform/tic80/tic80-cart.service'
+import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
+import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 
 const METAS: readonly EngineMeta[] = ['aseprite_json', 'godot_tres', 'love_lua']
 const NO_COLORS: C64Colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
 
 /** Runs the export of a sprite as its platform's profile says. */
 export class PaintExportService {
+  private readonly project: PaintProjectService
+  private readonly blocks: BlockExportService
+  private readonly sheets: SheetExportService
   private readonly tic80: Tic80ExportService
 
   /**
-   * Creates the service.
+   * Creates the service and the writers of every format over the same files.
    *
-   * @param exports - The writers of every format.
+   * @param files - Reads and writes the project's files.
+   * @param compression - The zlib of the PNG and Aseprite files.
    */
-  public constructor(private readonly exports: SpriteExportService) {
-    this.tic80 = new Tic80ExportService(exports)
+  public constructor(files: FileSystemRepository, compression: CompressionRepository) {
+    this.project = new PaintProjectService(files)
+    this.blocks = new BlockExportService(files)
+    this.sheets = new SheetExportService(files, compression)
+    this.tic80 = new Tic80ExportService(new Tic80CartService(files, compression))
   }
 
   /**
@@ -59,7 +71,7 @@ export class PaintExportService {
     const indexed: ConvertedSprite = spec.format === 'png_sheet' ? { sprite: request.sprite, changedPixels: 0 } : ColorConversion.indexed(request.sprite, PaintAccess.hardwarePalette(request.profile, request.sprite))
     const meta: EngineMeta | null = METAS.find((item: EngineMeta) => item === request.profile.meta) ?? null
     const source: string = PaintExportEntries.key(request.folder, request.path)
-    const stored: PaintExportEntry = (await this.exports.settings(request.folder)).exports[source] ?? {}
+    const stored: PaintExportEntry = (await this.project.settings(request.folder)).exports[source] ?? {}
     const properties: Record<string, SpriteProperty> = { ...request.sprite.properties, ...PaintExportEntries.properties(stored), [NewSprites.PRESET]: chosen.key }
     const outcome: ExportOutcome = await this.run({ request, indexed: indexed.sprite, changedPixels: indexed.changedPixels, spec, meta, properties })
     return outcome.kind === 'done' ? this.keep(request, { source, stored, outcome }) : outcome
@@ -78,7 +90,7 @@ export class PaintExportService {
     const spec: ExportSpec = ExportSpecs.parse(request.profile.exports[(preset as GraphicsPresetDescription).export] ?? {})
     if (spec.wrappers.includes('tic80_lua')) return null
     const source: string = PaintExportEntries.key(request.folder, request.path)
-    const entry: PaintExportEntry = { ...PaintExportEntries.of(request.sprite.properties), ...(await this.exports.settings(request.folder)).exports[source] }
+    const entry: PaintExportEntry = { ...PaintExportEntries.of(request.sprite.properties), ...(await this.project.settings(request.folder)).exports[source] }
     return PaintExportService.settings(spec, { source, entry, path: request.path, meta: request.profile.meta })
   }
 
@@ -95,7 +107,7 @@ export class PaintExportService {
     if (path === before.path) return []
     const old: string[] = [before.path, ...before.siblings.map((extension: string) => ExportWrappers.withExtension(before.path, extension))]
     const found: string[] = []
-    for (const file of old.map((relative: string) => FilePath.join(folder, relative))) if (await this.exports.exists(file)) found.push(file)
+    for (const file of old.map((relative: string) => FilePath.join(folder, relative))) if (await this.project.exists(file)) found.push(file)
     return found
   }
 
@@ -105,7 +117,7 @@ export class PaintExportService {
    * @param paths - Their absolute paths.
    */
   public async remove(paths: readonly string[]): Promise<void> {
-    for (const path of paths) await this.exports.delete(path)
+    for (const path of paths) await this.project.delete(path)
   }
 
   private static settings(spec: ExportSpec, of: { readonly source: string, readonly entry: PaintExportEntry, readonly path: string, readonly meta: string | null }): ExportSettings {
@@ -130,13 +142,13 @@ export class PaintExportService {
    * @param entry - The settings.
    */
   public async saveSettings(folder: string, source: string, entry: PaintExportEntry): Promise<void> {
-    await this.exports.saveExport(folder, source, entry)
+    await this.project.saveExport(folder, source, entry)
   }
 
   private async keep(request: ExportRequest, done: { readonly source: string, readonly stored: PaintExportEntry, readonly outcome: ExportOutcome & { readonly kind: 'done' } }): Promise<ExportOutcome> {
-    if (request.check === true && !(await this.exports.hasSettingsFile(request.folder))) return done.outcome
+    if (request.check === true && !(await this.project.hasSettingsFile(request.folder))) return done.outcome
     const entry: PaintExportEntry = PaintExportEntries.of(done.outcome.properties)
-    if (!PaintExportEntries.same(entry, done.stored)) await this.exports.saveExport(request.folder, done.source, entry)
+    if (!PaintExportEntries.same(entry, done.stored)) await this.project.saveExport(request.folder, done.source, entry)
     return { ...done.outcome, properties: PaintExportEntries.without(done.outcome.properties) }
   }
 
@@ -157,7 +169,7 @@ export class PaintExportService {
       const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]
       return typeof value === 'string' ? value : null
     }
-    const files: string[] = await this.exports.writeC64(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null, screen: job.spec.encoder === 'screen_set' ? { bands: text('bands'), rows: text('rows'), codes: text('codes'), fixed: text('fixed'), colors: text('colors'), map: text('map'), previous: null } : null })
+    const files: string[] = await this.blocks.write(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null, screen: job.spec.encoder === 'screen_set' ? { bands: text('bands'), rows: text('rows'), codes: text('codes'), fixed: text('fixed'), colors: text('colors'), map: text('map'), previous: null } : null })
     return PaintExportService.done(job, files)
   }
 
@@ -165,7 +177,7 @@ export class PaintExportService {
     const keys: (keyof C64Colors)[] = C64Encoder.needs(job.indexed, job.spec)
     const set: string = PaintSettingsFiles.setOf(job.properties)
     const profile = job.request.profile
-    const known: C64Colors | undefined = PaintSettingsFiles.colorsOf(await this.exports.settings(job.request.folder), profile, set)
+    const known: C64Colors | undefined = PaintSettingsFiles.colorsOf(await this.project.settings(job.request.folder), profile, set)
     if (keys.length === 0 || known !== undefined) return known ?? NO_COLORS
     return { kind: 'question', question: { kind: 'colors', keys, set, family: PaintSettingsFiles.family(profile), limit: PaintSettingsFiles.limit(profile) } }
   }
@@ -174,13 +186,13 @@ export class PaintExportService {
     const number = (key: string): number => { const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]; return typeof value === 'number' ? value : 0 }
     const png: string = PaintExportService.target(job, (named: string) => ExportWrappers.withExtension(named, 'png'), 'png')
     const layers: 'merged' | 'split' = job.properties['warpengine.export.layers'] === 'split' ? 'split' : 'merged'
-    const files: string[] = await this.exports.writeSheet(job.request.sprite, { folder: job.request.folder, png, columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta, layers })
+    const files: string[] = await this.sheets.writeSheet(job.request.sprite, { folder: job.request.folder, png, columns: number('columns'), padding: number('padding'), extrude: number('extrude'), meta: job.meta, layers })
     return PaintExportService.done(job, files)
   }
 
   private async png(job: ExportJob): Promise<ExportOutcome> {
     const path: string = PaintExportService.target(job, (named: string) => ExportWrappers.withExtension(named, 'png'), 'png')
-    await this.exports.writePng(job.indexed, path)
+    await this.sheets.writePng(job.indexed, path)
     return PaintExportService.done(job, [path])
   }
 

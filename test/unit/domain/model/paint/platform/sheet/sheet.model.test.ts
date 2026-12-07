@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
 import { Sheets } from '@/domain/model/paint/platform/sheet/sheet.model'
 import { Sprites } from '@/domain/model/paint/sprite/sprite.model'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import { SheetExportService } from '@/domain/service/paint/platform/sheet/sheet-export.service'
 import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compression.zlib-repository'
 import { MemoryBytes } from '@test/unit/fakes'
 import type { Sprite, SpriteLayer } from '@/domain/model/paint/sprite/sprite.model'
@@ -26,9 +26,9 @@ describe('Sheets.split', () => {
 
   it('writes every sheet and the animation data once, beside the first', async () => {
     const files = new MemoryBytes()
-    const written = await new SpriteExportService(files, new ZlibCompressionRepository()).writeSheet(layered(), { folder: '/game', png: '/game/assets/paul.png', columns: 0, padding: 0, extrude: 0, meta: 'aseprite_json', layers: 'split' })
+    const written = await new SheetExportService(files, new ZlibCompressionRepository()).writeSheet(layered(), { folder: '/game', png: '/game/assets/paul.png', columns: 0, padding: 0, extrude: 0, meta: 'aseprite_json', layers: 'split' })
     assert.deepEqual(written, ['/game/assets/paul.png', '/game/assets/paul_coat_hat.png', '/game/assets/paul.json'])
-    const merged = await new SpriteExportService(new MemoryBytes(), new ZlibCompressionRepository()).writeSheet(layered(), { folder: '/game', png: '/game/assets/paul.png', columns: 0, padding: 0, extrude: 0, meta: null, layers: 'merged' })
+    const merged = await new SheetExportService(new MemoryBytes(), new ZlibCompressionRepository()).writeSheet(layered(), { folder: '/game', png: '/game/assets/paul.png', columns: 0, padding: 0, extrude: 0, meta: null, layers: 'merged' })
     assert.deepEqual(merged, ['/game/assets/paul.png'])
   })
 })

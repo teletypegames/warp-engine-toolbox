@@ -10,15 +10,15 @@ import type { FileSystemRepository } from '@/domain/repository/project/file-syst
 import type { SourceControlFactory } from '@/domain/repository/project/source-control.repository'
 import { CatalogService } from '@/domain/service/catalog/catalog.service'
 import { CiSettingsService } from '@/domain/service/ci/ci-settings.service'
-import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
-import { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import { PaintIntegrityService } from '@/domain/service/paint/paint-integrity.service'
+import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
+import { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import { PaintIntegrityService } from '@/domain/service/paint/export/paint-integrity.service'
 import { FileCheckService } from '@/domain/service/files/file-check.service'
 import { CommonFileRules } from '@/domain/model/files/common-file-rules.model'
 import { CiFileRules } from '@/domain/model/files/ci-file-rules.model'
 import { PlatformFileRules } from '@/domain/model/files/platform-file-rules.model'
-import { PaintImportService } from '@/domain/service/paint/paint-import.service'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
+import { PaintImportService } from '@/domain/service/paint/import/paint-import.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compression.zlib-repository'
 import { OverlayFileSystemRepository } from '@/infrastructure/node/project/overlay.file-system-repository'
 import { CloneService } from '@/domain/service/catalog/clone.service'
@@ -63,7 +63,7 @@ import { AuthenticationTokenRepository } from '@/infrastructure/vscode/host/toke
 import { VsCodeSettingsRepository } from '@/infrastructure/vscode/shared/settings.vscode-repository'
 import { SettingsService } from '@/domain/service/shared/settings.service'
 import { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
-import { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
+import { PaintPreferencesService } from '@/domain/service/paint/editor/paint-preferences.service'
 import { AUTH_PROVIDER_ID } from '@/extension/auth/host/warp-engine.auth-provider'
 
 /** Every domain service of the toolbox, built once by {@link "extension/bootstrap/container".createServices} on the infrastructure that implements its ports. */
@@ -126,8 +126,8 @@ export interface Services {
   readonly ciSettings: CiSettingsService
   /** The sprite files of WarpEngine Paint. */
   readonly spriteFiles: SpriteFileService
-  /** The exports of WarpEngine Paint. */
-  readonly spriteExports: SpriteExportService
+  /** A project's Paint settings and sources. */
+  readonly paintProject: PaintProjectService
   /** A sprite's export with its stored answers. */
   readonly paintExport: PaintExportService
   /** Import from File: new sprites from the graphics data a game loads. */
@@ -203,10 +203,10 @@ function settingsServices(repository: VsCodeSettingsRepository): Pick<Services, 
   return { settings: new SettingsService(repository), appearance: new AppearanceSettingsService(repository), paintPreferences: new PaintPreferencesService(repository) }
 }
 
-function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'spriteExports' | 'paintExport' | 'paintImport' | 'paintIntegrity'> {
-  const [spriteExports, spriteFiles] = [new SpriteExportService(files, compression), new SpriteFileService(files, compression)]
+function paintServices(files: FileSystemRepository, compression: ZlibCompressionRepository): Pick<Services, 'spriteFiles' | 'paintProject' | 'paintExport' | 'paintImport' | 'paintIntegrity'> {
+  const [paintProject, spriteFiles] = [new PaintProjectService(files), new SpriteFileService(files, compression)]
   const paintIntegrity: PaintIntegrityService = new PaintIntegrityService({ files, compression, dryRun: () => new OverlayFileSystemRepository(files) })
-  return { spriteFiles, spriteExports, paintIntegrity, paintExport: new PaintExportService(spriteExports), paintImport: new PaintImportService({ files, sprites: spriteFiles, exports: spriteExports }) }
+  return { spriteFiles, paintProject, paintIntegrity, paintExport: new PaintExportService(files, compression), paintImport: new PaintImportService({ files, sprites: spriteFiles, paintProject }) }
 }
 
 const DEV_CONTAINER_CLI = 'dist/devcontainer-cli/devcontainer.js'

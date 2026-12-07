@@ -63,7 +63,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Toolbo
   const hostWatcher: HostWatcher = new HostWatcher(services.hosts)
   stopDevContainers = async (): Promise<void> => services.devContainers.stopStarted()
   context.subscriptions.push(
-    hostWatcher, new PaintWatcher(workspace.projects), new PaintSourcesWatcher(workspace.projects, services.spriteExports), workspace.projects, workspace.states, workspace.auth, ...disposables(views), ...registrations(context, services, workspace, views),
+    hostWatcher, new PaintWatcher(workspace.projects), new PaintSourcesWatcher(workspace.projects, services.paintProject), workspace.projects, workspace.states, workspace.auth, ...disposables(views), ...registrations(context, services, workspace, views),
     ...wireEvents({ workspace, views, controllers, hostWatcher, hostInfo: services.hostInfo, settings: services.settings, appearance: services.appearance }),
     ...CommandRegistry.register(commandTable(controllers)),
     paintEditor(context, services, workspace, controllers)

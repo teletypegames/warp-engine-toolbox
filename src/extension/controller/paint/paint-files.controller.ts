@@ -11,7 +11,7 @@ import type { PaletteColor } from '@/domain/model/paint/sprite/palette.model'
 import type { ReferenceMessage } from '@/domain/model/paint/editor/sprite-message.model'
 import type { GifJob } from '@/domain/model/paint/file/gif-writer.model'
 import type { Sprite, SpriteProperty } from '@/domain/model/paint/sprite/sprite.model'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { t } from '@/extension/ui/shared/l10n'
 
 /** The sprite property holding the reference image's path, relative to the sprite file. */

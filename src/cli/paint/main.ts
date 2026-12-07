@@ -11,13 +11,13 @@ import { join, resolve } from 'node:path'
 import { Marker } from '@/domain/model/project/marker.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import { DomainError } from '@/domain/model/shared/message.model'
-import { PaintBatchService } from '@/domain/service/paint/paint-batch.service'
-import { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import { PaintImportService } from '@/domain/service/paint/paint-import.service'
-import { PaintEditService } from '@/domain/service/paint/paint-edit.service'
-import { PaintMigrationService } from '@/domain/service/paint/paint-migration.service'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { PaintBatchService } from '@/domain/service/paint/export/paint-batch.service'
+import { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import { PaintImportService } from '@/domain/service/paint/import/paint-import.service'
+import { PaintEditService } from '@/domain/service/paint/editor/paint-edit.service'
+import { PaintMigrationService } from '@/domain/service/paint/import/paint-migration.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { HttpBuildRepository } from '@/infrastructure/http/host/build.http-repository'
 import { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
 import { NodeFileSystemRepository } from '@/infrastructure/node/project/file-system.node-repository'
@@ -34,7 +34,7 @@ import type { ImportRequest } from '@/domain/model/paint/import/paint-import.mod
 import type { PlatformDescription } from '@/domain/model/host/platform-description.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 import type { CliArgs } from '@/cli/paint/cli-args'
-import type { SpriteSource } from '@/domain/service/paint/paint-batch.service'
+import type { SpriteSource } from '@/domain/service/paint/export/paint-batch.service'
 
 const USAGE = `warpengine-paint: WarpEngine Paint without the editor
 
@@ -63,18 +63,17 @@ text pixel art: one character a pixel, "." see-through, 0-9 a-z A-Z the palette'
 
 function batchOn(files: FileSystemRepository): PaintBatchService {
   const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
-  const exports: SpriteExportService = new SpriteExportService(files, compression)
-  return new PaintBatchService({ files: new SpriteFileService(files, compression), exports, paint: new PaintExportService(exports) })
+  return new PaintBatchService({ files: new SpriteFileService(files, compression), paintProject: new PaintProjectService(files), paint: new PaintExportService(files, compression) })
 }
 
 function importOn(files: FileSystemRepository): PaintImportService {
   const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
-  return new PaintImportService({ files, sprites: new SpriteFileService(files, compression), exports: new SpriteExportService(files, compression) })
+  return new PaintImportService({ files, sprites: new SpriteFileService(files, compression), paintProject: new PaintProjectService(files) })
 }
 
 function migrationOn(files: FileSystemRepository): PaintMigrationService {
   const compression: ZlibCompressionRepository = new ZlibCompressionRepository()
-  return new PaintMigrationService({ files: new SpriteFileService(files, compression), exports: new SpriteExportService(files, compression) })
+  return new PaintMigrationService({ files: new SpriteFileService(files, compression), paintProject: new PaintProjectService(files) })
 }
 
 async function platformOf(args: CliArgs, folder: string): Promise<string> {

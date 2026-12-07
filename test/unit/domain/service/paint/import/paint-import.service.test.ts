@@ -7,9 +7,9 @@ import { ImportSources } from '@/domain/model/paint/import/import-source.model'
 import { NewSprites } from '@/domain/model/paint/sprite/new-sprite.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
-import { PaintImportService } from '@/domain/service/paint/paint-import.service'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { PaintImportService } from '@/domain/service/paint/import/paint-import.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { ZlibCompressionRepository } from '@/infrastructure/zlib/paint/compression.zlib-repository'
 import { MemoryBytes } from '@test/unit/fakes'
 import { C64, PLUS4 } from '@test/unit/domain/service/paint/profiles.fixture'
@@ -71,7 +71,7 @@ async function roundTrip(trip: Trip): Promise<{ readonly files: MemoryBytes, rea
   const file = `/game/gfx/art.${wrapper === 'acme' ? 'asm' : 'bin'}`
   if (typeof content === 'string') await files.writeText(file, content)
   else await files.writeBytes(file, content)
-  const service = new PaintImportService({ files, sprites: new SpriteFileService(files, ZLIB), exports: new SpriteExportService(files, ZLIB) })
+  const service = new PaintImportService({ files, sprites: new SpriteFileService(files, ZLIB), paintProject: new PaintProjectService(files) })
   const request: ImportRequest = { folder: '/game', file, profile: trip.profile, preset: trip.preset, palette: null, labels: null, out: null, wrapper: null, colors: null }
   return { files, outcome: await service.import(request) }
 }
@@ -150,7 +150,7 @@ describe('PaintImportService round trip (export, import, export: byte for byte)'
 
 describe('PaintImportService', () => {
   function service(files: MemoryBytes): PaintImportService {
-    return new PaintImportService({ files, sprites: new SpriteFileService(files, ZLIB), exports: new SpriteExportService(files, ZLIB) })
+    return new PaintImportService({ files, sprites: new SpriteFileService(files, ZLIB), paintProject: new PaintProjectService(files) })
   }
 
   const request = (file: string, more: Partial<ImportRequest> = {}): ImportRequest => ({ folder: '/game', file, profile: C64, preset: 'sprite_hires', palette: null, labels: null, out: null, wrapper: null, colors: null, ...more })

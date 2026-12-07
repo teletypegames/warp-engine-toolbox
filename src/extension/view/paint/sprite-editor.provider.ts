@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import type { PaintPreferencesService } from '@/domain/service/paint/paint-preferences.service'
+import type { PaintPreferencesService } from '@/domain/service/paint/editor/paint-preferences.service'
 import * as vscode from 'vscode'
 import { PaintAccess } from '@/domain/model/paint/editor/paint-access.model'
 import { PalettePresets } from '@/domain/model/paint/editor/palette-preset.model'
@@ -16,7 +16,7 @@ import type { GifJob } from '@/domain/model/paint/file/gif-writer.model'
 import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { Message } from '@/domain/model/shared/message.model'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 import { t, translate } from '@/extension/ui/shared/l10n'
 import { RemedyDialog } from '@/extension/ui/shared/remedy.dialog'
 import type { ProjectRegistry } from '@/extension/workspace/project/project.registry'

@@ -139,11 +139,11 @@ export interface PaintControllers {
 }
 
 function paintControllers(services: Services, projects: ProjectRegistry): PaintControllers {
-  const exporter: SpriteExportController = new SpriteExportController({ paint: services.paintExport, exports: services.spriteExports, files: services.spriteFiles, projects })
+  const exporter: SpriteExportController = new SpriteExportController({ paint: services.paintExport, paintProject: services.paintProject, files: services.spriteFiles, projects })
   return {
-    sprite: new SpriteController({ files: services.spriteFiles, exports: services.spriteExports, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
-    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, exports: services.spriteExports, files: services.spriteFiles, projects, preferences: services.paintPreferences }),
-    spriteCells: new SpriteCellsController({ exports: services.spriteExports, projects }),
+    sprite: new SpriteController({ files: services.spriteFiles, paintProject: services.paintProject, projects }), paintFiles: new PaintFilesController(services.spriteFiles),
+    spriteExport: exporter, spriteBatch: new SpriteBatchController({ exporter, paintProject: services.paintProject, files: services.spriteFiles, projects, preferences: services.paintPreferences }),
+    spriteCells: new SpriteCellsController({ paintProject: services.paintProject, projects }),
     spriteInfo: new SpriteInfoController({ paint: services.paintExport, projects }),
     spriteImport: new SpriteImportController({ imports: services.paintImport, projects })
   }

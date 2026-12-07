@@ -13,7 +13,7 @@ import type { GraphicsDescription } from '@/domain/model/host/graphics-descripti
 import type { SpriteEdit } from '@/domain/model/paint/sprite/sprite-edit.model'
 import type { SpriteSize } from '@/domain/model/paint/editor/sprite-reshape.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
-import type { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 
 /** A new size in pixels. */
 export interface PixelSize {

@@ -27,14 +27,15 @@ const MODULES = {
 const APP = ['app', 'bootstrap', 'command']
 
 // Paint's parts inside its module folder of the domain layers, and the parts each may import: STRUCTURE.md, "Paint".
-// A platform folder (platform/<name>) may not import another platform.
+// A platform folder (platform/<name>) may not import another platform. In the service layer the rule is about the
+// service parts; a service uses whatever models it needs.
 const PAINT_PARTS = {
   sprite: [],
   file: ['sprite'],
   format: ['sprite'],
   platform: ['sprite', 'format'],
-  export: ['sprite', 'format', 'platform'],
-  import: ['sprite', 'format', 'platform', 'export'],
+  export: ['sprite', 'file', 'format', 'platform'],
+  import: ['sprite', 'file', 'format', 'platform', 'export'],
   editor: ['sprite', 'file', 'format', 'platform', 'export']
 }
 const PAINT_PLATFORMS = ['commodore', 'tic80', 'dos', 'sheet']
@@ -65,10 +66,11 @@ function forbiddenModules(module) {
 }
 
 function paintParts(folder, patterns) {
+  const scope = folder === 'src/domain/service' ? '**/service/paint' : '**/paint'
   const base = [...groups(patterns, LAYER_MESSAGE), ...groups(forbiddenModules('paint').map((other) => `**/${other}/**`), MODULE_MESSAGE)]
   const forbidden = (part) => Object.keys(PAINT_PARTS).filter((other) => other !== part && !PAINT_PARTS[part].includes(other))
-  const parts = Object.keys(PAINT_PARTS).filter((part) => part !== 'platform').map((part) => restrict([`${folder}/paint/${part}/**`], [...base, ...groups(forbidden(part).map((other) => `**/paint/${other}/**`), PAINT_MESSAGE)]))
-  const platforms = PAINT_PLATFORMS.map((name) => restrict([`${folder}/paint/platform/${name}/**`], [...base, ...groups([...forbidden('platform').map((other) => `**/paint/${other}/**`), ...PAINT_PLATFORMS.filter((other) => other !== name).map((other) => `**/paint/platform/${other}/**`)], PAINT_MESSAGE)]))
+  const parts = Object.keys(PAINT_PARTS).filter((part) => part !== 'platform').map((part) => restrict([`${folder}/paint/${part}/**`], [...base, ...groups(forbidden(part).map((other) => `${scope}/${other}/**`), PAINT_MESSAGE)]))
+  const platforms = PAINT_PLATFORMS.map((name) => restrict([`${folder}/paint/platform/${name}/**`], [...base, ...groups([...forbidden('platform').map((other) => `${scope}/${other}/**`), ...PAINT_PLATFORMS.filter((other) => other !== name).map((other) => `${scope}/platform/${other}/**`)], PAINT_MESSAGE)]))
   return [...parts, ...platforms]
 }
 

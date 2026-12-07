@@ -9,10 +9,10 @@
 import { FilePath } from '@/domain/model/shared/path.model'
 import type { GraphicsDescription, GraphicsPresetDescription } from '@/domain/model/host/graphics-description.model'
 import type { ExportOutcome, ExportResult } from '@/domain/model/paint/export/paint-export.model'
-import type { BatchItem, NewSpriteRequest, PaintBatchService } from '@/domain/service/paint/paint-batch.service'
-import type { PaintMigration, PaintMigrationService } from '@/domain/service/paint/paint-migration.service'
+import type { BatchItem, NewSpriteRequest, PaintBatchService } from '@/domain/service/paint/export/paint-batch.service'
+import type { PaintMigration, PaintMigrationService } from '@/domain/service/paint/import/paint-migration.service'
 import type { ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/import/paint-import.model'
-import type { PaintImportService } from '@/domain/service/paint/paint-import.service'
+import type { PaintImportService } from '@/domain/service/paint/import/paint-import.service'
 import type { OverlayChange } from '@/infrastructure/node/project/overlay.file-system-repository'
 
 /** What a command works with. */

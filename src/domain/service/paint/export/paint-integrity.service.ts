@@ -18,9 +18,9 @@ import type { PaintSettings } from '@/domain/model/paint/format/paint-settings.m
 import type { Message } from '@/domain/model/shared/message.model'
 import type { CompressionRepository } from '@/domain/repository/paint/compression.repository'
 import type { DryRunChange, DryRunFileSystemRepository, FileSystemRepository } from '@/domain/repository/project/file-system.repository'
-import { PaintExportService } from '@/domain/service/paint/paint-export.service'
-import { SpriteExportService } from '@/domain/service/paint/sprite-export.service'
-import { SpriteFileService } from '@/domain/service/paint/sprite-file.service'
+import { PaintExportService } from '@/domain/service/paint/export/paint-export.service'
+import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
+import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
 
 /** What {@link PaintIntegrityService} works with. */
 export interface PaintIntegrityDependencies {
@@ -44,7 +44,7 @@ interface Checked {
 
 /** Reads a project's Paint state without writing anything. */
 export class PaintIntegrityService {
-  private readonly exports: SpriteExportService
+  private readonly paintProject: PaintProjectService
 
   /**
    * Creates the service.
@@ -52,7 +52,7 @@ export class PaintIntegrityService {
    * @param deps - The files, the zlib and the dry run.
    */
   public constructor(private readonly deps: PaintIntegrityDependencies) {
-    this.exports = new SpriteExportService(deps.files, deps.compression)
+    this.paintProject = new PaintProjectService(deps.files)
   }
 
   /**
@@ -64,9 +64,9 @@ export class PaintIntegrityService {
    * @returns The project's Paint state, sources by path.
    */
   public async integrity(folder: string, profile: GraphicsDescription): Promise<PaintIntegrity> {
-    const settings: PaintSettings = await this.exports.settings(folder)
+    const settings: PaintSettings = await this.paintProject.settings(folder)
     const sources: PaintSource[] = []
-    for (const path of (await this.exports.sprites(folder)).sort()) sources.push(await this.source(folder, profile, path, settings))
+    for (const path of (await this.paintProject.sprites(folder)).sort()) sources.push(await this.source(folder, profile, path, settings))
     const orphans: string[] = []
     for (const key of Object.keys(settings.exports).sort()) if (!(await this.deps.files.exists(FilePath.join(folder, key)))) orphans.push(key)
     return { sources, orphans, settingsModifiedAt: await this.modified(FilePath.join(folder, PaintSettingsFiles.PATH)) }
@@ -92,7 +92,7 @@ export class PaintIntegrityService {
   private async check(folder: string, profile: GraphicsDescription, path: string): Promise<Checked> {
     const dry: DryRunFileSystemRepository = this.deps.dryRun()
     const file: AsepriteFile = await new SpriteFileService(dry, this.deps.compression).open(path)
-    const outcome: ExportOutcome = await new PaintExportService(new SpriteExportService(dry, this.deps.compression)).export({ sprite: file.sprite, path, folder, profile, force: false, check: true })
+    const outcome: ExportOutcome = await new PaintExportService(dry, this.deps.compression).export({ sprite: file.sprite, path, folder, profile, force: false, check: true })
     return { file, outcome, changes: await dry.changes() }
   }
 
