@@ -46,8 +46,8 @@
           "colors": { "enum": ["char", "cell"], "description": "A C64 screen set: char (the default) gives each character its color RAM value; cell writes a color map a frame." },
           "map": { "enum": ["rle", "raw"], "description": "A C64 screen set: rle (the default) packs the character codes (and color maps) by runs; raw writes them unpacked." },
           "region": { "type": "string", "pattern": "^\\d+,\\d+,[1-9]\\d*,[1-9]\\d*$", "description": "A C64 bitmap set: column,row,width,height of the cells it writes; the whole screen when left out." },
-          "base": { "type": "integer", "minimum": 0, "description": "A C64 bitmap set: the frame the others are compared with; 0 when left out." },
-          "parts": { "type": "string", "pattern": "^\\s*([a-z][a-z0-9_]*:\\d+(-\\d+)?(,\\d+(-\\d+)?)*(\\s+[a-z][a-z0-9_]*:\\d+(-\\d+)?(,\\d+(-\\d+)?)*)*)?\\s*$", "description": "A C64 bitmap set: the parts animated on their own, each name:frames (head:0-5 tail:6-9); one part of every frame when left out." },
+          "base": { "type": "integer", "minimum": 0, "description": "A C64 bitmap set: the frame the others are compared with, counted from 0; 0 when left out." },
+          "parts": { "type": "string", "pattern": "^\\s*([a-z][a-z0-9_]*:\\d+(-\\d+)?(,\\d+(-\\d+)?)*(\\s+[a-z][a-z0-9_]*:\\d+(-\\d+)?(,\\d+(-\\d+)?)*)*)?\\s*$", "description": "A C64 bitmap set: the parts animated on their own, each name:frames counted from 0 (head:0-5 tail:6-9); one part of every frame when left out." },
           "unions": { "type": "string", "pattern": "^\\s*([a-z][a-z0-9_]*:\\d+(-\\d+)?(,\\d+(-\\d+)?)*(\\s+[a-z][a-z0-9_]*:\\d+(-\\d+)?(,\\d+(-\\d+)?)*)*)?\\s*$", "description": "A C64 bitmap set: smaller redraw areas inside a part, each name:frames (near:0-4)." },
           "files": { "type": "string", "pattern": "^\\s*([a-z][a-z0-9_]*:[a-z0-9_]+(,[a-z0-9_]+)*(\\s+[a-z][a-z0-9_]*:[a-z0-9_]+(,[a-z0-9_]+)*)*)?\\s*$", "description": "A C64 bitmap set: blocks written into <path>_<suffix> files, each suffix:block,… (io:head2,head3; base stands for the three base blocks)." }
         },

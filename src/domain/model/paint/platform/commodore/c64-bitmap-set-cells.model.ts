@@ -49,12 +49,12 @@ export class BitmapSetCells {
 
   private static fixed(colors: readonly number[][], pictures: readonly number[][], place: { readonly x: number, readonly y: number }): number {
     const many: number = colors.findIndex((used: number[]) => used.length > 3)
-    if (many >= 0) throw new DomainError(msg('The cell at {0},{1} of frame {2} has more colors than the mode allows.', place.x, place.y, many + 1))
+    if (many >= 0) throw new DomainError(msg('The cell at {0},{1} of frame {2} has more colors than the mode allows.', place.x, place.y, many))
     const full: number[][] = colors.filter((used: number[]) => used.length === 3)
     const every: number[] = [...new Set(colors.flat())].sort((a: number, b: number) => a - b)
     const candidates: number[] = every.filter((index: number) => full.every((used: number[]) => used.includes(index)))
     if (full.length > 0 && candidates.length === 0) {
-      const frames: string = colors.flatMap((used: number[], frame: number) => (used.length === 3 ? [frame + 1] : [])).join(', ')
+      const frames: string = colors.flatMap((used: number[], frame: number) => (used.length === 3 ? [frame] : [])).join(', ')
       throw new DomainError(msg('The cell at {0},{1} has no color that can stay in color RAM through frames {2}.', place.x, place.y, frames))
     }
     const all: number[] = pictures.flat()

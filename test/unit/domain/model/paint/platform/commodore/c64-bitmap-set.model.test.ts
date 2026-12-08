@@ -46,8 +46,8 @@ describe('C64BitmapSet', () => {
   it('keeps the color every three-color frame has in color RAM', () => {
     const blocks: LabeledBytes[] = encode([['0112'], ['0123'], ['0345']])
     assert.deepEqual(bytes(blocks, 'pic_base_col'), [3])
-    assert.throws(() => encode([['0123'], ['0456']]), /color RAM/)
-    assert.throws(() => encode([['1234']]), /more colors/)
+    assert.throws(() => encode([['0123'], ['0456']]), /color RAM through frames 0, 1\./)
+    assert.throws(() => encode([['1234']]), /of frame 0 has more colors/)
   })
 
   it('gives every frame of a part a mask for every union of the part', () => {

@@ -323,7 +323,8 @@ A bitmap set (export `bitmap_set`, on a host that offers it) is one multicolor p
 for a game that animates parts of a bitmap by copying only the cells that change. Its entry takes `region`
 (`column,row,width,height` in cells), `base` (a frame, 0), `parts` (`name:frames …`, animated on their own, never
 sharing a cell), `unions` (`name:frames …`, smaller redraw areas inside a part) and `files` (`suffix:block,… …`:
-blocks written into `<name>_<suffix>` files, so a game can place them apart). It writes `<name>_base_bmp`,
+blocks written into `<name>_<suffix>` files, so a game can place them apart). Frames count from 0, here and in its
+error messages (the timeline's first frame, labeled 1, is frame 0). It writes `<name>_base_bmp`,
 `_base_scr` and `_base_col`; for every part and union `_<name>_runs` (row, column, number of cells; 255 ends) with
 `<NAME>_<UNION>_CELLS` and `_MASK`; and for every frame of a part `_<part><i>`: a bit mask (least significant first)
 over the part's cells, one over each of its unions, then the frame's own cells, 8 bitmap bytes and the screen byte (a frame
