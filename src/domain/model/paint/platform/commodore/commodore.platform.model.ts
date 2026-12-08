@@ -5,6 +5,8 @@
  * @module
  */
 import { DomainError, msg } from '@/domain/model/shared/message.model'
+import { C64BitmapSet } from '@/domain/model/paint/platform/commodore/c64-bitmap-set.model'
+import { BitmapSetups } from '@/domain/model/paint/platform/commodore/c64-bitmap-set-setup.model'
 import { C64Cells } from '@/domain/model/paint/platform/commodore/c64-cells.model'
 import { C64CellsDecoder } from '@/domain/model/paint/platform/commodore/c64-cells-decoder.model'
 import { C64Decoder } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
@@ -89,6 +91,9 @@ const CODECS: readonly (readonly [string, PaintCodec])[] = [
   ['cell_figure', {
     encode: (sprite: Sprite, _job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Cells.figure(sprite) }],
     decode: (job: DecodeJob): PixelImage[] => [C64CellsDecoder.figure(job)]
+  }],
+  ['bitmap_set', {
+    encode: (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => C64BitmapSet.encode(sprite, { options: job.bitmapSet ?? BitmapSetups.NONE, background: job.colors.background }, label)
   }],
   ['screen_set', {
     encode: (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => C64Screens.encode(sprite, ScreenSets.setup(job.screen ?? ScreenSets.NONE), label),

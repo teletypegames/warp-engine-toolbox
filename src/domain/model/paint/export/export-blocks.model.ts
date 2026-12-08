@@ -32,6 +32,17 @@ export class ExportBlocks {
   }
 
   /**
+   * The blocks by the file they go to.
+   *
+   * @param blocks - The blocks.
+   * @returns The file suffixes (`''` for the main file, first) with their blocks.
+   */
+  public static byFile(blocks: readonly LabeledBytes[]): [string, LabeledBytes[]][] {
+    const suffixes: string[] = [...new Set(['', ...blocks.map((block: LabeledBytes) => block.file ?? '')])]
+    return suffixes.map((suffix: string): [string, LabeledBytes[]] => [suffix, blocks.filter((block: LabeledBytes) => (block.file ?? '') === suffix)])
+  }
+
+  /**
    * The file of an export's blocks.
    *
    * @param blocks - The blocks.

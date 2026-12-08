@@ -30,6 +30,20 @@ export interface ScreenOptions {
   readonly previous: Uint8Array | null
 }
 
+/** The settings of a bitmap set as the export entry keeps them (text values, `null` when not set). */
+export interface BitmapSetOptions {
+  /** `column,row,width,height` in cells. */
+  readonly region: string | null
+  /** The base frame. */
+  readonly base: string | null
+  /** `name:frames …`. */
+  readonly parts: string | null
+  /** `name:frames …`. */
+  readonly unions: string | null
+  /** `suffix:block,… …`. */
+  readonly files: string | null
+}
+
 /** What an export's blocks are made with. */
 export interface BlocksJob {
   /** The export's parameters. */
@@ -40,6 +54,8 @@ export interface BlocksJob {
   readonly count?: number | null
   /** A screen set's settings as `we.paint.json` keeps them, with the current export; left out for other exports. */
   readonly screen?: ScreenOptions | null
+  /** A bitmap set's settings as `we.paint.json` keeps them; left out for other exports. */
+  readonly bitmapSet?: BitmapSetOptions | null
 }
 
 /** What a decoder reads. */

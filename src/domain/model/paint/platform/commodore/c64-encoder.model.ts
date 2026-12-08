@@ -24,7 +24,7 @@ const SLOT_LABELS: Readonly<Record<string, Readonly<Record<keyof C64Colors, stri
   plus4: { background: '$FF15', d022: '$FF16', d023: '$FF17', d025: '', d026: '' }
 }
 
-const ENCODER_NEEDS: Readonly<Record<string, (keyof C64Colors)[]>> = { cell_attributes: ['background'], cell_dictionary: ['background'], cell_figure: [], screen_set: [] }
+const ENCODER_NEEDS: Readonly<Record<string, (keyof C64Colors)[]>> = { cell_attributes: ['background'], cell_dictionary: ['background'], cell_figure: [], screen_set: [], bitmap_set: ['background'] }
 
 /** Encodes C64 graphics. */
 export class C64Encoder {
@@ -98,7 +98,8 @@ export class C64Encoder {
 
   private static cellKeys(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
     if (spec.layout.kind === 'ted_multicolor') return ['background', 'd022']
-    if (spec.encoder === 'cell_attributes' && spec.layout.kind === 'koala') return ['background']
+    const koala: boolean = spec.encoder === 'cell_attributes' && spec.layout.kind === 'koala'
+    if (koala || spec.encoder === 'bitmap_set') return ['background']
     return spec.layout.kind === 'tiles' && sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : []
   }
 

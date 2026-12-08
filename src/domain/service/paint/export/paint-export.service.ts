@@ -24,6 +24,7 @@ import type { ExportSpec } from '@/domain/model/paint/format/export-spec.model'
 import type { PaintExportEntry } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { SpriteProperty } from '@/domain/model/paint/sprite/sprite.model'
 import { BlockExportService } from '@/domain/service/paint/export/block-export.service'
+import type { BlockJob } from '@/domain/service/paint/export/block-export.service'
 import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import { SheetExportService } from '@/domain/service/paint/platform/sheet/sheet-export.service'
 import { Tic80CartService } from '@/domain/service/paint/platform/tic80/tic80-cart.service'
@@ -164,13 +165,22 @@ export class PaintExportService {
     const colors: C64Colors | ExportOutcome = await this.colors(job)
     if ('kind' in colors) return colors
     const path: string = PaintExportService.target(job, (named: string) => ExportWrappers.target(named, stored), PaintExportService.extension(stored))
+    const files: string[] = await this.blocks.write(job.indexed, { spec: job.spec, colors, wrapper: stored, path, ...PaintExportService.options(job) })
+    return PaintExportService.done(job, files)
+  }
+
+  private static options(job: ExportJob): Pick<BlockJob, 'count' | 'screen' | 'bitmapSet'> {
     const count: SpriteProperty | undefined = job.properties['warpengine.export.count']
     const text = (key: string): string | null => {
       const value: SpriteProperty | undefined = job.properties[`warpengine.export.${key}`]
       return typeof value === 'string' ? value : null
     }
-    const files: string[] = await this.blocks.write(job.indexed, { spec: job.spec, colors, wrapper: stored, path, count: typeof count === 'number' ? count : null, screen: job.spec.encoder === 'screen_set' ? { bands: text('bands'), rows: text('rows'), codes: text('codes'), fixed: text('fixed'), colors: text('colors'), map: text('map'), previous: null } : null })
-    return PaintExportService.done(job, files)
+    const base: SpriteProperty | undefined = job.properties['warpengine.export.base']
+    return {
+      count: typeof count === 'number' ? count : null,
+      screen: job.spec.encoder === 'screen_set' ? { bands: text('bands'), rows: text('rows'), codes: text('codes'), fixed: text('fixed'), colors: text('colors'), map: text('map'), previous: null } : null,
+      bitmapSet: job.spec.encoder === 'bitmap_set' ? { region: text('region'), base: typeof base === 'number' ? String(base) : text('base'), parts: text('parts'), unions: text('unions'), files: text('files') } : null
+    }
   }
 
   private async colors(job: ExportJob): Promise<C64Colors | ExportOutcome> {

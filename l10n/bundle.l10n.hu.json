@@ -1021,5 +1021,14 @@
   "The pinned character \"{0}\" is not code@frame:column,row with a code 0–255.": "A(z) \"{0}\" rögzített karakter nem kód@képkocka:oszlop,sor alakú, 0–255 közötti kóddal.",
   "The screen set ends early, at byte {0}.": "A képernyő-készlet idő előtt véget ér, a(z) {0}. bájtnál.",
   "The screen set goes on after its last frame, at byte {0}.": "A képernyő-készlet az utolsó képkocka után is folytatódik, a(z) {0}. bájttól.",
-  "The screen set has {0} character rows; this preset's canvas has {1}.": "A képernyő-készletben {0} karaktersor van; ennek a presetnek a vásznán {1}."
+  "The screen set has {0} character rows; this preset's canvas has {1}.": "A képernyő-készletben {0} karaktersor van; ennek a presetnek a vásznán {1}.",
+  "A bitmap set needs a multicolor canvas of whole cells.": "A bitmap-készlethez egész cellákból álló multicolor vászon kell.",
+  "The bitmap set cannot read its setting {0}: {1}": "A bitmap-készlet nem tudja értelmezni a(z) {0} beállítást: {1}",
+  "The union {0} is not inside one part.": "A(z) {0} unió nem fér bele egyetlen részbe.",
+  "The name {0} is used twice or is reserved.": "A(z) {0} név kétszer szerepel, vagy foglalt.",
+  "The cell at {0},{1} of frame {2} has more colors than the mode allows.": "A(z) {0},{1} cella a(z) {2}. képkockán több színt használ, mint amennyit a mód enged.",
+  "The cell at {0},{1} has no color that can stay in color RAM through frames {2}.": "A(z) {0},{1} cellában nincs olyan szín, amely a(z) {2}. képkockákon végig a színmemóriában maradhatna.",
+  "The parts {0} and {1} change the same cell; parts must not overlap.": "A(z) {0} és a(z) {1} rész ugyanazt a cellát változtatja; a részek nem fedhetik egymást.",
+  "Frame {0} must be in exactly one part; it is in {1}.": "A(z) {0}. képkockának pontosan egy részben kell lennie; ennyiben van: {1}.",
+  "The part {0} changes no cell of the base frame.": "A(z) {0} rész egyetlen cellát sem változtat meg az alapképkockához képest."
 }

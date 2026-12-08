@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **C64 bitmap sets** (export `bitmap_set`): frames over a shared base picture, written as the base and each frame's
+  changed cells, with one color RAM value a cell through all frames. Needs a host whose C64 profile offers it.
+
 ## 2.21.0
 
 Inside work only: Paint and the toolbox behave as in 2.20.0, the exports give the same bytes.

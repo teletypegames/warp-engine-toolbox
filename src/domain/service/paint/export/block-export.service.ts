@@ -11,7 +11,7 @@ import { VgaEncoder } from '@/domain/model/paint/platform/dos/vga-encoder.model'
 import { FilePath } from '@/domain/model/shared/path.model'
 import type { AcmeItem, AcmeSection } from '@/domain/model/paint/import/acme-source.model'
 import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
-import type { ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
+import type { BitmapSetOptions, ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
 import type { ExportSpec } from '@/domain/model/paint/format/export-spec.model'
 import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
@@ -30,6 +30,8 @@ export interface BlockJob {
   readonly count: number | null
   /** A screen set's settings (the current export is read here when its codes are stable), or `null`. */
   readonly screen?: ScreenOptions | null
+  /** A bitmap set's settings, or `null`. */
+  readonly bitmapSet?: BitmapSetOptions | null
 }
 
 /** Writes the data of a block export: C64, Plus/4 and DOS. */
@@ -52,13 +54,21 @@ export class BlockExportService {
    */
   public async write(sprite: Sprite, job: BlockJob): Promise<string[]> {
     const screen: ScreenOptions | null = job.screen?.codes === 'stable' ? { ...job.screen, previous: await this.current(job.path, job.wrapper) } : job.screen ?? null
-    const content: string | Uint8Array = ExportBlocks.render(ExportBlocks.of(sprite, { ...job, screen }, ExportWrappers.label(FilePath.basename(job.path))), job.wrapper)
-    if (typeof content === 'string') await this.files.writeText(job.path, content)
-    else await this.files.writeBytes(job.path, content)
-    if (job.spec.encoder !== 'vga_linear') return [job.path]
+    const files: string[] = []
+    for (const [suffix, blocks] of ExportBlocks.byFile(ExportBlocks.of(sprite, { ...job, screen }, ExportWrappers.label(FilePath.basename(job.path))))) {
+      const path: string = suffix === '' ? job.path : job.path.replace(/(\.[^./]+)?$/, `_${suffix}$1`)
+      await this.save(path, ExportBlocks.render(blocks, job.wrapper))
+      files.push(path)
+    }
+    if (job.spec.encoder !== 'vga_linear') return files
     const pal: string = job.path.replace(/\.[^./]+$/, '.pal')
     await this.files.writeBytes(pal, VgaEncoder.palette(sprite))
-    return [job.path, pal]
+    return [...files, pal]
+  }
+
+  private async save(path: string, content: string | Uint8Array): Promise<void> {
+    if (typeof content === 'string') await this.files.writeText(path, content)
+    else await this.files.writeBytes(path, content)
   }
 
   /**

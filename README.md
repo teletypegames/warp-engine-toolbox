@@ -317,6 +317,21 @@ it does not edit.
 - A failure of an editor action (Change export…, Export Palette, GIF, …) shows like a command's, with
   the button that fixes it.
 
+#### C64 bitmap sets
+
+A bitmap set (export `bitmap_set`, on a host that offers it) is one multicolor picture a frame over a shared base,
+for a game that animates parts of a bitmap by copying only the cells that change. Its entry takes `region`
+(`column,row,width,height` in cells), `base` (a frame, 0), `parts` (`name:frames …`, animated on their own, never
+sharing a cell), `unions` (`name:frames …`, smaller redraw areas inside a part) and `files` (`suffix:block,… …`:
+blocks written into `<name>_<suffix>` files, so a game can place them apart). It writes `<name>_base_bmp`,
+`_base_scr` and `_base_col`; for every part and union `_<name>_runs` (row, column, number of cells; 255 ends) with
+`<NAME>_<UNION>_CELLS` and `_MASK`; and for every frame of a part `_<part><i>`: a bit mask (least significant first)
+over the part's cells, one over each of its unions, then the frame's own cells, 8 bitmap bytes and the screen byte (a frame
+with cells outside a union has an empty mask there).
+Every cell keeps one color RAM value through all frames; a cell where no color can is refused. So are a frame (other
+than the base) that is not in exactly one part, a part that changes no cell, and part names that would label two
+blocks alike.
+
 #### `we.paint.json`
 
 The project's Paint file, at the project root and committed with it: the colors every sprite or cell
@@ -445,7 +460,7 @@ The WarpEngine project files are the `we.<name>.json` files at a project's root,
 | File | Schema |
 |---|---|
 | `we.metadata.json` (and the older `metadata.json`) | the host's metadata schema of the project's platform (`GET /build/platforms/:platform/metadata-schema`) |
-| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`, a screen set's `bands`, `rows`, `codes`, `fixed`, `colors` and `map`) |
+| `we.paint.json` | shipped with the Toolbox (JSON Schema draft 2020-12): the shared colors (`colors.<profile>.<set>`: `background`, `d022`, `d023`, `d025`, `d026`, each 0–255) and the export settings (`exports.<source path>`: `path`, `wrapper`, the whole numbers `columns`, `padding`, `extrude`, `count`, a screen set's `bands`, `rows`, `codes`, `fixed`, `colors` and `map`, a bitmap set's `region`, `base`, `parts`, `unions` and `files`) |
 
 In the editor, VS Code's JSON support validates and completes them against their schemas, and a
 `we.*.json` the Toolbox does not know gets one warning at its start naming the known files.
