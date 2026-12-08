@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.22.0
 
 - **C64 bitmap sets** (export `bitmap_set`): frames over a shared base picture, written as the base and each frame's
   changed cells, with one color RAM value a cell through all frames. Needs a host whose C64 profile offers it.
