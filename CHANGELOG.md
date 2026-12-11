@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.23.0
 
 - **TIC-80 cart import** (`warpengine-paint import <cart.lua> --preset … --place SPRITES:<bank>:<tile> [--frames n]`):
   a sprite read back from a text cart's tiles, its cart and place stored in it, checked against the rows its export
