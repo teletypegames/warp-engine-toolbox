@@ -33,14 +33,14 @@ describe('ProjectPlan', () => {
     assert.deepEqual(find(plan, 'Makefile')?.source, { root: 'demo', path: 'Makefile' })
     assert.equal(find(plan, 'Makefile')?.transform, 'makefile')
     const metadata = JSON.parse(find(plan, 'we.metadata.json')?.content ?? '{}') as Record<string, unknown>
-    assert.deepEqual(metadata, { name: 'rabbit', title: 'Rabbit', author: 'Teletype', desc: 'Hops', license: 'MIT', category: 'game', version: '0.1.0' })
+    assert.deepEqual(metadata, { name: 'rabbit', title: 'Rabbit', author: 'Teletype', desc: 'Hops', license: 'MIT', category: 'game', version: '0.1.0', tags: {} })
     assert.match(find(plan, '.woodpecker.yaml')?.content ?? '', /platform: c64\n$/)
   })
 
   it('follows a template manifest and writes the Lua header where the version command reads it', () => {
     const plan: PlannedFile[] = new ProjectPlan({ platform: TIC80, answers: ANSWERS, host: 'https://h', templateFiles: ['a.mk'], manifest: { files: { 'a.mk': 'Makefile' } }, demoFiles: [] }).list()
     assert.deepEqual(plan.map((file: PlannedFile) => file.target), ['.gitignore', '.woodpecker.yaml', 'inc/meta/meta.header.lua', 'LICENSE', 'Makefile', 'README.md'])
-    assert.match(find(plan, 'inc/meta/meta.header.lua')?.content ?? '', /^-- title: Rabbit\n[\s\S]*-- version: 0.1.0\n/)
+    assert.match(find(plan, 'inc/meta/meta.header.lua')?.content ?? '', /^-- title: Rabbit\n[\s\S]*-- version: 0.1.0\n-- tags:\n-- script: lua\n$/)
   })
 
   it('names manifest targets and marks the files to fill after the game', () => {

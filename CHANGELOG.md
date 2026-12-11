@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.0
+
+- **New Game writes the tags**: a new game's `we.metadata.json` starts with an empty `tags` object and a TIC-80
+  game's header with an empty `-- tags:` line, ready for the named tags the host declares (an engine before 11.6
+  warns that a publish does not read `tags`).
+
 ## 2.24.0
 
 - **Named tags in the metadata form**: with a host whose metadata schema declares named tags (WarpEngine 11.6, WECP

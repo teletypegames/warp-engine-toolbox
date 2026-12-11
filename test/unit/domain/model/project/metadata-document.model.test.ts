@@ -58,5 +58,6 @@ describe('MetadataDocument.withTag', () => {
     assert.equal(new MetadataDocument(text, 'lua').withTag('origin', null), '-- name: a\n-- tags: genre=puzzle\nfunction TIC() end\n')
     assert.equal(new MetadataDocument('-- name: a\n-- tags: origin=original\n', 'lua').withTag('origin', null), '-- name: a\n')
     assert.equal(new MetadataDocument('-- name: a\n', 'lua').withTag('origin', 'adaptation'), '-- name: a\n-- tags: origin=adaptation\n')
+    assert.equal(new MetadataDocument('-- name: a\n-- tags:\n-- script: lua\n', 'lua').withTag('origin', 'original'), '-- name: a\n-- tags: origin=original\n-- script: lua\n')
   })
 })

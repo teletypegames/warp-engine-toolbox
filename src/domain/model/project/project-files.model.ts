@@ -35,21 +35,22 @@ const MIT_LICENSE: string = [
 /** The contents of the files New Game generates rather than copies from the template. */
 export class ProjectFiles {
   /**
-   * Renders `we.metadata.json` for a new game.
+   * Renders `we.metadata.json` for a new game, with an empty `tags` object for the host's named tags.
    * @param answers - The New Game answers.
    * @param platform - The game's platform; the version is left out when the platform reads it from a command.
    * @returns The JSON text.
    */
   public static metadataJson(answers: GameAnswers, platform: Platform): string {
-    const metadata: Record<string, string> = { name: answers.name, title: answers.title, author: answers.author, desc: answers.description }
+    const metadata: Record<string, unknown> = { name: answers.name, title: answers.title, author: answers.author, desc: answers.description }
     if (answers.license) metadata['license'] = answers.license
     if (answers.category) metadata['category'] = answers.category
     if (!platform.versionFromCommand) metadata['version'] = answers.version
+    metadata['tags'] = {}
     return Metadata.stringify(metadata)
   }
 
   /**
-   * Renders the Lua comment header that holds the metadata of a Lua-based game.
+   * Renders the Lua comment header that holds the metadata of a Lua-based game, with an empty `-- tags:` line for the host's named tags.
    * @param answers - The New Game answers.
    * @returns The header lines, ending with a newline.
    */
@@ -61,6 +62,7 @@ export class ProjectFiles {
       `-- desc: ${answers.description}`,
       `-- license: ${answers.license}`,
       `-- version: ${answers.version}`,
+      '-- tags:',
       '-- script: lua',
       ''
     ].join('\n')
