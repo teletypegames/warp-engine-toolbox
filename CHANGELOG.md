@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **TIC-80 cart import** (`warpengine-paint import <cart.lua> --preset … --place SPRITES:<bank>:<tile> [--frames n]`):
+  a sprite read back from a text cart's tiles, its cart and place stored in it, checked against the rows its export
+  would write.
+
 ## 2.22.0
 
 - **C64 bitmap sets** (export `bitmap_set`): frames over a shared base picture, written as the base and each frame's

@@ -1,8 +1,9 @@
 /**
  * *Import from File*: an indexed `.aseprite` source made from the graphics data a game already loads — an ACME
- * include (`gfx/*.asm`) or a binary — read back with the inverse of the export the preset's profile describes. The
- * original is never written: a trial export in memory tells whether Paint reproduces it byte for byte, and only then
- * is the pair registered in the project's `we.paint.json`, the original as the export's target.
+ * include (`gfx/*.asm`), a binary, or a TIC-80 text cart's tiles at a place — read back with the inverse of the
+ * export the preset's profile describes. The original is never written: a trial export in memory tells whether Paint
+ * reproduces it byte for byte, and only then is the pair registered in the project's `we.paint.json`, the original as
+ * the export's target (a TIC-80 sprite keeps its cart and place in itself).
  *
  * @module
  */
@@ -17,8 +18,10 @@ import { NewSprites } from '@/domain/model/paint/sprite/new-sprite.model'
 import { PaintExportEntries } from '@/domain/model/paint/format/paint-export-entry.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
+import { Tic80Carts } from '@/domain/model/paint/platform/tic80/tic80-cart.model'
 import { DomainError, msg } from '@/domain/model/shared/message.model'
 import { FilePath } from '@/domain/model/shared/path.model'
+import { TIC80_HASH } from '@/domain/service/paint/platform/tic80/tic80-cart.service'
 import type { ScreenOptions } from '@/domain/model/paint/format/paint-codec.model'
 import type { AcmeItem, AcmeSection } from '@/domain/model/paint/import/acme-source.model'
 import type { C64Colors } from '@/domain/model/paint/format/shared-colors.model'
@@ -28,7 +31,8 @@ import type { ImportChoice, ImportDifference, ResolvedSection } from '@/domain/m
 import type { ImportJob, ImportOutcome, ImportRequest, ImportedSprite } from '@/domain/model/paint/import/paint-import.model'
 import type { PaintExportEntry } from '@/domain/model/paint/format/paint-export-entry.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
-import type { Sprite } from '@/domain/model/paint/sprite/sprite.model'
+import type { Sprite, SpriteFrame } from '@/domain/model/paint/sprite/sprite.model'
+import type { Tic80Place } from '@/domain/model/paint/platform/tic80/tic80-cart.model'
 import type { FileSystemRepository } from '@/domain/repository/project/file-system.repository'
 import type { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import type { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
@@ -44,6 +48,8 @@ export interface PaintImportDependencies {
 }
 
 const NO_COLORS: C64Colors = { background: 0, d022: 0, d023: 0, d025: 0, d026: 0 }
+
+const EMPTY_TILE: string = '0'.repeat(64)
 
 /** The pictures decoded from one choice, and how many tiles of them the export keeps. */
 interface Decoded {
@@ -78,12 +84,16 @@ export class PaintImportService {
    * Imports a file: one new sprite of the preset for all its data, or one per chosen label; then a trial export of
    * each in memory, and the pair registered in `we.paint.json` when it reproduces the original.
    *
+   * With a TIC-80 place it reads the cart's tiles there into one sprite of the preset (its frames side by side), stores
+   * the cart and the place in the sprite, and compares the rows its export would write with the cart's.
+   *
    * @param request - The file, the profile, the preset, the labels, the new file, the form and the shared colors.
    * @returns The shared colors it needs first, or what it wrote.
-   * @throws {@link domain/model/shared/message.model!DomainError} When the file is outside the project folder, the preset is not the profile's, the format has no import, the data does not fit it, a new file would overwrite one, or the given shared colors lack one the format needs, are out of range or differ from the ones `we.paint.json` keeps.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the file is outside the project folder, the preset is not the profile's, the format has no import, the data does not fit it, a new file would overwrite one, the given shared colors lack one the format needs, are out of range or differ from the ones `we.paint.json` keeps, or a TIC-80 place is no place or its frames do not fit in the bank.
    */
   public async import(request: ImportRequest): Promise<ImportOutcome> {
     if (!FilePath.isInside(request.folder, request.file)) throw new DomainError(msg('{0} is outside the project folder: copy it into the project first, the import registers it by its path in the project.', request.file))
+    if (request.place !== undefined && request.place !== null) return this.cart(request, request.place)
     const job: ImportJob | ImportOutcome = await this.job(request)
     if ('kind' in job) return job
     const choices: ImportChoice[] = ImportSources.choose(await this.read(request, job.spec), request.labels)
@@ -91,6 +101,32 @@ export class PaintImportService {
     const sprites: ImportedSprite[] = []
     for (const choice of choices) sprites.push(await this.one(job, choice))
     return { kind: 'done', sprites }
+  }
+
+  private async cart(request: ImportRequest, at: string): Promise<ImportOutcome> {
+    const place: Tic80Place | null = Tic80Carts.parsePlace(at)
+    if (place === null) throw new DomainError(msg('{0} is no TIC-80 place: write it as SPRITES:<bank 0–7>:<first tile 0–255> or TILES:<bank>:<tile>.', at))
+    const label: string = ExportWrappers.label(request.labels?.[0] ?? FilePath.basename(request.file))
+    const path: string = request.out ?? FilePath.join(request.folder, 'assets_src', `${label}.aseprite`)
+    if (await this.deps.files.exists(path)) throw new DomainError(msg('{0} is already there; the import does not overwrite a file.', FilePath.relative(request.folder, path)))
+    const rows: Map<number, string> = Tic80Carts.read((await this.deps.files.readText(request.file)) ?? '', Tic80Carts.section(place))
+    const start: Sprite = PaintImportService.blank(request)
+    const read: Sprite = Tic80Carts.fromCart(PaintImportService.framed(start, request.frames ?? 1), place, rows)
+    const properties = { ...start.properties, 'warpengine.tic80.cart': FilePath.relative(request.folder, request.file), 'warpengine.tic80.place': Tic80Carts.formatPlace(place), [TIC80_HASH]: Tic80Carts.hash(rows, Tic80Carts.ids(read, place)) }
+    const sprite: Sprite = { ...read, layers: read.layers.map((layer) => ({ ...layer, name: 'Layer 1' })), properties }
+    await this.deps.sprites.save(path, sprite)
+    const difference: ImportDifference | null = PaintImportService.tileDifference(Tic80Carts.rows(sprite, place), rows)
+    return { kind: 'done', sprites: [{ path, label, frames: sprite.frames.length, skipped: [], difference, registered: difference === null, place: Tic80Carts.formatPlace(place) }] }
+  }
+
+  private static framed(sprite: Sprite, count: number): Sprite {
+    const frame: SpriteFrame = sprite.frames[0] ?? { duration: 100 }
+    return { ...sprite, frames: Array.from({ length: Math.max(1, count) }, () => ({ ...frame })) }
+  }
+
+  private static tileDifference(written: ReadonlyMap<number, string>, cart: ReadonlyMap<number, string>): ImportDifference | null {
+    const at: number | undefined = [...written.keys()].find((id: number) => written.get(id)?.toLowerCase() !== (cart.get(id) ?? EMPTY_TILE).toLowerCase())
+    return at === undefined ? null : { kind: 'tile', at }
   }
 
   private async job(request: ImportRequest): Promise<ImportJob | ImportOutcome> {

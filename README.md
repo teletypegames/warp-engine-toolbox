@@ -443,6 +443,10 @@ node warpengine-paint.cjs validate               # exit 1 when a we.*.json file 
   data of `--label`; `--colors` gives the shared colors when `we.paint.json` has none (they are kept there):
   every color the format needs, each from 0 to the palette's size less one. When `we.paint.json` has them,
   different `--colors` fail: change them in `we.paint.json`.
+  On TIC-80, `--place SPRITES:<bank>:<first tile>` (or `TILES:…`) reads a text cart's tiles there into one
+  sprite of the preset, `--frames <n>` of them side by side (`import inc/meta/meta.assets.lua --preset sprite16
+  --place SPRITES:0:4 --frames 2 --label cat`); the cart and the place are stored in the sprite, and the import
+  compares the rows its export would write with the cart's.
   Exit 0 when every new sprite's export reproduces the original (and was registered), 1 when not.
 - **migrate** (`migrate [folder]`, default the current folder or `--project`) writes `we.paint.json`
   from the colors of `.warpengine/paint.json` and the `warpengine.export.*` properties of every

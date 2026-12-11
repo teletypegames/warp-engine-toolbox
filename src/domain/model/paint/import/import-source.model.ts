@@ -46,6 +46,12 @@ export type ImportDifference =
     readonly at: number
   }
   | {
+    /** A TIC-80 cart's tile differs (or the export writes a tile the cart leaves empty). */
+    readonly kind: 'tile'
+    /** The tile's index in its section. */
+    readonly at: number
+  }
+  | {
     /** The export would write another file: the form's extension is not the original's. */
     readonly kind: 'extension'
     /** The file the export would write, relative to the project. */

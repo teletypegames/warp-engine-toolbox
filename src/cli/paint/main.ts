@@ -50,7 +50,9 @@ const USAGE = `warpengine-paint: WarpEngine Paint without the editor
                                                  canvas cut or widened around an anchor (top-left, top, …, center)
   warpengine-paint import <file> --preset <key> [--label <label>] [--out <sprite.aseprite>]
                    [--wrapper acme|c|bin] [--colors background=<n>,d022=<n>,…] [--palette <key>]
-                                                 a new sprite from a game's graphics data (gfx/*.asm, .bin, .prg)
+                   [--place SPRITES|TILES:<bank>:<first tile> [--frames <n>]]
+                                                 a new sprite from a game's graphics data (gfx/*.asm, .bin, .prg,
+                                                 or a TIC-80 text cart's tiles at a place, frames side by side)
   warpengine-paint presets                       the platform's presets and palettes
   warpengine-paint migrate [folder]              move .warpengine/paint.json and the sprites' export settings
                                                  into we.paint.json (needs no host)
@@ -140,9 +142,17 @@ async function importFile(args: CliArgs, on: Command): Promise<number> {
   const [label, out] = [CliArgsParser.option(args, 'label'), CliArgsParser.option(args, 'out')]
   const request: ImportRequest = {
     folder: on.folder, file: resolve(on.folder, file), profile: on.profile, preset, palette: CliArgsParser.option(args, 'palette'),
-    labels: label === null ? null : [label], out: out === null ? null : resolve(on.folder, out), wrapper: CliArgsParser.option(args, 'wrapper'), colors: CliArgsParser.colors(args, PaintSettingsFiles.limit(on.profile))
+    labels: label === null ? null : [label], out: out === null ? null : resolve(on.folder, out), wrapper: CliArgsParser.option(args, 'wrapper'), colors: CliArgsParser.colors(args, PaintSettingsFiles.limit(on.profile)),
+    place: CliArgsParser.option(args, 'place'), frames: framesOf(args)
   }
   return on.cli.import(importOn(on.disk), request)
+}
+
+function framesOf(args: CliArgs): number | null {
+  const text: string | null = CliArgsParser.option(args, 'frames')
+  if (text === null) return null
+  if (!/^[1-9]\d*$/.test(text)) throw new Error(`--frames takes a whole number from 1, not ${text}.`)
+  return Number(text)
 }
 
 async function edit(args: CliArgs, on: Command): Promise<number> {

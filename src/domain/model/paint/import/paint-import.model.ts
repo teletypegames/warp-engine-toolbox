@@ -33,6 +33,13 @@ export interface ImportRequest {
    * format needs must be given, and when `we.paint.json` already has the set the given ones must be the same.
    */
   readonly colors: Partial<C64Colors> | null
+  /**
+   * A TIC-80 text cart's place to read (`SPRITES:<bank>:<first tile>`, `TILES:…`): the sprite is read back from the
+   * cart's rows there; left out or `null` for graphics data read with the preset's export.
+   */
+  readonly place?: string | null
+  /** How many frames a TIC-80 sprite has side by side from its place; left out or `null` for one. */
+  readonly frames?: number | null
 }
 
 /** An import in progress. */
@@ -63,6 +70,8 @@ export interface ImportedSprite {
   readonly difference: ImportDifference | null
   /** `true` when the pair was registered in `we.paint.json` (the trial export was the same). */
   readonly registered: boolean
+  /** A TIC-80 sprite's place, stored in the sprite with its cart (nothing goes into `we.paint.json`). */
+  readonly place?: string
 }
 
 /** The end of an import. */

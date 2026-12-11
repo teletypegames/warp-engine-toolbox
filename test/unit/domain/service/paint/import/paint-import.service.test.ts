@@ -7,6 +7,7 @@ import { ImportSources } from '@/domain/model/paint/import/import-source.model'
 import { NewSprites } from '@/domain/model/paint/sprite/new-sprite.model'
 import { PaintSettingsFiles } from '@/domain/model/paint/format/paint-settings.model'
 import { PixelTexts } from '@/domain/model/paint/sprite/pixel-text.model'
+import { Tic80Carts } from '@/domain/model/paint/platform/tic80/tic80-cart.model'
 import { PaintImportService } from '@/domain/service/paint/import/paint-import.service'
 import { PaintProjectService } from '@/domain/service/paint/format/paint-project.service'
 import { SpriteFileService } from '@/domain/service/paint/file/sprite-file.service'
@@ -278,5 +279,49 @@ describe('PaintImportService', () => {
     await assert.rejects(service(files).import(request('/game/gfx/x.asm', { labels: ['full'], out: '/game/assets_src/x.aseprite' })), /already there/)
     const vga = { ...C64, presets: [{ ...C64.presets[0], key: 'vga', export: 'vga' }], exports: { vga: { encoder: 'vga_linear' } } } as unknown as GraphicsDescription
     await assert.rejects(service(files).import(request('/game/gfx/x.asm', { profile: vga, preset: 'vga', labels: ['full'] })), /not supported yet/)
+  })
+})
+
+describe('PaintImportService from a TIC-80 text cart', () => {
+  const TIC80: GraphicsDescription = {
+    profile: 'tic80', meta: null, freeSize: null, exports: { cart: { bpp: 4, order: 'lsb', layout: { kind: 'tiles', width: 8, height: 8 }, indexOffset: 1, transparentAs: 0, wrappers: ['tic80_lua'] } },
+    palettes: [{ key: 'sweetie16', label: 'Sweetie 16', fixed: false, colors: ['1a1c2c', '5d275d', 'b13e53', 'ef7d57', 'ffcd75', 'a7f070', '38b764', '257179', '29366f', '3b5dc9', '41a6f6', '73eff7', 'f4f4f4', '94b0c2', '566c86', '333c57'] }],
+    presets: [
+      { key: 'tile', label: 'Tile 8×8', width: 8, height: 8, pixelRatio: [1, 1], colors: { max: 16, transparent: true, slots: [] }, cell: null, export: 'cart' },
+      { key: 'sprite16', label: 'Sprite 16×16', width: 16, height: 16, pixelRatio: [1, 1], colors: { max: 16, transparent: true, slots: [] }, cell: null, export: 'cart' }
+    ]
+  } as unknown as GraphicsDescription
+  const service = (files: MemoryBytes): PaintImportService => new PaintImportService({ files, sprites: new SpriteFileService(files, ZLIB), paintProject: new PaintProjectService(files) })
+  const request = (more: Partial<ImportRequest>): ImportRequest => ({ folder: '/game', file: '/game/inc/meta/meta.assets.lua', profile: TIC80, preset: 'sprite16', palette: null, labels: null, out: null, wrapper: null, colors: null, ...more })
+  const row = (seed: number): string => Array.from({ length: 64 }, (_unused: unknown, at: number) => ((seed * 7 + at * 3) % 16).toString(16)).join('')
+  const ids: readonly number[] = [2, 3, 18, 19, 4, 5, 20]
+  const cart: string = ['-- <SPRITES>', ...ids.map((id: number) => `-- ${String(id).padStart(3, '0')}:${row(id)}`), '-- </SPRITES>', ''].join('\n')
+
+  it('reads two 16×16 frames side by side, stores the cart and place in the sprite, and writes the same rows back', async () => {
+    const files = new MemoryBytes()
+    await files.writeText('/game/inc/meta/meta.assets.lua', cart)
+    const outcome = await service(files).import(request({ place: 'SPRITES:0:2', frames: 2, labels: ['mouse'] }))
+    if (outcome.kind !== 'done') throw new Error(outcome.kind)
+    const [made] = outcome.sprites
+    assert.equal(made?.path, '/game/assets_src/mouse.aseprite')
+    assert.equal(made.frames, 2)
+    assert.equal(made.difference, null)
+    assert.equal(made.place, 'SPRITES:0:2')
+    const { sprite } = await new SpriteFileService(files, ZLIB).open('/game/assets_src/mouse.aseprite')
+    assert.equal(sprite.properties['warpengine.tic80.cart'], 'inc/meta/meta.assets.lua')
+    assert.equal(sprite.properties['warpengine.tic80.place'], 'SPRITES:0:2')
+    const place = Tic80Carts.parsePlace('SPRITES:0:2')
+    if (place === null) throw new Error('place')
+    const written: Map<number, string> = Tic80Carts.rows(sprite, place)
+    for (const id of ids) assert.equal(written.get(id), row(id))
+    assert.equal(written.get(21), '0'.repeat(64))
+    assert.equal(sprite.properties['warpengine.tic80.hash'], Tic80Carts.hash(Tic80Carts.read(cart, 'SPRITES'), Tic80Carts.ids(sprite, place)))
+  })
+
+  it('refuses a text that is no place and frames that leave the bank', async () => {
+    const files = new MemoryBytes()
+    await files.writeText('/game/inc/meta/meta.assets.lua', cart)
+    await assert.rejects(service(files).import(request({ place: 'SPRITES:9:2' })), /no TIC-80 place/)
+    await assert.rejects(service(files).import(request({ place: 'SPRITES:0:14', frames: 2 })), /do not fit in the bank/)
   })
 })

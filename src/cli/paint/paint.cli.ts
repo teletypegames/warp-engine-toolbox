@@ -151,7 +151,9 @@ export class PaintCli {
     const name: string = FilePath.relative(this.context.folder, made.path)
     this.context.out(`wrote ${name} (${String(made.frames)} frames)`)
     if (made.skipped.length > 0) this.context.out(`  skipped code on lines ${made.skipped.join(', ')}`)
-    if (made.difference === null) this.context.out('  the export reproduces the original byte for byte: registered in we.paint.json')
+    if (made.difference === null && made.place !== undefined) this.context.out(`  the export writes the cart's rows back unchanged: its cart and place ${made.place} are stored in the sprite`)
+    else if (made.difference === null) this.context.out('  the export reproduces the original byte for byte: registered in we.paint.json')
+    else if (made.difference.kind === 'tile') this.context.out(`  the export differs from the cart at tile ${String(made.difference.at)}`)
     else if (made.difference.kind === 'extension') this.context.out(`  not registered: the export would write ${made.difference.path}, not the original`)
     else this.context.out(`  not registered: the export differs from the original ${made.difference.kind === 'line' ? 'from line' : 'at byte'} ${String(made.difference.at)}`)
   }

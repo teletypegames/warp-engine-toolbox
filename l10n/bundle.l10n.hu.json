@@ -1030,5 +1030,7 @@
   "The cell at {0},{1} has no color that can stay in color RAM through frames {2}.": "A(z) {0},{1} cellában nincs olyan szín, amely a(z) {2}. képkockákon végig a színmemóriában maradhatna.",
   "The parts {0} and {1} change the same cell; parts must not overlap.": "A(z) {0} és a(z) {1} rész ugyanazt a cellát változtatja; a részek nem fedhetik egymást.",
   "Frame {0} must be in exactly one part; it is in {1}.": "A(z) {0}. képkockának pontosan egy részben kell lennie; ennyiben van: {1}.",
-  "The part {0} changes no cell of the base frame.": "A(z) {0} rész egyetlen cellát sem változtat meg az alapképkockához képest."
+  "The part {0} changes no cell of the base frame.": "A(z) {0} rész egyetlen cellát sem változtat meg az alapképkockához képest.",
+  "{0} is no TIC-80 place: write it as SPRITES:<bank 0–7>:<first tile 0–255> or TILES:<bank>:<tile>.": "A(z) {0} nem TIC-80-hely: SPRITES:<bank 0–7>:<első tile 0–255> vagy TILES:<bank>:<tile> alakban add meg.",
+  "the export differs from the cart at tile {0}.": "az export a(z) {0}. tile-nál eltér a carttól."
 }

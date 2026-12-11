@@ -104,6 +104,7 @@ export class SpriteImportController {
   private static difference(difference: ImportDifference): string {
     if (difference.kind === 'line') return t('the export differs from the original from line {0}.', difference.at)
     if (difference.kind === 'offset') return t('the export differs from the original at byte {0}.', difference.at)
+    if (difference.kind === 'tile') return t('the export differs from the cart at tile {0}.', difference.at)
     return t('the export would write {0} instead of the original.', difference.path)
   }
 }
