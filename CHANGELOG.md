@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.24.0
 
 - **Named tags in the metadata form**: with a host whose metadata schema declares named tags (WarpEngine 11.6, WECP
   api 11), the form has a *Tags* section with a select per tag, its values with the host's labels and *(not set)*.
