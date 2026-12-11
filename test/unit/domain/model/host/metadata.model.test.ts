@@ -29,3 +29,11 @@ describe('MetadataDocument', () => {
     assert.throws(() => new MetadataDocument('{', 'json').withPath(['a'], 1), DomainError)
   })
 })
+
+describe('Metadata.tags', () => {
+  it('reads the tags of a JSON file and of a Lua header', () => {
+    assert.deepEqual(Metadata.parse('{"tags":{"origin":"adaptation","content":null}}', 'json').tags(), { origin: 'adaptation', content: null })
+    assert.deepEqual(Metadata.parse('-- tags: origin=adaptation, content=handwritten\n', 'lua').tags(), { origin: 'adaptation', content: 'handwritten' })
+    assert.deepEqual(Metadata.parse('{"name":"a"}', 'json').tags(), {})
+  })
+})

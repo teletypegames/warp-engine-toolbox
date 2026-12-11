@@ -5,6 +5,7 @@
  */
 
 import * as vscode from 'vscode'
+import { NamedTags } from '@/domain/model/host/named-tag.model'
 import { MetadataDocument } from '@/domain/model/project/metadata-document.model'
 import type { Project } from '@/domain/model/project/project.model'
 import type { WeFileSchemaProvider } from '@/extension/language/project/we-file-schema.provider'
@@ -22,7 +23,13 @@ interface FieldMessage {
   readonly value: unknown
 }
 
-type FormMessage = FieldMessage | { readonly type: 'ready' } | { readonly type: 'source' }
+interface TagMessage {
+  readonly type: 'tag'
+  readonly key: string
+  readonly value: string | null
+}
+
+type FormMessage = FieldMessage | TagMessage | { readonly type: 'ready' } | { readonly type: 'source' }
 
 /**
  * The custom text editor that shows `we.metadata.json` as a form built from the platform's JSON schema; every change in the form is written into the document.
@@ -42,7 +49,7 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
   }
 
   /**
-   * Fills a metadata form panel: renders the form for the project's platform schema, sends it the document text on every change, and writes the field values the form sends back into the document (or reopens the file as text on request).
+   * Fills a metadata form panel: renders the form for the project's platform schema (with a *Tags* section of a select per named tag the schema declares), sends it the document text on every change, and writes the field values the form sends back into the document (or reopens the file as text on request).
    *
    * An edit that cannot be applied is shown as an error notification.
    *
@@ -65,12 +72,13 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
   private static async receive(document: vscode.TextDocument, message: FormMessage, post: () => void): Promise<void> {
     if (message.type === 'ready') post()
     if (message.type === 'source') await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default')
-    if (message.type === 'set') await MetadataEditor.apply(document, message)
+    if (message.type === 'set') await MetadataEditor.apply(document, (metadata: MetadataDocument) => metadata.withPath(message.path, message.value))
+    if (message.type === 'tag') await MetadataEditor.apply(document, (metadata: MetadataDocument) => metadata.withTag(message.key, message.value))
   }
 
-  private static async apply(document: vscode.TextDocument, message: FieldMessage): Promise<void> {
+  private static async apply(document: vscode.TextDocument, change: (metadata: MetadataDocument) => string): Promise<void> {
     try {
-      const text: string = new MetadataDocument(document.getText(), 'json').withPath(message.path, message.value)
+      const text: string = change(new MetadataDocument(document.getText(), 'json'))
       const edit: vscode.WorkspaceEdit = new vscode.WorkspaceEdit()
       edit.replace(document.uri, new vscode.Range(0, 0, document.lineCount, 0), text)
       await vscode.workspace.applyEdit(edit)
@@ -82,7 +90,7 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
   private page(webview: vscode.Webview, schema: unknown, label: string): string {
     const nonce: string = WebviewHtml.nonce()
     const asset = (name: string): string => webview.asWebviewUri(vscode.Uri.joinPath(this.assets, name)).toString()
-    const config: string = WebviewHtml.json({ schema, texts: MetadataEditor.texts() })
+    const config: string = WebviewHtml.json({ schema, tags: NamedTags.fromSchema(schema), texts: MetadataEditor.texts() })
     return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}'">
 <link rel="stylesheet" href="${asset('metadata-form.css')}"></head><body>
@@ -96,7 +104,7 @@ export class MetadataEditor implements vscode.CustomTextEditorProvider {
 
   private static texts(): Record<string, string> {
     return {
-      notSet: t('(not set)'), byDefault: t('(default)'), webPlay: t('Web play'),
+      notSet: t('(not set)'), byDefault: t('(default)'), webPlay: t('Web play'), tags: t('Tags'),
       notJson: t('not JSON'), invalidJson: t('The metadata file is not valid JSON')
     }
   }

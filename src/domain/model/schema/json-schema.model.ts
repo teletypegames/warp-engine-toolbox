@@ -60,7 +60,7 @@ export interface SchemaProblem {
 
 /** The rules of the schemas themselves. */
 export class JsonSchemas {
-  /** Every keyword the validator knows; a schema with any other keyword is refused. */
+  /** Every keyword the validator knows; a schema with any other keyword is refused, except a vendor annotation (`x-…`). */
   public static readonly KEYWORDS: ReadonlySet<string> = new Set([
     '$schema', 'title', 'description', 'examples', 'type', 'properties', 'required', 'additionalProperties', 'items',
     'enum', 'pattern', 'minLength', 'maxLength', 'minimum', 'maximum', 'format', 'deprecated'
@@ -79,14 +79,14 @@ export class JsonSchemas {
   }
 
   /**
-   * Checks that a schema uses only the keywords the validator knows.
+   * Checks that a schema uses only the keywords the validator knows; vendor annotations (`x-labels`, any `x-…`) are allowed and not checked.
    *
    * @param schema - The schema as JSON data.
    * @throws {@link domain/model/shared/message.model!DomainError} Naming the first unknown keyword and where it is.
    */
   public static assertSupported(schema: unknown): void {
     JsonSchemas.walk(schema, '', (keyword: string, pointer: string) => {
-      if (!JsonSchemas.KEYWORDS.has(keyword)) throw new DomainError(msg('The schema uses the keyword "{0}" (at {1}), which the WarpEngine validator does not support.', keyword, JsonPointers.display(pointer)))
+      if (!JsonSchemas.KEYWORDS.has(keyword) && !keyword.startsWith('x-')) throw new DomainError(msg('The schema uses the keyword "{0}" (at {1}), which the WarpEngine validator does not support.', keyword, JsonPointers.display(pointer)))
     })
   }
 

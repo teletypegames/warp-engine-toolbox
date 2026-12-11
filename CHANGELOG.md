@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Named tags in the metadata form**: with a host whose metadata schema declares named tags (WarpEngine 11.6, WECP
+  api 11), the form has a *Tags* section with a select per tag, its values with the host's labels and *(not set)*.
+  A choice is written to the `tags` object of `we.metadata.json`, *(not set)* removes the tag (and the object when it
+  is left empty); tags the host does not declare are kept. Without a host, or with an older engine, there is no
+  section. The host's warning on an undeclared tag shows on the metadata file with the other publish problems.
+- **Vendor annotations in schemas**: the project file validator accepts `x-…` keywords (such as the tags'
+  `x-labels`) instead of refusing the host's schema.
+
 ## 2.23.0
 
 - **TIC-80 cart import** (`warpengine-paint import <cart.lua> --preset … --place SPRITES:<bank>:<tile> [--frames n]`):

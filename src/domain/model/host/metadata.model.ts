@@ -5,6 +5,7 @@
  */
 import { LuaHeader, type HeaderLine } from '@/domain/model/host/lua-header.model'
 import type { MetadataFormat } from '@/domain/model/host/platform-description.model'
+import { NamedTags, type TagAssignments } from '@/domain/model/host/named-tag.model'
 
 /** A project's metadata as a key → value record (title, author, desc, version, …). */
 export type MetadataValues = Record<string, unknown>
@@ -115,6 +116,15 @@ export class Metadata {
   public object(key: string): Readonly<MetadataValues> {
     const value: unknown = this.values[key]
     return value && typeof value === 'object' ? value as MetadataValues : {}
+  }
+
+  /**
+   * The named tags of the metadata, from a JSON object or a Lua header's `tags` line.
+   *
+   * @returns Tag key → value key, `null` for a tag a publish removes; empty when the metadata has no `tags`.
+   */
+  public tags(): TagAssignments {
+    return NamedTags.parse(this.values['tags'])
   }
 
   /**

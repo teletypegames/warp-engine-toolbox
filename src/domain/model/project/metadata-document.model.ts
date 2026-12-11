@@ -8,6 +8,7 @@ import { LuaHeader } from '@/domain/model/host/lua-header.model'
 import { Metadata, type MetadataValues } from '@/domain/model/host/metadata.model'
 import type { MetadataFormat } from '@/domain/model/host/platform-description.model'
 import type { ForkOrigin } from '@/domain/model/host/fork.model'
+import { NamedTags, type TagAssignments } from '@/domain/model/host/named-tag.model'
 
 /** What {@link MetadataDocument.asFork} writes into a fork's metadata. */
 export interface ForkRewrite {
@@ -134,6 +135,24 @@ export class MetadataDocument {
     if (!values) throw new DomainError(msg('The metadata file is not valid JSON; fix it in the text editor first.'))
     MetadataDocument.setPath(values, path, value)
     return Metadata.stringify(values)
+  }
+
+  /**
+   * Sets or removes one named tag; the other tags, those of other engines too, keep their values.
+   *
+   * In JSON the tag is a member of the `tags` object, which is removed when it is left empty; in a Lua header it is
+   * a pair of the `-- tags:` line (`origin=adaptation, content=handwritten`), which is removed when it is left empty.
+   * @param tag - The tag key.
+   * @param value - The value key, or `null` (or `''`) to remove the tag.
+   * @returns The new text.
+   * @throws {@link domain/model/shared/message.model!DomainError} when the current JSON text is not valid.
+   */
+  public withTag(tag: string, value: string | null): string {
+    if (this.format !== 'lua') return this.withPath(['tags', tag], value)
+    const header: LuaHeader = LuaHeader.parse(this.text)
+    const tags: TagAssignments = { ...NamedTags.parse(header.line('tags')?.value ?? ''), [tag]: value === '' ? null : value }
+    const text: string = NamedTags.format(tags)
+    return text === '' ? header.without('tags') : header.with('tags', text)
   }
 
   private static luaWith(text: string, values: readonly (readonly [string, string | null])[]): string {

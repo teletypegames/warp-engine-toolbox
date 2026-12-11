@@ -73,6 +73,12 @@ describe('JsonSchemaValidator', () => {
     assert.throws(() => JsonSchemaValidator.validate({ additionalProperties: { oneOf: [] } }, {}), /keyword "oneOf"/)
     assert.deepEqual([...JsonSchemas.keywords({ type: 'object', properties: { a: { minimum: 1 } } })].sort(), ['minimum', 'properties', 'type'])
   })
+  it('accepts vendor annotations such as the named tags\' x-labels', () => {
+    const schema = { properties: { tags: { type: 'object', properties: { origin: { type: ['string', 'null'], enum: ['original', null], 'x-labels': { original: 'Original idea' } } } } } }
+    assert.deepEqual(lines(schema, { tags: { origin: null } }), [])
+    assert.deepEqual(lines(schema, { tags: { origin: 'remake' } }), ['error /tags/origin "remake" is not one of "original", null.'])
+  })
+
   it('checks every element of an array against items', () => {
     assert.deepEqual(lines({ type: 'array', items: { type: 'integer', minimum: 1 } }, [1, 0, 'a']), ['error /1 0 is below the minimum 1.', 'error /2 Expected integer, found string.'])
     assert.deepEqual([...JsonSchemas.keywords({ items: { type: 'string' } })].sort(), ['items', 'type'])

@@ -107,11 +107,37 @@ function webFieldset() {
   return set
 }
 
+function tagField(tag, current) {
+  const wrap = document.createElement('div')
+  const id = 'tags.' + tag.key
+  wrap.appendChild(label(id, [tag.label], { description: tag.description }))
+  const element = document.createElement('select')
+  element.id = id
+  option(element, '', texts.notSet)
+  for (const value of tag.values) option(element, value.key, value.label)
+  if (typeof current === 'string' && !tag.values.some((value) => value.key === current)) option(element, current, current)
+  element.value = typeof current === 'string' ? current : ''
+  element.addEventListener('change', () => vscode.postMessage({ type: 'tag', key: tag.key, value: element.value || null }))
+  wrap.appendChild(element)
+  return wrap
+}
+
+function tagsFieldset() {
+  const set = document.createElement('fieldset')
+  const legend = document.createElement('legend')
+  legend.textContent = texts.tags
+  set.appendChild(legend)
+  const current = data.tags && typeof data.tags === 'object' ? data.tags : {}
+  for (const tag of config.tags) set.appendChild(tagField(tag, current[tag.key]))
+  return set
+}
+
 function render() {
   form.textContent = ''
-  const keys = [...order.filter((key) => props[key]), ...Object.keys(props).filter((key) => !order.includes(key) && key !== 'web')]
+  const keys = [...order.filter((key) => props[key]), ...Object.keys(props).filter((key) => !order.includes(key) && key !== 'web' && key !== 'tags')]
   for (const key of keys) form.appendChild(input([key], props[key], data[key]))
   if (props.web && props.web.properties) form.appendChild(webFieldset())
+  if (Array.isArray(config.tags) && config.tags.length) form.appendChild(tagsFieldset())
 }
 
 window.addEventListener('message', (event) => {

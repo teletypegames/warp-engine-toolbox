@@ -34,3 +34,29 @@ describe('MetadataDocument.asFork', () => {
     assert.equal(new MetadataDocument('-- name: a\n', 'lua').withLicense('MIT'), '-- name: a\n-- license: MIT\n')
   })
 })
+
+describe('MetadataDocument.withTag', () => {
+  it('sets a tag in JSON and keeps the tags of other engines', () => {
+    const text = JSON.stringify({ name: 'a', tags: { genre: 'puzzle' } })
+    assert.deepEqual(JSON.parse(new MetadataDocument(text, 'json').withTag('origin', 'adaptation')), { name: 'a', tags: { genre: 'puzzle', origin: 'adaptation' } })
+  })
+
+  it('removes an unset tag, and the tags object once it is empty', () => {
+    const text = JSON.stringify({ name: 'a', tags: { origin: 'original', genre: 'puzzle' } })
+    const once: string = new MetadataDocument(text, 'json').withTag('origin', null)
+    assert.deepEqual(JSON.parse(once), { name: 'a', tags: { genre: 'puzzle' } })
+    assert.deepEqual(JSON.parse(new MetadataDocument(once, 'json').withTag('genre', '')), { name: 'a' })
+  })
+
+  it('refuses broken JSON', () => {
+    assert.throws(() => new MetadataDocument('{', 'json').withTag('origin', 'original'), /not valid JSON/)
+  })
+
+  it('rewrites the tags line of a Lua header', () => {
+    const text = '-- name: a\n-- tags: origin=original, genre=puzzle\nfunction TIC() end\n'
+    assert.equal(new MetadataDocument(text, 'lua').withTag('content', 'handwritten'), '-- name: a\n-- tags: origin=original, genre=puzzle, content=handwritten\nfunction TIC() end\n')
+    assert.equal(new MetadataDocument(text, 'lua').withTag('origin', null), '-- name: a\n-- tags: genre=puzzle\nfunction TIC() end\n')
+    assert.equal(new MetadataDocument('-- name: a\n-- tags: origin=original\n', 'lua').withTag('origin', null), '-- name: a\n')
+    assert.equal(new MetadataDocument('-- name: a\n', 'lua').withTag('origin', 'adaptation'), '-- name: a\n-- tags: origin=adaptation\n')
+  })
+})

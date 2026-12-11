@@ -22,7 +22,7 @@ so set `warpengine.url` first. Without one, there is nothing for it to do.
 | **Add WarpEngine to This Project** | The marker, the metadata and the template's files for a project you already have; your own files are kept. |
 | **Dev container** | A template with a dev container gives the project `.devcontainer/` on the platform's CI builder image: with Docker alone on the computer, the project builds with the same toolchain as the pipeline (see [Develop with only Docker](#develop-with-only-docker)). **Add Dev Container** adds it to a project you have. |
 | **Connect** | One step on the host: repository on the host's git server, CI for it, a CI token in its secret and a draft catalog entry. The working copy gets the remote and is pushed: the first build starts. |
-| **Metadata** | `we.metadata.json` is validated against the host's schema for the platform (or edited in a form), `we.paint.json` against the Toolbox's own ([Validating the project files](#validating-the-project-files)), and on every save the host says what a publish would refuse. TIC-80 headers are read the same way. |
+| **Metadata** | `we.metadata.json` is validated against the host's schema for the platform (or edited in a form, with a *Tags* section for the named tags the host declares), `we.paint.json` against the Toolbox's own ([Validating the project files](#validating-the-project-files)), and on every save the host says what a publish would refuse. TIC-80 headers are read the same way. |
 | **Pipeline marker** | Completion and hover in `.woodpecker.yaml`: the platforms, and the keys and values the platform takes (`release`, `app`, `build`…, as the host describes them); a lens that shows the full pipeline the host serves. |
 | **CI Settings…** | A form for the options of the pipeline marker (`.woodpecker.yaml` or `.woodpecker/warp.yaml`), built from what the host says about the platform: see [CI Settings](#ci-settings). |
 | **Build** | The Makefile's targets as tasks with problem matchers (ACME, cc65, gcc-style, Lua), and **Build Like CI**: the same builder image the pipeline uses, in Docker. |
@@ -485,7 +485,7 @@ A host that does not answer is an error.
 
 The validator knows the JSON Schema keywords these schemas use — `type` (with `integer`), `properties`,
 `required`, `additionalProperties`, `enum`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
-`format`, `deprecated` and the annotations — and refuses a schema with any other keyword, naming it, so
+`format`, `deprecated` and the annotations, vendor ones (`x-…`) included — and refuses a schema with any other keyword, naming it, so
 a host schema that grows a new keyword fails loudly instead of being half checked. Of the formats only
 `uri` is checked, loosely (a scheme, a colon, no white space).
 
