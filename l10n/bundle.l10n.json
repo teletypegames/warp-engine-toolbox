@@ -820,7 +820,7 @@
   "The host's metadata schema of the {0} platform could not be fetched: {1}": "The host's metadata schema of the {0} platform could not be fetched: {1}",
   "The label {0} holds no data.": "The label {0} holds no data.",
   "The labels to import: one sprite each": "The labels to import: one sprite each",
-  "The layer's name: double-click it to rename the layer, Enter keeps the new name.": "The layer's name: double-click it to rename the layer, Enter keeps the new name.",
+  "The layer's name: double-click it to rename the layer, Enter keeps the new name. Drag the layer onto another one to move it there.": "The layer's name: double-click it to rename the layer, Enter keeps the new name. Drag the layer onto another one to move it there.",
   "the layers composited into one sheet": "the layers composited into one sheet",
   "The layers of the sheet": "The layers of the sheet",
   "The licence the metadata's license field names.": "The licence the metadata's license field names.",

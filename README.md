@@ -197,7 +197,7 @@ it does not edit.
 - **Selection**: Shift adds, Alt takes away; Ctrl+C, Ctrl+X, Ctrl+V (then move), Delete, Ctrl+D;
   flip, rotate 90°, scale ×2, Scale2x; Mask by Color, Replace Color (Shift: every layer and
   frame), Autocrop, Crop to selection, New sprite from selection, Selection as grid.
-- **Layers and frames**: add, delete, move, rename (double click), show, lock, preview opacity;
+- **Layers and frames**: add, delete, move (buttons, or drag a layer onto another), rename (double click), show, lock, preview opacity;
   frames added empty or duplicated, deleted, each with its duration; ← and → step (inside the
   selected tag); a cel linked to the previous frame's, or unlinked; frames reversed; a loop section.
 - **Tags**: name, range, direction (forward, reverse, ping-pong, ping-pong reverse), repeat and

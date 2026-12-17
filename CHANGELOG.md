@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Paint: layers moved by dragging**: in the Layers panel and the timeline a layer's head can be dragged onto
+  another layer's; the layer takes that place (one undo step), a line shows where it lands. The Move up / Move down
+  buttons stay.
+- **Paint: renaming a layer works again**: a double click on the layer's name opens the name field even when the
+  layer was not the current one (the first click redrew the panel and the double click was lost). Escape keeps the
+  old name, a click inside the field no longer closes it.
+
 ## 2.25.0
 
 - **New Game writes the tags**: a new game's `we.metadata.json` starts with an empty `tags` object and a TIC-80

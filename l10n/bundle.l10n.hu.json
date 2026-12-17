@@ -999,7 +999,7 @@
   "Cel": "Cel",
   "Tag": "Tag",
   "Tag color": "Tag színe",
-  "The layer's name: double-click it to rename the layer, Enter keeps the new name.": "A réteg neve: dupla kattintással átnevezhető, az Enter megtartja az új nevet.",
+  "The layer's name: double-click it to rename the layer, Enter keeps the new name. Drag the layer onto another one to move it there.": "A réteg neve: dupla kattintással átnevezhető, az Enter megtartja az új nevet. A réteget egy másikra húzva annak a helyére kerül.",
   "Changes the primary color's palette entry (in an RGB sprite: picks the primary color).": "Megváltoztatja az elsődleges szín palettabejegyzését (RGB-sprite-ban az elsődleges színt választja ki).",
   "Click: the primary color; right-click: the secondary; drag it to move it in the palette.": "Kattintás: elsődleges szín; jobb gomb: másodlagos; húzással áthelyezhető a palettán.",
   "Animation": "Animáció",

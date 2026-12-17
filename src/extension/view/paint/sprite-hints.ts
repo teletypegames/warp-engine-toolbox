@@ -149,7 +149,7 @@ export class SpriteHints {
       'hint:Visible': t('Shows or hides the layer.'),
       'hint:Locked': t('Locks the layer so it cannot be drawn on.'),
       'hint:Background': t('Makes the bottom layer the background: the eraser paints the background color there instead of transparency.'),
-      'hint:Layer name': t('The layer\'s name: double-click it to rename the layer, Enter keeps the new name.')
+      'hint:Layer name': t('The layer\'s name: double-click it to rename the layer, Enter keeps the new name. Drag the layer onto another one to move it there.')
     }
   }
 
