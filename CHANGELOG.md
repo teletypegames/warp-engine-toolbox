@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.26.0
 
 - **Paint: layers moved by dragging**: in the Layers panel and the timeline a layer's head can be dragged onto
   another layer's; the layer takes that place (one undo step), a line shows where it lands. The Move up / Move down
