@@ -16,7 +16,7 @@ function texts() {
   for (const file of sources()) {
     for (const match of readFileSync(file, 'utf8').matchAll(CALL)) found.add(match[1].replace(/\\'/g, "'"))
   }
-  return [...found].sort((a, b) => a.localeCompare(b))
+  return [...found].sort((left, right) => left.localeCompare(right))
 }
 
 function missing(base, file) {

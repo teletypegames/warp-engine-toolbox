@@ -29,14 +29,14 @@ function label(id, path, spec) {
 
 function booleanField(value) {
   const element = document.createElement('select')
-  for (const [text, val] of [[texts.notSet, ''], ['true', 'true'], ['false', 'false']]) option(element, val, text)
+  for (const [text, choice] of [[texts.notSet, ''], ['true', 'true'], ['false', 'false']]) option(element, choice, text)
   element.value = value === undefined ? '' : String(value)
   return element
 }
 
 function enumField(spec, value) {
   const element = document.createElement('select')
-  for (const val of ['', ...spec.enum]) option(element, val, val || texts.byDefault)
+  for (const choice of ['', ...spec.enum]) option(element, choice, choice || texts.byDefault)
   element.value = value ?? ''
   return element
 }

@@ -57,7 +57,7 @@ if (tests) {
 } else if (watch) {
   copyDevContainerCli()
   const contexts = await Promise.all([context(extension), context(webview), context(cli)])
-  await Promise.all(contexts.map((ctx) => ctx.watch()))
+  await Promise.all(contexts.map((context) => context.watch()))
 } else {
   copyDevContainerCli()
   await Promise.all([build(extension), build(webview), build(cli)])
