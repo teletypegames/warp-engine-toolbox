@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.27.0
 
 - **Paint: packed pictures for the Plus/4** (`ted_dictionary`): the distinct cells of a hires or multicolor TED
   picture and one run-length packed table of cell indexes, color codes and luminances, as the C64's packed picture;
