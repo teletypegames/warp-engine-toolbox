@@ -26,6 +26,8 @@ const SLOT_LABELS: Readonly<Record<string, Readonly<Record<keyof C64Colors, stri
 
 const ENCODER_NEEDS: Readonly<Record<string, (keyof C64Colors)[]>> = { cell_attributes: ['background'], cell_dictionary: ['background'], cell_figure: [], screen_set: [], bitmap_set: ['background'] }
 
+const TED_ENCODERS: readonly string[] = ['ted_attributes', 'ted_dictionary']
+
 /** Encodes C64 graphics. */
 export class C64Encoder {
   /**
@@ -36,9 +38,13 @@ export class C64Encoder {
    * @returns The keys of {@link C64Colors} to know; none for a hires sprite.
    */
   public static needs(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
-    if (spec.encoder === 'ted_attributes') return spec.layout.kind === 'ted_multicolor' ? ['background', 'd022'] : []
+    if (TED_ENCODERS.includes(spec.encoder ?? '')) return sprite.pixelRatio.width === 2 ? ['background', 'd022'] : []
     const fixed: (keyof C64Colors)[] | undefined = ENCODER_NEEDS[spec.encoder ?? '']
     if (fixed !== undefined) return fixed
+    return C64Encoder.bitNeeds(sprite, spec)
+  }
+
+  private static bitNeeds(sprite: Sprite, spec: ExportSpec): (keyof C64Colors)[] {
     if (spec.layout.kind === 'tiles') return sprite.pixelRatio.width === 2 ? ['background', 'd022', 'd023'] : ['background']
     return spec.bpp === 2 ? ['d025', 'd026'] : []
   }

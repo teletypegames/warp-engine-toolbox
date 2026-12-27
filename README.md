@@ -248,6 +248,8 @@ it does not edit.
     codes) and `<name>_attributes` (their luminances), 1000 bytes each; a palette index is a TED
     attribute plus one (luminance in the high nibble). The shared colors ($FF15, $FF16, $FF17) are
     asked once from the 128 TED colors and kept under `plus4` in `we.paint.json`.
+    The bitmaps as packed pictures too, as on the C64: the distinct cells, then the cell indexes, the color
+    codes and the luminances run-length packed.
   - **DOS**: linear 8-bit pixels (VGA mode 13h, every frame after the other; a transparent pixel is
     color 0) as a binary or a C array, and the palette next to it as a 768-byte `.pal` of 6-bit
     values; the canvas shows the 320×200 screen's 5:6 pixels.
@@ -263,7 +265,7 @@ it does not edit.
   of them (one sprite each, or all the data as one sprite). The data is read back with the inverse of the
   preset's export: C64 hires and multicolor sprites (64 or 63 bytes a frame, several frames are the
   animation), character sets, hires bitmaps and Koala pictures, packed pictures, cell figures, character
-  backgrounds and screen sets (all frames); Plus/4 character sets and TED bitmaps (TIC-80, PNG sheets and DOS are not supported yet). The
+  backgrounds and screen sets (all frames); Plus/4 character sets, TED bitmaps and packed pictures (TIC-80, PNG sheets and DOS are not supported yet). The
   ACME reader takes `!byte`/`!by`/`!8`, `!word`/`!wo`/`!16`, `!fill`, `!bin` (relative to the project folder
   as ACME run by the Makefile reads it, else to the source),
   `$hex`, `%binary` (also with `.` and `#`), decimals, `NAME = value` symbols and simple expressions

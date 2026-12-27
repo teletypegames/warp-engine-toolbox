@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Paint: packed pictures for the Plus/4** (`ted_dictionary`): the distinct cells of a hires or multicolor TED
+  picture and one run-length packed table of cell indexes, color codes and luminances, as the C64's packed picture;
+  exported and imported, with a host whose Plus/4 profile offers the presets.
+
 ## 2.26.0
 
 - **Paint: layers moved by dragging**: in the Layers panel and the timeline a layer's head can be dragged onto

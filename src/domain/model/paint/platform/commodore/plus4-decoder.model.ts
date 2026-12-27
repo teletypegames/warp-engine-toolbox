@@ -7,6 +7,7 @@
  */
 import { C64Decoder } from '@/domain/model/paint/platform/commodore/c64-decoder.model'
 import type { DecodeJob } from '@/domain/model/paint/format/paint-codec.model'
+import type { TedBitmap } from '@/domain/model/paint/platform/commodore/plus4-encoder.model'
 import type { PixelImage } from '@/domain/model/paint/sprite/pixel-image.model'
 
 /** Reads Plus/4 bitmaps back into pictures. */
@@ -21,9 +22,20 @@ export class Plus4Decoder {
   public static bitmap(job: DecodeJob): PixelImage {
     C64Decoder.refuseLength(job.bytes, 10000)
     const multicolor: boolean = job.spec.layout.kind === 'ted_multicolor'
-    const [bitmap, screen, attributes] = [job.bytes.subarray(0, 8000), job.bytes.subarray(8000, 9000), job.bytes.subarray(9000, 10000)]
-    return C64Decoder.cells({ size: job.size, cellWidth: multicolor ? 4 : 8, bitmap, bits: multicolor ? 2 : 1 }, (cell: number, bits: number) => {
-      const [code, luminance] = [screen[cell] ?? 0, attributes[cell] ?? 0]
+    return Plus4Decoder.tables(job, multicolor, { bitmap: job.bytes.subarray(0, 8000), screen: job.bytes.subarray(8000, 9000), attributes: job.bytes.subarray(9000, 10000) })
+  }
+
+  /**
+   * Draws a TED picture from its tables.
+   *
+   * @param job - The canvas and the shared colors ($FF15, $FF16).
+   * @param multicolor - `true` for multicolor cells.
+   * @param ted - The bitmap, the color codes and the luminances, a cell each.
+   * @returns The picture.
+   */
+  public static tables(job: DecodeJob, multicolor: boolean, ted: TedBitmap): PixelImage {
+    return C64Decoder.cells({ size: job.size, cellWidth: multicolor ? 4 : 8, bitmap: ted.bitmap, bits: multicolor ? 2 : 1 }, (cell: number, bits: number) => {
+      const [code, luminance] = [ted.screen[cell] ?? 0, ted.attributes[cell] ?? 0]
       const one: number = ((luminance & 0x07) << 4) | (code >> 4)
       const zero: number = (luminance & 0x70) | (code & 0x0f)
       const colors: number[] = multicolor ? [job.colors.background + 1, one + 1, zero + 1, job.colors.d022 + 1] : [zero + 1, one + 1]

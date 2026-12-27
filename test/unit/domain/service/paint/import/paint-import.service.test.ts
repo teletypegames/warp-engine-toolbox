@@ -144,6 +144,13 @@ describe('PaintImportService round trip (export, import, export: byte for byte)'
     await identical({ profile: PLUS4, preset: 'bitmap_multicolor', sprite: picture(PLUS4, 'bitmap_multicolor', bytes(10000, 12), PLUS4_SET), colors: PLUS4_SET })
   })
 
+  it('Plus/4 packed pictures, hires and multicolor', async () => {
+    for (const mode of ['hires', 'multicolor']) {
+      const ted: Sprite = picture(PLUS4, `bitmap_${mode}`, fewCells(14, 2000, (next: (limit: number) => number) => next(256)), PLUS4_SET)
+      await identical({ profile: PLUS4, preset: `packed_${mode}`, sprite: { ...ted, properties: { ...ted.properties, [NewSprites.PRESET]: `packed_${mode}` } }, colors: PLUS4_SET })
+    }
+  })
+
   it('a raw binary of sprites', async () => {
     await identical({ profile: C64, preset: 'sprite_hires', sprite: picture(C64, 'sprite_hires', bytes(64, 13), C64_SET), colors: C64_SET, wrapper: 'bin' })
   })

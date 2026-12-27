@@ -28,6 +28,16 @@ export interface TedBitmap {
   readonly attributes: Uint8Array
 }
 
+/** One cell of a TED picture: its 8 bitmap bytes, its color codes (the screen) and its luminances (the attribute). */
+export interface TedCell {
+  /** The bitmap bytes, top row first. */
+  readonly bitmap: readonly number[]
+  /** The color codes: the first color's in the high nibble. */
+  readonly screen: number
+  /** The luminances: the first color's in the low three bits, the second's in bits 4–6. */
+  readonly attribute: number
+}
+
 /** Encodes Plus/4 bitmaps. */
 export class Plus4Encoder {
   /**
@@ -41,35 +51,53 @@ export class Plus4Encoder {
    */
   public static bitmap(sprite: Sprite, spec: ExportSpec, colors: C64Colors): TedBitmap {
     const multicolor: boolean = spec.layout.kind === 'ted_multicolor'
-    const image: PixelImage = { width: sprite.width, height: sprite.height, pixels: Composite.values(sprite, 0) }
-    const shared: number[] = multicolor ? [colors.background + 1, colors.d022 + 1] : []
-    const cellWidth: number = multicolor ? 4 : 8
     const out: TedBitmap = { bitmap: new Uint8Array(8000), screen: new Uint8Array(1000), attributes: new Uint8Array(1000) }
-    for (let cell = 0; cell < 1000; cell++) {
-      const rect: PixelRect = { x: (cell % 40) * cellWidth, y: Math.floor(cell / 40) * 8, width: cellWidth, height: 8 }
-      const own: number[] = [...CellChecks.colors(image.pixels, image.width, rect, shared).entries()].sort((a, b) => b[1] - a[1]).map(([index]) => index)
-      if (own.length > 2) throw new DomainError(msg('The cell at {0},{1} has more colors than the mode allows.', rect.x, rect.y))
-      Plus4Encoder.cell(image, rect, { own, shared, multicolor }, { out, at: cell })
-    }
+    Plus4Encoder.cells(sprite, multicolor, colors).slice(0, 1000).forEach((cell: TedCell, at: number) => {
+      out.bitmap.set(cell.bitmap, at * 8)
+      out.screen[at] = cell.screen
+      out.attributes[at] = cell.attribute
+    })
     return out
   }
 
-  private static cell(image: PixelImage, rect: PixelRect, look: CellLook, target: { readonly out: TedBitmap, readonly at: number }): void {
+  /**
+   * Encodes the first frame cell by cell, row by row. A cell's own colors take their slots by how many pixels use them.
+   *
+   * @param sprite - The sprite (whole 8×8 cells, or 4×8 in multicolor).
+   * @param multicolor - `true` for multicolor cells.
+   * @param colors - The shared colors ($FF15 as `background`, $FF16 as `d022`; multicolor only), TED attributes.
+   * @returns The cells.
+   * @throws {@link domain/model/shared/message.model!DomainError} When the canvas is not whole cells or a cell has more colors than the mode allows.
+   */
+  public static cells(sprite: Sprite, multicolor: boolean, colors: C64Colors): TedCell[] {
+    const cellWidth: number = multicolor ? 4 : 8
+    if (sprite.width % cellWidth !== 0 || sprite.height % 8 !== 0) throw new DomainError(msg('The canvas is not a whole number of {0}×8 cells.', cellWidth))
+    const image: PixelImage = { width: sprite.width, height: sprite.height, pixels: Composite.values(sprite, 0) }
+    const shared: number[] = multicolor ? [colors.background + 1, colors.d022 + 1] : []
+    const columns: number = sprite.width / cellWidth
+    return Array.from({ length: columns * (sprite.height / 8) }, (_unused: unknown, cell: number) => {
+      const rect: PixelRect = { x: (cell % columns) * cellWidth, y: Math.floor(cell / columns) * 8, width: cellWidth, height: 8 }
+      const own: number[] = [...CellChecks.colors(image.pixels, image.width, rect, shared).entries()].sort((a, b) => b[1] - a[1]).map(([index]) => index)
+      if (own.length > 2) throw new DomainError(msg('The cell at {0},{1} has more colors than the mode allows.', rect.x, rect.y))
+      return Plus4Encoder.cell(image, rect, { own, shared, multicolor })
+    })
+  }
+
+  private static cell(image: PixelImage, rect: PixelRect, look: CellLook): TedCell {
     const attribute = (index: number | undefined): number => Math.max(0, (index ?? 1) - 1)
     const [first, second] = look.multicolor ? [look.own[0], look.own[1]] : [look.own[1] ?? look.own[0], look.own[0]]
     const [one, zero] = [attribute(first), attribute(second ?? first)]
-    target.out.screen[target.at] = ((one & 0x0f) << 4) | (zero & 0x0f)
-    target.out.attributes[target.at] = (zero & 0x70) | ((one >> 4) & 0x07)
     const bits = (index: number): number => {
       if (!look.multicolor) return index === first && first !== second ? 1 : 0
       if (index === look.shared[1]) return 3
       return index === first ? 1 : index === second ? 2 : 0
     }
-    for (let row = 0; row < 8; row++) {
+    const bitmap: number[] = Array.from({ length: 8 }, (_unused: unknown, row: number) => {
       let byte = 0
       for (let x = 0; x < rect.width; x++) byte = (byte << (look.multicolor ? 2 : 1)) | bits(image.pixels[(rect.y + row) * image.width + rect.x + x] ?? 0)
-      target.out.bitmap[target.at * 8 + row] = byte
-    }
+      return byte
+    })
+    return { bitmap, screen: ((one & 0x0f) << 4) | (zero & 0x0f), attribute: (zero & 0x70) | ((one >> 4) & 0x07) }
   }
 }
 

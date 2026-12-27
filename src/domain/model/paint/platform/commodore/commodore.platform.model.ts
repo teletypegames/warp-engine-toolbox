@@ -1,6 +1,6 @@
 /**
  * The Commodore platform of WarpEngine Paint: the C64's sprites, character sets, bitmaps, Koala pictures, character
- * backgrounds, packed pictures, cell figures and screen sets, and the Plus/4's TED bitmaps, each with its import.
+ * backgrounds, packed pictures, cell figures and screen sets, and the Plus/4's TED bitmaps and packed pictures, each with its import.
  *
  * @module
  */
@@ -14,6 +14,7 @@ import { C64Encoder } from '@/domain/model/paint/platform/commodore/c64-encoder.
 import { ScreenSets } from '@/domain/model/paint/platform/commodore/c64-screen-set.model'
 import { C64Screens } from '@/domain/model/paint/platform/commodore/c64-screens.model'
 import { C64ScreensDecoder } from '@/domain/model/paint/platform/commodore/c64-screens-decoder.model'
+import { Plus4Cells } from '@/domain/model/paint/platform/commodore/plus4-cells.model'
 import { Plus4Decoder } from '@/domain/model/paint/platform/commodore/plus4-decoder.model'
 import { Plus4Encoder } from '@/domain/model/paint/platform/commodore/plus4-encoder.model'
 import { PaintCodecs } from '@/domain/model/paint/format/paint-codec.model'
@@ -80,6 +81,10 @@ class CommodoreCodecs {
 const CODECS: readonly (readonly [string, PaintCodec])[] = [
   ['tilemap', { encode: (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => CommodoreCodecs.charscreen(sprite, job, label), decode: (job: DecodeJob): PixelImage[] => [C64Decoder.charscreen(job)] }],
   ['ted_attributes', { encode: (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => CommodoreCodecs.ted(sprite, job, label), decode: (job: DecodeJob): PixelImage[] => [Plus4Decoder.bitmap(job)] }],
+  ['ted_dictionary', {
+    encode: (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: Plus4Cells.packed(sprite, job.colors) }],
+    decode: (job: DecodeJob): PixelImage[] => [Plus4Cells.unpacked(job)]
+  }],
   ['cell_attributes', {
     encode: (sprite: Sprite, job: BlocksJob, label: string): LabeledBytes[] => [{ label, bytes: C64Encoder.bitmap(sprite, job.spec, job.colors) }],
     decode: (job: DecodeJob): PixelImage[] => [C64Decoder.bitmap(job)]
