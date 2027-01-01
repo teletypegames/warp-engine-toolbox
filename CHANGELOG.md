@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Upload Build…**: publishes a build from this computer on the host, without a git repository or a pipeline. It asks
+  for the built file, the version and, the first time, the application key the host gave for the software; the key
+  stays in VS Code's secret storage.
+
 ## 2.27.0
 
 - **Paint: packed pictures for the Plus/4** (`ted_dictionary`): the distinct cells of a hires or multicolor TED

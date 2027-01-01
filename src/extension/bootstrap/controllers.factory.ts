@@ -5,6 +5,7 @@
  */
 
 import type * as vscode from 'vscode'
+import { BuildUploadController } from '@/extension/controller/release/build-upload.controller'
 import { CatalogController } from '@/extension/controller/catalog/catalog.controller'
 import { CiSettingsController } from '@/extension/controller/ci/ci-settings.controller'
 import { SpriteController } from '@/extension/controller/paint/sprite.controller'
@@ -68,7 +69,7 @@ export function createControllers(context: vscode.ExtensionContext, services: Se
     images: new ImageController(services.images, views.catalogTree),
     localCi: new LocalCiController({ localCi: services.localCi, memory: context.workspaceState, projects, states, tree: views.projectTree, settings: services.settings }),
     signIn: new SignInController(services.connection, auth, refresh),
-    release: new ReleaseController(services.release, projects, states, services.localEngine),
+    release: new ReleaseController(services.release, projects, states, services.localEngine), buildUpload: new BuildUploadController(services.buildUpload, services.release, projects),
     ciSettings: new CiSettingsController({ service: services.ciSettings, projects, panel: views.ciSettings, diagnostics: views.ciDiagnostics }),
     ...paintControllers(services, projects),
     project: new ProjectController({ projects, pipelines: services.pipelines, play: services.play, tasks: views.tasks, diagnostics: views.diagnostics, player: views.player, reports: views.reports, dashboard: views.dashboard }),
@@ -90,6 +91,8 @@ export interface Controllers extends PaintControllers {
   readonly project: ProjectController
   /** Release…. */
   readonly release: ReleaseController
+  /** Upload Build…. */
+  readonly buildUpload: BuildUploadController
   /** Refresh of everything the toolbox shows. */
   readonly refresh: RefreshController
   /** Opening and copying links. */

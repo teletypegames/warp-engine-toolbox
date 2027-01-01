@@ -11,6 +11,8 @@ export interface KindDescription {
   readonly name: string
   /** The file-name pattern of the upload, such as `NAME-VERSION.tic`. */
   readonly upload: string
+  /** Every file-name pattern the kind takes, such as `NAME-VERSION.prg` and `NAME-VERSION.d64`; missing from an older host. */
+  readonly uploads?: readonly string[]
   /** Whether a release must carry this kind. */
   readonly required: boolean
   /** Whether the kind may be left out of a release. */

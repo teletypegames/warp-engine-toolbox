@@ -111,6 +111,16 @@ export class Platform {
     return extension && !extension.includes('-') ? extension : null
   }
 
+  /**
+   * Derives the file-name endings a kind's uploads take from their `NAME-VERSION…` patterns.
+   * @param kindName - The kind's name.
+   * @returns The endings in lower case (such as `.prg` and `.d64`); empty when the kind is unknown.
+   */
+  public uploadSuffixes(kindName: string): readonly string[] {
+    const kind: KindDescription | null = this.kind(kindName)
+    return kind ? (kind.uploads ?? [kind.upload]).map((pattern: string) => pattern.replace(/^NAME-VERSION/, '').toLowerCase()) : []
+  }
+
   private toolingText(key: string): string | null {
     const value: unknown = this.description.tooling[key]
     return typeof value === 'string' && value.length > 0 ? value : null

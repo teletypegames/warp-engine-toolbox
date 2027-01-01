@@ -5,6 +5,7 @@
  */
 import type { BuildRepository } from '@/domain/repository/host/build.repository'
 import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import type { PublishRepository } from '@/domain/repository/host/publish.repository'
 import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
 import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
 import { HttpBuildRepository } from '@/infrastructure/http/host/build.http-repository'
@@ -13,6 +14,7 @@ import { HttpImageRepository } from '@/infrastructure/http/host/image.http-repos
 import { HttpLocalProviderRepository } from '@/infrastructure/http/host/local-provider.http-repository'
 import { HttpPipelineRepository } from '@/infrastructure/http/host/pipeline.http-repository'
 import { HttpPublicCatalogRepository } from '@/infrastructure/http/host/public-catalog.http-repository'
+import { HttpPublishRepository } from '@/infrastructure/http/host/publish.http-repository'
 import { HttpSignInRepository } from '@/infrastructure/http/host/sign-in.http-repository'
 import { HttpSyncPairingRepository, HttpSyncPeerRepository } from '@/infrastructure/http/host/sync.http-repository'
 import { WarpEngineHttpClient } from '@/infrastructure/http/shared/warp-engine.http-client'
@@ -77,5 +79,16 @@ export class WarpEngineHttpGateway implements WarpEngineGateway {
    */
   public signIn(hostUrl: string): SignInRepository {
     return new HttpSignInRepository(new WarpEngineHttpClient(hostUrl, null, this.timeoutMs))
+  }
+
+  /**
+   * Gives the publish API of a host.
+   *
+   * @param hostUrl - The host URL.
+   * @param applicationKey - The application key of the software.
+   * @returns The repository.
+   */
+  public publisher(hostUrl: string, applicationKey: string): PublishRepository {
+    return new HttpPublishRepository(new WarpEngineHttpClient(hostUrl, null, this.timeoutMs, applicationKey))
   }
 }

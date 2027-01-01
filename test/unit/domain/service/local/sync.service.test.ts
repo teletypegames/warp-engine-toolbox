@@ -85,6 +85,7 @@ async function world(sessions: Session[] = [{ id: 's', host: REMOTE, token: 'rem
     build: () => { throw new Error('unused') },
     publicCatalog: () => { throw new Error('unused') },
     signIn: () => { throw new Error('unused') },
+    publisher: () => { throw new Error('unused') },
     admin: (url: string, token: string): AdminRepositories => {
       tokens[url] = token
       return { syncPeers: peers, syncPairings: pairings } as unknown as AdminRepositories

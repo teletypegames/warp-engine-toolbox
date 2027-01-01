@@ -9,6 +9,7 @@ import type { ImageRepository } from '@/domain/repository/host/image.repository'
 import type { LocalProviderRepository } from '@/domain/repository/host/local-provider.repository'
 import type { PipelineRepository } from '@/domain/repository/host/pipeline.repository'
 import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import type { PublishRepository } from '@/domain/repository/host/publish.repository'
 import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
 import type { SyncPairingRepository, SyncPeerRepository } from '@/domain/repository/host/sync.repository'
 
@@ -61,4 +62,12 @@ export interface WarpEngineGateway {
    * @returns The sign-in repository.
    */
   signIn(hostUrl: string): SignInRepository
+  /**
+   * Gives the publish API of a host.
+   *
+   * @param hostUrl - The host URL.
+   * @param applicationKey - The application key of the software.
+   * @returns The publish repository.
+   */
+  publisher(hostUrl: string, applicationKey: string): PublishRepository
 }

@@ -6,6 +6,7 @@
 import type { AdminRepositories, WarpEngineGateway } from '@/domain/repository/host/warp-engine.gateway'
 import type { BuildRepository } from '@/domain/repository/host/build.repository'
 import type { PublicCatalogRepository } from '@/domain/repository/host/public-catalog.repository'
+import type { PublishRepository } from '@/domain/repository/host/publish.repository'
 import type { SignInRepository } from '@/domain/repository/host/sign-in.repository'
 import type { TokenRepository } from '@/domain/repository/host/token.repository'
 import type { HostService } from '@/domain/service/host/host.service'
@@ -95,6 +96,17 @@ export class ConnectionService {
    */
   public signIn(hostUrl: string): SignInRepository {
     return this.gateway.signIn(hostUrl)
+  }
+
+  /**
+   * Gives the publish API of the current host.
+   *
+   * @param applicationKey - The application key of the software.
+   * @returns The publish repository.
+   * @throws {@link "domain/model/shared/message.model".DomainError} When no host is set.
+   */
+  public publisher(applicationKey: string): PublishRepository {
+    return this.gateway.publisher(this.hosts.require().url, applicationKey)
   }
 
   /**

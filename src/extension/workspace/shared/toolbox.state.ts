@@ -33,11 +33,12 @@ export class ToolboxState {
 
   /**
    * Removes every toolbox setting from the user settings, the workspace and each workspace folder, the stored
-   * sessions from the secret storage, and every key of the global and workspace state.
+   * sessions and application keys from the secret storage, and every key of the global and workspace state.
    */
   public async clear(): Promise<void> {
     await this.settings.clear(this.settingKeys())
     await this.context.secrets.delete(`${SECTION}.sessions`)
+    await this.context.secrets.delete(`${SECTION}.applicationKeys`)
     for (const memento of [this.context.globalState, this.context.workspaceState]) {
       for (const key of memento.keys()) await memento.update(key, undefined)
     }

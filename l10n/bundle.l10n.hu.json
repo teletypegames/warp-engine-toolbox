@@ -1032,5 +1032,16 @@
   "Frame {0} must be in exactly one part; it is in {1}.": "A(z) {0}. képkockának pontosan egy részben kell lennie; ennyiben van: {1}.",
   "The part {0} changes no cell of the base frame.": "A(z) {0} rész egyetlen cellát sem változtat meg az alapképkockához képest.",
   "{0} is no TIC-80 place: write it as SPRITES:<bank 0–7>:<first tile 0–255> or TILES:<bank>:<tile>.": "A(z) {0} nem TIC-80-hely: SPRITES:<bank 0–7>:<első tile 0–255> vagy TILES:<bank>:<tile> alakban add meg.",
-  "the export differs from the cart at tile {0}.": "az export a(z) {0}. tile-nál eltér a carttól."
+  "the export differs from the cart at tile {0}.": "az export a(z) {0}. tile-nál eltér a carttól.",
+  "No application key is stored for {0}.": "Nincs tárolt alkalmazáskulcs ehhez: {0}.",
+  "{0} has no package to upload.": "A(z) {0} platformnak nincs feltölthető csomagja.",
+  "The host gives it on the page of your game": "A hoszt a játékod oldalán ad ilyet",
+  "{0} {1} is uploaded.": "Feltöltve: {0} {1}.",
+  "WarpEngine: uploading {0} {1}": "WarpEngine: {0} {1} feltöltése",
+  "The host refused the stored key; enter another one": "A hoszt elutasította a tárolt kulcsot, adj meg másikat",
+  "{0} has no built file yet. Build it first.": "A(z) {0} projektben még nincs lefordított fájl. Előbb fordítsd le.",
+  "Upload {0}": "{0} feltöltése",
+  "The built file to upload, the newest first": "A feltöltendő fájl, a legújabb elöl",
+  "A version such as 1.0 or 1.0.2": "Ilyen alakú verzió: 1.0 vagy 1.0.2",
+  "Application key of {0}": "{0} alkalmazáskulcsa"
 }

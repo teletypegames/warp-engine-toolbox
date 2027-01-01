@@ -4,6 +4,7 @@
  * @module
  */
 import type { AppearanceSettingsService } from '@/domain/service/shared/appearance-settings.service'
+import type { BuildUploadService } from '@/domain/service/release/build-upload.service'
 import type { CatalogService } from '@/domain/service/catalog/catalog.service'
 import type { CiSettingsService } from '@/domain/service/ci/ci-settings.service'
 import type { CloneService } from '@/domain/service/catalog/clone.service'
@@ -59,6 +60,8 @@ export interface Services {
   readonly connect: ConnectService
   /** Release: version bump, changelog, commit, tag and push. */
   readonly release: ReleaseService
+  /** Upload Build: a local build published with an application key. */
+  readonly buildUpload: BuildUploadService
   /** What the host would refuse in the metadata on a publish. */
   readonly publishCheck: PublishCheckService
   /** The project's state on the host: software, pipeline, runs, releases. */

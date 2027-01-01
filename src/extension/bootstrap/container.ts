@@ -57,7 +57,7 @@ export function createServices(context: vscode.ExtensionContext): Services {
   const connection: ConnectionService = new ConnectionService(hosts, new AuthenticationTokenRepository(AUTH_PROVIDER_ID), gateway(settings))
   const platforms: PlatformService = new PlatformService(hosts, connection, new MementoPlatformCacheRepository(context.globalState))
   const projects: ProjectService = new ProjectService(infrastructure.files, platforms, new ProcessShellRepository())
-  const remote: Pick<Services, 'remoteState' | 'play' | 'signIn' | 'catalog' | 'pipelines' | 'preview'> = remoteServices(context, infrastructure, connection)
+  const remote: Pick<Services, 'remoteState' | 'play' | 'signIn' | 'catalog' | 'pipelines' | 'preview' | 'buildUpload'> = remoteServices(context, infrastructure, connection)
   const [runtime, hostInfo] = [new DockerContainerRuntime((): string => settings.docker()), new HostInfoService(discovery(settings), hosts)]
   const servers: ServerService = new ServerService(runtime)
   const project: Pick<Services, 'scaffold' | 'connect' | 'release' | 'publishCheck' | 'make' | 'fileCheck'> = projectServices(infrastructure, connection, projects)

@@ -38,8 +38,9 @@ export class WarpEngineHttpClient {
    * @param baseUrl - The host URL; trailing slashes are removed.
    * @param token - The API token sent as `Authorization: Bearer …`, or `null` for anonymous requests.
    * @param timeoutMs - Gives the time limit of a request; 30 seconds when left out.
+   * @param applicationKey - The key sent as `X-Update-Secret` to the publish endpoints, or `null` for none.
    */
-  public constructor(baseUrl: string, private readonly token: string | null = null, private readonly timeoutMs: TimeoutSource = (): number => TIMEOUT_MS) {
+  public constructor(baseUrl: string, private readonly token: string | null = null, private readonly timeoutMs: TimeoutSource = (): number => TIMEOUT_MS, private readonly applicationKey: string | null = null) {
     this.baseUrl = baseUrl.replace(/\/+$/, '')
   }
 
@@ -59,7 +60,7 @@ export class WarpEngineHttpClient {
    * @returns A new client; this one is unchanged.
    */
   public withToken(token: string | null): WarpEngineHttpClient {
-    return new WarpEngineHttpClient(this.baseUrl, token, this.timeoutMs)
+    return new WarpEngineHttpClient(this.baseUrl, token, this.timeoutMs, this.applicationKey)
   }
 
   /**
@@ -168,6 +169,7 @@ export class WarpEngineHttpClient {
   private init(method: string, body: unknown): RequestInit {
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (this.token) headers['Authorization'] = `Bearer ${this.token}`
+    if (this.applicationKey) headers['X-Update-Secret'] = this.applicationKey
     const init: RequestInit = { method, headers, signal: AbortSignal.timeout(this.timeout()) }
     if (body === undefined) return init
     if (body instanceof FormData) return { ...init, body }

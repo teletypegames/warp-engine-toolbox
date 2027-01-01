@@ -219,6 +219,12 @@
         "icon": "$(rocket)"
       },
       {
+        "command": "warpengine.uploadBuild",
+        "title": "%command.uploadBuild%",
+        "category": "WarpEngine",
+        "icon": "$(cloud-upload)"
+      },
+      {
         "command": "warpengine.ciSettings",
         "title": "%command.ciSettings%",
         "category": "WarpEngine",
